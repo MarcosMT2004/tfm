@@ -9,7 +9,34 @@ Un sistema que evita que una web se rompa cuando el cliente la edita desde su pa
 
 ## Estado
 
-Fase 0: prueba de la idea. Todavía no hay código.
+Fase 0: prueba de la idea. Hay un Cliente Torpe sencillo (`src/cliente-torpe/`).
+
+## Cliente Torpe (versión de la fase 0)
+
+```bash
+npm install
+npm run torpe -- --web webs/victorcorts.json --copia webs-de-prueba/victorcorts-7f139da
+```
+
+- `--web`: cómo se genera y se prueba esa web (`webs/*.json`).
+- `--copia`: carpeta con la copia de la web (dentro de `webs-de-prueba/`, que no se sube).
+- `--trabajadores 4`: cuántas pruebas a la vez. `--solo texto`: solo los cambios cuyo nombre contenga ese texto.
+
+Qué hace:
+
+1. Genera la web sin tocar nada. Lo que ya falla así no cuenta.
+2. Lee el panel (`.pages.yml`) y prepara cambios raros en cada campo: vaciarlo, guardarlo como `null` o como número, textos de 400 letras, enlaces sin espacios, código HTML, listas vacías o con 60 elementos, entradas a medias, fotos borradas, archivos que no son fotos, fotos cortadas, de 27 MB o de 14.000 × 14.000 píxeles.
+3. Por cada cambio: deja la copia como estaba, aplica el cambio, genera la web y pasa el detector (`detector.ts`): ¿se para la publicación?, ¿hay un archivo de más de 25 MB?, ¿se enlaza algo que no existe?, ¿algo se sale de la pantalla en móvil u ordenador?, ¿se ve «undefined» o «None»?, ¿se ejecuta código pegado en un texto?
+4. Escribe `resultados/<copia>/informe.md` con los fallos distintos y los límites que habría que poner en el panel.
+
+| Archivo | Qué hace |
+|---|---|
+| `panel.ts` | Lee `.pages.yml` y saca los campos concretos que el cliente puede tocar |
+| `mutaciones.ts` | Los cambios raros de cada tipo de campo |
+| `imagenes.ts` | Genera las fotos raras sin librerías |
+| `detector.ts` | Genera la web y busca fallos medibles |
+| `informe.ts` | Agrupa por fallo y propone límites |
+| `main.ts` | Lo junta todo y reparte las pruebas en varias copias a la vez |
 
 ## Reglas
 

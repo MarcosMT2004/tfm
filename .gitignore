@@ -11,3 +11,4 @@ webs-de-prueba/
 
 # Salida de las pruebas
 resultados/tmp/
+resultados/**/resultados.json
