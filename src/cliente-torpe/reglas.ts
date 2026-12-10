@@ -119,8 +119,10 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
     const d = c.def;
     const cambios = new Map(rs.map((r) => [r.cambio, r]));
     const poner = (clave: Regla["clave"], valor: any, porque: string, mensaje?: string) => {
-      if (yaHay.has(`${campo}|${clave}`)) return;
-      yaHay.add(`${campo}|${clave}`);
+      // varias reglas de formato en el mismo campo se suman (aplicarReglas las combina); el resto, una vez
+      const k = clave === "pattern" ? `${campo}|pattern:${valor}` : `${campo}|${clave}`;
+      if (yaHay.has(k) || (clave === "pattern" && yaHay.has(`${campo}|pattern`))) return;
+      yaHay.add(k);
       reglas.push({ campo, defRuta: c.defRuta, clave, valor, mensaje, porque, origen: "prueba" });
     };
     const nota = (que: string, arreglo: string) => notas.push({ campo, que, arreglo });
@@ -266,7 +268,8 @@ export function aplicarReglas(textoPanel: string, reglas: Regla[]): string {
         const anterior = nodo.get("pattern");
         // si ya hay un formato, se combinan las dos condiciones
         const re = anterior ? `(?=${(typeof anterior === "string" ? anterior : anterior.get("regex")).replace(/^\^|\$$/g, "")}$)${r.valor.replace(/^\^/, "")}` : r.valor;
-        nodo.set("pattern", doc.createNode({ regex: anterior ? `^${re}` : re, message: r.mensaje ?? "Formato no válido" }));
+        const mensajeAnterior = anterior && typeof anterior !== "string" ? anterior.get("message") : undefined;
+        nodo.set("pattern", doc.createNode({ regex: anterior ? `^${re}` : re, message: [mensajeAnterior, r.mensaje ?? "Formato no válido"].filter(Boolean).join(". ") }));
         break;
       }
       case "list.min":

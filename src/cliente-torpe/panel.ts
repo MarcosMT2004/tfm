@@ -18,7 +18,8 @@ export interface CampoPanel {
   required?: boolean;
   list?: boolean | { min?: number; max?: number };
   fields?: CampoPanel[];
-  options?: { values?: (string | { value: string })[]; maxlength?: number; minlength?: number; min?: number; max?: number; media?: string };
+  readonly?: boolean;
+  options?: { values?: (string | { value: string })[]; maxlength?: number; minlength?: number; min?: number; max?: number; media?: string; maxsize?: string | number };
   pattern?: string | { regex: string };
 }
 

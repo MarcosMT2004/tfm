@@ -47,6 +47,7 @@ const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
 /** ¿Dejaría el panel guardar este valor en este campo? */
 function panelLoDeja(c: Campo, v: any): boolean {
   const d = c.def;
+  if ((d as any).readonly) return false; // un campo de solo lectura no se puede cambiar desde el panel
   const tieneObligatorios = (d.fields ?? []).some((f) => f.required);
   // un bloque o un elemento de lista vacío no se puede guardar si dentro hay campos obligatorios
   if (d.type === "object" && v !== BORRAR && Array.isArray(v) && v.some((x) => x && typeof x === "object" && !Object.keys(x).length) && tieneObligatorios) return false;
@@ -164,13 +165,17 @@ function mutacionesDe(c: Campo): Mutacion[] {
   // guarda como texto normal, no como código. Por eso ahí el código HTML no cuenta como realista.
   const realista = (cambio: string, v: any) =>
     panelLoDeja(c, v) && !(["numero", "nulo"].includes(cambio) && c.formato !== "json") && !(cambio === "codigo-html" && c.def.type === "rich-text");
+  // para saber si el panel deja guardar 60 elementos hace falta una lista de 60 de muestra
+  const muestra = (cambio: string, valor: (a: any) => any) => (cambio === "sesenta" ? valor(Array.from({ length: 60 }, () => ({}))) : valor(undefined));
   const lista = planes(c).map(([cambio, explicacion, valor]) =>
-    base(cambio, explicacion, realista(cambio, valor(undefined)), (carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, valor)),
+    base(cambio, explicacion, realista(cambio, muestra(cambio, valor)), (carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, valor)),
   );
   if (c.def.type === "image" && !c.def.list) {
     for (const nombre of Object.keys(FOTOS_RARAS) as FotoRara[]) {
       // el panel deja subir un PNG de 14.000 px o de 27 MB; el archivo que no es una foto lleva extensión .jpg
-      lista.push(base(`sube-${nombre.replace(/\..*/, "")}`, `sube ${FOTOS_RARAS[nombre]}`, true, (carpeta, fotos) => {
+      // si el panel pone un tamaño máximo de foto (options.maxsize), no deja subir una más grande
+      const cabe = !c.def.options?.maxsize || TAMANO_FOTO[nombre] <= aBytes(String(c.def.options.maxsize));
+      lista.push(base(`sube-${nombre.replace(/\..*/, "")}`, `sube ${FOTOS_RARAS[nombre]}`, cabe && !(c.def as any).readonly, (carpeta, fotos) => {
         const destino = `torpe-${nombre}`;
         mkdirSync(join(carpeta, c.medio.input), { recursive: true });
         copyFileSync(join(fotos, nombre), join(carpeta, c.medio.input, destino));
@@ -179,6 +184,16 @@ function mutacionesDe(c: Campo): Mutacion[] {
     }
   }
   return lista;
+}
+
+/** Tamaño aproximado de cada foto rara, en bytes. */
+const TAMANO_FOTO: Record<FotoRara, number> = {
+  "no-es-imagen.jpg": 40, "cortada.png": 600_000, "pesada.png": 27_000_000, "gigante.png": 24_000, "transparente.png": 2_000, "alargada.png": 2_000,
+};
+function aBytes(t: string): number {
+  const m = t.trim().match(/^([\d.]+)\s*(B|KB|MB|GB)?$/i);
+  if (!m) return Infinity;
+  return Number(m[1]) * ({ B: 1, KB: 1e3, MB: 1e6, GB: 1e9 } as Record<string, number>)[(m[2] ?? "B").toUpperCase()];
 }
 
 export function generarMutaciones(campos: Campo[]): Mutacion[] {

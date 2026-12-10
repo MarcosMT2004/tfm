@@ -1,0 +1,616 @@
+# Panel de edición (Pages CMS: app.pagescms.org). Solo lo que aparece aquí se puede editar desde el panel.
+# Al guardar, GitHub publica la web sola en un par de minutos (.github/workflows/publicar.yml).
+media:
+  input: img/subidas
+  output: /img/subidas
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+
+content:
+  - name: inicio
+    label: "Portada y Conóceme"
+    type: file
+    path: datos/inicio.json
+    format: json
+    fields:
+      - name: frase
+        label: "Frase de la sala de la portada (bajo «Obra en sala»)"
+        type: string
+        required: true
+      - name: sala
+        label: "Obras que se ven en la portada (sala)"
+        description: "Las obras expuestas en la portada, en este orden. Añade, quita o reordena arrastrando. Si la lista queda vacía, se muestran las 6 primeras de cada apartado."
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: "Foto"
+            type: image
+            required: true
+          - name: tipo
+            label: "Apartado al que pertenece"
+            description: "Cambia el aspecto: la fotografía lleva borde de papel."
+            type: select
+            required: true
+            options:
+              values: [Pintura, Fotografía, Cartelería]
+          - name: tamano
+            label: "Tamaño en la sala"
+            type: select
+            options:
+              values: [Grande, Mediana, Pequeña]
+          - name: titulo
+            label: "Título (por ejemplo «Il muro»)"
+            type: string
+            required: true
+          - name: ficha
+            label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»; sale al ampliar la foto)"
+            type: string
+          - name: alt
+            label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
+            type: string
+      - name: foto_presentacion
+        label: "Foto de «Conóceme»"
+        type: image
+        required: true
+      - name: foto_presentacion_alt
+        label: "Qué se ve en esa foto (opcional)"
+        type: string
+      - name: titulo_presentacion
+        label: "Título de «Conóceme» (parte normal)"
+        type: string
+        required: true
+      - name: titulo_presentacion_cursiva
+        label: "Título de «Conóceme» (parte en cursiva roja)"
+        type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{25})[\s\S]*$
+          message: Ninguna palabra de más de 24 letras seguidas
+      - name: presentacion
+        label: "Texto de «Conóceme» (deja una línea en blanco entre párrafos)"
+        type: text
+        required: true
+      - name: trayectoria
+        label: "Trayectoria (lista bajo el texto)"
+        type: object
+        list: true
+        fields:
+          - name: fecha
+            label: "Fecha"
+            type: string
+            required: true
+          - name: texto
+            label: "Qué"
+            type: string
+            required: true
+            pattern:
+              regex: ^(?![\s\S]*\S{34})[\s\S]*$
+              message: Ninguna palabra de más de 33 letras seguidas
+      - name: email
+        label: "Correo de contacto"
+        type: string
+        required: true
+        pattern:
+          regex: ^[^<>]*$
+          message: No uses los signos < ni >
+      - name: telefono
+        label: "Teléfono (solo las cifras, por ejemplo 600000000)"
+        type: string
+      - name: instagram
+        label: "Usuario de Instagram (sin @)"
+        type: string
+      - name: lugar
+        label: "Lugar (por ejemplo «Madridejos, Toledo»)"
+        type: string
+      - name: subtitulo_portada
+        label: "Línea bajo el nombre, en el vuelo de la portada"
+        type: string
+      - name: sala_etiqueta
+        label: "Etiqueta pequeña de la sala"
+        type: string
+      - name: sala_titulo
+        label: "Título de la sala (parte normal)"
+        type: string
+      - name: sala_titulo_cursiva
+        label: "Título de la sala (parte en cursiva)"
+        type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{25})[\s\S]*$
+          message: Ninguna palabra de más de 24 letras seguidas
+      - name: conoceme_etiqueta
+        label: "Etiqueta pequeña de «Conóceme»"
+        type: string
+      - name: cierre_titulo
+        label: "Título del cierre de contacto (parte normal)"
+        description: "Sale al final de todas las páginas."
+        type: string
+      - name: cierre_titulo_cursiva
+        label: "Título del cierre de contacto (parte en cursiva)"
+        type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{21})[\s\S]*$
+          message: Ninguna palabra de más de 20 letras seguidas
+      - name: cierre_boton
+        label: "Texto del botón de escribir"
+        type: string
+      - name: pie_frase
+        label: "Frase del pie de página"
+        type: string
+      - name: seo_titulo
+        label: "Título en Google y en la pestaña del navegador"
+        description: "Unas 60 letras como mucho."
+        type: string
+      - name: seo_descripcion
+        label: "Descripción en Google"
+        description: "La frase que sale bajo el título en Google. Unas 150 letras."
+        type: string
+
+  - name: pintura
+    label: "Pintura"
+    type: file
+    path: datos/pintura.json
+    format: json
+    fields:
+      - name: intro
+        label: "Frase de arriba de Pintura"
+        type: string
+        required: true
+      - name: portada_imagen
+        label: "Foto de portada de Pintura (la grande de arriba)"
+        description: "Mejor horizontal. También es la foto que asoma detrás del botón de Pintura en la portada."
+        type: image
+      - name: portada_alt
+        label: "Qué se ve en esa foto (opcional)"
+        type: string
+      - name: portada_encuadre
+        label: "Cómo se ve la foto de portada"
+        description: "Si la foto es muy alta, elige qué parte se ve; «Entera» la muestra sin recortar."
+        type: select
+        options:
+          values: [Centrado, Arriba, Abajo, Entera (sin recortar)]
+      - name: carrusel
+        label: "Carrusel de arriba (obras mezcladas)"
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: "Foto"
+            type: image
+            required: true
+          - name: titulo
+            label: "Título (por ejemplo «Il muro»)"
+            type: string
+            required: true
+          - name: ficha
+            label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)"
+            type: string
+          - name: alt
+            label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
+            type: string
+      - name: series
+        label: "Series (Cuando el río suena, Aer, Retratos…)"
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: "Ancla en la página (no tocar; si se deja vacío se crea sola)"
+            type: string
+            pattern:
+              regex: ^[^<>]*$
+              message: No uses los signos < ni >
+          - name: titulo
+            label: "Título (parte normal)"
+            type: string
+            required: true
+            pattern:
+              regex: ^(?![\s\S]*\S{30})[\s\S]*$
+              message: Ninguna palabra de más de 29 letras seguidas
+          - name: titulo_cursiva
+            label: "Título (parte en cursiva roja)"
+            type: string
+            pattern:
+              regex: ^(?![\s\S]*\S{20})[\s\S]*$
+              message: Ninguna palabra de más de 19 letras seguidas
+          - name: formato
+            label: "Cómo se ve"
+            type: select
+            options:
+              values: [Galería, Galería en filas, Trípticos por etapas]
+          - name: texto
+            label: "Texto (opcional; línea en blanco entre párrafos)"
+            type: text
+          - name: obras
+            label: "Obras"
+            type: object
+            list: true
+            fields:
+              - name: imagen
+                label: "Foto"
+                type: image
+                required: true
+              - name: titulo
+                label: "Título (por ejemplo «Il muro»)"
+                type: string
+                required: true
+              - name: ficha
+                label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)"
+                type: string
+              - name: alt
+                label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
+                type: string
+      - name: actualidad_titulo
+        label: "Título de «Actualidad» (parte normal)"
+        type: string
+      - name: actualidad_titulo_cursiva
+        label: "Título de «Actualidad» (parte en cursiva)"
+        type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{20})[\s\S]*$
+          message: Ninguna palabra de más de 19 letras seguidas
+      - name: seo_titulo
+        label: "Título en Google y en la pestaña del navegador"
+        description: "Unas 60 letras como mucho."
+        type: string
+      - name: seo_descripcion
+        label: "Descripción en Google"
+        description: "La frase que sale bajo el título en Google. Unas 150 letras."
+        type: string
+      - name: actualidad_intro
+        label: "Frase de «Actualidad»"
+        type: string
+      - name: actualidad
+        label: "Actualidad: premios, artículos y exposiciones"
+        type: object
+        list: true
+        fields:
+          - name: fecha
+            label: "Año (por ejemplo «2026» o «Ahora»)"
+            type: string
+            required: true
+          - name: tipo
+            label: "Tipo"
+            type: select
+            required: true
+            options:
+              values: [Premio, Exposición, Artículo, Publicación, Mural, Encargo, Finalista, Fotolibro, Proyecto]
+          - name: titulo
+            label: "Qué fue"
+            type: string
+            required: true
+            pattern:
+              regex: ^(?![\s\S]*\S{36})[\s\S]*$
+              message: Ninguna palabra de más de 35 letras seguidas
+          - name: lugar
+            label: "Dónde (opcional)"
+            type: string
+          - name: enlace
+            label: "Lleva a… (opcional)"
+            description: "Para que al pulsar la entrada la página baje hasta la obra: escribe la imagen de la obra (por ejemplo img/c-feria-2026.jpg) o un apartado de la página empezando por # (por ejemplo #aer). Vacío = no es un enlace."
+            type: string
+
+  - name: fotografia
+    label: "Fotografía"
+    type: file
+    path: datos/fotografia.json
+    format: json
+    fields:
+      - name: intro
+        label: "Frase de arriba de Fotografía"
+        type: string
+        required: true
+      - name: portada_imagen
+        label: "Foto de portada de Fotografía (la grande de arriba)"
+        description: "Mejor horizontal. También es la foto que asoma detrás del botón de Fotografía en la portada."
+        type: image
+      - name: portada_alt
+        label: "Qué se ve en esa foto (opcional)"
+        type: string
+      - name: portada_encuadre
+        label: "Cómo se ve la foto de portada"
+        description: "Si la foto es muy alta, elige qué parte se ve; «Entera» la muestra sin recortar."
+        type: select
+        options:
+          values: [Centrado, Arriba, Abajo, Entera (sin recortar)]
+      - name: carrusel
+        label: "Carrusel de arriba (fotos mezcladas)"
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: "Foto"
+            type: image
+            required: true
+          - name: titulo
+            label: "Título (por ejemplo «Il muro»)"
+            type: string
+            required: true
+          - name: ficha
+            label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)"
+            type: string
+          - name: alt
+            label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
+            type: string
+      - name: bloques
+        label: "Apartados (Digital, Analógica)"
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: "Ancla en la página (no tocar; si se deja vacío se crea sola)"
+            type: string
+            pattern:
+              regex: ^[^<>]*$
+              message: No uses los signos < ni >
+          - name: titulo
+            label: "Título (parte normal)"
+            type: string
+            required: true
+          - name: titulo_cursiva
+            label: "Título (parte en cursiva roja)"
+            type: string
+            pattern:
+              regex: ^(?![\s\S]*\S{20})[\s\S]*$
+              message: Ninguna palabra de más de 19 letras seguidas
+          - name: texto
+            label: "Frase del apartado"
+            type: text
+          - name: proyectos
+            label: "Proyectos"
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: "Ancla en la página (no tocar; si se deja vacío se crea sola)"
+                type: string
+                pattern:
+                  regex: ^[^<>]*$
+                  message: No uses los signos < ni >
+              - name: titulo
+                label: "Título del proyecto"
+                type: string
+                required: true
+              - name: tipo
+                label: "Tipo (por ejemplo «Fotolibro» o «Proyecto»)"
+                type: string
+              - name: texto
+                label: "Texto (opcional; línea en blanco entre párrafos; si cada línea va en su renglón, como un poema, se respetan los saltos)"
+                type: text
+              - name: datos
+                label: "Datos (opcional; separados por « · », por ejemplo «2025 · Nikon D7100»)"
+                type: string
+              - name: enlace
+                label: "Enlace a otra web (opcional; si se pone, al pulsar el proyecto se va a esa web)"
+                type: string
+              - name: libro
+                label: "Fotolibro (no tocar; carpeta de sus páginas en img/_web/libros, la crea Marcos desde el PDF)"
+                type: string
+              - name: paginas_dobles
+                label: "Fotos a doble página del fotolibro (opcional; el número de su página izquierda, par). En el móvil se ven enteras, con las dos páginas juntas"
+                type: number
+                list: true
+              - name: paginas_alt
+                label: "Qué se ve en cada página del fotolibro (opcional; una por página, en orden)"
+                type: string
+                list: true
+              - name: fotos
+                label: "Fotos"
+                type: object
+                list: true
+                fields:
+                  - name: imagen
+                    label: "Foto"
+                    type: image
+                    required: true
+                  - name: titulo
+                    label: "Título (por ejemplo «Il muro»)"
+                    type: string
+                    required: true
+                  - name: ficha
+                    label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)"
+                    type: string
+                  - name: alt
+                    label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
+                    type: string
+                  - name: ancho
+                    label: "Tamaño en la página"
+                    type: select
+                    options:
+                      values: [Ancho completo, Dos tercios, Mitad, Un tercio]
+      - name: actualidad_titulo
+        label: "Título de «Actualidad» (parte normal)"
+        type: string
+      - name: actualidad_titulo_cursiva
+        label: "Título de «Actualidad» (parte en cursiva)"
+        type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{20})[\s\S]*$
+          message: Ninguna palabra de más de 19 letras seguidas
+      - name: seo_titulo
+        label: "Título en Google y en la pestaña del navegador"
+        description: "Unas 60 letras como mucho."
+        type: string
+      - name: seo_descripcion
+        label: "Descripción en Google"
+        description: "La frase que sale bajo el título en Google. Unas 150 letras."
+        type: string
+      - name: actualidad_intro
+        label: "Frase de «Actualidad»"
+        type: string
+      - name: actualidad
+        label: "Actualidad: premios, artículos y exposiciones"
+        type: object
+        list: true
+        fields:
+          - name: fecha
+            label: "Año (por ejemplo «2026» o «Ahora»)"
+            type: string
+            required: true
+          - name: tipo
+            label: "Tipo"
+            type: select
+            required: true
+            options:
+              values: [Premio, Exposición, Artículo, Publicación, Mural, Encargo, Finalista, Fotolibro, Proyecto]
+          - name: titulo
+            label: "Qué fue"
+            type: string
+            required: true
+            pattern:
+              regex: ^(?![\s\S]*\S{36})[\s\S]*$
+              message: Ninguna palabra de más de 35 letras seguidas
+          - name: lugar
+            label: "Dónde (opcional)"
+            type: string
+          - name: enlace
+            label: "Lleva a… (opcional)"
+            description: "Para que al pulsar la entrada la página baje hasta la obra: escribe la imagen de la obra (por ejemplo img/c-feria-2026.jpg) o un apartado de la página empezando por # (por ejemplo #aer). Vacío = no es un enlace."
+            type: string
+
+  - name: carteleria
+    label: "Cartelería"
+    type: file
+    path: datos/carteleria.json
+    format: json
+    fields:
+      - name: intro
+        label: "Frase de arriba de Cartelería"
+        type: string
+        required: true
+      - name: portada_imagen
+        label: "Foto de portada de Cartelería (la grande de arriba)"
+        description: "Mejor horizontal. También es la foto que asoma detrás del botón de Cartelería en la portada."
+        type: image
+      - name: portada_alt
+        label: "Qué se ve en esa foto (opcional)"
+        type: string
+      - name: portada_encuadre
+        label: "Cómo se ve la foto de portada"
+        description: "Si la foto es muy alta, elige qué parte se ve; «Entera» la muestra sin recortar."
+        type: select
+        options:
+          values: [Centrado, Arriba, Abajo, Entera (sin recortar)]
+      - name: carrusel
+        label: "Carrusel de arriba"
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: "Foto"
+            type: image
+            required: true
+          - name: titulo
+            label: "Título (por ejemplo «Il muro»)"
+            type: string
+            required: true
+          - name: ficha
+            label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)"
+            type: string
+          - name: alt
+            label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
+            type: string
+      - name: sueltos_etiqueta
+        label: "Etiqueta pequeña de «Carteles sueltos»"
+        type: string
+      - name: sueltos_titulo
+        label: "Título de «Carteles sueltos» (parte normal)"
+        type: string
+      - name: sueltos_titulo_cursiva
+        label: "Título de «Carteles sueltos» (parte en cursiva)"
+        type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{20})[\s\S]*$
+          message: Ninguna palabra de más de 19 letras seguidas
+      - name: sueltos_texto
+        label: "Frase de «Carteles sueltos»"
+        type: string
+      - name: sueltos
+        label: "Carteles sueltos"
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: "Foto"
+            type: image
+            required: true
+          - name: titulo
+            label: "Título (por ejemplo «Il muro»)"
+            type: string
+            required: true
+          - name: ficha
+            label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)"
+            type: string
+          - name: alt
+            label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
+            type: string
+      - name: actualidad_titulo
+        label: "Título de «Actualidad» (parte normal)"
+        type: string
+      - name: actualidad_titulo_cursiva
+        label: "Título de «Actualidad» (parte en cursiva)"
+        type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{20})[\s\S]*$
+          message: Ninguna palabra de más de 19 letras seguidas
+      - name: seo_titulo
+        label: "Título en Google y en la pestaña del navegador"
+        description: "Unas 60 letras como mucho."
+        type: string
+      - name: seo_descripcion
+        label: "Descripción en Google"
+        description: "La frase que sale bajo el título en Google. Unas 150 letras."
+        type: string
+      - name: actualidad_intro
+        label: "Frase de «Actualidad»"
+        type: string
+      - name: actualidad
+        label: "Actualidad: premios, artículos y exposiciones"
+        type: object
+        list: true
+        fields:
+          - name: fecha
+            label: "Año (por ejemplo «2026» o «Ahora»)"
+            type: string
+            required: true
+          - name: tipo
+            label: "Tipo"
+            type: select
+            required: true
+            options:
+              values: [Premio, Exposición, Artículo, Publicación, Mural, Encargo, Finalista, Fotolibro, Proyecto]
+          - name: titulo
+            label: "Qué fue"
+            type: string
+            required: true
+            pattern:
+              regex: ^(?![\s\S]*\S{36})[\s\S]*$
+              message: Ninguna palabra de más de 35 letras seguidas
+          - name: lugar
+            label: "Dónde (opcional)"
+            type: string
+          - name: enlace
+            label: "Lleva a… (opcional)"
+            description: "Para que al pulsar la entrada la página baje hasta la obra: escribe la imagen de la obra (por ejemplo img/c-feria-2026.jpg) o un apartado de la página empezando por # (por ejemplo #aer). Vacío = no es un enlace."
+            type: string
+
+  - name: legal
+    label: "Aviso legal"
+    type: file
+    path: datos/legal.json
+    format: json
+    fields:
+      - name: titular
+        label: "Titular de la web (nombre completo)"
+        type: string
+        required: true
+      - name: nif
+        label: "NIF"
+        type: string
+        description: "NIF y domicilio son obligatorios para el aviso legal si la web es de una actividad económica. Si se dejan vacíos, no aparecen en la página."
+      - name: domicilio
+        label: "Domicilio"
+        type: string
+        description: "Calle, número, código postal y localidad. NIF y domicilio son obligatorios para el aviso legal si la web es de una actividad económica."
+      - name: actualizado
+        label: "Fecha de última actualización (AAAA-MM-DD)"
+        type: string
+        required: true
