@@ -1,0 +1,224 @@
+{
+  "reglas": [
+    {
+      "campo": "cacaoteros-del-bosque.lat",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "lat"
+        ]
+      },
+      "clave": "min",
+      "valor": -90,
+      "porque": "la web no admite menos de -90",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.lat",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "lat"
+        ]
+      },
+      "clave": "max",
+      "valor": 90,
+      "porque": "la web no admite más de 90",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.lon",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "lon"
+        ]
+      },
+      "clave": "min",
+      "valor": -180,
+      "porque": "la web no admite menos de -180",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.lon",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "lon"
+        ]
+      },
+      "clave": "max",
+      "valor": 180,
+      "porque": "la web no admite más de 180",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.familias",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "familias"
+        ]
+      },
+      "clave": "min",
+      "valor": 1,
+      "porque": "la web no admite menos de 1",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.contacto.whatsapp",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "contacto",
+          "whatsapp"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^\\d{8,15}$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.contacto.email",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "contacto",
+          "email"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.contacto.canales[0].nombre",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "contacto",
+          "canales",
+          "nombre"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.contacto.canales[0].url",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "contacto",
+          "canales",
+          "url"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.contacto.canales[0].url",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "contacto",
+          "canales",
+          "url"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^https?://\\S+$",
+      "mensaje": "Escribe un enlace que empiece por https://",
+      "porque": "la web exige un enlace completo",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "galeria.items[0].video",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "items",
+          "video"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^https?://\\S+$",
+      "mensaje": "Escribe un enlace que empiece por https://",
+      "porque": "la web exige un enlace completo",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "galeria.items",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "items"
+        ]
+      },
+      "clave": "list.min",
+      "valor": 1,
+      "porque": "si la lista se queda vacía, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.sigla",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "sigla"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{36})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 35 letras seguidas",
+      "porque": "una palabra o enlace de más de 35 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    }
+  ],
+  "notas": [
+    {
+      "campo": "cacaoteros-del-bosque.familias",
+      "que": "la web solo admite números enteros y el panel deja poner decimales",
+      "arreglo": "que el generador redondee, o avisar en la descripción del campo; Pages CMS no tiene opción para exigir enteros"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.familias",
+      "que": "con un número con decimales, la web se niega a publicar",
+      "arreglo": "el generador debe redondearlo, o explicarlo en la descripción del campo"
+    },
+    {
+      "campo": "aceite-de-castana.organizacion",
+      "que": "si se borra algo a lo que apunta este campo, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que lo que se enlaza existe"
+    },
+    {
+      "campo": "aceite-de-castana.foto",
+      "que": "si se borra una foto que aún se usa, se publica con una foto o un archivo roto",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "busqueda-de-compradores-de-cacao.foto",
+      "que": "si se borra una foto que aún se usa, se publica con una foto o un archivo roto",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "galeria.items[0].imagen",
+      "que": "si se borra una foto que aún se usa, se publica con una foto o un archivo roto",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.sigla",
+      "que": "las palabras largas se salen de la pantalla (a partir de 36 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    }
+  ]
+}

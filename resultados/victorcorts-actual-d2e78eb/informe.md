@@ -1,15 +1,24 @@
 # Cliente Torpe · Víctor Corts · victorcorts-actual-d2e78eb
 
-- Fecha: 2026-12-10 21:39 (UTC)
+- Fecha: 2026-12-10 23:15 (UTC)
 - Campos del panel probados: 136
-- Cambios raros probados: 875 (755 realistas con Pages CMS)
-- Cambios que rompen algo: **18** (14 realistas)
+- Cambios raros probados: 875 (784 realistas con Pages CMS)
+- Cambios que rompen algo: **18** (18 realistas)
 - Cambios que paran la publicación entera: **0**
 - Fallos distintos (firmas): **17** → ejecuta-codigo: 1, se-sale: 16
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **3**
 - Tiempo: 34.1 min
+- De ellos, con cambios que el panel deja guardar (realistas): **3**
 
-## Fallos por causa
+## Fallos por causa, solo realistas
+
+| Tipo de campo · cambio → qué se rompe | Campos | Ejemplo | Firma |
+|---|---|---|---|
+| string · palabra-sin-espacios → se-sale | 14 | `inicio.titulo_presentacion_cursiva · palabra-sin-espacios` | se-sale: index.html en movil (em) |
+| string · codigo-html → ejecuta-codigo | 3 | `inicio.email · codigo-html` | ejecuta-codigo: un texto del panel se ejecuta como código en la página |
+| string · codigo-html → se-sale | 1 | `fotografia.bloques[0].proyectos[0].id · codigo-html` | se-sale: fotografia.html en movil (img) |
+
+## Fallos por causa (todos)
 
 | Tipo de campo · cambio → qué se rompe | Campos afectados |
 |---|---|
