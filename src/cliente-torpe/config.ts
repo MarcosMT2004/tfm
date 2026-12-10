@@ -19,6 +19,11 @@ export interface ConfigWeb {
   noSePublica?: string;
   /** Tamaño máximo de un archivo publicado (Cloudflare: 25 MB). */
   limiteArchivoMB: number;
+  /**
+   * Texto (expresión regular) que reconoce los avisos de las comprobaciones propias de la web, las que
+   * paran la publicación a propósito (por ejemplo «内容检查失败» en el portfolio). Eso cuenta como «frenado».
+   */
+  frenado?: string;
   /** Carpetas que el generador puede borrar y hay que recuperar antes de cada prueba (Víctor: img). */
   restaurar?: string[];
 }

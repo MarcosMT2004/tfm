@@ -43,7 +43,8 @@ export function firmaDeError(salida: string): string {
   // generadores en JavaScript (Astro, Eleventy): el error original y la plantilla donde salta
   if (!sitios.length) {
     const limpio = salida.replace(/\x1b\[[0-9;]*m/g, "");
-    const original = limpio.match(/Original error stack trace: (.+)/)?.[1];
+    // Eleventy da el error original; Astro pone el mensaje justo antes de «Stack trace:»
+    const original = limpio.match(/Original error stack trace: (.+)/)?.[1] ?? limpio.match(/\n\s*([^\n]+)\n\s*Stack trace:/)?.[1]?.trim();
     const linea = original ?? limpio.split("\n").map((l) => l.replace(/^\[11ty\]\s*/, "").trim()).find((l) => /\b\w*(Error|Exception)\b[:\]]|\[ERROR\]|is not defined|Cannot read/.test(l));
     const plantilla = limpio.match(/template \.\/([^\s]+)/)?.[1] ?? limpio.match(/\b(src\/(?:pages|layouts|components)\/[\w/.\[\]-]+\.(?:astro|njk|ts|js))/)?.[1];
     if (linea) {

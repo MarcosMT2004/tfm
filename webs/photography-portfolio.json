@@ -1,6 +1,7 @@
 {
   "nombre": "Photography portfolio (mason2048, MIT)",
-  "construir": "npm run build",
+  "construir": "npm run check:content && npm run build",
+  "frenado": "内容检查失败",
   "panel": ".pages.yml",
   "salida": "_site",
   "paginas": ["index.html"],

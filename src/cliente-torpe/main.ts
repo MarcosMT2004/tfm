@@ -46,7 +46,7 @@ async function revisar(carpeta: string, url: string, browser: Browser, paginas?:
   const b = await construir(carpeta, cfg.construir);
   // Algunas webs comprueban los datos al generarse (Astro: «InvalidContentEntryDataError») y paran a
   // propósito. La web tampoco se actualiza, pero no es un error de programación: se cuenta como «frenado».
-  const frenado = /InvalidContentEntryDataError|does not match collection schema|ZodError/.test(b.salida);
+  const frenado = /InvalidContentEntryDataError|does not match collection schema|ZodError/.test(b.salida) || (!!cfg.frenado && new RegExp(cfg.frenado).test(b.salida));
   if (!b.ok) return { problemas: [{ tipo: frenado ? "frenado" : "no-publica", firma: `${frenado ? "frenado" : "no-publica"}: ${firmaDeError(b.salida)}`, detalle: b.salida.trim().split("\n").slice(-3).join(" ").slice(0, 300) }], ms: b.ms, log: b.salida, paginas: [] };
   const pags = paginas ?? paginasCambiadas(carpeta);
   const dirSalida = join(carpeta, cfg.salida);

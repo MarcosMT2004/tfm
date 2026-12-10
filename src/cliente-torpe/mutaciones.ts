@@ -47,6 +47,13 @@ const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
 /** ¿Dejaría el panel guardar este valor en este campo? */
 function panelLoDeja(c: Campo, v: any): boolean {
   const d = c.def;
+  const tieneObligatorios = (d.fields ?? []).some((f) => f.required);
+  // un bloque o un elemento de lista vacío no se puede guardar si dentro hay campos obligatorios
+  if (d.type === "object" && v !== BORRAR && Array.isArray(v) && v.some((x) => x && typeof x === "object" && !Object.keys(x).length) && tieneObligatorios) return false;
+  if (d.type === "object" && !d.list && v === BORRAR && tieneObligatorios) return false;
+  // casillas y fechas se eligen con un control del panel: no se puede escribir texto libre
+  if (d.type === "boolean" && v !== BORRAR && typeof v !== "boolean") return false;
+  if (d.type === "date" && typeof v === "string" && !/^\d{4}-\d{2}-\d{2}/.test(v)) return false;
   const vacio = v === BORRAR || v === null || v === "" || (Array.isArray(v) && v.length === 0);
   if (vacio) return !d.required && !(typeof d.list === "object" && (d.list.min ?? 0) > 0);
   if (typeof v === "string" && ["string", "text", "rich-text"].includes(d.type)) {
@@ -151,12 +158,12 @@ function mutacionesDe(c: Campo): Mutacion[] {
     id: `${campo} · ${cambio}`, campo, tipoCampo, cambio, explicacion, realista, aplicar,
   });
   // «realista» se calcula con el valor nuevo: ¿lo dejaría guardar el panel?
-  // Un número donde va texto solo lo hemos visto en JSON (Víctor, noviembre de 2026); en YAML el panel
-  // guarda el texto entre comillas, así que allí no se cuenta como realista.
+  // Un número o un «null» donde va texto solo los hemos visto en JSON (Víctor, noviembre de 2026); en YAML
+  // no lo hemos comprobado, así que allí no se cuentan como realistas.
   // En un texto con formato (rich-text) el panel tiene un editor visual: si el cliente escribe código, se
   // guarda como texto normal, no como código. Por eso ahí el código HTML no cuenta como realista.
   const realista = (cambio: string, v: any) =>
-    panelLoDeja(c, v) && !(cambio === "numero" && c.formato !== "json") && !(cambio === "codigo-html" && c.def.type === "rich-text");
+    panelLoDeja(c, v) && !(["numero", "nulo"].includes(cambio) && c.formato !== "json") && !(cambio === "codigo-html" && c.def.type === "rich-text");
   const lista = planes(c).map(([cambio, explicacion, valor]) =>
     base(cambio, explicacion, realista(cambio, valor(undefined)), (carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, valor)),
   );

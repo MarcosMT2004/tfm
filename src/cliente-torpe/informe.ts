@@ -56,7 +56,21 @@ export function escribirInforme(carpeta: string, d: Datos) {
     }
   l.push(`- Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **${causas.size}**`);
   l.push(`- Tiempo: ${d.minutos.toFixed(1)} min`, "");
-  l.push("## Fallos por causa", "", "| Tipo de campo · cambio → qué se rompe | Campos afectados |", "|---|---|");
+  // Lo mismo, contando solo los cambios que el panel deja guardar (los que un cliente puede hacer de verdad)
+  const realistas = new Map<string, { campos: Set<string>; ejemplo: Resultado; firma: string }>();
+  for (const r of rompen.filter((x) => x.realista))
+    for (const p of r.problemas) {
+      const k = `${r.tipoCampo} · ${r.cambio} → ${p.tipo}`;
+      const e = realistas.get(k) ?? { campos: new Set<string>(), ejemplo: r, firma: p.firma };
+      e.campos.add(r.campo);
+      realistas.set(k, e);
+    }
+  l.splice(l.length - 1, 0, `- De ellos, con cambios que el panel deja guardar (realistas): **${realistas.size}**`);
+  l.push("## Fallos por causa, solo realistas", "", "| Tipo de campo · cambio → qué se rompe | Campos | Ejemplo | Firma |", "|---|---|---|---|");
+  for (const [k, e] of [...realistas].sort((a, b) => b[1].campos.size - a[1].campos.size))
+    l.push(`| ${k} | ${e.campos.size} | \`${e.ejemplo.id}\` | ${e.firma.replace(/\|/g, "/").slice(0, 120)} |`);
+  l.push("");
+  l.push("## Fallos por causa (todos)", "", "| Tipo de campo · cambio → qué se rompe | Campos afectados |", "|---|---|");
   for (const [k, cs] of [...causas].sort((a, b) => b[1].size - a[1].size)) l.push(`| ${k} | ${cs.size} |`);
   l.push("");
   if (d.yaRotas.length) {
