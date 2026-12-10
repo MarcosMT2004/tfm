@@ -1,0 +1,8 @@
+{
+  "nombre": "Mairie d'Ajat (k1n0b0n, MIT)",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": ["index.html"],
+  "limiteArchivoMB": 25
+}

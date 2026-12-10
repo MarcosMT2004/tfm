@@ -4,17 +4,18 @@
 //
 // 1. Copia la web a una carpeta de trabajo y la genera tal cual: lo que ya falla sin tocar nada no cuenta.
 // 2. Lee el panel y prepara los cambios raros, campo por campo.
-// 3. Para cada cambio: deja la copia como estaba, aplica el cambio, genera la web y pasa el detector.
+// 3. Para cada cambio: deja la copia como estaba, aplica el cambio, genera la web y pasa el detector
+//    (solo se abren en el navegador las páginas que han cambiado).
 // 4. Agrupa lo que sale por «firma» (cada firma es un fallo distinto) y escribe el informe.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { execFileSync } from "node:child_process";
-import { chromium } from "playwright";
+import { chromium, Browser } from "playwright";
 import { leerConfig } from "./config.js";
-import { camposDelPanel } from "./panel.js";
+import { leerPanel } from "./panel.js";
 import { generarMutaciones, Mutacion } from "./mutaciones.js";
 import { prepararFotosRaras } from "./imagenes.js";
-import { archivosDemasiadoGrandes, construir, firmaDeError, mirarEnNavegador, Problema, recursosRotos, servir, unicos } from "./detector.js";
+import { escribirDatos, leerDatos } from "./datos.js";
+import { archivosDemasiadoGrandes, construir, firmaDeError, huellas, mirarEnNavegador, Problema, recursosRotos, servir, unicos } from "./detector.js";
 import { escribirInforme, Resultado } from "./informe.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
@@ -30,23 +31,37 @@ const nombreCopia = basename(copia);
 const tmp = resolve("resultados/tmp", nombreCopia);
 const salida = resolve("resultados", nombreCopia);
 
-// Los archivos de datos originales, para dejarlo todo como estaba antes de cada cambio
-const archivosDatos = [...new Set(camposDelPanel(copia, cfg.panel).map((c) => c.archivo))];
-const originales = new Map(archivosDatos.map((a) => [a, readFileSync(join(copia, a), "utf-8")]));
+let originales = new Map<string, string>(); // archivo de datos → su texto original
+let huellaBase = new Map<string, string>(); // página → huella, sin tocar nada
 
-async function revisar(carpeta: string, url: string, browser: any): Promise<{ problemas: Problema[]; ms: number; log: string }> {
-  const b = await construir(carpeta, cfg.construir);
-  if (!b.ok) return { problemas: [{ tipo: "no-publica", firma: `no-publica: ${firmaDeError(b.salida)}`, detalle: b.salida.trim().split("\n").slice(-1)[0] }], ms: b.ms, log: b.salida };
-  const problemas = [...archivosDemasiadoGrandes(carpeta, cfg), ...recursosRotos(carpeta, cfg.paginas), ...(await mirarEnNavegador(browser, url, cfg.paginas))];
-  return { problemas: unicos(problemas), ms: b.ms, log: b.salida };
+/** Páginas que han cambiado respecto a la web sin tocar (las de «paginas» primero). */
+function paginasCambiadas(carpeta: string): string[] {
+  const ahora = huellas(join(carpeta, cfg.salida));
+  const cambiadas = [...ahora].filter(([p, h]) => huellaBase.get(p) !== h).map(([p]) => p);
+  const prioridad = (p: string) => (cfg.paginas?.includes(p) ? 0 : 1);
+  return cambiadas.sort((a, b) => prioridad(a) - prioridad(b) || a.localeCompare(b)).slice(0, cfg.maxPaginas ?? 6);
 }
 
-function dejarComoEstaba(carpeta: string, base: string) {
+async function revisar(carpeta: string, url: string, browser: Browser, paginas?: string[]): Promise<{ problemas: Problema[]; ms: number; log: string; paginas: string[] }> {
+  const b = await construir(carpeta, cfg.construir);
+  // Algunas webs comprueban los datos al generarse (Astro: «InvalidContentEntryDataError») y paran a
+  // propósito. La web tampoco se actualiza, pero no es un error de programación: se cuenta como «frenado».
+  const frenado = /InvalidContentEntryDataError|does not match collection schema|ZodError/.test(b.salida);
+  if (!b.ok) return { problemas: [{ tipo: frenado ? "frenado" : "no-publica", firma: `${frenado ? "frenado" : "no-publica"}: ${firmaDeError(b.salida)}`, detalle: b.salida.trim().split("\n").slice(-3).join(" ").slice(0, 300) }], ms: b.ms, log: b.salida, paginas: [] };
+  const pags = paginas ?? paginasCambiadas(carpeta);
+  const dirSalida = join(carpeta, cfg.salida);
+  const problemas = [...archivosDemasiadoGrandes(carpeta, cfg), ...recursosRotos(dirSalida, pags), ...(await mirarEnNavegador(browser, url, pags))];
+  return { problemas: unicos(problemas), ms: b.ms, log: b.salida, paginas: pags };
+}
+
+function dejarComoEstaba(carpeta: string, base: string, medios: string[]) {
   for (const [a, texto] of originales) writeFileSync(join(carpeta, a), texto);
-  const sub = join(carpeta, cfg.subidas);
-  for (const f of readdirSync(sub)) if (f.startsWith("torpe-")) rmSync(join(sub, f));
-  // si el generador borró fotos ya preparadas (porque un cambio las dejó sin uso), se recuperan de la base
-  execFileSync("cp", ["-r", "--update=none", join(base, "img") + "/.", join(carpeta, "img")]);
+  for (const m of medios) {
+    const dir = join(carpeta, m);
+    if (existsSync(dir)) for (const f of readdirSync(dir)) if (f.startsWith("torpe-")) rmSync(join(dir, f));
+  }
+  // lo que el generador haya borrado (fotos preparadas que un cambio dejó sin uso) se recupera de la base
+  for (const r of cfg.restaurar ?? []) cpSync(join(base, r), join(carpeta, r), { recursive: true, force: false, errorOnExist: false });
 }
 
 async function main() {
@@ -54,49 +69,59 @@ async function main() {
   console.log(`Cliente Torpe · ${cfg.nombre} · copia ${nombreCopia}`);
   const fotos = await prepararFotosRaras(resolve("resultados/tmp/fotos-raras"));
 
-  // 1. Punto de partida
+  // 1. Punto de partida. Los archivos de datos se reescriben una vez con nuestro lector, para que el
+  //    formato (comillas, sangrías) sea el mismo en la base y en las pruebas y no cuente como cambio.
   rmSync(tmp, { recursive: true, force: true });
   mkdirSync(tmp, { recursive: true });
   const base = join(tmp, "base");
-  cpSync(copia, base, { recursive: true });
+  cpSync(copia, base, { recursive: true, verbatimSymlinks: true });
+  const panel = leerPanel(base, cfg.panel);
+  for (const { archivo, formato } of panel.archivos) {
+    escribirDatos(join(base, archivo), formato, leerDatos(join(base, archivo), formato));
+    originales.set(archivo, readFileSync(join(base, archivo), "utf-8"));
+  }
   const browser = await chromium.launch();
-  const sBase = await servir(base);
-  const rBase = await revisar(base, sBase.url, browser);
+  const rBase = await revisar(base, "", browser, []);
+  huellaBase = huellas(join(base, cfg.salida));
+  const sBase = await servir(join(base, cfg.salida));
+  const todas = [...huellaBase.keys()];
+  const paginasBase = [...(cfg.paginas ?? []), ...todas.filter((p) => !cfg.paginas?.includes(p))].slice(0, 40);
+  const problemasBase = rBase.problemas.length ? rBase.problemas : unicos([...recursosRotos(join(base, cfg.salida), paginasBase), ...(await mirarEnNavegador(browser, sBase.url, paginasBase))]);
   sBase.server.close();
-  const yaRotas = new Set(rBase.problemas.map((p) => p.firma));
-  console.log(`Sin tocar nada: ${rBase.problemas.length} avisos que ya estaban (no cuentan). Generar la web tarda ${(rBase.ms / 1000).toFixed(1)} s.`);
-  if (rBase.problemas.some((p) => p.tipo === "no-carga")) {
-    console.log("El detector no consigue abrir las páginas sin tocar nada; se para para no dar resultados falsos:", rBase.problemas[0].detalle);
+  const yaRotas = new Set(problemasBase.map((p) => p.firma));
+  console.log(`Sin tocar nada: ${problemasBase.length} avisos que ya estaban (no cuentan). ${huellaBase.size} páginas. Generar la web tarda ${(rBase.ms / 1000).toFixed(1)} s.`);
+  if (problemasBase.some((p) => p.tipo === "no-carga")) {
+    console.log("El detector no consigue abrir las páginas sin tocar nada; se para para no dar resultados falsos:", problemasBase.find((p) => p.tipo === "no-carga")!.detalle);
     await browser.close();
     process.exit(3);
   }
-  if (rBase.problemas.some((p) => p.tipo === "no-publica")) {
-    console.log("La web ya no se publica sin tocar nada:", rBase.problemas[0].firma);
+  if (problemasBase.some((p) => p.tipo === "no-publica")) {
+    console.log("La web ya no se publica sin tocar nada:", problemasBase[0].firma);
     writeFileSync(join(tmp, "base.log"), rBase.log);
     await browser.close();
     process.exit(2);
   }
 
   // 2. Cambios raros
-  const campos = camposDelPanel(copia, cfg.panel);
-  let mutaciones = generarMutaciones(campos);
+  let mutaciones = generarMutaciones(panel.campos);
   if (solo) mutaciones = mutaciones.filter((m) => m.id.includes(solo));
-  console.log(`${campos.length} campos del panel, ${mutaciones.length} cambios raros. ${trabajadores} a la vez.`);
+  console.log(`${panel.campos.length} campos del panel en ${panel.archivos.length} archivos, ${mutaciones.length} cambios raros. ${trabajadores} a la vez.`);
 
   // 3. Probarlos en varias copias a la vez
   const resultados: Resultado[] = [];
+  const medios = panel.medios.map((m) => m.input);
   let siguiente = 0;
   const trabajar = async (n: number) => {
     const carpeta = join(tmp, `trabajo-${n}`);
-    cpSync(base, carpeta, { recursive: true });
-    const s = await servir(carpeta);
+    cpSync(base, carpeta, { recursive: true, verbatimSymlinks: true });
+    const s = await servir(join(carpeta, cfg.salida));
     while (siguiente < mutaciones.length) {
       const m: Mutacion = mutaciones[siguiente++];
-      dejarComoEstaba(carpeta, base);
-      m.aplicar(carpeta, fotos, cfg.subidas);
+      dejarComoEstaba(carpeta, base, medios);
+      m.aplicar(carpeta, fotos);
       const r = await revisar(carpeta, s.url, browser);
       const nuevos = r.problemas.filter((p) => !yaRotas.has(p.firma));
-      resultados.push({ id: m.id, campo: m.campo, tipoCampo: m.tipoCampo, cambio: m.cambio, explicacion: m.explicacion, realista: m.realista, problemas: nuevos, msGenerar: r.ms });
+      resultados.push({ id: m.id, campo: m.campo, tipoCampo: m.tipoCampo, cambio: m.cambio, explicacion: m.explicacion, realista: m.realista, problemas: nuevos, msGenerar: r.ms, paginas: r.paginas });
       if (resultados.length % 25 === 0) console.log(`  ${resultados.length}/${mutaciones.length} · ${resultados.filter((x) => x.problemas.length).length} rompen algo`);
     }
     s.server.close();
@@ -107,9 +132,8 @@ async function main() {
   // 4. Informe
   mkdirSync(salida, { recursive: true });
   const minutos = (Date.now() - inicio) / 60000;
-  escribirInforme(salida, { web: cfg.nombre, copia: nombreCopia, campos: campos.length, minutos, yaRotas: rBase.problemas, resultados });
+  escribirInforme(salida, { web: cfg.nombre, copia: nombreCopia, campos: panel.campos.length, minutos, yaRotas: problemasBase, resultados });
   console.log(`Hecho en ${minutos.toFixed(1)} min. Informe en ${join(salida, "informe.md")}`);
-  if (!existsSync(join(salida, "informe.md"))) process.exit(1);
 }
 
 main().catch((e) => {

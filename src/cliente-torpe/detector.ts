@@ -7,10 +7,12 @@
 //   5. texto-tecnico   → se ve «None», «undefined», «null», «NaN» o «[object Object]».
 //   6. ejecuta-codigo  → un texto del panel ejecuta código en la página (salta un aviso del navegador).
 //   7. error-js        → la página lanza un error de JavaScript.
-import { execFile } from "node:child_process";
+//   (8. frenado        → la web comprueba sus datos al generarse y se niega a publicar: lo decide main.ts.)
+import { exec } from "node:child_process";
+import { createHash } from "node:crypto";
 import { createServer, Server } from "node:http";
 import { existsSync, readFileSync, readdirSync, statSync, createReadStream } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { extname, join, posix, relative } from "node:path";
 import { Browser } from "playwright";
 import { ConfigWeb } from "./config.js";
 
@@ -26,7 +28,7 @@ export const PANTALLAS = { movil: { width: 390, height: 844 }, ordenador: { widt
 export function construir(carpeta: string, orden: string): Promise<{ ok: boolean; salida: string; ms: number }> {
   const t = Date.now();
   return new Promise((resolve) => {
-    execFile("bash", ["-c", orden], { cwd: carpeta, timeout: 180_000, maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) =>
+    exec(orden, { cwd: carpeta, timeout: 300_000, maxBuffer: 50 * 1024 * 1024 }, (err, stdout, stderr) =>
       resolve({ ok: !err, salida: stdout + stderr, ms: Date.now() - t }),
     );
   });
@@ -38,6 +40,11 @@ export function firmaDeError(salida: string): string {
   const ultima = lineas[lineas.length - 1] ?? "";
   const tipo = (ultima.match(/^([\w.]+(Error|Exception|Warning)\w*)/) ?? [, ultima.replace(/«[^»]*»?/g, "«…»").slice(0, 80)])[1];
   const sitios = [...salida.matchAll(/File "([^"]+)", line (\d+)/g)].filter((m) => !m[1].includes("/lib/python"));
+  // generadores en JavaScript (Astro, Eleventy): se busca la primera línea con un error conocido
+  if (!sitios.length) {
+    const js = lineas.map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim()).find((l) => /(Error|error)[:\]]|\[ERROR\]|Problem writing|InvalidContentEntry|is not defined|Cannot read/.test(l));
+    if (js) return js.replace(/\x1b\[[0-9;]*m/g, "").replace(/«[^»]*»|"[^"]*"|'[^']*'|`[^`]*`/g, "«…»").replace(/→ [\w-]+/g, "→ …").replace(/\d+:\d+(:\d+)?/g, "").replace(/\/[\w./-]+/g, "…").slice(0, 110);
+  }
   const sitio = sitios.length ? `${sitios[sitios.length - 1][1].split("/").slice(-2).join("/")}:${sitios[sitios.length - 1][2]}` : "?";
   // los mensajes propios del generador llevan el valor entre «»: se quita para que el mismo fallo no salga repetido
   return sitio === "?" ? tipo : `${tipo} en ${sitio}`;
@@ -63,14 +70,14 @@ export function archivosDemasiadoGrandes(carpeta: string, cfg: ConfigWeb): Probl
   const recorrer = (dir: string) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const ruta = join(dir, e.name);
-      const rel = relative(carpeta, ruta);
+      const rel = relative(join(carpeta, cfg.salida), ruta).split("\\").join("/");
       if (ignorar.some((re) => re.test(rel)) || e.name === ".git" || e.name === "node_modules") continue;
       if (e.isDirectory()) recorrer(ruta);
       else if (statSync(ruta).size > limite)
         problemas.push({ tipo: "despliegue", firma: `despliegue: archivo de más de ${cfg.limiteArchivoMB} MB`, detalle: `${rel} (${(statSync(ruta).size / 1048576).toFixed(1)} MB)` });
     }
   };
-  recorrer(carpeta);
+  recorrer(join(carpeta, cfg.salida));
   return problemas;
 }
 
@@ -80,8 +87,7 @@ export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
   for (const pagina of paginas) {
     const ruta = join(carpeta, pagina);
     if (!existsSync(ruta)) {
-      problemas.push({ tipo: "no-publica", firma: `no se genera ${pagina}`, detalle: pagina });
-      continue;
+      continue; // la página ya no existe (p. ej. una noticia pasada a borrador): no es un fallo por sí mismo
     }
     const html = readFileSync(ruta, "utf-8");
     const urls = new Set<string>();
@@ -89,10 +95,12 @@ export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
     for (const m of html.matchAll(/\ssrcset="([^"]+)"/g)) m[1].split(",").forEach((s) => urls.add(s.trim().split(/\s+/)[0]));
     for (const u of urls) {
       if (/^(https?:|mailto:|tel:|data:|#|\/\/|javascript:)/.test(u) || !u) continue;
-      const limpia = decodeURIComponent(u.split(/[?#]/)[0]).replace(/^\//, "");
+      const sinQuery = decodeURIComponent(u.split(/[?#]/)[0]);
+      // «/img/x.jpg» va desde la raíz de la web; «img/x.jpg» o «../x.jpg», desde la carpeta de la página
+      const limpia = sinQuery.startsWith("/") ? sinQuery.slice(1) : posix.normalize(posix.join(posix.dirname(pagina), sinQuery));
       if (!limpia || !/\.(jpe?g|png|webp|avif|gif|svg|css|js|woff2?|pdf|mp4)$/i.test(limpia)) continue;
       if (!existsSync(join(carpeta, limpia)))
-        problemas.push({ tipo: "recurso-roto", firma: `recurso-roto: ${pagina} enlaza un archivo que no existe`, detalle: limpia });
+        problemas.push({ tipo: "recurso-roto", firma: `recurso-roto: ${tipoDePagina(pagina)} enlaza un archivo que no existe`, detalle: `${pagina} → ${limpia}` });
     }
   }
   return problemas;
@@ -162,19 +170,19 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
     const ctx = await browser.newContext({ viewport, reducedMotion: "reduce" });
     for (const pagina of paginas) {
       const page = await ctx.newPage();
-      page.on("pageerror", (e) => problemas.push({ tipo: "error-js", firma: `error-js: ${pagina}: ${e.message.split("\n")[0].slice(0, 90)}`, detalle: e.message.slice(0, 300) }));
+      page.on("pageerror", (e) => problemas.push({ tipo: "error-js", firma: `error-js: ${tipoDePagina(pagina)}: ${e.message.split("\n")[0].slice(0, 90)}`, detalle: e.message.slice(0, 300) }));
       page.on("dialog", async (d) => {
         problemas.push({ tipo: "ejecuta-codigo", firma: "ejecuta-codigo: un texto del panel se ejecuta como código en la página", detalle: `aviso «${d.message()}»` });
         await d.dismiss().catch(() => {});
       });
       try {
-        await page.goto(`${url}/${pagina === "index.html" ? "" : pagina}`, { waitUntil: "load", timeout: 30_000 });
+        await page.goto(`${url}/${pagina.replace(/(^|\/)index\.html$/, "$1")}`, { waitUntil: "load", timeout: 30_000 });
         await page.waitForTimeout(400);
         const r = (await page.evaluate(MEDIR)) as { sale: boolean; culpable: string; raro: string; ancho: number };
-        if (r.sale) problemas.push({ tipo: "se-sale", firma: `se-sale: ${pagina} en ${nombrePantalla} (${r.culpable || "?"})`, detalle: `${r.ancho}px fuera de la pantalla` });
-        if (r.raro) problemas.push({ tipo: "texto-tecnico", firma: `texto-tecnico: «${r.raro}» en ${pagina}`, detalle: r.raro });
+        if (r.sale) problemas.push({ tipo: "se-sale", firma: `se-sale: ${tipoDePagina(pagina)} en ${nombrePantalla} (${r.culpable || "?"})`, detalle: `${r.ancho}px fuera de la pantalla` });
+        if (r.raro) problemas.push({ tipo: "texto-tecnico", firma: `texto-tecnico: «${r.raro}» en ${tipoDePagina(pagina)}`, detalle: r.raro });
       } catch (e: any) {
-        problemas.push({ tipo: "no-carga", firma: `no-carga: ${pagina}`, detalle: String(e.message).slice(0, 200) });
+        problemas.push({ tipo: "no-carga", firma: `no-carga: ${tipoDePagina(pagina)}`, detalle: String(e.message).slice(0, 200) });
       }
       await page.close();
     }
@@ -188,4 +196,29 @@ export function unicos(ps: Problema[]): Problema[] {
   const vistos = new Map<string, Problema>();
   for (const p of ps) if (!vistos.has(p.firma)) vistos.set(p.firma, p);
   return [...vistos.values()];
+}
+
+/**
+ * Para agrupar fallos, una noticia o un proyecto concreto cuentan como «su tipo de página»:
+ * noticias/feria-de-productos/index.html → noticias/*. Así el mismo fallo en dos noticias es uno solo.
+ */
+export function tipoDePagina(pagina: string): string {
+  const partes = pagina.split("/");
+  return partes.length >= 3 ? `${partes[0]}/*` : pagina;
+}
+
+/** Huella de cada página HTML generada, para saber cuáles cambian con cada prueba. */
+export function huellas(carpetaSalida: string): Map<string, string> {
+  const h = new Map<string, string>();
+  const recorrer = (dir: string) => {
+    if (!existsSync(dir)) return;
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name === ".git") continue;
+      const ruta = join(dir, e.name);
+      if (e.isDirectory()) recorrer(ruta);
+      else if (e.name.endsWith(".html")) h.set(relative(carpetaSalida, ruta).split("\\").join("/"), createHash("md5").update(readFileSync(ruta)).digest("hex"));
+    }
+  };
+  recorrer(carpetaSalida);
+  return h;
 }

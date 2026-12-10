@@ -1,10 +1,14 @@
 // Los «cambios raros»: lo que un cliente torpe (o con prisa) puede hacer desde el panel.
-// Cada cambio dice si es realista con Pages CMS (lo hemos visto pasar o el panel lo permite) o si es
-// un caso extremo que conviene probar igualmente.
-import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+//
+// Cada cambio dice si es REALISTA: si el panel (Pages CMS) dejaría guardarlo. Desde diciembre de 2026
+// Pages CMS no deja guardar si falta un campo obligatorio («required») o si no se cumple su
+// «pattern», «minlength», «maxlength», «min» o «max». Lo que el panel ya impide se prueba igual (por si
+// alguien edita el archivo a mano o el panel cambia), pero se cuenta aparte.
+import { copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { Campo, Ruta, rutaTexto } from "./panel.js";
 import { FOTOS_RARAS, FotoRara } from "./imagenes.js";
+import { escribirDatos, Formato, leerDatos } from "./datos.js";
 
 export interface Mutacion {
   id: string; // inicio.frase · larguisimo
@@ -14,17 +18,17 @@ export interface Mutacion {
   explicacion: string; // en palabras normales
   realista: boolean;
   /** Aplica el cambio en la copia de trabajo. */
-  aplicar(carpeta: string, fotosRaras: string, subidas: string): void;
+  aplicar(carpeta: string, fotosRaras: string): void;
 }
 
 const BORRAR = Symbol("borrar");
 
-function cambiarJSON(carpeta: string, archivo: string, ruta: Ruta, nuevo: (actual: any) => any) {
+export function cambiarDatos(carpeta: string, archivo: string, formato: Formato, ruta: Ruta, nuevo: (actual: any) => any) {
   const ruta_ = join(carpeta, archivo);
-  const datos = JSON.parse(readFileSync(ruta_, "utf-8"));
+  const datos = leerDatos(ruta_, formato);
   let o = datos;
   for (const p of ruta.slice(0, -1)) {
-    if (o[p] === undefined) return; // el campo no existe en los datos: no hay nada que cambiar
+    if (o[p] === undefined || o[p] === null) o[p] = {}; // el panel crea el bloque al rellenar un campo de dentro
     o = o[p];
   }
   const ultimo = ruta[ruta.length - 1];
@@ -33,67 +37,138 @@ function cambiarJSON(carpeta: string, archivo: string, ruta: Ruta, nuevo: (actua
     if (Array.isArray(o)) o.splice(Number(ultimo), 1);
     else delete o[ultimo];
   } else o[ultimo] = v;
-  writeFileSync(ruta_, JSON.stringify(datos, null, 2));
+  escribirDatos(ruta_, formato, datos);
 }
 
 const FRASE = "Exposición colectiva en la sala municipal de cultura con obras de gran formato ";
-const TEXTOS: [string, string, boolean, (a: any) => any][] = [
-  ["vaciar", "deja el campo vacío (Pages CMS lo borra del archivo)", true, () => BORRAR],
-  ["nulo", "el panel lo guarda como «null»", true, () => null],
-  ["numero", "escribe solo un número (2026) y se guarda como número", true, () => 2026],
-  ["solo-espacios", "escribe solo espacios", true, () => "   "],
-  ["larguisimo", "pega un texto de 400 letras", true, () => FRASE.repeat(5).trim()],
-  ["palabra-sin-espacios", "pega un enlace largo sin espacios", true, () => "https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-certamen-provincial"],
-  ["codigo-html", "pega texto con código HTML", false, () => '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"'],
-];
+const ENLACE = "https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-certamen-provincial";
+const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
+
+/** ¿Dejaría el panel guardar este valor en este campo? */
+function panelLoDeja(c: Campo, v: any): boolean {
+  const d = c.def;
+  const vacio = v === BORRAR || v === null || v === "" || (Array.isArray(v) && v.length === 0);
+  if (vacio) return !d.required && !(typeof d.list === "object" && (d.list.min ?? 0) > 0);
+  if (typeof v === "string" && ["string", "text", "rich-text"].includes(d.type)) {
+    if (d.options?.maxlength && v.length > d.options.maxlength) return false;
+    if (d.options?.minlength && v.trim().length < d.options.minlength) return false;
+    const re = typeof d.pattern === "string" ? d.pattern : d.pattern?.regex;
+    if (re && !new RegExp(re).test(v)) return false;
+  }
+  if (d.type === "number") {
+    if (typeof v !== "number") return false;
+    if (d.options?.min !== undefined && v < d.options.min) return false;
+    if (d.options?.max !== undefined && v > d.options.max) return false;
+  }
+  if (d.type === "select") {
+    const vals = (d.options?.values ?? []).map((x) => (typeof x === "string" ? x : x.value));
+    return vals.includes(v);
+  }
+  if (typeof d.list === "object" && Array.isArray(v) && d.list.max !== undefined && v.length > d.list.max) return false;
+  return true;
+}
+
+type Plan = [cambio: string, explicacion: string, valor: (actual: any) => any];
+
+function textos(c: Campo): Plan[] {
+  const max = c.def.options?.maxlength;
+  // si el panel pone un máximo de letras, se prueba justo en el máximo: es lo peor que el cliente puede hacer
+  const largo = max ? FRASE.repeat(Math.ceil(max / FRASE.length)).slice(0, max) : FRASE.repeat(5).trim();
+  return [
+    ["vaciar", "deja el campo vacío (Pages CMS lo borra del archivo)", () => BORRAR],
+    ["nulo", "el campo queda guardado como «null»", () => null],
+    ["numero", "escribe solo un número (2026) y se guarda como número", () => 2026],
+    ["solo-espacios", "escribe solo espacios", () => "   "],
+    ["larguisimo", max ? `escribe el máximo que deja el panel (${max} letras)` : "pega un texto de 400 letras", () => largo],
+    ["palabra-sin-espacios", "pega un enlace largo sin espacios", () => ENLACE],
+    ["codigo-html", "pega texto con código HTML", () => HTML],
+  ];
+}
+
+function planes(c: Campo): Plan[] {
+  const d = c.def;
+  if (d.type === "object" && d.list)
+    return [
+      ["quitar-lista", "borra todos los elementos (Pages CMS quita la lista del archivo)", () => BORRAR],
+      ["lista-vacia", "deja la lista vacía", () => []],
+      ["entrada-vacia", "añade un elemento y lo guarda sin rellenar", (a) => [...(Array.isArray(a) ? a : []), {}]],
+      ["una-sola", "deja un único elemento", (a) => (Array.isArray(a) ? a.slice(0, 1) : a)],
+      ["sesenta", "repite elementos hasta tener 60", (a) => (Array.isArray(a) && a.length ? Array.from({ length: 60 }, (_, i) => a[i % a.length]) : a)],
+    ];
+  if (d.type === "object") return [["vaciar", "deja todo el bloque vacío", () => BORRAR]];
+  if (d.list)
+    return [
+      ["quitar-lista", "borra la lista", () => BORRAR],
+      ["valor-raro", d.type === "number" ? "escribe algo que no es un número («tres»)" : "deja un elemento vacío", () => (d.type === "number" ? ["tres"] : [""])],
+      ["sesenta", "repite elementos hasta tener 60", (a) => (Array.isArray(a) && a.length ? Array.from({ length: 60 }, (_, i) => a[i % a.length]) : a)],
+    ];
+  switch (d.type) {
+    case "image":
+    case "file":
+      return [
+        ["vaciar", d.type === "image" ? "quita la foto (Pages CMS borra el campo)" : "quita el archivo", () => BORRAR],
+        ["foto-borrada", "el archivo se ha borrado del panel pero sigue puesto", () => `${c.medio.output}/foto-que-ya-no-existe.jpg`],
+      ];
+    case "select":
+      return [
+        ["vaciar", "no elige ninguna opción", () => BORRAR],
+        ["opcion-rara", "queda una opción que no está en la lista", () => "Otra"],
+      ];
+    case "number":
+      return [
+        ["vaciar", "deja el número vacío", () => BORRAR],
+        ["texto", "escribe letras", () => "tres"],
+        ["negativo", "pone un número negativo (-1)", () => -1],
+        ["enorme", "pone un número enorme", () => 999999999],
+        ["decimal", "pone un decimal (2,5)", () => 2.5],
+      ];
+    case "boolean":
+      return [
+        ["vaciar", "deja la casilla sin valor", () => BORRAR],
+        ["texto", "queda guardado como texto («sí»)", () => "sí"],
+      ];
+    case "date":
+      return [
+        ["vaciar", "deja la fecha vacía", () => BORRAR],
+        ["fecha-imposible", "pone una fecha que no existe (30 de febrero)", () => "2026-02-30"],
+        ["fecha-lejana", "pone una fecha muy lejana (año 2099)", () => "2099-01-01"],
+        ["fecha-texto", "escribe la fecha con palabras («mañana»)", () => "mañana"],
+      ];
+    case "reference":
+      return [
+        ["vaciar", "no elige nada", () => BORRAR],
+        ["referencia-rota", "apunta a algo que ya se ha borrado", () => "ya-no-existe"],
+      ];
+    default:
+      return textos(c);
+  }
+}
 
 function mutacionesDe(c: Campo): Mutacion[] {
   const campo = rutaTexto(c);
-  const d = c.def;
-  const lista: [string, string, boolean, (carpeta: string, fotos: string, subidas: string) => void][] = [];
-  const cambiar = (f: (a: any) => any) => (carpeta: string) => cambiarJSON(carpeta, c.archivo, c.ruta, f);
-
-  if (d.type === "object" && d.list) {
-    lista.push(["quitar-lista", "borra todos los elementos (Pages CMS quita la lista del archivo)", true, cambiar(() => BORRAR)]);
-    lista.push(["lista-vacia", "deja la lista vacía", true, cambiar(() => [])]);
-    lista.push(["entrada-vacia", "añade un elemento y lo guarda sin rellenar", true, cambiar((a) => [...(Array.isArray(a) ? a : []), {}])]);
-    lista.push(["una-sola", "deja un único elemento", true, cambiar((a) => (Array.isArray(a) ? a.slice(0, 1) : a))]);
-    lista.push(["sesenta", "repite elementos hasta tener 60", true, cambiar((a) => (Array.isArray(a) && a.length ? Array.from({ length: 60 }, (_, i) => a[i % a.length]) : a))]);
-  } else if (d.type === "object") {
-    lista.push(["vaciar", "deja todo el bloque vacío", true, cambiar(() => BORRAR)]);
-  } else if (d.list) {
-    // lista de textos o números (por ejemplo, páginas dobles del fotolibro)
-    lista.push(["quitar-lista", "borra la lista", true, cambiar(() => BORRAR)]);
-    lista.push(["valor-raro", "escribe algo que no toca («tres»)", true, cambiar(() => ["tres"])]);
-  } else if (d.type === "image") {
-    lista.push(["vaciar", "quita la foto (Pages CMS borra el campo)", true, cambiar(() => BORRAR)]);
-    lista.push(["foto-borrada", "la foto se ha borrado del panel pero sigue puesta", true, cambiar(() => "/img/subidas/foto-que-ya-no-existe.jpg")]);
+  const tipoCampo = c.def.list && c.def.type !== "object" ? `${c.def.type}[]` : c.def.type;
+  const base = (cambio: string, explicacion: string, realista: boolean, aplicar: Mutacion["aplicar"]): Mutacion => ({
+    id: `${campo} · ${cambio}`, campo, tipoCampo, cambio, explicacion, realista, aplicar,
+  });
+  // «realista» se calcula con el valor nuevo: ¿lo dejaría guardar el panel?
+  // Un número donde va texto solo lo hemos visto en JSON (Víctor, noviembre de 2026); en YAML el panel
+  // guarda el texto entre comillas, así que allí no se cuenta como realista.
+  const realista = (cambio: string, v: any) => panelLoDeja(c, v) && !(cambio === "numero" && c.formato !== "json");
+  const lista = planes(c).map(([cambio, explicacion, valor]) =>
+    base(cambio, explicacion, realista(cambio, valor(undefined)), (carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, valor)),
+  );
+  if (c.def.type === "image" && !c.def.list) {
     for (const nombre of Object.keys(FOTOS_RARAS) as FotoRara[]) {
-      lista.push([`sube-${nombre.replace(/\..*/, "")}`, `sube ${FOTOS_RARAS[nombre]}`, nombre !== "gigante.png", (carpeta, fotos, subidas) => {
+      // el panel deja subir un PNG de 14.000 px o de 27 MB; el archivo que no es una foto lleva extensión .jpg
+      lista.push(base(`sube-${nombre.replace(/\..*/, "")}`, `sube ${FOTOS_RARAS[nombre]}`, true, (carpeta, fotos) => {
         const destino = `torpe-${nombre}`;
-        copyFileSync(join(fotos, nombre), join(carpeta, subidas, destino));
-        cambiarJSON(carpeta, c.archivo, c.ruta, () => `/${subidas}/${destino}`);
-      }]);
+        mkdirSync(join(carpeta, c.medio.input), { recursive: true });
+        copyFileSync(join(fotos, nombre), join(carpeta, c.medio.input, destino));
+        cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, () => `${c.medio.output}/${destino}`);
+      }));
     }
-  } else if (d.type === "select") {
-    lista.push(["vaciar", "no elige ninguna opción", true, cambiar(() => BORRAR)]);
-    lista.push(["opcion-rara", "queda una opción que no está en la lista", false, cambiar(() => "Otra")]);
-  } else if (d.type === "number") {
-    lista.push(["vaciar", "deja el número vacío", true, cambiar(() => BORRAR)]);
-    lista.push(["texto", "escribe letras", false, cambiar(() => "tres")]);
-  } else {
-    for (const [n, e, r, f] of TEXTOS) lista.push([n, e, r, cambiar(f)]);
   }
-
-  return lista.map(([cambio, explicacion, realista, aplicar]) => ({
-    id: `${campo} · ${cambio}`,
-    campo,
-    tipoCampo: d.list && d.type !== "object" ? `${d.type}[]` : d.type,
-    cambio,
-    explicacion,
-    realista,
-    aplicar,
-  }));
+  return lista;
 }
 
 export function generarMutaciones(campos: Campo[]): Mutacion[] {

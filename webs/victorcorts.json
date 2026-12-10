@@ -1,9 +1,10 @@
 {
   "nombre": "Víctor Corts",
-  "construir": "python3 build/build.py",
+  "construir": "{python} build/build.py",
   "panel": ".pages.yml",
-  "subidas": "img/subidas",
+  "salida": ".",
   "paginas": ["index.html", "pintura.html", "fotografia.html", "carteleria.html", "aviso-legal.html"],
   "noSePublica": ".assetsignore",
-  "limiteArchivoMB": 25
+  "limiteArchivoMB": 25,
+  "restaurar": ["img"]
 }

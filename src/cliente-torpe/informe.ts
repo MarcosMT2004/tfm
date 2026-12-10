@@ -12,6 +12,7 @@ export interface Resultado {
   realista: boolean;
   problemas: Problema[];
   msGenerar: number;
+  paginas?: string[];
 }
 
 interface Datos {
