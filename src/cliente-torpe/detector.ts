@@ -40,10 +40,21 @@ export function firmaDeError(salida: string): string {
   const ultima = lineas[lineas.length - 1] ?? "";
   const tipo = (ultima.match(/^([\w.]+(Error|Exception|Warning)\w*)/) ?? [, ultima.replace(/«[^»]*»?/g, "«…»").slice(0, 80)])[1];
   const sitios = [...salida.matchAll(/File "([^"]+)", line (\d+)/g)].filter((m) => !m[1].includes("/lib/python"));
-  // generadores en JavaScript (Astro, Eleventy): se busca la primera línea con un error conocido
+  // generadores en JavaScript (Astro, Eleventy): el error original y la plantilla donde salta
   if (!sitios.length) {
-    const js = lineas.map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim()).find((l) => /(Error|error)[:\]]|\[ERROR\]|Problem writing|InvalidContentEntry|is not defined|Cannot read/.test(l));
-    if (js) return js.replace(/\x1b\[[0-9;]*m/g, "").replace(/«[^»]*»|"[^"]*"|'[^']*'|`[^`]*`/g, "«…»").replace(/→ [\w-]+/g, "→ …").replace(/\d+:\d+(:\d+)?/g, "").replace(/\/[\w./-]+/g, "…").slice(0, 110);
+    const limpio = salida.replace(/\x1b\[[0-9;]*m/g, "");
+    const original = limpio.match(/Original error stack trace: (.+)/)?.[1];
+    const linea = original ?? limpio.split("\n").map((l) => l.replace(/^\[11ty\]\s*/, "").trim()).find((l) => /\b\w*(Error|Exception)\b[:\]]|\[ERROR\]|is not defined|Cannot read/.test(l));
+    const plantilla = limpio.match(/template \.\/([^\s]+)/)?.[1] ?? limpio.match(/\b(src\/(?:pages|layouts|components)\/[\w/.\[\]-]+\.(?:astro|njk|ts|js))/)?.[1];
+    if (linea) {
+      const normal = linea
+        .replace(/→ [\w-]+/g, "→ …") // nombre de la entrada concreta
+        .replace(/(?:[A-Za-z]:)?[\\/][^\s'"`]+/g, "…") // rutas de archivos
+        .replace(/«[^»]*»|"[^"]*"|'[^']*'|`[^`]*`/g, "«…»")
+        .replace(/\d+/g, "N")
+        .slice(0, 110);
+      return plantilla ? `${normal} (en ${plantilla})` : normal;
+    }
   }
   const sitio = sitios.length ? `${sitios[sitios.length - 1][1].split("/").slice(-2).join("/")}:${sitios[sitios.length - 1][2]}` : "?";
   // los mensajes propios del generador llevan el valor entre «»: se quita para que el mismo fallo no salga repetido

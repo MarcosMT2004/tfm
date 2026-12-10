@@ -4,5 +4,5 @@
   "panel": ".pages.yml",
   "salida": "_site",
   "paginas": ["index.html"],
-  "limiteArchivoMB": 25
+  "limiteArchivoMB": 100
 }

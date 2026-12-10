@@ -153,7 +153,10 @@ function mutacionesDe(c: Campo): Mutacion[] {
   // «realista» se calcula con el valor nuevo: ¿lo dejaría guardar el panel?
   // Un número donde va texto solo lo hemos visto en JSON (Víctor, noviembre de 2026); en YAML el panel
   // guarda el texto entre comillas, así que allí no se cuenta como realista.
-  const realista = (cambio: string, v: any) => panelLoDeja(c, v) && !(cambio === "numero" && c.formato !== "json");
+  // En un texto con formato (rich-text) el panel tiene un editor visual: si el cliente escribe código, se
+  // guarda como texto normal, no como código. Por eso ahí el código HTML no cuenta como realista.
+  const realista = (cambio: string, v: any) =>
+    panelLoDeja(c, v) && !(cambio === "numero" && c.formato !== "json") && !(cambio === "codigo-html" && c.def.type === "rich-text");
   const lista = planes(c).map(([cambio, explicacion, valor]) =>
     base(cambio, explicacion, realista(cambio, valor(undefined)), (carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, valor)),
   );

@@ -60,6 +60,12 @@ function dejarComoEstaba(carpeta: string, base: string, medios: string[]) {
     const dir = join(carpeta, m);
     if (existsSync(dir)) for (const f of readdirSync(dir)) if (f.startsWith("torpe-")) rmSync(join(dir, f));
   }
+  // la carpeta de la web generada vuelve a ser la de la base: algunos generadores (Eleventy) no la vacían y
+  // dejarían ahí las fotos raras de la prueba anterior
+  if (cfg.salida !== ".") {
+    rmSync(join(carpeta, cfg.salida), { recursive: true, force: true });
+    cpSync(join(base, cfg.salida), join(carpeta, cfg.salida), { recursive: true });
+  }
   // lo que el generador haya borrado (fotos preparadas que un cambio dejó sin uso) se recupera de la base
   for (const r of cfg.restaurar ?? []) cpSync(join(base, r), join(carpeta, r), { recursive: true, force: false, errorOnExist: false });
 }
