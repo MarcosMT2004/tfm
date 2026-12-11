@@ -61,7 +61,7 @@ async function main() {
     caso.editar(despues, fotos);
     const informe = `resultados/guardian/${caso.id}.md`;
     const t = Date.now();
-    const r = spawnSync("npx", ["tsx", "src/guardian/main.ts", "--web", caso.web, "--antes", caso.copia, "--despues", despues, "--informe", informe], { encoding: "utf-8", maxBuffer: 50 * 1024 * 1024 });
+    const r = spawnSync(process.execPath, [resolve("node_modules/tsx/dist/cli.mjs"), "src/guardian/main.ts", "--web", caso.web, "--antes", caso.copia, "--despues", despues, "--informe", informe], { encoding: "utf-8", maxBuffer: 50 * 1024 * 1024 });
     const s = ((Date.now() - t) / 1000).toFixed(0);
     let titulo = "(sin informe)";
     try {

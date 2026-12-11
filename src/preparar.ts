@@ -86,7 +86,8 @@ function averiguar(copia: string, nombre: string): { cfg: ConfigWeb; notas: stri
 
 function correr(titulo: string, args: string[]): boolean {
   console.log(`\n== ${titulo}`);
-  const r = spawnSync("npx", ["tsx", ...args], { stdio: "inherit" });
+  // node + tsx directamente (no «npx»): en Windows «npx» es un .cmd y spawnSync no lo encuentra
+  const r = spawnSync(process.execPath, [resolve("node_modules/tsx/dist/cli.mjs"), ...args], { stdio: "inherit" });
   return r.status === 0;
 }
 

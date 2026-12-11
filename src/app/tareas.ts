@@ -92,7 +92,7 @@ async function correr(t: Tarea) {
     const p = t.pasos[i];
     escribir(t, `== ${p.titulo}`);
     const codigo = await new Promise<number>((ok) => {
-      const hijo = spawn(p.orden, p.args, { cwd: p.cwd, shell: process.platform === "win32", env: { ...process.env, FORCE_COLOR: "0", GUARDIAN_TOKEN: token() ?? "" } });
+      const hijo = spawn(p.orden, p.args, { cwd: p.cwd, env: { ...process.env, FORCE_COLOR: "0", GUARDIAN_TOKEN: token() ?? "" } });
       let resto = "";
       const leer = (b: Buffer) => {
         const texto = resto + b.toString("utf-8").replace(/\x1b\[[0-9;]*m/g, "");
