@@ -41,16 +41,25 @@ content:
         label: 拍摄地点
         type: string
         required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{48})[\s\S]*$
+          message: Ninguna palabra de más de 47 letras seguidas
       - name: period
         label: 拍摄时间
         type: string
         required: true
         description: 例如 2024 或 2024–2025
+        pattern:
+          regex: ^(?![\s\S]*\S{38})[\s\S]*$
+          message: Ninguna palabra de más de 37 letras seguidas
       - name: category
         label: 专题分类
         type: string
         required: true
         description: 可以自由填写，例如风景与土地、人文纪实或城市观察
+        pattern:
+          regex: ^(?![\s\S]*\S{38})[\s\S]*$
+          message: Ninguna palabra de más de 37 letras seguidas
       - name: summary
         label: 专题简介
         type: text
@@ -59,6 +68,9 @@ content:
         options:
           minlength: 20
           maxlength: 240
+        pattern:
+          regex: ^(?![\s\S]*\S{50})[\s\S]*$
+          message: Ninguna palabra de más de 49 letras seguidas
       - name: cover
         label: 专题封面
         type: image
@@ -217,10 +229,16 @@ content:
         label: 关于正文第一段
         type: text
         required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{50})[\s\S]*$
+          message: Ninguna palabra de más de 49 letras seguidas
       - name: aboutTextSecondary
         label: 关于正文第二段
         type: text
         required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{50})[\s\S]*$
+          message: Ninguna palabra de más de 49 letras seguidas
       - name: aboutImage
         label: 关于区域照片
         type: image
@@ -240,6 +258,9 @@ content:
         label: 联系区域说明
         type: text
         required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{53})[\s\S]*$
+          message: Ninguna palabra de más de 52 letras seguidas
       - name: contactUrl
         label: 联系链接
         type: string
@@ -248,6 +269,9 @@ content:
         label: 联系按钮文字
         type: string
         required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{38})[\s\S]*$
+          message: Ninguna palabra de más de 37 letras seguidas
       - name: footerTagline
         label: 页脚说明
         type: string

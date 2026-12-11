@@ -42,6 +42,62 @@
       "origen": "prueba"
     },
     {
+      "campo": "site.aboutHeading",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "aboutHeading"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{21})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 20 letras seguidas",
+      "porque": "una palabra o enlace de más de 20 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.aboutText",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "aboutText"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{50})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 49 letras seguidas",
+      "porque": "una palabra o enlace de más de 49 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "coast-and-night.category",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "category"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 37 letras seguidas",
+      "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.aboutTextSecondary",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "aboutTextSecondary"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{50})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 49 letras seguidas",
+      "porque": "una palabra o enlace de más de 49 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
       "campo": "site.contactHeading",
       "defRuta": {
         "entrada": 1,
@@ -56,17 +112,73 @@
       "origen": "prueba"
     },
     {
-      "campo": "site.aboutHeading",
+      "campo": "site.contactText",
       "defRuta": {
         "entrada": 1,
         "nombres": [
-          "aboutHeading"
+          "contactText"
         ]
       },
       "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{21})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 20 letras seguidas",
-      "porque": "una palabra o enlace de más de 20 letras seguidas se sale de la pantalla en el móvil",
+      "valor": "^(?![\\s\\S]*\\S{53})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 52 letras seguidas",
+      "porque": "una palabra o enlace de más de 52 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.contactLabel",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "contactLabel"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 37 letras seguidas",
+      "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "coast-and-night.location",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "location"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{48})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 47 letras seguidas",
+      "porque": "una palabra o enlace de más de 47 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "coast-and-night.period",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "period"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 37 letras seguidas",
+      "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "coast-and-night.summary",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "summary"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{50})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 49 letras seguidas",
+      "porque": "una palabra o enlace de más de 49 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -165,13 +277,53 @@
       "arreglo": "el generador debe pasarlo a texto (en el panel no se puede impedir)"
     },
     {
+      "campo": "site.aboutHeading",
+      "que": "las palabras largas se salen de la pantalla (a partir de 21 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.aboutText",
+      "que": "las palabras largas se salen de la pantalla (a partir de 50 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "coast-and-night.category",
+      "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.aboutTextSecondary",
+      "que": "las palabras largas se salen de la pantalla (a partir de 50 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
       "campo": "site.contactHeading",
       "que": "las palabras largas se salen de la pantalla (a partir de 23 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "site.aboutHeading",
-      "que": "las palabras largas se salen de la pantalla (a partir de 21 letras)",
+      "campo": "site.contactText",
+      "que": "las palabras largas se salen de la pantalla (a partir de 53 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.contactLabel",
+      "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "coast-and-night.location",
+      "que": "las palabras largas se salen de la pantalla (a partir de 48 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "coast-and-night.period",
+      "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "coast-and-night.summary",
+      "que": "las palabras largas se salen de la pantalla (a partir de 50 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
