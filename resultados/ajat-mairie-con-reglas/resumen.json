@@ -1,0 +1,699 @@
+{
+  "version": 1,
+  "web": "Mairie d'Ajat (k1n0b0n, MIT)",
+  "copia": "ajat-mairie-con-reglas",
+  "fecha": "2026-12-11T09:23:47.856Z",
+  "campos": 103,
+  "probados": 623,
+  "realistas": 280,
+  "rompen": 305,
+  "rompenRealistas": 21,
+  "minutos": 8.8,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "ouverture-du-nouveau-site.title",
+        "acte-naissance.title",
+        "liens.liens.items[0].label",
+        "environs.title",
+        "environs.cover.credit.license",
+        "visuels.accueil.credit.license",
+        "visuels.mairie.credit.license",
+        "visuels.salle.credit.license",
+        "mairie.mairie.name",
+        "mairie.mairie.address.street",
+        "mairie.mairie.address.city",
+        "mairie.mairie.email"
+      ],
+      "camposRealistas": [
+        "mairie.mairie.email"
+      ],
+      "ejemplo": "mairie.mairie.email · correo-largo",
+      "detalle": "238px fuera de la pantalla · accessibilite/index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "ouverture-du-nouveau-site.body",
+        "acte-naissance.body",
+        "environs.body",
+        "piscine.body",
+        "mentions-legales.body",
+        "confidentialite.body",
+        "accessibilite.body"
+      ],
+      "camposRealistas": [
+        "ouverture-du-nouveau-site.body",
+        "acte-naissance.body",
+        "environs.body",
+        "piscine.body",
+        "mentions-legales.body",
+        "confidentialite.body",
+        "accessibilite.body"
+      ],
+      "ejemplo": "ouverture-du-nouveau-site.body · correo-largo",
+      "detalle": "238px fuera de la pantalla · actualites/ouverture-du-nouveau-site/index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "environs.cover.image",
+        "visuels.accueil.image",
+        "visuels.mairie.image",
+        "visuels.salle.image"
+      ],
+      "camposRealistas": [
+        "environs.cover.image",
+        "visuels.accueil.image",
+        "visuels.mairie.image",
+        "visuels.salle.image"
+      ],
+      "ejemplo": "environs.cover.image · foto-borrada",
+      "detalle": "    at renderStreaming (file:///home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/dist/.prerender/chunks/server_DLUQjwEg.mjs:1717:29)     at async renderToString (file:///home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/dist/.prerender/chunks/server_DLUQjwEg.mjs:1931:9)     "
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-no-es-imagen",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "environs.cover.image",
+        "visuels.accueil.image",
+        "visuels.mairie.image",
+        "visuels.salle.image"
+      ],
+      "camposRealistas": [
+        "environs.cover.image",
+        "visuels.accueil.image",
+        "visuels.mairie.image",
+        "visuels.salle.image"
+      ],
+      "ejemplo": "environs.cover.image · sube-no-es-imagen",
+      "detalle": "    at imageMetadata (file:///home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/assets/utils/metadata.js:16:9)     at async LoadPluginContextImpl.handler (file:///home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/assets/vite-plu"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "decimal",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "acte-naissance.order",
+        "salle-des-fetes.salle.capacity",
+        "environs.order"
+      ],
+      "camposRealistas": [
+        "acte-naissance.order",
+        "salle-des-fetes.salle.capacity",
+        "environs.order"
+      ],
+      "ejemplo": "acte-naissance.order · decimal",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "mairie.mairie.address",
+        "mairie.mairie.hours"
+      ],
+      "camposRealistas": [
+        "mairie.mairie.hours"
+      ],
+      "ejemplo": "mairie.mairie.hours · vaciar",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+    },
+    {
+      "tipoCampo": "string[]",
+      "cambio": "valor-raro",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "acte-naissance.documents"
+      ],
+      "camposRealistas": [
+        "acte-naissance.documents"
+      ],
+      "ejemplo": "acte-naissance.documents · valor-raro",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.title",
+        "acte-naissance.title",
+        "acte-naissance.officialUrl",
+        "liens.liens.items[0].label",
+        "liens.liens.items[0].url",
+        "liens.liens.items[0].theme",
+        "environs.title",
+        "environs.cover.credit.author",
+        "environs.cover.credit.license",
+        "environs.cover.credit.licenseUrl",
+        "environs.cover.credit.sourceUrl",
+        "piscine.title",
+        "mentions-legales.title",
+        "confidentialite.title",
+        "accessibilite.title",
+        "visuels.accueil.credit.author",
+        "visuels.accueil.credit.license",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.sourceUrl",
+        "visuels.mairie.credit.author",
+        "visuels.mairie.credit.license",
+        "visuels.mairie.credit.licenseUrl",
+        "visuels.mairie.credit.sourceUrl",
+        "visuels.salle.credit.author",
+        "visuels.salle.credit.license",
+        "visuels.salle.credit.licenseUrl",
+        "visuels.salle.credit.sourceUrl",
+        "mairie.mairie.name",
+        "mairie.mairie.address.street",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.address.city",
+        "mairie.mairie.phone",
+        "mairie.mairie.email",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.title · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.title",
+        "acte-naissance.title",
+        "acte-naissance.officialUrl",
+        "liens.liens.items[0].label",
+        "liens.liens.items[0].url",
+        "liens.liens.items[0].theme",
+        "environs.title",
+        "environs.cover.credit.author",
+        "environs.cover.credit.license",
+        "environs.cover.credit.licenseUrl",
+        "environs.cover.credit.sourceUrl",
+        "piscine.title",
+        "mentions-legales.title",
+        "confidentialite.title",
+        "accessibilite.title",
+        "visuels.accueil.credit.author",
+        "visuels.accueil.credit.license",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.sourceUrl",
+        "visuels.mairie.credit.author",
+        "visuels.mairie.credit.license",
+        "visuels.mairie.credit.licenseUrl",
+        "visuels.mairie.credit.sourceUrl",
+        "visuels.salle.credit.author",
+        "visuels.salle.credit.license",
+        "visuels.salle.credit.licenseUrl",
+        "visuels.salle.credit.sourceUrl",
+        "mairie.mairie.name",
+        "mairie.mairie.address.street",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.address.city",
+        "mairie.mairie.phone",
+        "mairie.mairie.email",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.title · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.title",
+        "acte-naissance.title",
+        "acte-naissance.officialUrl",
+        "liens.liens.items[0].label",
+        "liens.liens.items[0].url",
+        "liens.liens.items[0].theme",
+        "environs.title",
+        "environs.cover.credit.author",
+        "environs.cover.credit.licenseUrl",
+        "piscine.title",
+        "mentions-legales.title",
+        "confidentialite.title",
+        "accessibilite.title",
+        "visuels.accueil.credit.author",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.mairie.credit.author",
+        "visuels.mairie.credit.licenseUrl",
+        "visuels.salle.credit.author",
+        "visuels.salle.credit.licenseUrl",
+        "mairie.mairie.name",
+        "mairie.mairie.address.street",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.address.city",
+        "mairie.mairie.phone",
+        "mairie.mairie.email",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.title · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.officialUrl",
+        "liens.liens.items[0].url",
+        "environs.cover.credit.licenseUrl",
+        "environs.cover.credit.sourceUrl",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.sourceUrl",
+        "visuels.mairie.credit.licenseUrl",
+        "visuels.mairie.credit.sourceUrl",
+        "visuels.salle.credit.licenseUrl",
+        "visuels.salle.credit.sourceUrl",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.phone",
+        "mairie.mairie.email",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.officialUrl · solo-espacios",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "larguisimo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.officialUrl",
+        "liens.liens.items[0].url",
+        "environs.cover.credit.licenseUrl",
+        "environs.cover.credit.sourceUrl",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.sourceUrl",
+        "visuels.mairie.credit.licenseUrl",
+        "visuels.mairie.credit.sourceUrl",
+        "visuels.salle.credit.licenseUrl",
+        "visuels.salle.credit.sourceUrl",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.phone",
+        "mairie.mairie.email",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.officialUrl · larguisimo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.officialUrl",
+        "liens.liens.items[0].url",
+        "environs.cover.credit.licenseUrl",
+        "environs.cover.credit.sourceUrl",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.sourceUrl",
+        "visuels.mairie.credit.licenseUrl",
+        "visuels.mairie.credit.sourceUrl",
+        "visuels.salle.credit.licenseUrl",
+        "visuels.salle.credit.sourceUrl",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.phone",
+        "mairie.mairie.email",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.officialUrl · codigo-html",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.officialUrl",
+        "liens.liens.items[0].url",
+        "environs.cover.credit.licenseUrl",
+        "environs.cover.credit.sourceUrl",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.sourceUrl",
+        "visuels.mairie.credit.licenseUrl",
+        "visuels.mairie.credit.sourceUrl",
+        "visuels.salle.credit.licenseUrl",
+        "visuels.salle.credit.sourceUrl",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.phone",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.officialUrl · correo-largo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.summary",
+        "acte-naissance.summary",
+        "salle-des-fetes.salle.description",
+        "salle-des-fetes.salle.conditions",
+        "environs.description",
+        "environs.cover.alt",
+        "piscine.description",
+        "mentions-legales.description",
+        "confidentialite.description",
+        "accessibilite.description",
+        "accueil.accueil.village",
+        "visuels.accueil.alt",
+        "visuels.mairie.alt",
+        "visuels.salle.alt",
+        "mairie.mairie.hoursNote"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.summary · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.summary",
+        "acte-naissance.summary",
+        "salle-des-fetes.salle.description",
+        "salle-des-fetes.salle.conditions",
+        "environs.description",
+        "environs.cover.alt",
+        "piscine.description",
+        "mentions-legales.description",
+        "confidentialite.description",
+        "accessibilite.description",
+        "accueil.accueil.village",
+        "visuels.accueil.alt",
+        "visuels.mairie.alt",
+        "visuels.salle.alt",
+        "mairie.mairie.hoursNote"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.summary · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "entrada-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "salle-des-fetes.salle.rates",
+        "liens.liens.items",
+        "mairie.mairie.hours.lundi",
+        "mairie.mairie.hours.mardi",
+        "mairie.mairie.hours.mercredi",
+        "mairie.mairie.hours.jeudi",
+        "mairie.mairie.hours.vendredi",
+        "mairie.mairie.hours.samedi",
+        "mairie.mairie.hours.dimanche",
+        "mairie.mairie.closures"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "salle-des-fetes.salle.rates · entrada-vacia",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.phone",
+        "mairie.mairie.email",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.address.postalCode · palabra-sin-espacios",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.draft",
+        "acte-naissance.draft",
+        "environs.cover.credit.modified",
+        "environs.draft",
+        "piscine.draft",
+        "visuels.accueil.credit.modified",
+        "visuels.mairie.credit.modified",
+        "visuels.salle.credit.modified"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.draft · texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.summary",
+        "acte-naissance.summary",
+        "environs.cover.alt",
+        "accueil.accueil.village",
+        "visuels.accueil.alt",
+        "visuels.mairie.alt",
+        "visuels.salle.alt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.summary · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "solo-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "environs.cover.alt",
+        "accueil.accueil.village",
+        "visuels.accueil.alt",
+        "visuels.mairie.alt",
+        "visuels.salle.alt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.cover.alt · solo-espacios",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "environs.cover.image",
+        "visuels.accueil.image",
+        "visuels.mairie.image",
+        "visuels.salle.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.cover.image · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.order",
+        "salle-des-fetes.salle.capacity",
+        "environs.order"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.order · texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "sesenta",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.hours.mardi",
+        "mairie.mairie.hours.jeudi",
+        "mairie.mairie.hours.vendredi"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.hours.mardi · sesenta",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.summary",
+        "mairie.mairie.hoursNote"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.summary · correo-largo",
+      "detalle": "274px fuera de la pantalla · index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.title · palabra-sin-espacios",
+      "detalle": "91px fuera de la pantalla · index.html · «Retrouvez en ligne les horaires, les actualités et les informations pratiques de»"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "fecha-texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.publishDate"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.publishDate · fecha-texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "negativo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "salle-des-fetes.salle.capacity"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "salle-des-fetes.salle.capacity · negativo",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "quitar-lista",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "liens.liens.items"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "liens.liens.items · quitar-lista",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "codigo-html",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "accueil.accueil.village"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "accueil.accueil.village · codigo-html",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "mairie.mairie"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie · vaciar",
+      "detalle": "src/content/donnees/mairie.yml : entrée « mairie » introuvable.   Stack trace:     at getMairie (file:///home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/dist/.prerender/chunks/CreditPhoto_B4fGN8n9.mjs:6:21)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.hoursNote"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.hoursNote · palabra-sin-espacios",
+      "detalle": "57px fuera de la pantalla · index.html · «Retrouvez en ligne les horaires, les actualités et les informations pratiques de»"
+    }
+  ]
+}
