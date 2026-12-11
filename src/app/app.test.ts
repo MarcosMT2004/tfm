@@ -133,6 +133,26 @@ test("vista: todo lo de fuera se escapa", () => {
   assert.equal(tituloLegible("Update datos/fotografia.json (via Pages CMS)"), "Cambio desde el panel en fotografia.json");
 });
 
+test("vista: esc() escapa los cinco caracteres peligrosos y nada más", () => {
+  // Los cinco que pueden romper el HTML o colar código: & < > " '
+  assert.equal(esc(`& < > " '`), "&amp; &lt; &gt; &quot; &#39;");
+  // El texto normal (con tildes, eñes y emojis) sale igual.
+  assert.equal(esc("Peluquería Víctor · 30 € 💈"), "Peluquería Víctor · 30 € 💈");
+  // Lo ya escapado se vuelve a escapar: así nunca se «desescapa» por error.
+  assert.equal(esc("&amp;"), "&amp;amp;");
+  // Valores que no son texto: vacío para null/undefined; el resto, convertido a texto.
+  assert.equal(esc(null), "");
+  assert.equal(esc(undefined), "");
+  assert.equal(esc(0), "0");
+  assert.equal(esc(false), "false");
+  // Un atributo no se puede cerrar desde dentro con comillas simples ni dobles.
+  assert.equal(String(html`<a title="${`x" onclick="y`}">`), `<a title="x&quot; onclick=&quot;y">`);
+  assert.equal(String(html`<a title='${"x' onclick='y"}'>`), "<a title='x&#39; onclick=&#39;y'>");
+  // En la plantilla html``: las listas se escapan elemento a elemento; false y null no pintan nada.
+  assert.equal(String(html`<p>${["<i>", html`<b>ok</b>`]}</p>`), "<p>&lt;i&gt;<b>ok</b></p>");
+  assert.equal(String(html`<p>${false}${null}${undefined}</p>`), "<p></p>");
+});
+
 test("servidor: páginas que no necesitan GitHub", async () => {
   const s = crearServidor().listen(0, "127.0.0.1");
   await new Promise((ok) => s.once("listening", ok));
