@@ -11,7 +11,11 @@
 #
 # Necesita en la web del cliente:
 #   - .guardian.json: la configuración de la web (como las de webs/*.json del repositorio tfm).
-#   - Secreto TFM_TOKEN: un token de GitHub con permiso de lectura sobre MarcosMT2004/tfm (es privado).
+#   - La herramienta: o una copia en .guardian/herramienta (la deja «npm run preparar»; no necesita nada más),
+#     o el secreto TFM_TOKEN, un token de GitHub con lectura sobre MarcosMT2004/tfm (es privado).
+#   - Si la web se publica con otro flujo de GitHub Actions «on: push: main», ponlo en FLUJO_PUBLICAR: los
+#     cambios que sube este flujo con el token de GitHub no lanzan otros flujos, así que se lanza a mano.
+#     Ese flujo tiene que tener «workflow_dispatch».
 #   - Para avisar por correo (decidido: al cliente, con copia oculta a Marcos): secretos CORREO_SERVIDOR,
 #     CORREO_USUARIO, CORREO_CLAVE (servidor SMTP que envía), CORREO_CLIENTE y CORREO_COPIA (Marcos).
 #     Sin CORREO_SERVIDOR no se manda nada y el aviso solo queda en GitHub.
@@ -23,6 +27,11 @@ on:
 
 permissions:
   contents: write
+  actions: write
+
+env:
+  FLUJO_PUBLICAR: "" # p. ej. publicar.yml
+  PIP_PAQUETES: "" # paquetes de Python que necesita la web para generarse, p. ej. pillow
 
 concurrency:
   group: guardian
@@ -43,7 +52,16 @@ jobs:
       - name: Versión publicada (rama main)
         run: git -C despues worktree add ../antes origin/main
 
-      - name: Herramienta (Cliente Torpe + Guardián)
+      - name: ¿Herramienta dentro de la web?
+        id: copia
+        run: test -d despues/.guardian/herramienta && echo "hay=si" >> "$GITHUB_OUTPUT" || echo "hay=no" >> "$GITHUB_OUTPUT"
+
+      - name: Herramienta (copia dentro de la web)
+        if: steps.copia.outputs.hay == 'si'
+        run: cp -r despues/.guardian/herramienta tfm
+
+      - name: Herramienta (desde el repositorio tfm)
+        if: steps.copia.outputs.hay == 'no'
         uses: actions/checkout@v4
         with:
           repository: MarcosMT2004/tfm
@@ -61,6 +79,7 @@ jobs:
       - name: Instalar
         run: |
           cd tfm && npm ci && npx playwright install --with-deps chromium && cd ..
+          if [ -n "$PIP_PAQUETES" ]; then pip install --quiet $PIP_PAQUETES; fi
           for d in antes despues; do
             if [ -f $d/package-lock.json ]; then (cd $d && npm ci); fi
             if [ -f $d/requirements.txt ]; then pip install -r $d/requirements.txt; fi
@@ -86,6 +105,9 @@ jobs:
           git checkout -B main origin/main
           git merge --no-edit origin/contenido
           git push origin main
+          if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Correo al cliente
         if: steps.guardian.outcome == 'failure' && env.CORREO_SERVIDOR != ''

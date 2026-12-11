@@ -113,7 +113,33 @@ function main() {
   rmSync(instalar, { recursive: true, force: true });
   mkdirSync(join(instalar, ".github/workflows"), { recursive: true });
   writeFileSync(join(instalar, ".guardian.json"), JSON.stringify(cfg, null, 2) + "\n");
-  cpSync("plantillas/guardian.yml", join(instalar, ".github/workflows/guardian.yml"));
+  // Plantilla del Guardián, ajustada a esta web
+  let flujo = readFileSync("plantillas/guardian.yml", "utf-8");
+  const dirFlujos = join(copia, ".github/workflows");
+  const publicar = existsSync(dirFlujos)
+    ? readdirSync(dirFlujos).find((f) => /\.ya?ml$/.test(f) && /push:[\s\S]*?branches:\s*\[?\s*["']?main/.test(readFileSync(join(dirFlujos, f), "utf-8")))
+    : undefined;
+  if (publicar) {
+    flujo = flujo.replace('FLUJO_PUBLICAR: ""', `FLUJO_PUBLICAR: "${publicar}"`);
+    const tieneBoton = /workflow_dispatch/.test(readFileSync(join(dirFlujos, publicar), "utf-8"));
+    notas.push(`Se publica con su flujo «${publicar}»: el Guardián lo lanza después de pasar el cambio a main.${tieneBoton ? "" : " **Hay que añadirle «workflow_dispatch»** para que se pueda lanzar."}`);
+  }
+  if (cfg.construir.includes("{python}")) {
+    const py = cfg.construir.split(" ").pop()!;
+    const codigo = readdirSync(join(copia, py, "..")).filter((f) => f.endsWith(".py")).map((f) => readFileSync(join(copia, py, "..", f), "utf-8")).join("\n");
+    const paquetes = [[/^\s*(from|import)\s+PIL\b/m, "pillow"], [/^\s*(from|import)\s+yaml\b/m, "pyyaml"], [/^\s*(from|import)\s+jinja2\b/m, "jinja2"], [/^\s*(from|import)\s+markdown\b/m, "markdown"]]
+      .filter(([re]) => (re as RegExp).test(codigo)).map(([, p]) => p as string);
+    if (paquetes.length) {
+      flujo = flujo.replace('PIP_PAQUETES: ""', `PIP_PAQUETES: "${paquetes.join(" ")}"`);
+      notas.push(`Para generarse necesita estos paquetes de Python: ${paquetes.join(", ")}.`);
+    }
+  }
+  writeFileSync(join(instalar, ".github/workflows/guardian.yml"), flujo);
+  // Copia de la herramienta dentro de la web: así no hace falta ningún token
+  const herramienta = join(instalar, ".guardian/herramienta");
+  mkdirSync(herramienta, { recursive: true });
+  for (const f of ["src", "package.json", "package-lock.json", "tsconfig.json"]) cpSync(f, join(herramienta, f), { recursive: true });
+  if (cfg.salida === ".") notas.push("La web se publica desde la raíz del repositorio: hay que añadir «.guardian» y «.guardian.json» a lo que no se publica (por ejemplo, «.assetsignore»).");
   if (conReglas) cpSync(resolve("resultados", carpeta, "reglas/pages.propuesto.yml"), join(instalar, ".pages.yml"));
 
   const l = [
@@ -127,6 +153,7 @@ function main() {
     "",
     "- `.guardian.json`: cómo se genera la web.",
     "- `.github/workflows/guardian.yml`: el Guardián en GitHub Actions.",
+    "- `.guardian/herramienta/`: copia de la herramienta (así no hace falta token).",
     conReglas ? "- `.pages.yml`: el panel con las reglas propuestas (ver `../reglas/reglas.md` para el porqué de cada una). Revísalo antes de cambiar el actual." : "- (sin panel propuesto: se ha preparado en modo rápido, sin pruebas)",
     "",
     "## Pasos",
@@ -134,7 +161,7 @@ function main() {
     "1. Copiar estos archivos en la web y subirlos a `main`.",
     "2. Crear la rama `contenido` a partir de `main`.",
     "3. En Pages CMS, que el cliente trabaje en la rama `contenido`.",
-    "4. En los secretos del repositorio: `TFM_TOKEN` (lectura de MarcosMT2004/tfm) y, para el correo, `CORREO_SERVIDOR`, `CORREO_USUARIO`, `CORREO_CLAVE`, `CORREO_CLIENTE` y `CORREO_COPIA`.",
+    "4. En los secretos del repositorio, para el correo: `CORREO_SERVIDOR`, `CORREO_USUARIO`, `CORREO_CLAVE`, `CORREO_CLIENTE` y `CORREO_COPIA`.",
     "5. Hacer un cambio de prueba en Pages CMS y mirar que llega a `main`.",
     "",
   ];

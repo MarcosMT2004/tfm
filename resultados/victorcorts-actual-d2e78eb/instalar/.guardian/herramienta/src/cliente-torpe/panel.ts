@@ -1,0 +1,98 @@
+// Lee el panel (.pages.yml de Pages CMS) y lo cruza con los datos reales para saber qué campos concretos
+// puede tocar el cliente. Ejemplo: «datos/pintura.json → series[0] → obras[0] → titulo».
+//
+// Entiende las dos clases de contenido de Pages CMS:
+//   - file: un archivo concreto (datos/inicio.json, src/content/donnees/mairie.yml, una página .md)
+//   - collection: una carpeta con una entrada por archivo (noticias, proyectos…). Se prueba la primera.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import YAML from "yaml";
+import { Formato, formatoDe, leerDatos } from "./datos.js";
+
+export type Ruta = (string | number)[];
+
+export interface CampoPanel {
+  name: string;
+  label?: string;
+  type: string; // string, text, rich-text, image, file, select, number, boolean, date, reference, object…
+  required?: boolean;
+  list?: boolean | { min?: number; max?: number };
+  fields?: CampoPanel[];
+  readonly?: boolean;
+  options?: { values?: (string | { value: string })[]; maxlength?: number; minlength?: number; min?: number; max?: number; media?: string; maxsize?: string | number };
+  pattern?: string | { regex: string };
+}
+
+export interface Medio {
+  input: string; // carpeta donde se guardan las subidas (assets/images)
+  output: string; // cómo se escribe la ruta en los datos (/assets/images)
+}
+
+/** Un campo concreto que el cliente puede cambiar desde el panel. */
+export interface Campo {
+  archivo: string; // ruta del archivo de datos, relativa a la web
+  formato: Formato;
+  ruta: Ruta; // ["series", 0, "obras", 0, "titulo"]
+  def: CampoPanel; // cómo lo describe el panel
+  medio: Medio; // dónde van las fotos de este campo
+  /** Dónde está la definición en .pages.yml: posición en «content» y nombres de los campos hasta él. */
+  defRuta: { entrada: number; nombres: string[] };
+}
+
+export interface Panel {
+  campos: Campo[];
+  archivos: { archivo: string; formato: Formato }[];
+  medios: Medio[];
+}
+
+export function rutaTexto(c: { archivo: string; ruta: Ruta }): string {
+  const nombre = c.archivo.split("/").pop()!.replace(/\.(json|ya?ml|mdx?)$/, "");
+  return nombre + c.ruta.map((p) => (typeof p === "number" ? `[${p}]` : `.${p}`)).join("");
+}
+
+export function leerPanel(carpeta: string, archivoPanel: string): Panel {
+  const panel = YAML.parse(readFileSync(join(carpeta, archivoPanel), "utf-8"));
+  const limpia = (p: string) => p.replace(/^\/+|\/+$/g, "");
+  const listaMedios = (Array.isArray(panel.media) ? panel.media : panel.media ? [panel.media] : []).map((m: any) =>
+    typeof m === "string" ? { name: "", input: limpia(m), output: "/" + limpia(m) } : { name: m.name ?? "", input: limpia(m.input), output: "/" + limpia(m.output ?? m.input) },
+  );
+  const medioPorDefecto: Medio = listaMedios[0] ?? { input: "img", output: "/img" };
+  const medios = new Map<string, Medio>(listaMedios.map((m: any) => [m.name, m]));
+
+  const campos: Campo[] = [];
+  const archivos: { archivo: string; formato: Formato }[] = [];
+  for (const [nEntrada, entrada] of (panel.content ?? []).entries()) {
+    let archivo: string | undefined;
+    if (entrada.type === "file") archivo = limpia(entrada.path);
+    else if (entrada.type === "collection") {
+      const dir = join(carpeta, limpia(entrada.path));
+      if (!existsSync(dir)) continue;
+      const primero = readdirSync(dir).filter((f) => /\.(md|mdx|json|ya?ml)$/.test(f)).sort()[0];
+      if (primero) archivo = `${limpia(entrada.path)}/${primero}`;
+    }
+    if (!archivo || !existsSync(join(carpeta, archivo))) continue;
+    const formato = formatoDe(archivo, entrada.format);
+    archivos.push({ archivo, formato });
+    const datos = leerDatos(join(carpeta, archivo), formato);
+    const medio = (def: CampoPanel) => medios.get(def.options?.media ?? "") ?? medioPorDefecto;
+    recorrer(archivo, formato, entrada.fields ?? [], datos, [], campos, medio, { entrada: nEntrada as number, nombres: [] });
+  }
+  return { campos, archivos, medios: listaMedios.length ? listaMedios : [medioPorDefecto] };
+}
+
+/** De cada lista solo se baja a su primer elemento: lo que rompe la primera obra rompe igual la décima. */
+function recorrer(archivo: string, formato: Formato, defs: CampoPanel[], obj: any, base: Ruta, salida: Campo[], medio: (d: CampoPanel) => Medio, defBase: Campo["defRuta"]) {
+  for (const def of defs) {
+    const ruta = [...base, def.name];
+    const defRuta = { entrada: defBase.entrada, nombres: [...defBase.nombres, def.name] };
+    salida.push({ archivo, formato, ruta, def, medio: medio(def), defRuta });
+    const valor = obj?.[def.name];
+    if (def.type === "object" && def.fields) {
+      if (def.list) {
+        if (Array.isArray(valor) && valor.length > 0) recorrer(archivo, formato, def.fields, valor[0], [...ruta, 0], salida, medio, defRuta);
+      } else if (valor && typeof valor === "object") {
+        recorrer(archivo, formato, def.fields, valor, ruta, salida, medio, defRuta);
+      }
+    }
+  }
+}

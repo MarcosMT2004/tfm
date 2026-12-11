@@ -1,0 +1,140 @@
+// Qué ha cambiado el cliente entre dos versiones de la web (la publicada y la nueva), campo a campo,
+// con los nombres que ve en el panel. Ejemplo: «Pintura › Series (nº 2) › Título: "Mar" → "Marina"».
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import YAML from "yaml";
+import { Formato, formatoDe, leerDatos } from "../cliente-torpe/datos.js";
+import { CampoPanel, leerPanel, Medio, Ruta } from "../cliente-torpe/panel.js";
+
+export interface ArchivoDeDatos {
+  archivo: string;
+  formato: Formato;
+  campos: CampoPanel[];
+  etiqueta: string; // nombre de la sección en el panel («Noticias»), y el archivo si es una colección
+}
+
+export interface Cambio {
+  archivo: string;
+  formato: Formato;
+  ruta: Ruta;
+  etiqueta: string; // «Pintura › Series (nº 2) › Título»
+  def?: CampoPanel;
+  antes: any;
+  despues: any;
+}
+
+export interface Diferencias {
+  archivos: ArchivoDeDatos[]; // los de la versión nueva
+  cambios: Cambio[];
+  entradasNuevas: string[];
+  entradasBorradas: string[];
+  fotosNuevas: string[]; // rutas dentro de la web (assets/images/x.jpg)
+  fotosBorradas: string[];
+  medios: Medio[];
+}
+
+const limpia = (p: string) => String(p).replace(/^\/+|\/+$/g, "");
+
+/** Todos los archivos que edita el panel: los «file» y cada entrada de cada colección. */
+export function archivosDelPanel(carpeta: string, archivoPanel: string): ArchivoDeDatos[] {
+  const panel = YAML.parse(readFileSync(join(carpeta, archivoPanel), "utf-8"));
+  const salida: ArchivoDeDatos[] = [];
+  for (const entrada of panel.content ?? []) {
+    const nombre = entrada.label ?? entrada.name;
+    if (entrada.type === "file") {
+      const archivo = limpia(entrada.path);
+      salida.push({ archivo, formato: formatoDe(archivo, entrada.format), campos: entrada.fields ?? [], etiqueta: nombre });
+    } else if (entrada.type === "collection") {
+      const dir = join(carpeta, limpia(entrada.path));
+      if (!existsSync(dir)) continue;
+      for (const f of readdirSync(dir).filter((f) => /\.(md|mdx|json|ya?ml)$/.test(f)).sort()) {
+        const archivo = `${limpia(entrada.path)}/${f}`;
+        salida.push({ archivo, formato: formatoDe(archivo, entrada.format), campos: entrada.fields ?? [], etiqueta: `${nombre} «${f.replace(/\.\w+$/, "")}»` });
+      }
+    }
+  }
+  return salida;
+}
+
+/** Todas las fotos y archivos subidos (rutas relativas a la web). */
+function listarSubidas(carpeta: string, medios: Medio[]): Set<string> {
+  const salida = new Set<string>();
+  const recorrer = (rel: string) => {
+    const dir = join(carpeta, rel);
+    if (!existsSync(dir) || !statSync(dir).isDirectory()) return;
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) recorrer(`${rel}/${e.name}`);
+      else salida.add(`${rel}/${e.name}`);
+    }
+  };
+  for (const m of medios) recorrer(m.input);
+  return salida;
+}
+
+const esObjeto = (x: any) => x !== null && typeof x === "object" && !Array.isArray(x);
+const nombreDe = (d: CampoPanel | undefined, clave: string) => d?.label ?? clave;
+
+function comparar(a: any, b: any, defs: CampoPanel[] | undefined, def: CampoPanel | undefined, ruta: Ruta, etiqueta: string, base: Omit<Cambio, "ruta" | "etiqueta" | "def" | "antes" | "despues">, salida: Cambio[]) {
+  if (JSON.stringify(a) === JSON.stringify(b)) return;
+  // lista: se compara elemento a elemento
+  if ((Array.isArray(a) || Array.isArray(b)) && (def?.list || def?.type === "object" || Array.isArray(b))) {
+    const xa = Array.isArray(a) ? a : [];
+    const xb = Array.isArray(b) ? b : [];
+    if (!def?.fields) {
+      // lista de textos, fotos…: se informa como un solo cambio
+      salida.push({ ...base, ruta, etiqueta, def, antes: a, despues: b });
+      return;
+    }
+    for (let i = 0; i < Math.max(xa.length, xb.length); i++)
+      comparar(xa[i], xb[i], def.fields, undefined, [...ruta, i], `${etiqueta} (nº ${i + 1})`, base, salida);
+    return;
+  }
+  // bloque con campos dentro
+  if (esObjeto(a) || esObjeto(b)) {
+    const hijos = def?.fields ?? defs;
+    if (hijos || !def) {
+      const oa = esObjeto(a) ? a : {};
+      const ob = esObjeto(b) ? b : {};
+      for (const k of new Set([...Object.keys(oa), ...Object.keys(ob)])) {
+        const d = hijos?.find((x) => x.name === k);
+        comparar(oa[k], ob[k], undefined, d, [...ruta, k], etiqueta ? `${etiqueta} › ${nombreDe(d, k)}` : nombreDe(d, k), base, salida);
+      }
+      return;
+    }
+  }
+  salida.push({ ...base, ruta, etiqueta, def, antes: a, despues: b });
+}
+
+export function diferencias(antes: string, despues: string, archivoPanel: string): Diferencias {
+  const archivosA = archivosDelPanel(antes, archivoPanel);
+  const archivos = archivosDelPanel(despues, archivoPanel);
+  const enA = new Set(archivosA.map((x) => x.archivo));
+  const enB = new Set(archivos.map((x) => x.archivo));
+  const cambios: Cambio[] = [];
+  for (const f of archivos) {
+    const datosB = leerDatos(join(despues, f.archivo), f.formato);
+    const datosA = enA.has(f.archivo) ? leerDatos(join(antes, f.archivo), f.formato) : {};
+    comparar(datosA, datosB, f.campos, undefined, [], f.etiqueta, { archivo: f.archivo, formato: f.formato }, cambios);
+  }
+  const medios = leerPanel(despues, archivoPanel).medios;
+  const subidasA = listarSubidas(antes, medios);
+  const subidasB = listarSubidas(despues, medios);
+  return {
+    archivos,
+    cambios,
+    entradasNuevas: [...enB].filter((x) => !enA.has(x)),
+    entradasBorradas: [...enA].filter((x) => !enB.has(x)),
+    fotosNuevas: [...subidasB].filter((x) => !subidasA.has(x)),
+    fotosBorradas: [...subidasA].filter((x) => !subidasB.has(x)),
+    medios,
+  };
+}
+
+/** Un valor en pocas letras, para enseñarlo en el aviso. */
+export function corto(v: any): string {
+  if (v === undefined) return "(nada)";
+  if (v === null || v === "") return "(vacío)";
+  const t = typeof v === "string" ? v : JSON.stringify(v);
+  const una = t.replace(/\s+/g, " ").trim();
+  return una.length > 60 ? `«${una.slice(0, 57)}…»` : `«${una}»`;
+}

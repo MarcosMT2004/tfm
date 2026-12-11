@@ -1,0 +1,15 @@
+{
+  "nombre": "Víctor Corts",
+  "construir": "{python} build/build.py",
+  "panel": ".pages.yml",
+  "salida": ".",
+  "paginas": [
+    "index.html",
+    "aviso-legal.html",
+    "carteleria.html",
+    "fotografia.html",
+    "pintura.html"
+  ],
+  "limiteArchivoMB": 25,
+  "noSePublica": ".assetsignore"
+}
