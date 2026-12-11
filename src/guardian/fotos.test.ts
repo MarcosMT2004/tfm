@@ -1,0 +1,98 @@
+// Pruebas de las fotos del cliente (npm test): ubicación GPS, HEIC, fotos de lado y fotos enormes.
+// Las fotos se fabrican aquí byte a byte (solo la cabecera, que es lo que se lee), sin librerías.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { avisosDeFotos, leerFoto } from "./fotos.js";
+import { conExif } from "../cliente-torpe/imagenes.js";
+
+/** Una entrada de la tabla EXIF (12 bytes, orden «II»): etiqueta, tipo, cuántos y valor. */
+function entrada(etiqueta: number, tipo: number, n: number, valor: number): Buffer {
+  const b = Buffer.alloc(12);
+  b.writeUInt16LE(etiqueta, 0);
+  b.writeUInt16LE(tipo, 2);
+  b.writeUInt32LE(n, 4);
+  if (tipo === 3) b.writeUInt16LE(valor, 8);
+  else b.writeUInt32LE(valor, 8);
+  return b;
+}
+function tabla(entradas: Buffer[]): Buffer {
+  const n = Buffer.alloc(2);
+  n.writeUInt16LE(entradas.length);
+  return Buffer.concat([n, ...entradas, Buffer.alloc(4)]); // 4 ceros: no hay más tablas
+}
+
+/** JPG mínimo: inicio, datos EXIF (giro y GPS si se piden), tamaño y final. */
+function jpg(o: { ancho?: number; alto?: number; giro?: number; gps?: boolean } = {}): Buffer {
+  const ent: Buffer[] = [];
+  if (o.giro) ent.push(entrada(0x0112, 3, 1, o.giro));
+  // la tabla principal empieza en el byte 8 del TIFF; la del GPS, justo detrás
+  const tamPrincipal = 2 + 12 * (ent.length + (o.gps ? 1 : 0)) + 4;
+  if (o.gps) ent.push(entrada(0x8825, 4, 1, 8 + tamPrincipal));
+  let tiff = Buffer.concat([Buffer.from("II*\0", "binary"), Buffer.from([8, 0, 0, 0]), tabla(ent)]);
+  if (o.gps) tiff = Buffer.concat([tiff, tabla([entrada(0x0001, 2, 2, 0x4e), entrada(0x0002, 5, 3, 0)])]); // «N» y latitud
+  const app1 = Buffer.concat([Buffer.from("Exif\0\0", "binary"), tiff]);
+  const lenApp1 = Buffer.alloc(2);
+  lenApp1.writeUInt16BE(app1.length + 2);
+  const sof = Buffer.alloc(17);
+  sof.writeUInt16BE(17, 0);
+  sof[2] = 8;
+  sof.writeUInt16BE(o.alto ?? 600, 3);
+  sof.writeUInt16BE(o.ancho ?? 800, 5);
+  return Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe1]), lenApp1, app1, Buffer.from([0xff, 0xc0]), sof, Buffer.from([0xff, 0xd9])]);
+}
+
+function guardar(nombre: string, datos: Buffer): string {
+  const dir = mkdtempSync(join(tmpdir(), "fotos-"));
+  writeFileSync(join(dir, nombre), datos);
+  return dir;
+}
+
+test("Fotos: lee el tamaño, el giro y si lleva ubicación GPS de un JPG", () => {
+  const dir = guardar("a.jpg", jpg({ ancho: 4032, alto: 3024, giro: 6, gps: true }));
+  assert.deepEqual(leerFoto(join(dir, "a.jpg")), { formato: "jpg", ancho: 4032, alto: 3024, giro: 6, gps: true, bytes: jpg({ ancho: 4032, alto: 3024, giro: 6, gps: true }).length });
+  const limpio = guardar("b.jpg", jpg());
+  assert.equal(leerFoto(join(limpio, "b.jpg")).gps, false);
+  assert.equal(leerFoto(join(limpio, "b.jpg")).giro, 1);
+});
+
+test("Fotos: reconoce una foto de iPhone en HEIC aunque se llame .jpg", () => {
+  const heic = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypheic\0\0\0\0mif1heic", "binary")]);
+  const dir = guardar("IMG_0001.jpg", heic);
+  assert.equal(leerFoto(join(dir, "IMG_0001.jpg")).formato, "heic");
+});
+
+test("Guardián: avisa sin frenar de una foto con ubicación GPS y frena una HEIC", () => {
+  const dir = guardar("casa.jpg", jpg({ gps: true }));
+  writeFileSync(join(dir, "iphone.heic"), Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypheic\0\0\0\0mif1heic", "binary")]));
+  writeFileSync(join(dir, "normal.jpg"), jpg());
+  const avisos = avisosDeFotos(["casa.jpg", "iphone.heic", "normal.jpg"], dir);
+  assert.equal(avisos.length, 2);
+  const gps = avisos.find((a) => a.donde.includes("casa.jpg"))!;
+  assert.equal(gps.grave, false);
+  assert.match(gps.que, /ubicación/);
+  const heic = avisos.find((a) => a.donde.includes("iphone.heic"))!;
+  assert.equal(heic.grave, true);
+  assert.match(heic.que, /HEIC/);
+});
+
+test("Guardián: avisa de una foto de lado y de una foto enorme", () => {
+  const dir = guardar("lado.jpg", jpg({ giro: 8 }));
+  writeFileSync(join(dir, "enorme.jpg"), jpg({ ancho: 9000, alto: 6000 }));
+  writeFileSync(join(dir, "derecha.jpg"), jpg({ giro: 1 }));
+  const avisos = avisosDeFotos(["lado.jpg", "enorme.jpg", "derecha.jpg"], dir);
+  assert.deepEqual(avisos.map((a) => [a.donde, a.grave]), [["Foto subida «lado.jpg»", false], ["Foto subida «enorme.jpg»", false]]);
+  assert.match(avisos[0].que, /de lado/);
+  assert.match(avisos[1].que, /9000 × 6000/);
+});
+
+test("Fotos: «conExif» pone a una foto la ubicación y el giro como lo haría un móvil (orden «MM»)", () => {
+  const dir = guardar("movil.jpg", conExif(jpg({ ancho: 1200, alto: 900 }), { giro: 6, lat: 45.17, lon: 1.13 }));
+  assert.deepEqual({ ...leerFoto(join(dir, "movil.jpg")), bytes: 0 }, { formato: "jpg", ancho: 1200, alto: 900, giro: 6, gps: true, bytes: 0 });
+});
+
+test("Fotos: una HEIC de verdad (hecha con un programa de fotos, no a mano) se reconoce", () => {
+  assert.equal(leerFoto(new URL("./fotos-de-prueba/iphone.heic", import.meta.url).pathname).formato, "heic");
+});

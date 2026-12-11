@@ -120,6 +120,17 @@ Con el panel propuesto, pone en cada texto lo peor que deja guardar (todo el lar
 largas permitidas): cada texto solo, cada pareja de textos de la misma tarjeta y el último elemento de
 cada lista. Cuenta como nuevo lo que solo rompe en pareja o en el último elemento.
 
+## Fotos del cliente (ampliación 4)
+
+El Guardián mira las cabeceras de cada foto subida (`src/guardian/fotos.ts`, sin librerías):
+
+- **HEIC** (iPhone): frena, porque Chrome y Android no la enseñan.
+- **Ubicación GPS**: avisa sin frenar (decisión de Marcos).
+- **Foto de lado** (giro en el EXIF): avisa.
+- **Foto enorme** (más de 6000 px o 10 MB): avisa.
+
+`npx tsx src/guardian/fuga-gps.ts --web … --copia … --foto …` mide si la ubicación de una foto llega a la web generada.
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.

@@ -18,19 +18,19 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 > fepa-demo-kit@0.1.0 build
 > astro build
 
-03:13:50 [vite] Re-optimizing dependencies because vite config has changed
-03:13:51 [content] Syncing content
-03:13:51 [content] Synced content
-03:13:51 [types] Generated 611ms
-03:13:51 [build] output: "static"
-03:13:51 [build] mode: "static"
-03:13:51 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
-03:13:51 [build] Collecting build info...
-03:13:51 [build] ✓ Completed in 668ms.
-03:13:51 [build] Building static entrypoints...
-03:13:51 [vite] ✓ built in 187ms
-03:13:51 [vite] ✓ built in 89ms
-03:13:51 [build] Rearranging server assets...
+16:10:51 [vite] Re-optimizing dependencies because vite config has changed
+16:10:52 [content] Syncing content
+16:10:52 [content] Synced content
+16:10:52 [types] Generated 770ms
+16:10:52 [build] output: "static"
+16:10:52 [build] mode: "static"
+16:10:52 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
+16:10:52 [build] Collecting build info...
+16:10:52 [build] ✓ Completed in 828ms.
+16:10:52 [build] Building static entrypoints...
+16:10:52 [vite] ✓ built in 243ms
+16:10:53 [vite] ✓ built in 103ms
+16:10:53 [build] Rearranging server assets...
 
  generating static routes 
 Producto "aceite-de-castana": la organización "castanal-del-norte" no existe en src/content/organizaciones/.

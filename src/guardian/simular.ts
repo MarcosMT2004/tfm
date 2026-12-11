@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { BORRAR, cambiarDatos } from "../cliente-torpe/mutaciones.js";
-import { prepararFotosRaras } from "../cliente-torpe/imagenes.js";
+import { conExif, prepararFotosRaras } from "../cliente-torpe/imagenes.js";
 
 interface Caso {
   id: string;
@@ -56,6 +56,21 @@ const CASOS: Caso[] = [
   },
   { id: "portfolio-orden-repetido", ...PORTFOLIO, que: "pone a un proyecto el mismo orden que tiene otro", espera: "bloquea", editar: (c) => cambiarDatos(c, "content/projects/mountains-and-valleys.json", "json", ["order"], () => JSON.parse(readFileSync(join(c, "content/projects/coast-and-night.json"), "utf-8")).order) },
   { id: "portfolio-slug-cambiado", ...PORTFOLIO, que: "cambia la dirección (slug) de un proyecto ya creado", espera: "bloquea", editar: (c) => cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["slug"], () => "costa-de-noche") },
+  {
+    // ampliación 4: una foto del móvil con la ubicación (una plaza pública) y guardada de lado
+    id: "portfolio-foto-gps", ...PORTFOLIO, que: "sube una portada sacada con el móvil, con la ubicación GPS y de lado", espera: "avisa",
+    editar: (c) => {
+      writeFileSync(join(c, "assets/images/desde-el-movil.jpg"), conExif(readFileSync(join(c, "assets/images/hero-valley.jpg")), { giro: 6, lat: 45.17, lon: 1.13 }));
+      cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["cover"], () => "/assets/images/desde-el-movil.jpg");
+    },
+  },
+  {
+    id: "ajat-foto-heic", ...AJAT, que: "sube como portada una foto de iPhone en HEIC", espera: "bloquea",
+    editar: (c) => {
+      copyFileSync(resolve("src/guardian/fotos-de-prueba/iphone.heic"), join(c, "src/assets/images/IMG_0001.heic"));
+      cambiarDatos(c, ENVIRONS, "yaml-frontmatter", ["cover", "image"], () => "IMG_0001.heic");
+    },
+  },
   { id: "federacion-borra-asociacion", ...FEDERACION, que: "borra una asociación que todavía tiene productos", espera: "bloquea", editar: (c) => rmSync(join(c, "src/content/organizaciones/castanal-del-norte.md")) },
   { id: "federacion-nuevo-producto", ...FEDERACION, que: "añade un producto nuevo bien rellenado", espera: "publica", editar: (c) => writeFileSync(join(c, "src/content/productos/miel-de-monte.md"), "---\nnombre: Miel de monte\ncategoria: otros\norganizacion: rio-claro\npresentaciones:\n  - Tarro de 500 g\ndisponibilidad: disponible\ntemporada: Todo el año\nfoto: /media/prod-aceite-de-castana.svg\n---\nMiel cruda de flores del monte.\n") },
 ];

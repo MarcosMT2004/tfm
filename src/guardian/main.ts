@@ -17,6 +17,7 @@ import { Banco } from "../cliente-torpe/banco.js";
 import { corto, diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
+import { avisosDeFotos } from "./fotos.js";
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 
@@ -49,6 +50,8 @@ async function main() {
   avisos.push(...avisosDelComprobador(antes, despues, cfg.construir, dif));
   // datos que el panel no muestra y que Pages CMS ha borrado al guardar (aviso para Marcos, no frena)
   avisos.push(...datosOcultosBorrados(antes, despues, dif, cfg.panel));
+  // fotos subidas: ubicación GPS, HEIC del iPhone, fotos de lado y enormes
+  avisos.push(...avisosDeFotos(dif.fotosNuevas, despues));
 
   // La versión publicada se genera tal cual: lo que ya fallaba ahí no es culpa de este cambio.
   const banco = new Banco(cfg, antes, resolve("resultados/tmp/guardian"));

@@ -75,3 +75,62 @@ export async function prepararFotosRaras(carpeta: string): Promise<string> {
   if (!existsSync(r("gigante.png"))) await pngGrande(r("gigante.png"), 14000, 14000, 1, 0, () => Buffer.alloc(1750, 0xaa));
   return carpeta;
 }
+
+/**
+ * La misma foto con los datos EXIF que pone un móvil: el giro y la ubicación GPS. Sirve para probar
+ * el Guardián con fotos de verdad (ampliación 4). Se quita el EXIF que tuviera y se pone uno nuevo,
+ * escrito a mano en orden «MM» (el de los iPhone): tabla principal (giro y enlace al GPS) y tabla del GPS.
+ */
+export function conExif(jpg: Buffer, o: { giro?: number; lat?: number; lon?: number }): Buffer {
+  // 1. Trozos del JPG sin el EXIF viejo (los trozos van «FF xx + largo» hasta que empiezan los píxeles)
+  const trozos: Buffer[] = [];
+  let i = 2;
+  while (i + 4 <= jpg.length && jpg[i] === 0xff && jpg[i + 1] !== 0xda) {
+    const fin = i + 2 + jpg.readUInt16BE(i + 2);
+    if (!(jpg[i + 1] === 0xe1 && jpg.toString("binary", i + 4, i + 10) === "Exif\0\0")) trozos.push(jpg.subarray(i, fin));
+    i = fin;
+  }
+  const resto = jpg.subarray(i);
+  // 2. EXIF nuevo
+  const entrada = (etiqueta: number, tipo: number, n: number, valor: Buffer | number) => {
+    const b = Buffer.alloc(12);
+    b.writeUInt16BE(etiqueta, 0);
+    b.writeUInt16BE(tipo, 2);
+    b.writeUInt32BE(n, 4);
+    if (Buffer.isBuffer(valor)) valor.copy(b, 8);
+    else if (tipo === 3) b.writeUInt16BE(valor, 8);
+    else b.writeUInt32BE(valor, 8);
+    return b;
+  };
+  const tabla = (e: Buffer[]) => {
+    const n = Buffer.alloc(2);
+    n.writeUInt16BE(e.length);
+    return Buffer.concat([n, ...e, Buffer.alloc(4)]);
+  };
+  const conGps = o.lat !== undefined && o.lon !== undefined;
+  const principal: Buffer[] = [entrada(0x0112, 3, 1, o.giro ?? 1)];
+  const tamPrincipal = 2 + 12 * (conGps ? 2 : 1) + 4;
+  if (conGps) principal.push(entrada(0x8825, 4, 1, 8 + tamPrincipal));
+  let tiff = Buffer.concat([Buffer.from("MM\0*", "binary"), Buffer.from([0, 0, 0, 8]), tabla(principal)]);
+  if (conGps) {
+    // grados, minutos y segundos como fracciones (6 números de 4 bytes), detrás de la tabla del GPS
+    const gms = (x: number) => {
+      const a = Math.abs(x), g = Math.floor(a), m = Math.floor((a - g) * 60), s = Math.round(((a - g) * 60 - m) * 60 * 100);
+      const b = Buffer.alloc(24);
+      [g, 1, m, 1, s, 100].forEach((v, k) => b.writeUInt32BE(v, 4 * k));
+      return b;
+    };
+    const datos = 8 + tamPrincipal + 2 + 12 * 4 + 4;
+    const gps = tabla([
+      entrada(0x0001, 2, 2, Buffer.from(o.lat! >= 0 ? "N\0" : "S\0", "binary")),
+      entrada(0x0002, 5, 3, datos),
+      entrada(0x0003, 2, 2, Buffer.from(o.lon! >= 0 ? "E\0" : "W\0", "binary")),
+      entrada(0x0004, 5, 3, datos + 24),
+    ]);
+    tiff = Buffer.concat([tiff, gps, gms(o.lat!), gms(o.lon!)]);
+  }
+  const app1 = Buffer.concat([Buffer.from("Exif\0\0", "binary"), tiff]);
+  const cab = Buffer.from([0xff, 0xe1, 0, 0]);
+  cab.writeUInt16BE(app1.length + 2, 2);
+  return Buffer.concat([jpg.subarray(0, 2), cab, app1, ...trozos, resto]);
+}
