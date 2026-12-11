@@ -17,10 +17,11 @@ npm run typecheck  # tipos
 1. Actualiza el Obsidian (repositorio `MarcosMT2004/MarcosMarinT`; en la nube suele estar en
    `../MarcosMarinT`): `git checkout main && git pull`. En el sobremesa, el vault está en
    `M:\Obsidian\Negocio IA\Negocio IA` (antes, `sincronizar.ps1`).
-2. Lee: `Cómo trabajamos.md` y, en `Proyectos/TFM/`: `TFM.md`, `TFM - Pendiente.md`,
+2. Lee **todas** estas notas, no solo algunas: `Cómo trabajamos.md` y, en `Proyectos/TFM/`: `TFM.md`, `TFM - Pendiente.md`,
    `Diseño/TFM - Plan.md`, `Diseño/TFM - Cómo está hecha.md`, `Diseño/TFM - App del Guardián.md`
    y lo último de `Seguimiento/TFM - Diario.md`.
-3. Dile a Marcos **en una línea** qué has leído y qué skill vas a usar.
+3. **Antes de tocar nada**, manda a Marcos un mensaje de una línea con qué has leído y qué skill vas
+   a usar (no lo dejes para el final).
 
 Si no puedes leer el Obsidian, díselo y para.
 
