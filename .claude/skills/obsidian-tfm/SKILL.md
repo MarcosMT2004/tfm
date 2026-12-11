@@ -21,7 +21,7 @@ código está en `MarcosMT2004/tfm`. Háblale en español y sencillo.
    - Las últimas entradas de `Proyectos/TFM/Seguimiento/TFM - Diario.md` (`tail -80`)
 4. **Configura git** en cada clon nuevo, antes del primer commit: `git config user.name` y
    `git config user.email` con los datos de Marcos que salen en `git log` (nunca «Claude»).
-5. **Dile a Marcos en una línea** qué has leído y qué skill vas a usar (ver la tabla de `CLAUDE.md`).
+5. **Antes de tocar nada, dile a Marcos en una línea** qué has leído (todas las notas de arriba) y qué skill vas a usar (ver la tabla de `CLAUDE.md`).
 
 ## Al terminar
 
