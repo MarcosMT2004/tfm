@@ -12,7 +12,9 @@
 # Necesita en la web del cliente:
 #   - .guardian.json: la configuración de la web (como las de webs/*.json del repositorio tfm).
 #   - Secreto TFM_TOKEN: un token de GitHub con permiso de lectura sobre MarcosMT2004/tfm (es privado).
-#   - Opcional, para el correo: secretos CORREO_SERVIDOR, CORREO_USUARIO, CORREO_CLAVE y CORREO_CLIENTE.
+#   - Para avisar por correo (decidido: al cliente, con copia oculta a Marcos): secretos CORREO_SERVIDOR,
+#     CORREO_USUARIO, CORREO_CLAVE (servidor SMTP que envía), CORREO_CLIENTE y CORREO_COPIA (Marcos).
+#     Sin CORREO_SERVIDOR no se manda nada y el aviso solo queda en GitHub.
 name: Guardián
 
 on:
@@ -87,7 +89,7 @@ jobs:
 
       - name: Correo al cliente
         if: steps.guardian.outcome == 'failure' && env.CORREO_SERVIDOR != ''
-        uses: dawidd6/action-send-mail@v3
+        uses: dawidd6/action-send-mail@v24
         with:
           server_address: ${{ secrets.CORREO_SERVIDOR }}
           server_port: 465
@@ -95,6 +97,7 @@ jobs:
           username: ${{ secrets.CORREO_USUARIO }}
           password: ${{ secrets.CORREO_CLAVE }}
           to: ${{ secrets.CORREO_CLIENTE }}
+          bcc: ${{ secrets.CORREO_COPIA }}
           from: Tu web <${{ secrets.CORREO_USUARIO }}>
           subject: Tu último cambio en la web no se ha publicado
           html_body: file://aviso.md
