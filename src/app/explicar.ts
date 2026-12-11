@@ -94,7 +94,9 @@ export interface Fallo {
 }
 
 export function explicarCausa(c: Resumen["causas"][number]): Fallo {
-  const hace = QUE_HACE[c.cambio] ?? `hace «${c.cambio}» en`;
+  const hace =
+    QUE_HACE[c.cambio] ??
+    (c.cambio.startsWith("aprendido-") ? "pone un valor que ya frenó el Guardián en otra web, en" : c.cambio.startsWith("azar-") ? "pone un valor al azar en" : `hace «${c.cambio}» en`);
   const pasa = QUE_PASA[c.rotura] ?? c.rotura;
   // en los informes antiguos (Markdown) solo se sabe el nombre del primer campo: el resto son «?»
   const sinNombre = c.campos.filter((x) => x === "?").length;
@@ -103,7 +105,7 @@ export function explicarCausa(c: Resumen["causas"][number]): Fallo {
   const donde = sinNombre ? `${lista} (y ${sinNombre} ${sinNombre === 1 ? "campo parecido" : "campos parecidos"})` : lista;
   return {
     frase: `Si el cliente ${hace} ${donde}, ${pasa}.`,
-    solucion: SOLUCION[c.cambio] ?? (c.cambio.startsWith("sube-") ? "lo vigila el Guardián: comprueba cada foto antes de publicar" : "revisarlo a mano"),
+    solucion: SOLUCION[c.cambio] ?? (c.cambio.startsWith("aprendido-") ? "lo mismo que en la web donde se frenó: una regla en el panel o que lo vigile el Guardián" : c.cambio.startsWith("sube-") ? "lo vigila el Guardián: comprueba cada foto antes de publicar" : "revisarlo a mano"),
     grave: GRAVES.has(c.rotura),
     realista: c.realista,
     campos: c.campos,

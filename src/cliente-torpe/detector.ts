@@ -107,7 +107,13 @@ export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
     for (const m of html.matchAll(/\ssrcset="([^"]+)"/g)) m[1].split(",").forEach((s) => urls.add(s.trim().split(/\s+/)[0]));
     for (const u of urls) {
       if (/^(https?:|mailto:|tel:|data:|#|\/\/|javascript:)/.test(u) || !u) continue;
-      const sinQuery = decodeURIComponent(u.split(/[?#]/)[0]);
+      // un enlace con «%» suelto (p. ej. un texto pegado) no se puede decodificar: se mira tal cual
+      let sinQuery = u.split(/[?#]/)[0];
+      try {
+        sinQuery = decodeURIComponent(sinQuery);
+      } catch {
+        /* se queda tal cual */
+      }
       // «/img/x.jpg» va desde la raíz de la web; «img/x.jpg» o «../x.jpg», desde la carpeta de la página
       const limpia = sinQuery.startsWith("/") ? sinQuery.slice(1) : posix.normalize(posix.join(posix.dirname(pagina), sinQuery));
       if (!limpia || !/\.(jpe?g|png|webp|avif|gif|svg|css|js|woff2?|pdf|mp4)$/i.test(limpia)) continue;

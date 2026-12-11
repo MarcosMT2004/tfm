@@ -8,6 +8,7 @@ import { leerDatos } from "../../cliente-torpe/datos.js";
 import { cambiarDatos } from "../../cliente-torpe/mutaciones.js";
 import { Campo, leerPanel, rutaTexto } from "../../cliente-torpe/panel.js";
 import { buscarWeb, leerWebs, Web } from "../registro.js";
+import { leerAprendido } from "../../cliente-torpe/aprendido.js";
 import { lanzar, Tarea, todas } from "../tareas.js";
 import { html, pagina } from "../vista.js";
 
@@ -31,7 +32,8 @@ export function camposSencillos(w: Web): { campo: Campo; id: string; nombre: str
     .filter((x) => !vistos.has(x.id) && vistos.add(x.id));
 }
 
-export function formularioProbar(webId?: string, error?: string, valores: Record<string, string> = {}): string {
+export function formularioProbar(webId?: string, error?: string, valores: Record<string, string> = {}, aprendidoAhora?: string): string {
+  const aprendidos = leerAprendido();
   const webs = leerWebs().filter(sePuedeProbar);
   const w = webId ? buscarWeb(webId) : undefined;
   const campos = w && sePuedeProbar(w) ? camposSencillos(w) : [];
@@ -45,6 +47,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
         <p class="subtitulo">Haz un cambio como si fueras el cliente y mira qué diría el Guardián antes de publicarlo. Se prueba en una copia: ni GitHub ni la web publicada se enteran.</p>
       </div></div>
       ${error ? html`<p class="error">${error}</p>` : ""}
+      ${aprendidoAhora !== undefined ? html`<p class="caja" style="margin-bottom:20px">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. La próxima vez que pases el Cliente Torpe con «--aprendido», probará ese valor en todos los campos del mismo tipo de todas las webs."}</p>` : ""}
       ${
         !webs.length
           ? html`<p class="vacio">Ninguna web tiene copia de prueba en este ordenador. Añade una desde <a href="/anadir">Añadir web</a>.</p>`
@@ -80,6 +83,16 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
               ? html`<p class="vacio">Esta web no tiene copia de prueba en este ordenador.</p>`
               : ""
         }`
+      }
+      ${
+        aprendidos.length
+          ? html`<h2>Lo que ha aprendido el Cliente Torpe</h2>
+      <p class="nota">Valores reales que frenó el Guardián. El Cliente Torpe los prueba en todos los campos del mismo tipo de todas las webs (<code>npm run torpe -- … --aprendido</code>).</p>
+      <div class="envoltura-tabla"><table class="tabla">
+        <thead><tr><th>Tipo de campo</th><th>Valor</th><th>Por qué se frenó</th><th>Dónde</th></tr></thead>
+        <tbody>${aprendidos.map((a) => html`<tr><td>${a.tipo}</td><td><code>${JSON.stringify(a.valor).slice(0, 80)}</code></td><td>${a.motivo}</td><td class="nota">${a.web}</td></tr>`)}</tbody>
+      </table></div>`
+          : ""
       }`,
   });
 }

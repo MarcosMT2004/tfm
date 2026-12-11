@@ -15,4 +15,10 @@ export interface Resultado {
   fotosBorradas: string[];
   avisos: { grave: boolean; donde: string; que: string; hacer: string }[];
   segundos: number;
+  /**
+   * Los valores exactos que guardó el cliente cuando el cambio se frena (solo entonces). Sirven para que el
+   * Cliente Torpe aprenda: el mismo valor se prueba después en todos los campos del mismo tipo de todas las
+   * webs (src/cliente-torpe/aprendido.ts).
+   */
+  casos?: { archivo: string; ruta: (string | number)[]; tipo: string; valor: unknown; motivo: string }[];
 }

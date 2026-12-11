@@ -1,7 +1,8 @@
 // Pantalla «Añadir web»: se pega el repositorio (o una carpeta del ordenador) y la app hace una copia en
 // webs-de-prueba/, instala lo que necesita la web y pasa «npm run preparar» (Cliente Torpe + reglas +
 // archivos del Guardián), enseñando el progreso en directo. Nunca toca la web original.
-import { cpSync, existsSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, statSync } from "node:fs";
+import type { Resultado } from "../../guardian/resultado.js";
 import { basename, resolve } from "node:path";
 import { token } from "../github.js";
 import { guardarWeb, idDesde, leerWebs, repoDesde, TipoWeb } from "../registro.js";
@@ -55,6 +56,18 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
           : ""
       }`,
   });
+}
+
+/** ¿El Guardián frenó el cambio de esta prueba? (tiene casos que aprender) */
+export function frenado(t: Tarea): boolean {
+  const r = resultadoDe(t);
+  return !!r?.casos?.length;
+}
+
+export function resultadoDe(t: Tarea): Resultado | undefined {
+  if (!t.aviso) return undefined;
+  const f = t.aviso.replace(/aviso\.md$/, "resultado.json");
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
 }
 
 function estadoChip(t: Tarea) {
@@ -118,7 +131,7 @@ export function paginaTarea(id: string): string | undefined {
         <p class="subtitulo" data-estado-tarea>${t.estado === "en-curso" ? `En curso desde ${fecha(t.inicio)}. Puedes cerrar esta página: sigue en segundo plano.` : t.estado === "bien" ? `Terminada en ${duracion(Math.round(((t.fin ?? 0) - t.inicio) / 1000))}.` : "Se ha parado por un error. Mira el final del registro."}</p>
       </div>
       ${t.estado === "bien" && !t.aviso ? html`<a class="boton boton-principal" href="/web/${t.webId}">Ver la web</a>` : ""}
-      ${t.aviso ? html`<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a>` : ""}
+      ${t.aviso ? html`<div style="display:flex;gap:8px;flex-wrap:wrap">${frenado(t) ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a></div>` : ""}
       </div>
       ${t.estado !== "en-curso" && leerAviso(t.aviso) ? html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>` : ""}
       <ol class="pasos" ${t.pasos.length === 1 ? html`hidden` : ""}>${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>

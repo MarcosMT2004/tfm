@@ -40,3 +40,16 @@ test("comparar: cuenta pares campo + rotura solo con cambios realistas", () => {
   assert.deepEqual(c.soloAzar, ["d · frenado"]);
   assert.equal(c.exacto, true);
 });
+
+test("aprendido: guarda cada valor frenado una vez y lo prueba en los campos del mismo tipo", async () => {
+  const { aprender, leerAprendido, mutacionesAprendidas } = await import("./aprendido.js");
+  const archivo = join(mkdtempSync(join(tmpdir(), "aprendido-")), "aprendido.json");
+  const r = { version: 1 as const, web: "Ajat", fecha: "2026-12-11", veredicto: "frenado" as const, cambios: [], nuevas: [], borradas: [], fotosNuevas: [], fotosBorradas: [], avisos: [], segundos: 1, casos: [{ archivo: "a.md", ruta: ["order"], tipo: "number", valor: 5.5, motivo: "tiene que ser entero" }] };
+  assert.equal(aprender(r, archivo), 1);
+  assert.equal(aprender(r, archivo), 0); // repetido: no se añade
+  const casos = leerAprendido(archivo);
+  const campo = (name: string, type: string) => ({ archivo: "x.json", formato: "json" as const, ruta: [name], def: { name, type }, medio: { input: "img", output: "/img" }, defRuta: { entrada: 0, nombres: [name] } });
+  const m = mutacionesAprendidas([campo("precio", "number"), campo("titulo", "string"), campo("plazas", "number")], casos);
+  assert.deepEqual(m.map((x) => x.campo), ["x.precio", "x.plazas"]);
+  assert.ok(m.every((x) => x.realista && x.cambio === "aprendido-1"));
+});

@@ -14,7 +14,8 @@ import { buscarWeb } from "./registro.js";
 import { avisos, tarea } from "./tareas.js";
 import { html, pagina } from "./vista.js";
 import { correoWeb, historialWeb, informeWeb, instalarWeb, misWebs, resumenWeb } from "./paginas/webs.js";
-import { anadir, formularioAnadir, paginaTarea } from "./paginas/anadir.js";
+import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
+import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { formularioProbar, probar } from "./paginas/probar.js";
 
@@ -52,7 +53,7 @@ const RUTAS: Ruta[] = [
     const h = paginaTarea(m[1]);
     return h ? { html: h } : undefined;
   }],
-  [/^\/probar$/, "GET", (_m, _r, url) => ({ html: formularioProbar(url.searchParams.get("web") ?? undefined) })],
+  [/^\/probar$/, "GET", (_m, _r, url) => ({ html: formularioProbar(url.searchParams.get("web") ?? undefined, undefined, {}, url.searchParams.get("aprendido") ?? undefined) })],
   [
     /^\/probar$/,
     "POST",
@@ -63,6 +64,18 @@ const RUTAS: Ruta[] = [
     },
   ],
   [/^\/cifras$/, "GET", async () => ({ html: await cifras() })],
+  [
+    /^\/aprender$/,
+    "POST",
+    async (_m, req) => {
+      const v = await formulario(req);
+      const t = tarea(v.tarea ?? "");
+      const r = t && resultadoDe(t);
+      if (!r) return undefined;
+      const nuevos = aprender(r);
+      return { redirigir: `/probar?web=${encodeURIComponent(t.webId.replace(/^probar-/, ""))}&aprendido=${nuevos}` };
+    },
+  ],
   [/^\/actualizar$/, "POST", (_m, req) => {
     vaciarCache();
     return { redirigir: req.headers.referer && new URL(req.headers.referer).host === req.headers.host ? new URL(req.headers.referer).pathname : "/" };

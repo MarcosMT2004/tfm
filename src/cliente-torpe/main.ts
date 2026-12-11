@@ -1,6 +1,6 @@
 // Cliente Torpe.
 //
-//   npm run torpe -- --web webs/victorcorts.json --copia webs-de-prueba/victorcorts-7f139da [--trabajadores 4] [--solo texto] [--panel otro.pages.yml] [--nombre carpeta]
+//   npm run torpe -- --web webs/victorcorts.json --copia webs-de-prueba/victorcorts-7f139da [--trabajadores 4] [--solo texto] [--panel otro.pages.yml] [--nombre carpeta] [--aprendido]
 //
 // 1. Copia la web y la genera tal cual: lo que ya falla sin tocar nada no cuenta (banco.ts).
 // 2. Lee el panel y prepara los cambios raros, campo por campo (mutaciones.ts).
@@ -14,6 +14,7 @@ import { generarMutaciones } from "./mutaciones.js";
 import { prepararFotosRaras } from "./imagenes.js";
 import { escribirInforme, Resultado } from "./informe.js";
 import { Banco } from "./banco.js";
+import { leerAprendido, mutacionesAprendidas } from "./aprendido.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -48,6 +49,12 @@ async function main() {
   }
 
   let mutaciones = generarMutaciones(banco.panel.campos);
+  // --aprendido: también los valores reales que frenó el Guardián en cualquier web (aprendido.ts)
+  if (process.argv.includes("--aprendido")) {
+    const extra = mutacionesAprendidas(banco.panel.campos, leerAprendido());
+    console.log(`Casos aprendidos del Guardián: ${extra.length} cambios más.`);
+    mutaciones = [...mutaciones, ...extra];
+  }
   if (solo) mutaciones = mutaciones.filter((m) => m.id.includes(solo));
   console.log(`${banco.panel.campos.length} campos del panel en ${banco.panel.archivos.length} archivos, ${mutaciones.length} cambios raros. ${trabajadores} a la vez.`);
   await banco.abrirTrabajos(trabajadores);

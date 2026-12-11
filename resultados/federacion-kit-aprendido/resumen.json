@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "web": "Kit web para federaciones (rivera-ernesto, MIT)",
+  "copia": "federacion-kit-aprendido",
+  "fecha": "2026-12-11T05:08:07.615Z",
+  "campos": 35,
+  "probados": 17,
+  "realistas": 17,
+  "rompen": 5,
+  "rompenRealistas": 5,
+  "minutos": 1.5,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "aprendido-2",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "galeria.items[0].video"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · aprendido-2",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-aprendido/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-aprendido/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "aprendido-1",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.familias"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.familias"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.familias · aprendido-1",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-aprendido/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-aprendido/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    }
+  ]
+}

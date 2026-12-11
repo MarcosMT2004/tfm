@@ -1,0 +1,18 @@
+{
+  "casos": [
+    {
+      "tipo": "number",
+      "valor": 5.5,
+      "motivo": "tiene que ser un número entero y pone «5.5»",
+      "web": "Mairie d'Ajat (k1n0b0n, MIT)",
+      "fecha": "2026-12-11T05:05:54.353Z"
+    },
+    {
+      "tipo": "string",
+      "valor": "hola@x.com<img src=x onerror=\"alert(1)\">",
+      "motivo": "hay un texto que la página ejecuta como si fuera código (suele pasar al pegar algo con < y >)",
+      "web": "Víctor Corts",
+      "fecha": "2026-12-11T05:06:38.357Z"
+    }
+  ]
+}

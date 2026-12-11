@@ -79,6 +79,11 @@ async function main() {
     fotosBorradas: dif.fotosBorradas,
     avisos: m.avisos.map((a) => ({ grave: a.grave, donde: a.donde, que: a.que, hacer: a.hacer })),
     segundos: Math.round((Date.now() - inicio) / 1000),
+    casos: m.bloquea
+      ? dif.cambios
+          .filter((c) => c.def && !c.def.list && c.def.type !== "object" && JSON.stringify(c.despues ?? null).length <= 2000)
+          .map((c) => ({ archivo: c.archivo, ruta: c.ruta, tipo: c.def!.type, valor: c.despues ?? null, motivo: m.avisos.find((a) => a.grave && a.donde === c.etiqueta)?.que ?? m.avisos.find((a) => a.grave)?.que ?? "" }))
+      : undefined,
   });
   console.log(m.texto);
   console.log(`(${((Date.now() - inicio) / 1000).toFixed(0)} s)`);
