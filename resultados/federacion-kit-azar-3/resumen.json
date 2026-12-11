@@ -2,12 +2,12 @@
   "version": 1,
   "web": "Kit web para federaciones (rivera-ernesto, MIT)",
   "copia": "federacion-kit-azar-3",
-  "fecha": "2026-12-11T06:08:07.991Z",
+  "fecha": "2026-12-11T06:50:20.795Z",
   "campos": 35,
   "probados": 220,
-  "realistas": 39,
+  "realistas": 35,
   "rompen": 171,
-  "rompenRealistas": 17,
+  "rompenRealistas": 16,
   "minutos": 3.2,
   "causas": [
     {
@@ -28,23 +28,6 @@
       ],
       "ejemplo": "cacaoteros-del-bosque.contacto.canales[0].url · azar-borrar #145",
       "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-3/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-3/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
-    },
-    {
-      "tipoCampo": "string",
-      "cambio": "azar-vacio",
-      "rotura": "frenado",
-      "realista": true,
-      "campos": [
-        "cacaoteros-del-bosque.contacto.whatsapp",
-        "cacaoteros-del-bosque.contacto.email",
-        "aceite-de-castana.presentaciones",
-        "cacaoteros-del-bosque.contacto.canales[0].url"
-      ],
-      "camposRealistas": [
-        "cacaoteros-del-bosque.contacto.canales[0].url"
-      ],
-      "ejemplo": "cacaoteros-del-bosque.contacto.canales[0].url · azar-vacio #209",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-3/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-3/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
     },
     {
       "tipoCampo": "string",
@@ -258,6 +241,21 @@
       "camposRealistas": [],
       "ejemplo": "busqueda-de-compradores-de-cacao.foto · azar-si-no #28",
       "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-3/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-3/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "aceite-de-castana.presentaciones",
+        "cacaoteros-del-bosque.contacto.canales[0].url"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · azar-vacio #68",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-3/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-3/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
     },
     {
       "tipoCampo": "select",

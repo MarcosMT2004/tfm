@@ -170,6 +170,34 @@
       "origen": "prueba"
     },
     {
+      "campo": "cacaoteros-del-bosque.body",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "aceite-de-castana.body",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
       "campo": "cacaoteros-del-bosque.sigla",
       "defRuta": {
         "entrada": 0,
@@ -181,6 +209,134 @@
       "valor": "^(?![\\s\\S]*\\S{36})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 35 letras seguidas",
       "porque": "una palabra o enlace de más de 35 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.capacidad",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "capacidad"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{39})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 38 letras seguidas",
+      "porque": "una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.contacto.canales[0].nombre",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "contacto",
+          "canales",
+          "nombre"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{47})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 46 letras seguidas",
+      "porque": "una palabra o enlace de más de 46 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "aceite-de-castana.temporada",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "temporada"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{39})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 38 letras seguidas",
+      "porque": "una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "busqueda-de-compradores-de-cacao.body",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "busqueda-de-compradores-de-cacao.titulo",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "titulo"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{44})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 43 letras seguidas",
+      "porque": "una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.municipio",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "municipio"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 37 letras seguidas",
+      "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "aceite-de-castana.nombre",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "nombre"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{44})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 43 letras seguidas",
+      "porque": "una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.nombre",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "nombre"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{39})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 38 letras seguidas",
+      "porque": "una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.departamento",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "departamento"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{39})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 38 letras seguidas",
+      "porque": "una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     }
   ],
@@ -216,8 +372,63 @@
       "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
     },
     {
+      "campo": "cacaoteros-del-bosque.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "aceite-de-castana.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
       "campo": "cacaoteros-del-bosque.sigla",
       "que": "las palabras largas se salen de la pantalla (a partir de 36 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.capacidad",
+      "que": "las palabras largas se salen de la pantalla (a partir de 39 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.contacto.canales[0].nombre",
+      "que": "las palabras largas se salen de la pantalla (a partir de 47 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "aceite-de-castana.temporada",
+      "que": "las palabras largas se salen de la pantalla (a partir de 39 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "busqueda-de-compradores-de-cacao.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "busqueda-de-compradores-de-cacao.titulo",
+      "que": "las palabras largas se salen de la pantalla (a partir de 44 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.municipio",
+      "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "aceite-de-castana.nombre",
+      "que": "las palabras largas se salen de la pantalla (a partir de 44 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.nombre",
+      "que": "las palabras largas se salen de la pantalla (a partir de 39 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "cacaoteros-del-bosque.departamento",
+      "que": "las palabras largas se salen de la pantalla (a partir de 39 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     }
   ]

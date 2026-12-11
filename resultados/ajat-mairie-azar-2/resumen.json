@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "web": "Mairie d'Ajat (k1n0b0n, MIT)",
+  "copia": "ajat-mairie-azar-2",
+  "fecha": "2026-12-11T06:50:20.781Z",
+  "campos": 103,
+  "probados": 623,
+  "realistas": 120,
+  "rompen": 501,
+  "rompenRealistas": 31,
+  "minutos": 6.3,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-borrar",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "mairie.mairie.email",
+        "liens.liens.items[0].label",
+        "piscine.title",
+        "visuels.salle.credit.author",
+        "mairie.mairie.name",
+        "mairie.mairie.hours.mardi[0].open",
+        "environs.cover.credit.licenseUrl",
+        "mairie.mairie.hours.jeudi[0].close",
+        "confidentialite.title",
+        "visuels.mairie.credit.author",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.address.street",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.author",
+        "acte-naissance.officialUrl"
+      ],
+      "camposRealistas": [
+        "visuels.salle.credit.author",
+        "environs.cover.credit.licenseUrl",
+        "visuels.mairie.credit.author",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.author"
+      ],
+      "ejemplo": "visuels.salle.credit.author · azar-borrar #103",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "accessibilite.title",
+        "piscine.title",
+        "mairie.mairie.phone",
+        "ouverture-du-nouveau-site.title",
+        "environs.cover.credit.sourceUrl",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.jeudi[0].open",
+        "visuels.accueil.credit.sourceUrl",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.vendredi[0].close",
+        "visuels.salle.credit.sourceUrl",
+        "acte-naissance.documents",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mentions-legales.title"
+      ],
+      "camposRealistas": [
+        "accessibilite.title",
+        "piscine.title",
+        "environs.cover.credit.sourceUrl",
+        "mentions-legales.title"
+      ],
+      "ejemplo": "accessibilite.title · azar-texto-largo #177",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "acte-naissance.documents",
+        "mairie.mairie.email",
+        "acte-naissance.officialUrl",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.mardi[0].open",
+        "visuels.salle.credit.sourceUrl",
+        "visuels.mairie.credit.licenseUrl",
+        "environs.cover.credit.licenseUrl",
+        "mairie.mairie.hours.jeudi[0].open",
+        "liens.liens.items[0].url",
+        "visuels.accueil.credit.licenseUrl",
+        "mairie.mairie.phone"
+      ],
+      "camposRealistas": [
+        "mairie.mairie.email",
+        "environs.cover.credit.licenseUrl"
+      ],
+      "ejemplo": "mairie.mairie.email · azar-texto-corto #30",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-texto-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "visuels.accueil.credit.license",
+        "mairie.mairie.name",
+        "mairie.mairie.address.city",
+        "visuels.mairie.credit.license",
+        "visuels.salle.credit.license",
+        "liens.liens.items[0].label",
+        "environs.cover.credit.license"
+      ],
+      "camposRealistas": [
+        "visuels.accueil.credit.license",
+        "mairie.mairie.name",
+        "mairie.mairie.address.city",
+        "visuels.mairie.credit.license",
+        "visuels.salle.credit.license",
+        "liens.liens.items[0].label",
+        "environs.cover.credit.license"
+      ],
+      "ejemplo": "visuels.accueil.credit.license · azar-texto-largo #7",
+      "detalle": "25px fuera de la pantalla · index.html · «¡prN@GrdTV¡%Z,)<€GfufVu%R5G0)eródK7kx\"/;r@z.wB8V0í>v8Q-úM»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-borrar",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "visuels.mairie.image",
+        "visuels.salle.image",
+        "environs.cover.image",
+        "visuels.accueil.image"
+      ],
+      "camposRealistas": [
+        "visuels.mairie.image",
+        "visuels.salle.image",
+        "environs.cover.image",
+        "visuels.accueil.image"
+      ],
+      "ejemplo": "visuels.mairie.image · azar-borrar #4",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.salle.credit.license",
+        "mairie.mairie.name",
+        "mentions-legales.title",
+        "piscine.title",
+        "mairie.mairie.hours.mardi[0].close",
+        "visuels.accueil.credit.licenseUrl",
+        "environs.cover.credit.author",
+        "mairie.mairie.address.postalCode",
+        "ouverture-du-nouveau-site.title",
+        "visuels.mairie.credit.author",
+        "mairie.mairie.hours.jeudi[0].close",
+        "visuels.accueil.credit.license",
+        "mairie.mairie.phone",
+        "mairie.mairie.hours.vendredi[0].open",
+        "environs.cover.credit.sourceUrl",
+        "mairie.mairie.hours.vendredi[0].close",
+        "visuels.accueil.credit.sourceUrl",
+        "acte-naissance.documents",
+        "visuels.salle.credit.licenseUrl",
+        "environs.cover.credit.licenseUrl",
+        "liens.liens.items[0].url",
+        "visuels.accueil.credit.author",
+        "visuels.mairie.credit.license",
+        "environs.cover.credit.license"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.salle.credit.license · azar-vacio #0",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.hours.mardi[0].close",
+        "environs.cover.credit.sourceUrl",
+        "environs.cover.credit.licenseUrl",
+        "visuels.accueil.credit.license",
+        "mentions-legales.title",
+        "visuels.salle.credit.author",
+        "accessibilite.title",
+        "mairie.mairie.address.city",
+        "visuels.salle.credit.licenseUrl",
+        "confidentialite.title",
+        "mairie.mairie.email",
+        "acte-naissance.title",
+        "visuels.accueil.credit.author",
+        "visuels.mairie.credit.sourceUrl",
+        "mairie.mairie.hours.jeudi[0].close",
+        "visuels.salle.credit.sourceUrl",
+        "acte-naissance.officialUrl",
+        "mairie.mairie.hours.vendredi[0].close",
+        "ouverture-du-nouveau-site.title",
+        "visuels.mairie.credit.author",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.hours.vendredi[0].open"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.hours.mardi[0].close · azar-nulo #43",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.name",
+        "acte-naissance.officialUrl",
+        "mairie.mairie.email",
+        "visuels.mairie.credit.sourceUrl",
+        "liens.liens.items[0].label",
+        "visuels.salle.credit.sourceUrl",
+        "piscine.title",
+        "mairie.mairie.hours.jeudi[0].open",
+        "liens.liens.items[0].url",
+        "mairie.mairie.address.street",
+        "environs.title",
+        "liens.liens.items[0].theme",
+        "mentions-legales.title",
+        "acte-naissance.documents",
+        "mairie.mairie.address.city",
+        "environs.cover.credit.author",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.salle.credit.licenseUrl",
+        "ouverture-du-nouveau-site.title",
+        "mairie.mairie.hours.mardi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.hours.vendredi[0].open · azar-decimal #22",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.mairie.credit.sourceUrl",
+        "liens.liens.items[0].url",
+        "mairie.mairie.hours.vendredi[0].open",
+        "visuels.salle.credit.license",
+        "ouverture-du-nouveau-site.title",
+        "mentions-legales.title",
+        "environs.cover.credit.licenseUrl",
+        "visuels.mairie.credit.licenseUrl",
+        "piscine.title",
+        "acte-naissance.officialUrl",
+        "acte-naissance.documents",
+        "visuels.salle.credit.author",
+        "mairie.mairie.hours.vendredi[0].close",
+        "environs.cover.credit.sourceUrl",
+        "mairie.mairie.hours.jeudi[0].close",
+        "environs.title",
+        "mairie.mairie.address.postalCode"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.accueil.credit.licenseUrl · azar-entero #6",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.mairie.credit.sourceUrl",
+        "ouverture-du-nouveau-site.title",
+        "mairie.mairie.hours.mardi[0].close",
+        "visuels.accueil.credit.sourceUrl",
+        "visuels.salle.credit.license",
+        "mairie.mairie.name",
+        "mairie.mairie.address.postalCode",
+        "visuels.salle.credit.author",
+        "environs.cover.credit.licenseUrl",
+        "mairie.mairie.phone",
+        "liens.liens.items[0].theme",
+        "visuels.accueil.credit.license",
+        "environs.cover.credit.sourceUrl",
+        "visuels.accueil.credit.licenseUrl",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.email",
+        "mairie.mairie.address.street",
+        "mairie.mairie.hours.vendredi[0].open"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.mairie.credit.sourceUrl · azar-si-no #26",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "environs.cover.credit",
+        "visuels.mairie.credit",
+        "salle-des-fetes.salle.rates",
+        "salle-des-fetes.salle",
+        "visuels.mairie",
+        "mairie.mairie.closures",
+        "visuels.salle.credit",
+        "visuels.accueil.credit",
+        "mairie.mairie.hours.samedi",
+        "ouverture-du-nouveau-site.cover",
+        "visuels.accueil",
+        "mairie.mairie.hours",
+        "mairie.mairie.hours.jeudi",
+        "visuels.salle",
+        "liens.liens.items"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.cover.credit · azar-entero #1",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.hours.jeudi",
+        "salle-des-fetes.salle.rates",
+        "mairie.mairie.hours.samedi",
+        "mairie.mairie.hours.vendredi",
+        "liens.liens",
+        "mairie.mairie.hours.mercredi",
+        "mairie.mairie.hours",
+        "environs.cover",
+        "mairie.mairie.hours.mardi",
+        "visuels.accueil",
+        "visuels.mairie.credit",
+        "visuels.accueil.credit",
+        "mairie.mairie.address",
+        "visuels.salle",
+        "liens.liens.items"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.hours.jeudi · azar-si-no #57",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "visuels.salle.credit.sourceUrl",
+        "environs.cover.credit.author",
+        "acte-naissance.title",
+        "visuels.mairie.credit.sourceUrl",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.email",
+        "visuels.mairie.credit.author",
+        "mairie.mairie.hours.vendredi[0].close",
+        "environs.cover.credit.license",
+        "visuels.salle.credit.license",
+        "visuels.mairie.credit.license",
+        "mairie.mairie.hours.jeudi[0].open"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.hours.jeudi[0].close · azar-lista-vacia #65",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie",
+        "liens.liens.items",
+        "liens.liens",
+        "salle-des-fetes.salle.rates",
+        "environs.cover.credit",
+        "environs.cover",
+        "visuels.mairie",
+        "mairie.mairie.hours.mercredi",
+        "mairie.mairie.hours.vendredi",
+        "mairie.mairie.closures",
+        "mairie.mairie.hours.mardi",
+        "visuels.accueil",
+        "visuels.salle.credit"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie · azar-decimal #36",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.mairie.credit",
+        "liens.liens",
+        "mairie.mairie.hours.samedi",
+        "mairie.mairie.hours.jeudi",
+        "mairie.mairie.hours.mercredi",
+        "mairie.mairie.hours.lundi",
+        "visuels.mairie",
+        "visuels.salle.credit",
+        "accueil.accueil",
+        "ouverture-du-nouveau-site.cover",
+        "visuels.salle",
+        "salle-des-fetes.salle.rates",
+        "mairie.mairie.hours.mardi"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.mairie.credit · azar-nulo #48",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "accueil.accueil",
+        "liens.liens.items",
+        "mairie.mairie.hours.mercredi",
+        "salle-des-fetes.salle.rates",
+        "visuels.salle",
+        "visuels.salle.credit",
+        "mairie.mairie.hours.mardi",
+        "visuels.accueil.credit",
+        "ouverture-du-nouveau-site.cover",
+        "mairie.mairie",
+        "mairie.mairie.hours.jeudi",
+        "mairie.mairie.hours.vendredi"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "accueil.accueil · azar-texto-largo #5",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.accueil.credit",
+        "visuels.salle",
+        "visuels.mairie",
+        "mairie.mairie.hours.mercredi",
+        "liens.liens.items",
+        "mairie.mairie.hours.mardi",
+        "mairie.mairie.closures",
+        "accueil.accueil",
+        "environs.cover",
+        "salle-des-fetes.salle.rates",
+        "environs.cover.credit",
+        "mairie.mairie.hours"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.accueil.credit · azar-vacio #21",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.salle",
+        "environs.cover",
+        "mairie.mairie.hours",
+        "salle-des-fetes.salle",
+        "environs.cover.credit",
+        "visuels.mairie",
+        "visuels.accueil.credit",
+        "mairie.mairie.address",
+        "visuels.accueil",
+        "ouverture-du-nouveau-site.cover"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.salle · azar-lista-vacia #37",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.hours.samedi",
+        "mairie.mairie.hours.jeudi",
+        "visuels.accueil",
+        "mairie.mairie.hours.dimanche",
+        "environs.cover.credit",
+        "ouverture-du-nouveau-site.cover",
+        "environs.cover",
+        "visuels.salle",
+        "mairie.mairie.address"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.hours.samedi · azar-texto-corto #113",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.salle.credit.modified",
+        "environs.draft",
+        "acte-naissance.draft",
+        "piscine.draft",
+        "visuels.accueil.credit.modified",
+        "ouverture-du-nouveau-site.draft",
+        "environs.cover.credit.modified",
+        "visuels.mairie.credit.modified"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.salle.credit.modified · azar-texto-largo #51",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "confidentialite.description",
+        "ouverture-du-nouveau-site.summary",
+        "visuels.mairie.alt",
+        "accessibilite.description",
+        "environs.cover.alt",
+        "mairie.mairie.hoursNote",
+        "salle-des-fetes.salle.conditions",
+        "accueil.accueil.village"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "confidentialite.description · azar-lista-vacia #88",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "environs.cover.alt",
+        "environs.description",
+        "visuels.accueil.alt",
+        "salle-des-fetes.salle.description",
+        "piscine.description",
+        "accueil.accueil.village"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.cover.alt · azar-si-no #24",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.mairie.credit.modified",
+        "visuels.salle.credit.modified",
+        "piscine.draft",
+        "acte-naissance.draft",
+        "ouverture-du-nouveau-site.draft",
+        "environs.cover.credit.modified"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.mairie.credit.modified · azar-lista-vacia #75",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.hoursNote",
+        "acte-naissance.summary",
+        "salle-des-fetes.salle.description",
+        "visuels.salle.alt",
+        "visuels.accueil.alt",
+        "environs.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.hoursNote · azar-nulo #243",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "environs.draft",
+        "piscine.draft",
+        "ouverture-du-nouveau-site.draft",
+        "environs.cover.credit.modified",
+        "visuels.salle.credit.modified"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.draft · azar-texto-corto #72",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mentions-legales.description",
+        "acte-naissance.summary",
+        "environs.description",
+        "visuels.mairie.alt",
+        "piscine.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mentions-legales.description · azar-texto-largo #119",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "salle-des-fetes.salle.conditions",
+        "mairie.mairie.hoursNote",
+        "accessibilite.description",
+        "confidentialite.description",
+        "mentions-legales.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "salle-des-fetes.salle.conditions · azar-entero #181",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ouverture-du-nouveau-site.draft",
+        "visuels.mairie.credit.modified",
+        "environs.draft",
+        "environs.cover.credit.modified"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ouverture-du-nouveau-site.draft · azar-entero #42",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-borrar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.mairie.alt",
+        "visuels.salle.alt",
+        "visuels.accueil.alt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.mairie.alt · azar-borrar #16",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-texto-corto",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "environs.cover.image",
+        "visuels.salle.image",
+        "visuels.accueil.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.cover.image · azar-texto-corto #18",
+      "detalle": "    at renderStreaming (file:///home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/dist/.prerender/chunks/server_DLUQjwEg.mjs:1717:29)     at async renderToString (file:///home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/dist/.prerender/chunks/server_DLUQjwEg.mjs:1931:9)     at async"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "environs.cover.credit.modified",
+        "visuels.accueil.credit.modified",
+        "ouverture-du-nouveau-site.draft"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.cover.credit.modified · azar-decimal #82",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.draft",
+        "environs.draft",
+        "ouverture-du-nouveau-site.draft"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.draft · azar-vacio #89",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "accueil.accueil.village",
+        "visuels.accueil.alt",
+        "visuels.mairie.alt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "accueil.accueil.village · azar-decimal #142",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.order",
+        "salle-des-fetes.salle.capacity",
+        "environs.order"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.order · azar-texto-largo #154",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.accueil.image",
+        "visuels.mairie.image",
+        "visuels.salle.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.accueil.image · azar-lista-vacia #167",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.mairie.image",
+        "visuels.salle.image",
+        "visuels.accueil.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.mairie.image · azar-si-no #434",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-texto-largo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "visuels.salle.image",
+        "environs.cover.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.salle.image · azar-texto-largo #32",
+      "detalle": "    at renderStreaming (file:///home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/dist/.prerender/chunks/server_DLUQjwEg.mjs:1717:29)     at async renderToString (file:///home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/dist/.prerender/chunks/server_DLUQjwEg.mjs:1931:9)     at async"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.salle.image",
+        "visuels.mairie.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.salle.image · azar-entero #49",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.salle.image",
+        "environs.cover.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.salle.image · azar-vacio #52",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.salle.image",
+        "environs.cover.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.salle.image · azar-nulo #67",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.order",
+        "salle-des-fetes.salle.capacity"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.order · azar-vacio #283",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "environs.cover.credit.modified",
+        "visuels.salle.credit.modified"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.cover.credit.modified · azar-nulo #506",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.accueil.alt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.accueil.alt · azar-texto-corto #15",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "environs.order"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "environs.order · azar-nulo #345",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.salle.image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.salle.image · azar-decimal #486",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "visuels.accueil.alt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "visuels.accueil.alt · azar-vacio #528",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file:///ho"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.order"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.order · azar-lista-vacia #568",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    }
+  ]
+}

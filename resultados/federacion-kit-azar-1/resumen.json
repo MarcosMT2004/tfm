@@ -2,12 +2,12 @@
   "version": 1,
   "web": "Kit web para federaciones (rivera-ernesto, MIT)",
   "copia": "federacion-kit-azar-1",
-  "fecha": "2026-12-11T06:01:40.286Z",
+  "fecha": "2026-12-11T06:50:20.789Z",
   "campos": 35,
   "probados": 220,
-  "realistas": 48,
+  "realistas": 42,
   "rompen": 160,
-  "rompenRealistas": 17,
+  "rompenRealistas": 15,
   "minutos": 3.1,
   "causas": [
     {
@@ -112,20 +112,6 @@
         "cacaoteros-del-bosque.familias"
       ],
       "ejemplo": "cacaoteros-del-bosque.familias · azar-entero #26",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-1/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-1/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
-    },
-    {
-      "tipoCampo": "string",
-      "cambio": "azar-vacio",
-      "rotura": "frenado",
-      "realista": true,
-      "campos": [
-        "galeria.items[0].video"
-      ],
-      "camposRealistas": [
-        "galeria.items[0].video"
-      ],
-      "ejemplo": "galeria.items[0].video · azar-vacio #55",
       "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-1/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-1/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
     },
     {
@@ -525,6 +511,18 @@
       "camposRealistas": [],
       "ejemplo": "busqueda-de-compradores-de-cacao.fecha · azar-texto-largo #50",
       "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-1/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-1/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items[0].video · azar-vacio #55",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-1/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-1/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
     },
     {
       "tipoCampo": "select",

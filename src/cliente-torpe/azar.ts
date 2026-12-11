@@ -72,8 +72,10 @@ export function valorAlAzar(g: ReturnType<typeof azar>): [string, unknown] {
 export function controlLoGuarda(c: Campo, v: unknown): boolean {
   const t = c.def.type;
   if (v === BORRAR) return true; // quitar el valor se puede en cualquier campo (luego panelLoDeja mira «required»)
-  // un texto vacío solo lo guarda un cuadro de texto; un bloque o una lista no se guardan como «»
-  if (v === "") return ["string", "text", "rich-text", "code", "date"].includes(t) && !c.def.list;
+  // Un texto vacío: el Cliente Torpe supone que Pages CMS borra el campo al vaciarlo (cambio «vaciar»), no
+  // que guarda «». Con la misma regla, «» no cuenta como realista. Si en un Pages CMS real resulta que guarda
+  // «», hay que cambiar las dos cosas a la vez (en Ajat, una licencia «» frena la web).
+  if (v === "") return false;
   if (c.def.list || t === "object") return Array.isArray(v) && !!c.def.list && v.length === 0;
   if (["string", "text", "rich-text", "code", "select", "date"].includes(t)) return typeof v === "string" || ((typeof v === "number" || v === null) && c.formato === "json" && t !== "select" && t !== "date");
   if (t === "number") return typeof v === "number";

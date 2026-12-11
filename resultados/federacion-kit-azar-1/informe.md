@@ -1,14 +1,14 @@
 # Cliente Torpe · Kit web para federaciones (rivera-ernesto, MIT) · federacion-kit-azar-1
 
-- Fecha: 2026-12-11 06:01 (UTC)
+- Fecha: 2026-12-11 06:50 (UTC)
 - Campos del panel probados: 35
-- Cambios raros probados: 220 (48 realistas con Pages CMS)
-- Cambios que rompen algo: **160** (17 realistas)
+- Cambios raros probados: 220 (42 realistas con Pages CMS)
+- Cambios que rompen algo: **160** (15 realistas)
 - Cambios que paran la publicación entera: **2**
 - Fallos distintos (firmas): **4** → frenado: 1, no-publica: 1, se-sale: 2
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **50**
 - Tiempo: 3.1 min
-- De ellos, con cambios que el panel deja guardar (realistas): **7**
+- De ellos, con cambios que el panel deja guardar (realistas): **6**
 
 ## Fallos por causa, solo realistas
 
@@ -19,7 +19,6 @@
 | object · azar-borrar → frenado | 1 | `galeria.items · azar-borrar #5` | frenado: … |
 | string · azar-texto-largo → se-sale | 1 | `cacaoteros-del-bosque.capacidad · azar-texto-largo #1` | se-sale: directorio/* en movil (a) |
 | number · azar-entero → frenado | 1 | `cacaoteros-del-bosque.familias · azar-entero #26` | frenado: … |
-| string · azar-vacio → frenado | 1 | `galeria.items[0].video · azar-vacio #55` | frenado: … |
 | string · azar-borrar → frenado | 1 | `cacaoteros-del-bosque.contacto.canales[0].nombre · azar-borrar #179` | frenado: … |
 
 ## Fallos por causa (todos)

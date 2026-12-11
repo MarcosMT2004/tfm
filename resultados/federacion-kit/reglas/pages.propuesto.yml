@@ -23,10 +23,10 @@ content:
         sort: nombre
         order: asc
     fields:
-      - {name: nombre, label: Nombre completo, type: string, required: true}
+      - {name: nombre, label: Nombre completo, type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{39})[\\s\\S]*$", message: Ninguna palabra de más de 38 letras seguidas}}
       - {name: sigla, label: Sigla, type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{36})[\\s\\S]*$", message: Ninguna palabra de más de 35 letras seguidas}}
-      - {name: municipio, label: Municipio, type: string, required: true}
-      - {name: departamento, label: Departamento, type: string, required: true}
+      - {name: municipio, label: Municipio, type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{38})[\\s\\S]*$", message: Ninguna palabra de más de 37 letras seguidas}}
+      - {name: departamento, label: Departamento, type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{39})[\\s\\S]*$", message: Ninguna palabra de más de 38 letras seguidas}}
       - {name: lat, label: Latitud (ej. -11.05), type: number, required: true, options: {min: -90, max: 90}}
       - {name: lon, label: Longitud (ej. -66.10), type: number, required: true, options: {min: -180, max: 180}}
       - {name: descripcion, label: Descripción corta (una o dos frases), type: text, required: true}
@@ -34,7 +34,7 @@ content:
         label: Fotos
         type: image
         list: true
-      - {name: capacidad, label: Capacidad de producción (ej. "12 t de pulpa por zafra"), type: string, required: true}
+      - {name: capacidad, label: Capacidad de producción (ej. "12 t de pulpa por zafra"), type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{39})[\\s\\S]*$", message: Ninguna palabra de más de 38 letras seguidas}}
       - {name: familias, label: Familias socias, type: number, required: true, options: {min: 1}}
       - name: contacto
         label: Contacto
@@ -47,9 +47,9 @@ content:
             type: object
             list: true
             fields:
-              - {name: nombre, label: Nombre del canal, type: string, required: true}
+              - {name: nombre, label: Nombre del canal, type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{47})[\\s\\S]*$", message: Ninguna palabra de más de 46 letras seguidas}}
               - {name: url, label: Enlace (https://…), type: string, required: true, pattern: {regex: ^https?://\S+$, message: Escribe un enlace que empiece por https://}}
-      - {name: body, label: Descripción institucional, type: rich-text}
+      - {name: body, label: Descripción institucional, type: rich-text, pattern: {regex: "^(?![\\s\\S]*\\S{43})[\\s\\S]*$", message: Ninguna palabra de más de 42 letras seguidas}}
 
   # ---------------------------------------------------------------- Productos
   - name: productos
@@ -66,7 +66,7 @@ content:
         sort: nombre
         order: asc
     fields:
-      - {name: nombre, label: Nombre del producto, type: string, required: true}
+      - {name: nombre, label: Nombre del producto, type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{44})[\\s\\S]*$", message: Ninguna palabra de más de 43 letras seguidas}}
       - name: categoria
         label: Categoría
         type: select
@@ -99,9 +99,9 @@ content:
             - {name: disponible, label: Disponible}
             - {name: por-pedido, label: Por pedido}
             - {name: fuera-de-temporada, label: Fuera de temporada}
-      - {name: temporada, label: Temporada (ej. "Febrero a mayo"), type: string}
+      - {name: temporada, label: Temporada (ej. "Febrero a mayo"), type: string, pattern: {regex: "^(?![\\s\\S]*\\S{39})[\\s\\S]*$", message: Ninguna palabra de más de 38 letras seguidas}}
       - {name: foto, label: Foto, type: image}
-      - {name: body, label: Características, type: rich-text}
+      - {name: body, label: Características, type: rich-text, pattern: {regex: "^(?![\\s\\S]*\\S{43})[\\s\\S]*$", message: Ninguna palabra de más de 42 letras seguidas}}
 
   # ---------------------------------------------------------------- Noticias
   - name: noticias
@@ -118,7 +118,7 @@ content:
         sort: fecha
         order: desc
     fields:
-      - {name: titulo, label: Título, type: string, required: true}
+      - {name: titulo, label: Título, type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{44})[\\s\\S]*$", message: Ninguna palabra de más de 43 letras seguidas}}
       - {name: fecha, label: Fecha, type: date, required: true, options: {format: yyyy-MM-dd}}
       - name: tipo
         label: Tipo
@@ -132,7 +132,7 @@ content:
             - {name: oportunidad, label: Oportunidad}
       - {name: resumen, label: Resumen (una o dos frases), type: text, required: true}
       - {name: foto, label: Foto (opcional), type: image}
-      - {name: body, label: Texto, type: rich-text}
+      - {name: body, label: Texto, type: rich-text, pattern: {regex: "^(?![\\s\\S]*\\S{99})[\\s\\S]*$", message: Ninguna palabra de más de 98 letras seguidas}}
 
   # ---------------------------------------------------------------- Galería
   - name: galeria

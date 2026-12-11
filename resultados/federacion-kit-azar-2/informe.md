@@ -1,14 +1,14 @@
 # Cliente Torpe · Kit web para federaciones (rivera-ernesto, MIT) · federacion-kit-azar-2
 
-- Fecha: 2026-12-11 06:04 (UTC)
+- Fecha: 2026-12-11 06:50 (UTC)
 - Campos del panel probados: 35
-- Cambios raros probados: 220 (55 realistas con Pages CMS)
-- Cambios que rompen algo: **168** (24 realistas)
+- Cambios raros probados: 220 (48 realistas con Pages CMS)
+- Cambios que rompen algo: **168** (22 realistas)
 - Cambios que paran la publicación entera: **3**
 - Fallos distintos (firmas): **11** → frenado: 1, no-publica: 1, se-sale: 9
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **56**
 - Tiempo: 3.3 min
-- De ellos, con cambios que el panel deja guardar (realistas): **8**
+- De ellos, con cambios que el panel deja guardar (realistas): **7**
 
 ## Fallos por causa, solo realistas
 
@@ -18,7 +18,6 @@
 | number · azar-entero → frenado | 2 | `cacaoteros-del-bosque.lon · azar-entero #20` | frenado: … |
 | rich-text · azar-texto-largo → se-sale | 2 | `cacaoteros-del-bosque.body · azar-texto-largo #27` | se-sale: directorio/* en movil (a) |
 | number · azar-decimal → frenado | 2 | `cacaoteros-del-bosque.lat · azar-decimal #53` | frenado: … |
-| string · azar-vacio → frenado | 2 | `cacaoteros-del-bosque.contacto.canales[0].url · azar-vacio #110` | frenado: … |
 | string · azar-texto-largo → frenado | 1 | `cacaoteros-del-bosque.contacto.email · azar-texto-largo #55` | frenado: … |
 | string · azar-texto-corto → frenado | 1 | `cacaoteros-del-bosque.contacto.whatsapp · azar-texto-corto #72` | frenado: … |
 | string · azar-borrar → frenado | 1 | `cacaoteros-del-bosque.contacto.canales[0].nombre · azar-borrar #106` | frenado: … |
