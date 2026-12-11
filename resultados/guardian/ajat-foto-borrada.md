@@ -14,12 +14,12 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 
 ```
  (+2ms) 
-03:10:12   ├─ /robots.txt (+1ms) 
-03:10:12   ├─ /salle-des-fetes/index.html (+7ms) 
-03:10:12   ├─ /index.html (+7ms) 
-03:10:12   ├─ /accessibilite/index.html (+2ms) 
-03:10:12   ├─ /confidentialite/index.html (+1ms) 
-03:10:12   ├─ /decouvrir/environs/index.html03:10:12 [ERROR] Error: Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
+14:55:02   ├─ /robots.txt (+1ms) 
+14:55:02   ├─ /salle-des-fetes/index.html (+7ms) 
+14:55:02   ├─ /index.html (+8ms) 
+14:55:02   ├─ /accessibilite/index.html (+2ms) 
+14:55:02   ├─ /confidentialite/index.html (+1ms) 
+14:55:02   ├─ /decouvrir/environs/index.html14:55:02 [ERROR] Error: Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_DTulzPam.mjs:229:21)
     at file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Illustration_CSh-JbUj.mjs:20:10
     at AstroComponentInstance.Illustration [as factory] (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Base_ix9SUzig.mjs:21:10)
@@ -30,7 +30,7 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
     at async renderPage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:2433:10)
     at async handlePages (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.CDJf0LCO.mjs:3237:16)
     at async callMiddleware (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.CDJf0LCO.mjs:4116:9)
-03:10:12 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
+14:55:02 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
 Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
   Stack trace:
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_DTulzPam.mjs:229:21)

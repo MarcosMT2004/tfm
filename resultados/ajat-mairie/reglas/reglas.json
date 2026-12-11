@@ -1,6 +1,17 @@
 {
   "reglas": [
     {
+      "campo": "(todo el panel)",
+      "defRuta": {
+        "entrada": -1,
+        "nombres": []
+      },
+      "clave": "merge",
+      "valor": true,
+      "porque": "al guardar, Pages CMS borra lo que el panel no describe: Découvrir Ajat › kind, Piscine municipale › kind, Mentions légales › kind, Mentions légales › draft, Politique de confidentialité › kind, Politique de confidentialité › draft…",
+      "origen": "datos de la web"
+    },
+    {
       "campo": "acte-naissance.order",
       "defRuta": {
         "entrada": 2,
@@ -25,6 +36,20 @@
       "clave": "min",
       "valor": 1,
       "porque": "la web no admite menos de 1",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "liens.liens.items",
+      "defRuta": {
+        "entrada": 5,
+        "nombres": [
+          "liens",
+          "items"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
       "origen": "esquema de la web"
     },
     {
@@ -275,6 +300,20 @@
       "origen": "esquema de la web"
     },
     {
+      "campo": "mairie.mairie.address",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "address"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
+      "origen": "esquema de la web"
+    },
+    {
       "campo": "mairie.mairie.address.postalCode",
       "defRuta": {
         "entrada": 13,
@@ -318,6 +357,20 @@
       "valor": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
       "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
       "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.hours",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "hours"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
       "origen": "esquema de la web"
     },
     {
@@ -572,6 +625,19 @@
       "origen": "prueba"
     },
     {
+      "campo": "mairie.mairie",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se vacía el bloque entero, la publicación se cae",
+      "origen": "prueba"
+    },
+    {
       "campo": "environs.cover.credit.license",
       "defRuta": {
         "entrada": 6,
@@ -664,20 +730,6 @@
       "origen": "prueba"
     },
     {
-      "campo": "acte-naissance.title",
-      "defRuta": {
-        "entrada": 2,
-        "nombres": [
-          "title"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
-      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
-      "origen": "prueba"
-    },
-    {
       "campo": "ouverture-du-nouveau-site.title",
       "defRuta": {
         "entrada": 0,
@@ -689,6 +741,20 @@
       "valor": "^(?![\\s\\S]*\\S{30})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 29 letras seguidas",
       "porque": "una palabra o enlace de más de 29 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "environs.body",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -704,20 +770,6 @@
       "valor": "^(?![\\s\\S]*\\S{46})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 45 letras seguidas",
       "porque": "una palabra o enlace de más de 45 letras seguidas se sale de la pantalla en el móvil",
-      "origen": "prueba"
-    },
-    {
-      "campo": "environs.body",
-      "defRuta": {
-        "entrada": 6,
-        "nombres": [
-          "body"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
-      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -749,23 +801,23 @@
       "origen": "prueba"
     },
     {
-      "campo": "ouverture-du-nouveau-site.summary",
+      "campo": "acte-naissance.title",
       "defRuta": {
-        "entrada": 0,
+        "entrada": 2,
         "nombres": [
-          "summary"
+          "title"
         ]
       },
       "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{44})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 43 letras seguidas",
-      "porque": "una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil",
+      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
+      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
-      "campo": "confidentialite.body",
+      "campo": "accessibilite.body",
       "defRuta": {
-        "entrada": 9,
+        "entrada": 10,
         "nombres": [
           "body"
         ]
@@ -777,9 +829,9 @@
       "origen": "prueba"
     },
     {
-      "campo": "accessibilite.body",
+      "campo": "confidentialite.body",
       "defRuta": {
-        "entrada": 10,
+        "entrada": 9,
         "nombres": [
           "body"
         ]
@@ -807,17 +859,17 @@
       "origen": "prueba"
     },
     {
-      "campo": "environs.title",
+      "campo": "ouverture-du-nouveau-site.summary",
       "defRuta": {
-        "entrada": 6,
+        "entrada": 0,
         "nombres": [
-          "title"
+          "summary"
         ]
       },
       "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
-      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
+      "valor": "^(?![\\s\\S]*\\S{44})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 43 letras seguidas",
+      "porque": "una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -833,6 +885,20 @@
       "valor": "^(?![\\s\\S]*\\S{32})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 31 letras seguidas",
       "porque": "una palabra o enlace de más de 31 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "environs.title",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
+      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -870,6 +936,46 @@
   ],
   "notas": [
     {
+      "campo": "Découvrir Ajat › kind",
+      "que": "está en 3 archivos y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Piscine municipale › kind",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Mentions légales › kind",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Mentions légales › draft",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Politique de confidentialité › kind",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Politique de confidentialité › draft",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Déclaration d'accessibilité › kind",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Déclaration d'accessibilité › draft",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
       "campo": "acte-naissance.order",
       "que": "la web solo admite números enteros y el panel deja poner decimales",
       "arreglo": "que el generador redondee, o avisar en la descripción del campo; Pages CMS no tiene opción para exigir enteros"
@@ -883,11 +989,6 @@
       "campo": "environs.order",
       "que": "la web solo admite números enteros y el panel deja poner decimales",
       "arreglo": "que el generador redondee, o avisar en la descripción del campo; Pages CMS no tiene opción para exigir enteros"
-    },
-    {
-      "campo": "acte-naissance.documents",
-      "que": "deja un elemento vacío: la web se niega a publicar",
-      "arreglo": "revisar a mano"
     },
     {
       "campo": "acte-naissance.order",
@@ -916,13 +1017,13 @@
     },
     {
       "campo": "visuels.accueil.image",
-      "que": "si se borra una foto que aún se usa, la publicación se cae",
-      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
     },
     {
       "campo": "visuels.accueil.image",
-      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
-      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
     },
     {
       "campo": "visuels.mairie.image",
@@ -936,18 +1037,13 @@
     },
     {
       "campo": "visuels.salle.image",
-      "que": "si se borra una foto que aún se usa, la publicación se cae",
-      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
-    },
-    {
-      "campo": "visuels.salle.image",
       "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
       "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
     },
     {
-      "campo": "mairie.mairie.hours",
-      "que": "si se vacía el bloque entero, la web se niega a publicar",
-      "arreglo": "marcar como obligatorios sus campos de dentro"
+      "campo": "visuels.salle.image",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
     },
     {
       "campo": "environs.cover.credit.license",
@@ -980,23 +1076,18 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "acte-naissance.title",
-      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
-      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
-    },
-    {
       "campo": "ouverture-du-nouveau-site.title",
       "que": "las palabras largas se salen de la pantalla (a partir de 30 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "mairie.mairie.name",
-      "que": "las palabras largas se salen de la pantalla (a partir de 46 letras)",
+      "campo": "environs.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "environs.body",
-      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "campo": "mairie.mairie.name",
+      "que": "las palabras largas se salen de la pantalla (a partir de 46 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
@@ -1010,17 +1101,17 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "ouverture-du-nouveau-site.summary",
-      "que": "las palabras largas se salen de la pantalla (a partir de 44 letras)",
-      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
-    },
-    {
-      "campo": "confidentialite.body",
-      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "campo": "acte-naissance.title",
+      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
       "campo": "accessibilite.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "confidentialite.body",
       "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
@@ -1030,13 +1121,18 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "environs.title",
-      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
+      "campo": "ouverture-du-nouveau-site.summary",
+      "que": "las palabras largas se salen de la pantalla (a partir de 44 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
       "campo": "mairie.mairie.hoursNote",
       "que": "las palabras largas se salen de la pantalla (a partir de 32 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "environs.title",
+      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {

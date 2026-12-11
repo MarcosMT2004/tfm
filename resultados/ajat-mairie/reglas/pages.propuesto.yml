@@ -10,6 +10,8 @@ settings:
       update: "Modifie {path} par {userName}"
       delete: "Supprime {path} par {userName}"
       rename: "Renomme {oldPath} en {newPath} par {userName}"
+  content:
+    merge: true
 
 media:
   - name: couvertures
@@ -334,6 +336,7 @@ content:
                 label: Thème (par exemple « Démarches »)
                 type: string
                 required: true
+            required: true
 
   - name: decouvrir
     label: Découvrir Ajat
@@ -773,6 +776,7 @@ content:
                 pattern:
                   regex: ^(?![\s\S]*\S{42})[\s\S]*$
                   message: Ninguna palabra de más de 41 letras seguidas
+            required: true
           - name: phone
             label: Téléphone
             type: string
@@ -817,6 +821,7 @@ content:
               - {name: vendredi, label: Vendredi, type: object, list: true, fields: *plage}
               - {name: samedi, label: Samedi, type: object, list: true, fields: *plage}
               - {name: dimanche, label: Dimanche, type: object, list: true, fields: *plage}
+            required: true
           - name: closures
             label: Fermetures exceptionnelles
             description: Congés, jours fériés, travaux. Elles disparaissent seules une fois la date passée.
@@ -845,3 +850,4 @@ content:
             pattern:
               regex: ^(?![\s\S]*\S{32})[\s\S]*$
               message: Ninguna palabra de más de 31 letras seguidas
+        required: true

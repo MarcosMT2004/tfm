@@ -17,19 +17,19 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 > ajat-mairie@0.1.0 build
 > astro build
 
-03:11:32 [vite] Re-optimizing dependencies because vite config has changed
-03:11:33 [content] Syncing content
-03:11:33 [WARN] [glob-loader] The base directory "/home/user/tfm/resultados/tmp/guardian/trabajo-0/src/content/associations/" does not exist.
-03:11:33 [WARN] [glob-loader] No files found matching "**/*.md" in directory "src/content/comptes-rendus"
-03:11:33 [content] Synced content
-03:11:33 [types] Generated 630ms
-03:11:33 [build] output: "static"
-03:11:33 [build] mode: "static"
-03:11:33 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
-03:11:33 [build] Collecting build info...
-03:11:33 [build] ✓ Completed in 685ms.
-03:11:33 [build] Building static entrypoints...
-03:11:33 [ERROR] [vite] ✗ Build failed in 125ms
+14:57:05 [vite] Re-optimizing dependencies because vite config has changed
+14:57:06 [content] Syncing content
+14:57:06 [WARN] [glob-loader] The base directory "/home/user/tfm/resultados/tmp/guardian/trabajo-0/src/content/associations/" does not exist.
+14:57:06 [WARN] [glob-loader] No files found matching "**/*.md" in directory "src/content/comptes-rendus"
+14:57:06 [content] Synced content
+14:57:06 [types] Generated 1.05s
+14:57:06 [build] output: "static"
+14:57:06 [build] mode: "static"
+14:57:06 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
+14:57:06 [build] Collecting build info...
+14:57:06 [build] ✓ Completed in 1.12s.
+14:57:06 [build] Building static entrypoints...
+14:57:06 [ERROR] [vite] ✗ Build failed in 184ms
 [NoImageMetadata] Could not process image metadata for `/home/user/tfm/resultados/tmp/guardian/trabajo-0/src/assets/images/nouvelle.jpg`.
   Hint:
     This is often caused by a corrupted or malformed image. Re-exporting the image from your image editor may fix this issue.

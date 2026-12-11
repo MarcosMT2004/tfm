@@ -1,14 +1,14 @@
 # Cliente Torpe · Mairie d'Ajat (k1n0b0n, MIT) · ajat-mairie-con-reglas
 
-- Fecha: 2026-12-11 09:23 (UTC)
+- Fecha: 2026-12-11 14:51 (UTC)
 - Campos del panel probados: 103
-- Cambios raros probados: 623 (280 realistas con Pages CMS)
-- Cambios que rompen algo: **305** (21 realistas)
+- Cambios raros probados: 623 (277 realistas con Pages CMS)
+- Cambios que rompen algo: **305** (19 realistas)
 - Cambios que paran la publicación entera: **9**
 - Fallos distintos (firmas): **19** → frenado: 1, no-publica: 3, se-sale: 15
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **32**
-- Tiempo: 8.8 min
-- De ellos, con cambios que el panel deja guardar (realistas): **7**
+- Tiempo: 11.2 min
+- De ellos, con cambios que el panel deja guardar (realistas): **5**
 
 ## Fallos por causa, solo realistas
 
@@ -18,8 +18,6 @@
 | image · foto-borrada → no-publica | 4 | `environs.cover.image · foto-borrada` | no-publica: Image de couverture introuvable : «…» (attendue dans src… |
 | image · sube-no-es-imagen → no-publica | 4 | `environs.cover.image · sube-no-es-imagen` | no-publica: http… |
 | number · decimal → frenado | 3 | `acte-naissance.order · decimal` | frenado: … |
-| string[] · valor-raro → frenado | 1 | `acte-naissance.documents · valor-raro` | frenado: … |
-| object · vaciar → frenado | 1 | `mairie.mairie.hours · vaciar` | frenado: … |
 | string · correo-largo → se-sale | 1 | `mairie.mairie.email · correo-largo` | se-sale: accessibilite/index.html en movil (a) |
 
 ## Fallos por causa (todos)
@@ -29,8 +27,8 @@
 | string · nulo → frenado | 39 |
 | string · numero → frenado | 39 |
 | string · vaciar → frenado | 31 |
-| string · solo-espacios → frenado | 19 |
 | string · larguisimo → frenado | 19 |
+| string · solo-espacios → frenado | 19 |
 | string · codigo-html → frenado | 19 |
 | string · correo-largo → frenado | 18 |
 | text · nulo → frenado | 15 |
@@ -63,8 +61,8 @@
 
 ### frenado: …
 
-- Lo provocan 273 cambios, en 83 campos. Tipos de cambio: nulo, numero, vaciar, fecha-texto, texto, solo-espacios, larguisimo, correo-largo, codigo-html, valor-raro, decimal, negativo, entrada-vacia, quitar-lista, palabra-sin-espacios, sesenta.
-- Ejemplo: `ouverture-du-nouveau-site.title · nulo` (el campo queda guardado como «null»). Detalle:   Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)
+- Lo provocan 273 cambios, en 83 campos. Tipos de cambio: vaciar, nulo, numero, fecha-texto, texto, larguisimo, solo-espacios, correo-largo, codigo-html, valor-raro, decimal, negativo, entrada-vacia, quitar-lista, palabra-sin-espacios, sesenta.
+- Ejemplo: `ouverture-du-nouveau-site.title · vaciar` (deja el campo vacío (Pages CMS lo borra del archivo)). Detalle:   Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)
 - Campos: `ouverture-du-nouveau-site.title`, `ouverture-du-nouveau-site.summary`, `ouverture-du-nouveau-site.publishDate`, `ouverture-du-nouveau-site.draft`, `acte-naissance.title`, `acte-naissance.summary`, `acte-naissance.officialUrl`, `acte-naissance.documents`, `acte-naissance.order`, `acte-naissance.draft`, `salle-des-fetes.salle.description`, `salle-des-fetes.salle.capacity`…
 
 ### no-publica: Image de couverture introuvable : «…» (attendue dans src…
@@ -174,10 +172,10 @@
 - `ouverture-du-nouveau-site.summary`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
 - `ouverture-du-nouveau-site.publishDate`: fecha-texto
 - `ouverture-du-nouveau-site.draft`: solo números
-- `acte-naissance.title`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
 - `ouverture-du-nouveau-site.body`: cortar palabras largas o poner máximo de letras
+- `acte-naissance.title`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
 - `acte-naissance.summary`: obligatorio; guardar siempre como texto
-- `acte-naissance.officialUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `acte-naissance.officialUrl`: obligatorio; guardar siempre como texto; poner un máximo de letras; no aceptar solo espacios; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `acte-naissance.documents`: solo números
 - `acte-naissance.order`: solo números; decimal
 - `acte-naissance.draft`: solo números
@@ -197,7 +195,7 @@
 - `environs.cover.alt`: obligatorio; guardar siempre como texto; no aceptar solo espacios
 - `environs.cover.credit.author`: obligatorio; guardar siempre como texto
 - `environs.cover.credit.license`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
-- `environs.cover.credit.licenseUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; no aceptar código HTML; cortar palabras largas o poner máximo de letras
+- `environs.cover.credit.licenseUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `environs.cover.credit.sourceUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `environs.cover.credit.modified`: solo números
 - `environs.draft`: solo números
@@ -210,37 +208,37 @@
 - `mentions-legales.description`: obligatorio; guardar siempre como texto
 - `mentions-legales.body`: cortar palabras largas o poner máximo de letras
 - `confidentialite.title`: obligatorio; guardar siempre como texto
-- `confidentialite.description`: obligatorio; guardar siempre como texto
+- `confidentialite.description`: guardar siempre como texto; obligatorio
 - `confidentialite.body`: cortar palabras largas o poner máximo de letras
 - `accessibilite.title`: obligatorio; guardar siempre como texto
 - `accessibilite.description`: obligatorio; guardar siempre como texto
 - `accessibilite.body`: cortar palabras largas o poner máximo de letras
 - `accueil.accueil.village`: obligatorio; guardar siempre como texto; no aceptar solo espacios; no aceptar código HTML
-- `visuels.accueil.image`: foto obligatoria; no aceptar un archivo de texto con nombre de foto; no dejar borrar fotos en uso
+- `visuels.accueil.image`: foto obligatoria; no dejar borrar fotos en uso; no aceptar un archivo de texto con nombre de foto
 - `visuels.accueil.alt`: obligatorio; guardar siempre como texto; no aceptar solo espacios
 - `visuels.accueil.credit.author`: obligatorio; guardar siempre como texto
 - `visuels.accueil.credit.license`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
 - `visuels.accueil.credit.licenseUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
-- `visuels.accueil.credit.sourceUrl`: guardar siempre como texto; obligatorio; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `visuels.accueil.credit.sourceUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `visuels.accueil.credit.modified`: solo números
 - `visuels.mairie.image`: foto obligatoria; no aceptar un archivo de texto con nombre de foto; no dejar borrar fotos en uso
 - `visuels.mairie.alt`: obligatorio; guardar siempre como texto; no aceptar solo espacios
 - `visuels.mairie.credit.author`: obligatorio; guardar siempre como texto
 - `visuels.mairie.credit.license`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
 - `visuels.mairie.credit.licenseUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
-- `visuels.mairie.credit.sourceUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `visuels.mairie.credit.sourceUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; no aceptar código HTML; cortar palabras largas o poner máximo de letras
 - `visuels.mairie.credit.modified`: solo números
-- `visuels.salle.image`: foto obligatoria; no aceptar un archivo de texto con nombre de foto; no dejar borrar fotos en uso
+- `visuels.salle.image`: foto obligatoria; no dejar borrar fotos en uso; no aceptar un archivo de texto con nombre de foto
 - `visuels.salle.alt`: obligatorio; guardar siempre como texto; no aceptar solo espacios
 - `visuels.salle.credit.author`: obligatorio; guardar siempre como texto
 - `visuels.salle.credit.license`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
-- `visuels.salle.credit.licenseUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; no aceptar código HTML; cortar palabras largas o poner máximo de letras
-- `visuels.salle.credit.sourceUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `visuels.salle.credit.licenseUrl`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `visuels.salle.credit.sourceUrl`: guardar siempre como texto; obligatorio; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `visuels.salle.credit.modified`: solo números
-- `mairie.mairie`: obligatorio
 - `mairie.mairie.name`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
-- `mairie.mairie.address.street`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
+- `mairie.mairie`: obligatorio
 - `mairie.mairie.address`: obligatorio
+- `mairie.mairie.address.street`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
 - `mairie.mairie.address.postalCode`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `mairie.mairie.address.city`: obligatorio; guardar siempre como texto; cortar palabras largas o poner máximo de letras
 - `mairie.mairie.phone`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
@@ -248,15 +246,15 @@
 - `mairie.mairie.hours`: obligatorio
 - `mairie.mairie.hours.lundi`: no guardar elementos a medias
 - `mairie.mairie.hours.mardi`: no guardar elementos a medias; poner un máximo de elementos
-- `mairie.mairie.hours.mardi[0].open`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
-- `mairie.mairie.hours.mardi[0].close`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `mairie.mairie.hours.mardi[0].open`: obligatorio; poner un máximo de letras; guardar siempre como texto; no aceptar solo espacios; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `mairie.mairie.hours.mardi[0].close`: obligatorio; guardar siempre como texto; poner un máximo de letras; no aceptar solo espacios; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `mairie.mairie.hours.mercredi`: no guardar elementos a medias
 - `mairie.mairie.hours.jeudi`: no guardar elementos a medias; poner un máximo de elementos
 - `mairie.mairie.hours.jeudi[0].open`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `mairie.mairie.hours.jeudi[0].close`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `mairie.mairie.hours.vendredi`: no guardar elementos a medias; poner un máximo de elementos
-- `mairie.mairie.hours.vendredi[0].open`: obligatorio; guardar siempre como texto; poner un máximo de letras; no aceptar solo espacios; cortar palabras largas o poner máximo de letras; no aceptar código HTML
-- `mairie.mairie.hours.vendredi[0].close`: obligatorio; poner un máximo de letras; guardar siempre como texto; no aceptar solo espacios; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `mairie.mairie.hours.vendredi[0].open`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
+- `mairie.mairie.hours.vendredi[0].close`: obligatorio; guardar siempre como texto; no aceptar solo espacios; poner un máximo de letras; cortar palabras largas o poner máximo de letras; no aceptar código HTML
 - `mairie.mairie.hours.samedi`: no guardar elementos a medias
 - `mairie.mairie.hours.dimanche`: no guardar elementos a medias
 - `mairie.mairie.closures`: no guardar elementos a medias

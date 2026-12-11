@@ -2,13 +2,13 @@
   "version": 1,
   "web": "Mairie d'Ajat (k1n0b0n, MIT)",
   "copia": "ajat-mairie-con-reglas",
-  "fecha": "2026-12-11T09:23:47.856Z",
+  "fecha": "2026-12-11T14:51:25.953Z",
   "campos": 103,
   "probados": 623,
-  "realistas": 280,
+  "realistas": 277,
   "rompen": 305,
-  "rompenRealistas": 21,
-  "minutos": 8.8,
+  "rompenRealistas": 19,
+  "minutos": 11.2,
   "causas": [
     {
       "tipoCampo": "string",
@@ -117,35 +117,6 @@
         "environs.order"
       ],
       "ejemplo": "acte-naissance.order · decimal",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
-    },
-    {
-      "tipoCampo": "object",
-      "cambio": "vaciar",
-      "rotura": "frenado",
-      "realista": true,
-      "campos": [
-        "mairie.mairie.address",
-        "mairie.mairie.hours"
-      ],
-      "camposRealistas": [
-        "mairie.mairie.hours"
-      ],
-      "ejemplo": "mairie.mairie.hours · vaciar",
-      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
-    },
-    {
-      "tipoCampo": "string[]",
-      "cambio": "valor-raro",
-      "rotura": "frenado",
-      "realista": true,
-      "campos": [
-        "acte-naissance.documents"
-      ],
-      "camposRealistas": [
-        "acte-naissance.documents"
-      ],
-      "ejemplo": "acte-naissance.documents · valor-raro",
       "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
@@ -292,36 +263,6 @@
     },
     {
       "tipoCampo": "string",
-      "cambio": "solo-espacios",
-      "rotura": "frenado",
-      "realista": false,
-      "campos": [
-        "acte-naissance.officialUrl",
-        "liens.liens.items[0].url",
-        "environs.cover.credit.licenseUrl",
-        "environs.cover.credit.sourceUrl",
-        "visuels.accueil.credit.licenseUrl",
-        "visuels.accueil.credit.sourceUrl",
-        "visuels.mairie.credit.licenseUrl",
-        "visuels.mairie.credit.sourceUrl",
-        "visuels.salle.credit.licenseUrl",
-        "visuels.salle.credit.sourceUrl",
-        "mairie.mairie.address.postalCode",
-        "mairie.mairie.phone",
-        "mairie.mairie.email",
-        "mairie.mairie.hours.mardi[0].open",
-        "mairie.mairie.hours.mardi[0].close",
-        "mairie.mairie.hours.jeudi[0].open",
-        "mairie.mairie.hours.jeudi[0].close",
-        "mairie.mairie.hours.vendredi[0].open",
-        "mairie.mairie.hours.vendredi[0].close"
-      ],
-      "camposRealistas": [],
-      "ejemplo": "acte-naissance.officialUrl · solo-espacios",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
-    },
-    {
-      "tipoCampo": "string",
       "cambio": "larguisimo",
       "rotura": "frenado",
       "realista": false,
@@ -348,7 +289,37 @@
       ],
       "camposRealistas": [],
       "ejemplo": "acte-naissance.officialUrl · larguisimo",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.officialUrl",
+        "liens.liens.items[0].url",
+        "environs.cover.credit.licenseUrl",
+        "environs.cover.credit.sourceUrl",
+        "visuels.accueil.credit.licenseUrl",
+        "visuels.accueil.credit.sourceUrl",
+        "visuels.mairie.credit.licenseUrl",
+        "visuels.mairie.credit.sourceUrl",
+        "visuels.salle.credit.licenseUrl",
+        "visuels.salle.credit.sourceUrl",
+        "mairie.mairie.address.postalCode",
+        "mairie.mairie.phone",
+        "mairie.mairie.email",
+        "mairie.mairie.hours.mardi[0].open",
+        "mairie.mairie.hours.mardi[0].close",
+        "mairie.mairie.hours.jeudi[0].open",
+        "mairie.mairie.hours.jeudi[0].close",
+        "mairie.mairie.hours.vendredi[0].open",
+        "mairie.mairie.hours.vendredi[0].close"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.officialUrl · solo-espacios",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "string",
@@ -378,7 +349,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "acte-naissance.officialUrl · codigo-html",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "string",
@@ -407,7 +378,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "acte-naissance.officialUrl · correo-largo",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "text",
@@ -433,7 +404,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "ouverture-du-nouveau-site.summary · nulo",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "text",
@@ -459,7 +430,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "ouverture-du-nouveau-site.summary · numero",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "object",
@@ -480,7 +451,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "salle-des-fetes.salle.rates · entrada-vacia",
-      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
     },
     {
       "tipoCampo": "string",
@@ -500,7 +471,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "mairie.mairie.address.postalCode · palabra-sin-espacios",
-      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
     },
     {
       "tipoCampo": "boolean",
@@ -519,7 +490,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "ouverture-du-nouveau-site.draft · texto",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "text",
@@ -537,7 +508,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "ouverture-du-nouveau-site.summary · vaciar",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "text",
@@ -553,7 +524,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "environs.cover.alt · solo-espacios",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "image",
@@ -582,7 +553,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "acte-naissance.order · texto",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "object",
@@ -612,6 +583,19 @@
       "detalle": "274px fuera de la pantalla · index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
     },
     {
+      "tipoCampo": "object",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "mairie.mairie.address",
+        "mairie.mairie.hours"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "mairie.mairie.address · vaciar",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+    },
+    {
       "tipoCampo": "string",
       "cambio": "palabra-sin-espacios",
       "rotura": "se-sale",
@@ -633,7 +617,19 @@
       ],
       "camposRealistas": [],
       "ejemplo": "ouverture-du-nouveau-site.publishDate · fecha-texto",
-      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string[]",
+      "cambio": "valor-raro",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "acte-naissance.documents"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "acte-naissance.documents · valor-raro",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
     },
     {
       "tipoCampo": "number",
@@ -645,7 +641,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "salle-des-fetes.salle.capacity · negativo",
-      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
     },
     {
       "tipoCampo": "object",
@@ -669,7 +665,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "accueil.accueil.village · codigo-html",
-      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async Object.load (/home/user/tfm/resultados/tmp/ajat-mairie-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (fi"
     },
     {
       "tipoCampo": "object",
