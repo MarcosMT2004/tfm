@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "web": "Víctor Corts",
+  "copia": "victorcorts-actual-d2e78eb",
+  "fecha": "2026-12-11T06:24:56.739Z",
+  "campos": 136,
+  "probados": 976,
+  "realistas": 870,
+  "rompen": 59,
+  "rompenRealistas": 58,
+  "minutos": 16.8,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.subtitulo_portada",
+        "inicio.sala_titulo_cursiva",
+        "inicio.conoceme_etiqueta",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase",
+        "pintura.intro",
+        "pintura.series[0].titulo",
+        "pintura.series[0].titulo_cursiva",
+        "pintura.series[0].obras[0].titulo",
+        "pintura.series[0].obras[0].ficha",
+        "pintura.actualidad_titulo_cursiva",
+        "pintura.actualidad_intro",
+        "pintura.actualidad[0].titulo",
+        "pintura.actualidad[0].lugar",
+        "fotografia.intro",
+        "fotografia.bloques[0].titulo_cursiva",
+        "fotografia.bloques[0].proyectos[0].tipo",
+        "fotografia.bloques[0].proyectos[0].datos",
+        "fotografia.actualidad_titulo_cursiva",
+        "fotografia.actualidad_intro",
+        "fotografia.actualidad[0].titulo",
+        "fotografia.actualidad[0].lugar",
+        "carteleria.intro",
+        "carteleria.sueltos_etiqueta",
+        "carteleria.sueltos_titulo_cursiva",
+        "carteleria.sueltos_texto",
+        "carteleria.sueltos[0].titulo",
+        "carteleria.sueltos[0].ficha",
+        "carteleria.actualidad_titulo_cursiva",
+        "carteleria.actualidad_intro",
+        "carteleria.actualidad[0].titulo",
+        "carteleria.actualidad[0].lugar"
+      ],
+      "camposRealistas": [
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.subtitulo_portada",
+        "inicio.sala_titulo_cursiva",
+        "inicio.conoceme_etiqueta",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase",
+        "pintura.intro",
+        "pintura.series[0].titulo",
+        "pintura.series[0].titulo_cursiva",
+        "pintura.series[0].obras[0].titulo",
+        "pintura.series[0].obras[0].ficha",
+        "pintura.actualidad_titulo_cursiva",
+        "pintura.actualidad_intro",
+        "pintura.actualidad[0].titulo",
+        "pintura.actualidad[0].lugar",
+        "fotografia.intro",
+        "fotografia.bloques[0].titulo_cursiva",
+        "fotografia.bloques[0].proyectos[0].tipo",
+        "fotografia.bloques[0].proyectos[0].datos",
+        "fotografia.actualidad_titulo_cursiva",
+        "fotografia.actualidad_intro",
+        "fotografia.actualidad[0].titulo",
+        "fotografia.actualidad[0].lugar",
+        "carteleria.intro",
+        "carteleria.sueltos_etiqueta",
+        "carteleria.sueltos_titulo_cursiva",
+        "carteleria.sueltos_texto",
+        "carteleria.sueltos[0].titulo",
+        "carteleria.sueltos[0].ficha",
+        "carteleria.actualidad_titulo_cursiva",
+        "carteleria.actualidad_intro",
+        "carteleria.actualidad[0].titulo",
+        "carteleria.actualidad[0].lugar"
+      ],
+      "ejemplo": "inicio.titulo_presentacion_cursiva · correo-largo",
+      "detalle": "771px fuera de la pantalla · index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].texto",
+        "inicio.sala_titulo_cursiva",
+        "inicio.cierre_titulo_cursiva",
+        "pintura.series[0].titulo",
+        "pintura.series[0].titulo_cursiva",
+        "pintura.actualidad_titulo_cursiva",
+        "pintura.actualidad[0].titulo",
+        "fotografia.bloques[0].titulo_cursiva",
+        "fotografia.actualidad_titulo_cursiva",
+        "fotografia.actualidad[0].titulo",
+        "carteleria.sueltos_titulo_cursiva",
+        "carteleria.actualidad_titulo_cursiva",
+        "carteleria.actualidad[0].titulo"
+      ],
+      "camposRealistas": [
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].texto",
+        "inicio.sala_titulo_cursiva",
+        "inicio.cierre_titulo_cursiva",
+        "pintura.series[0].titulo",
+        "pintura.series[0].titulo_cursiva",
+        "pintura.actualidad_titulo_cursiva",
+        "pintura.actualidad[0].titulo",
+        "fotografia.bloques[0].titulo_cursiva",
+        "fotografia.actualidad_titulo_cursiva",
+        "fotografia.actualidad[0].titulo",
+        "carteleria.sueltos_titulo_cursiva",
+        "carteleria.actualidad_titulo_cursiva",
+        "carteleria.actualidad[0].titulo"
+      ],
+      "ejemplo": "inicio.titulo_presentacion_cursiva · palabra-sin-espacios",
+      "detalle": "173px fuera de la pantalla · index.html · «https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-ce»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": true,
+      "campos": [
+        "inicio.email",
+        "pintura.series[0].id",
+        "fotografia.bloques[0].id"
+      ],
+      "camposRealistas": [
+        "inicio.email",
+        "pintura.series[0].id",
+        "fotografia.bloques[0].id"
+      ],
+      "ejemplo": "inicio.email · codigo-html",
+      "detalle": "aviso «1»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "pintura.series[0].texto",
+        "fotografia.bloques[0].texto"
+      ],
+      "camposRealistas": [
+        "pintura.series[0].texto",
+        "fotografia.bloques[0].texto"
+      ],
+      "ejemplo": "pintura.series[0].texto · correo-largo",
+      "detalle": "110px fuera de la pantalla · pintura.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "fotografia.bloques[0].proyectos[0].id"
+      ],
+      "camposRealistas": [
+        "fotografia.bloques[0].proyectos[0].id"
+      ],
+      "ejemplo": "fotografia.bloques[0].proyectos[0].id · codigo-html",
+      "detalle": "16px fuera de la pantalla · fotografia.html · «foto img/_web/f-bodegon-s.jpg»"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "sesenta",
+      "rotura": "se-sale",
+      "realista": false,
+      "campos": [
+        "fotografia.bloques"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "fotografia.bloques · sesenta",
+      "detalle": "27px fuera de la pantalla · fotografia.html · «foto img/_web/f-flotando-s.jpg»"
+    }
+  ]
+}
