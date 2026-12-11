@@ -1,7 +1,9 @@
 # Guardián: copia este archivo en la web del cliente como .github/workflows/guardian.yml
 #
 # Cómo funciona:
-#   - En Pages CMS, el cliente trabaja en la rama «contenido» (no en «main»).
+#   - En Pages CMS, el cliente trabaja en la rama «contenido» (no en «main»). Lo más fácil: hacer «contenido»
+#     la rama principal del repositorio (Settings → Default branch); Pages CMS abre esa sin que el cliente
+#     cambie nada. La web se sigue publicando desde «main».
 #   - Cada vez que guarda, este flujo compara «contenido» con «main» (lo publicado), genera la web con
 #     el cambio y pasa el Guardián.
 #   - Si todo está bien, pasa el cambio a «main» y la web se publica como siempre (Cloudflare,
@@ -23,7 +25,7 @@ name: Guardián
 
 on:
   push:
-    branches: [contenido]
+    branches: [contenido, main]
 
 permissions:
   contents: write
@@ -38,7 +40,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Cuando Marcos cambia «main» (código, diseño), «contenido» se pone al día sola: así el cliente sigue
+  # viendo en el panel lo último. Lo que sube este flujo no vuelve a lanzar el Guardián.
+  sincronizar:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pasar main a contenido
+        run: |
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          if git ls-remote --exit-code origin contenido >/dev/null; then
+            git checkout -B contenido origin/contenido
+            git merge --no-edit origin/main
+          else
+            git checkout -B contenido origin/main
+          fi
+          git push origin contenido
+
   revisar:
+    if: github.ref_name == 'contenido'
     runs-on: ubuntu-latest
     env:
       CORREO_SERVIDOR: ${{ secrets.CORREO_SERVIDOR }}
