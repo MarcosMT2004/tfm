@@ -4,7 +4,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { leerWebs } from "../registro.js";
-import { chip, html, num, pagina } from "../vista.js";
+import { chip, html, num, pagina, vacio } from "../vista.js";
+import { barraDoble } from "./webs.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 
 export async function cifras(): Promise<string> {
@@ -29,49 +30,30 @@ export async function cifras(): Promise<string> {
   const luego = medidas.reduce((n, e) => n + e.conReglas!.rompenRealistas, 0);
   const evita = hoy ? Math.round((1 - luego / hoy) * 100) : 0;
   const tope = Math.ceil(Math.max(1, ...medidas.map((e) => e.resumen!.rompenRealistas)) / 10) * 10;
-  const x = (n: number) => `${(n / tope) * 100}%`;
-  const paso = tope > 50 ? 20 : 10;
-  const marcas = Array.from({ length: Math.floor(tope / paso) + 1 }, (_, i) => i * paso);
   const corto = (n: string) => n.replace(/^Mairie d'/, "").replace(/ \(.*\)$/, "");
   const topeAzar = Math.max(1, ...comparacionesDe(conInforme).map((c) => c.torpe.pares));
   return pagina({
     titulo: "Resultados",
     seccion: "cifras",
     cuerpo: html`
-      <div class="banda">
-        <div class="encabezado" style="margin-bottom:32px"><div>
-          <h1>${hoy ? `Las reglas evitan ${evita} de cada 100 fallos` : "Resultados"}</h1>
-          <p class="subtitulo">Fallos que un cliente puede provocar desde su panel: hoy y con las reglas propuestas.</p>
-        </div></div>
-        ${
-          medidas.length
-            ? html`<div>
-            <div class="pesas" role="img" aria-label="Fallos por web antes y después de las reglas propuestas">
-              ${medidas.map(
-                (e) => html`<div class="pesa">
-                  <span class="pesa-nombre">${corto(e.web.nombre)}</span>
-                  <div class="pesa-pista" title="${e.web.nombre}: ${e.resumen!.rompenRealistas} fallos hoy, ${e.conReglas!.rompenRealistas} con las reglas">
-                    <span class="pesa-tramo" style="--de:${x(e.resumen!.rompenRealistas)};left:${x(e.conReglas!.rompenRealistas)};width:${x(e.resumen!.rompenRealistas - e.conReglas!.rompenRealistas)}"></span>
-                    <span class="pesa-luego" style="--de:${x(e.resumen!.rompenRealistas)};left:${x(e.conReglas!.rompenRealistas)}"></span>
-                    <span class="pesa-hoy" style="left:${x(e.resumen!.rompenRealistas)}"></span>
-                  </div>
-                  <span class="pesa-cifras"><span class="de">${e.resumen!.rompenRealistas}</span> → <span class="a">${e.conReglas!.rompenRealistas}</span></span>
-                </div>`,
-              )}
-            </div>
-            <div class="eje" aria-hidden="true"><span></span><div class="eje-marcas">${marcas.map((m) => html`<span style="left:${x(m)}">${m}</span>`)}</div><span></span></div>
-            <div class="leyenda"><span><i class="l-hoy"></i>Hoy</span><span><i class="l-luego"></i>Con las reglas propuestas</span></div>
-          <div class="cifras">
-            <div class="cifra"><b>${hoy}</b><span>fallos posibles hoy</span></div>
-            <div class="cifra"><b>${luego}</b><span>con las ${medidas.reduce((n, e) => n + e.reglas, 0)} reglas propuestas</span></div>
-            <div class="cifra"><b>${suma((e) => e.resumen!.probados)}</b><span>cambios probados</span></div>
-          </div>
-        </div>`
-            : ""
-        }
-      </div>
+      <div class="banda"><div class="encabezado"><div>
+        <h1>Resultados</h1>
+        <p class="subtitulo">Fallos que un cliente puede provocar desde su panel: hoy y con las reglas propuestas.</p>
+      </div></div></div>
+      ${
+        medidas.length
+          ? html`<div class="cifras">
+          <div class="cifra"><b>${evita} %</b><span>de los fallos se evitan con las ${medidas.reduce((n, e) => n + e.reglas, 0)} reglas propuestas</span></div>
+          <div class="cifra"><b>${hoy}</b><span>fallos posibles hoy, en ${suma((e) => e.resumen!.probados)} cambios probados</span></div>
+          <div class="cifra"><b>${luego}</b><span>con las reglas puestas</span></div>
+        </div>
+        <h2>Fallos posibles en cada web</h2>
+        <p class="leyenda"><span><i></i>Hoy</span><span><i class="con-reglas"></i>Con reglas</span></p>
+        <ul class="grafico">${medidas.map((e) => html`<li title="${e.web.nombre}: ${e.resumen!.rompenRealistas} fallos hoy, ${e.conReglas!.rompenRealistas} con las reglas"><span>${corto(e.web.nombre)}</span>${barraDoble(e.resumen!.rompenRealistas, e.conReglas!.rompenRealistas, tope)}<span class="grafico-cifras"><span class="solo-lector">de </span>${e.resumen!.rompenRealistas} <span aria-hidden="true">→</span><span class="solo-lector"> a </span> <b>${e.conReglas!.rompenRealistas}</b></span></li>`)}</ul>`
+          : vacio("Todavía no hay resultados", "Cuando una web pase la revisión completa, aquí verás cuántos fallos evitan sus reglas.", ["/anadir", "Añadir web"])
+      }
 
-      <details class="plegado" style="margin-top:0"><summary>Tabla completa por web</summary>
+      <details class="plegado"><summary>Tabla completa por web</summary>
       <div class="envoltura-tabla"><table class="tabla">
         <thead><tr><th>Web</th><th class="num solo-pc">Campos</th><th class="num">Probados</th><th class="num solo-pc">Realistas</th><th class="num">Rompen algo</th><th class="num solo-pc">Fallos distintos</th><th class="num">Reglas</th><th class="num">Con reglas</th><th class="num solo-pc">Tiempo</th></tr></thead>
         <tbody>${conInforme.map((e) => {

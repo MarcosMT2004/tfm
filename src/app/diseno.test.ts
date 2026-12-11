@@ -1,0 +1,71 @@
+// Pruebas de las piezas del diseño: la puerta, la tira de cambios, lo que se enseña primero y el menú lateral.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
+import type { Paso } from "./github.js";
+import { cambiosRecientes, frenadosAhora, type EstadoWeb } from "./estado.js";
+import { puerta, tira } from "./puerta.js";
+import { html, pagina } from "./vista.js";
+import { crearServidor } from "./servidor.js";
+
+const paso = (id: number, estado: Paso["estado"], fecha: string, cambios: { campo: string; antes: string; despues: string }[] = []): Paso => ({
+  id, estado, fecha, url: "https://github.com/a/b", rama: "contenido", titulo: `cambio ${id}`, autor: "Ana", segundos: 60,
+  resultado: { version: 1, web: "w", fecha, veredicto: estado === "frenado" ? "frenado" : "publicado", cambios, nuevas: [], borradas: [], fotosNuevas: [], fotosBorradas: [], avisos: [], segundos: 60 },
+});
+const web = (id: string, pasos: Paso[]): EstadoWeb => ({ web: { id, nombre: id, tipo: "cliente" }, pasos, reglas: 0, instalar: false, frase: "", detalle: "", tono: "bien" });
+
+test("frenadosAhora: solo las webs cuyo último cambio está frenado", () => {
+  const a = web("a", [paso(2, "frenado", "2026-12-11"), paso(1, "publicado", "2026-12-10")]);
+  const arreglada = web("b", [paso(4, "publicado", "2026-12-11"), paso(3, "frenado", "2026-12-10")]);
+  assert.deepEqual(frenadosAhora([a, arreglada, web("c", [])]).map(({ e, p }) => [e.web.id, p.id]), [["a", 2]]);
+});
+
+test("cambiosRecientes: junta los de todas las webs, del más nuevo al más viejo", () => {
+  const a = web("a", [paso(1, "publicado", "2026-12-11T10:00:00Z")]);
+  const b = web("b", [paso(3, "frenado", "2026-12-11T12:00:00Z"), paso(2, "publicado", "2026-12-11T08:00:00Z"), paso(9, "en-curso", "2026-12-11T13:00:00Z")]);
+  assert.deepEqual(cambiosRecientes([a, b], 2).map(({ p }) => p.id), [3, 1]);
+});
+
+test("puerta: lo frenado no pasa y la web sigue con lo de antes", () => {
+  const h = String(puerta(paso(1, "frenado", "2026-12-11", [{ campo: "Correo", antes: "«viejo»", despues: "<img>" }])));
+  assert.match(h, /puerta-frenado/);
+  assert.match(h, /El cliente quería poner.*&lt;img&gt;.*En la web sigue.*«viejo»/s);
+  assert.doesNotMatch(h, /<img>/);
+});
+
+test("puerta: lo publicado pasa y se ve en la web", () => {
+  const h = String(puerta(paso(1, "publicado-con-avisos", "2026-12-11", [{ campo: "Teléfono", antes: "«1»", despues: "«2»" }])));
+  assert.match(h, /puerta-pasa/);
+  assert.match(h, /El cliente tenía.*«1».*En la web ahora.*«2»/s);
+});
+
+test("puerta: sin cambios que enseñar, o sin terminar, no hay puerta", () => {
+  assert.equal(String(puerta(paso(1, "frenado", "2026-12-11"))), "");
+  assert.equal(String(puerta(paso(1, "en-curso", "2026-12-11", [{ campo: "x", antes: "a", despues: "b" }]))), "");
+});
+
+test("tira: un trazo por cambio, del más viejo al más nuevo, y se lee sin ver los colores", () => {
+  const h = String(tira([paso(2, "frenado", "2026-12-11"), paso(1, "publicado", "2026-12-10")]));
+  assert.match(h, /aria-label="2 cambios revisados, 1 frenado"/);
+  assert.match(h, /tira-bien.*tira-mal/s);
+  assert.match(String(tira([])), /Sin cambios todavía/);
+});
+
+test("menú lateral: salen las webs vigiladas y se marca la que se está viendo", () => {
+  const h = pagina({ titulo: "x", seccion: "webs", webId: "victorcorts", cuerpo: html`` });
+  assert.match(h, /href="\/web\/victorcorts" aria-current="page"/);
+  assert.match(h, /href="\/web\/guardian-prueba"/);
+  assert.doesNotMatch(h, /href="\/web\/ajat-mairie"/); // las del experimento no se vigilan
+});
+
+test("página que no existe: se puede volver", async () => {
+  const s = crearServidor().listen(0, "127.0.0.1");
+  await new Promise((ok) => s.once("listening", ok));
+  try {
+    const r = await fetch(`http://127.0.0.1:${(s.address() as AddressInfo).port}/no-existe`);
+    assert.equal(r.status, 404);
+    assert.match(await r.text(), /class="boton[^"]*" href="\/">Volver a Mis webs/);
+  } finally {
+    s.close();
+  }
+});

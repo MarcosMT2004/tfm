@@ -14,7 +14,7 @@ import { paginaToken } from "./paginas/token.js";
 import { buscarWeb } from "./registro.js";
 import { estadoWeb } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
-import { html, pagina } from "./vista.js";
+import { fallo, pagina, vacio } from "./vista.js";
 import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
@@ -38,7 +38,7 @@ const RUTAS: Ruta[] = [
   [/^\/$/, "GET", async () => ({ html: await misWebs() })],
   [/^\/web\/([\w-]+)$/, "GET", conWeb((w) => resumenWeb(w))],
   [/^\/web\/([\w-]+)\/informe$/, "GET", conWeb((w) => (w.resultados ? informeWeb(w) : undefined))],
-  [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined))],
+  [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined, url.searchParams.get("cambio") ?? undefined))],
   [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],
   [/^\/web\/([\w-]+)\/mensual$/, "GET", conWeb((w, _m, url) => mensualWeb(w, url.searchParams.get("mes") ?? undefined))],
   [
@@ -141,7 +141,7 @@ function directo(id: string, res: ServerResponse) {
 }
 
 function noEncontrado(): string {
-  return pagina({ titulo: "No encontrado", cuerpo: html`<h1>No está</h1><p class="subtitulo">Esta página no existe. <a href="/">Volver a Mis webs</a>.</p>` });
+  return pagina({ titulo: "No encontrado", cuerpo: vacio("Esta página no existe", "Puede que la web se haya quitado o que la dirección esté mal escrita.", ["/", "Volver a Mis webs"]) });
 }
 
 export function crearServidor() {
@@ -167,7 +167,7 @@ export function crearServidor() {
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(noEncontrado());
     } catch (e: any) {
       console.error(e);
-      res.writeHead(500, { "Content-Type": "text/html; charset=utf-8" }).end(pagina({ titulo: "Error", cuerpo: html`<h1>Algo ha fallado</h1><pre>${e?.stack ?? String(e)}</pre>` }));
+      res.writeHead(500, { "Content-Type": "text/html; charset=utf-8" }).end(pagina({ titulo: "Error", cuerpo: fallo("Algo ha fallado", "La pantalla no se ha podido abrir. Tus webs no se han tocado.", ["/", "Volver a Mis webs"], e?.stack ?? String(e)) }));
     }
   });
 }

@@ -2,12 +2,13 @@
 import { informeMensual } from "../mensual.js";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { cambiosDelCliente, EstadoWeb, estadoWeb } from "../estado.js";
+import { cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
 import type { Paso } from "../github.js";
 import { leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
-import { chip, crudo, duracion, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono } from "../vista.js";
+import { puerta, tira } from "../puerta.js";
+import { chip, crudo, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Experimento del TFM" };
 
@@ -15,30 +16,29 @@ export async function misWebs(): Promise<string> {
   const webs = leerWebs();
   const estados = await Promise.all(webs.map((w) => estadoWeb(w)));
   const grupos = (["cliente", "prueba", "ajena"] as const).map((t) => [t, estados.filter((e) => e.web.tipo === t)] as const).filter(([, es]) => es.length);
-  const activas = estados.filter((e) => e.repo?.guardianInstalado).length;
-  const frenados = estados.reduce((n, e) => n + cambiosDelCliente(e.pasos).filter((p) => p.estado === "frenado").length, 0);
-  const sinToken = estados.find((e) => e.errorGitHub);
+  const errorGitHub = estados.find((e) => e.errorGitHub)?.errorGitHub;
+  const recientes = cambiosRecientes(estados, 5);
   return pagina({
     titulo: "Mis webs",
     seccion: "webs",
     cuerpo: html`
       <div class="banda"><div class="encabezado">
-        <div>
-          <h1>Mis webs</h1>
-          <p class="subtitulo">Cuando un cliente edita su web, el Guardián revisa el cambio. Si la rompería, no lo publica.${sinToken || !activas ? "" : html` Ahora protege ${activas} ${activas === 1 ? "web" : "webs"} y ha frenado ${frenados} ${frenados === 1 ? "cambio" : "cambios"}.`}</p>
-        </div>
+        <h1>Mis webs</h1>
         <div class="acciones"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
       </div></div>
-      ${sinToken ? html`<p class="error">${sinToken.errorGitHub!.startsWith("Sin token") ? "Falta el token de GitHub" : sinToken.errorGitHub}, así que no se ven los cambios de tus clientes. <a href="/token">Arreglarlo</a> (dos minutos).</p>` : ""}
+      ${errorGitHub ? (errorGitHub.startsWith("Sin token") ? fallo("Falta conectar con GitHub", "Sin conexión no se ven los cambios de tus clientes. Se arregla en dos minutos.", ["/token", "Conectar"]) : fallo("No se puede leer GitHub", "Tus webs siguen protegidas: solo falla esta pantalla. Prueba a actualizar o revisa la conexión.", ["/token", "Revisar la conexión"], errorGitHub)) : ""}
+      ${errorGitHub ? "" : resumenDelDia(estados)}
       ${grupos.map(
         ([tipo, es]) => html`
           <h2 class="grupo-titulo">${TIPOS[tipo]}</h2>
           <div class="tablero">
+            <div class="web-cabecera" aria-hidden="true"><span>Web</span><span>Estado</span><span>${tipo === "ajena" ? "" : "Cambios"}</span><span>Fallos: hoy y con reglas</span><span></span></div>
             ${es.map((e) => filaWeb(e))}
-          </div>`,
+          </div>
+          ${tipo === "prueba" || (tipo === "cliente" && !grupos.some(([t]) => t === "prueba")) ? (recientes.length ? html`<h2 class="grupo-titulo">Últimos cambios</h2><ul class="lista-cambios">${recientes.map(({ e, p }) => filaCambio(e.web, p, e.web.nombre))}</ul>` : "") : ""}`,
       )}
-      ${webs.length ? "" : html`<p class="vacio">Todavía no hay ninguna web. <a href="/anadir">Añade la primera</a>.</p>`}
-      <h2>Cómo funciona</h2>
+      ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"])}
+      <h2 class="grupo-titulo">Cómo funciona</h2>
       <ol class="como">
         <li><strong>1. Probar</strong>Antes de entregar una web, se prueban en una copia cientos de cambios que podría hacer el cliente.</li>
         <li><strong>2. Poner reglas</strong>Con los fallos encontrados se preparan reglas para su panel, y ya no puede guardar lo que la rompe.</li>
@@ -47,11 +47,37 @@ export async function misWebs(): Promise<string> {
   });
 }
 
-/** «58 fallos posibles, 0 con reglas»: lo que el cliente puede romper hoy y lo que quedaría. */
+/** Lo primero que se ve: los cambios frenados o, si no hay, que todo va bien. */
+function resumenDelDia(estados: EstadoWeb[]): Html {
+  const frenados = frenadosAhora(estados);
+  const vigiladas = estados.filter((e) => e.repo?.guardianInstalado).length;
+  if (frenados.length)
+    return html`${frenados.map(
+      ({ e, p }) => html`<section class="alerta">
+        <div>
+          <p class="alerta-estado">${punto("mal")}Cambio frenado ${haceCuanto(p.fecha)}</p>
+          <h2>${e.web.nombre}: ${dondeCambio(p)}</h2>
+          <p>${motivo(p)} No se ha publicado: la web sigue igual.</p>
+        </div>
+        <a class="boton boton-principal" href="/web/${e.web.id}/historial?cambio=${p.id}">Ver el cambio</a>
+      </section>`,
+    )}`;
+  if (!vigiladas) return html``;
+  return html`<p class="todo-bien">${punto("bien")}<span><strong>Todo en orden.</strong> El Guardián vigila ${vigiladas} ${vigiladas === 1 ? "web" : "webs"} y no hay ningún cambio frenado sin arreglar.</span></p>`;
+}
+
+/** «58 → 0»: lo que el cliente puede romper hoy y lo que quedaría con las reglas. */
 function fallosWeb(e: EstadoWeb): Html {
-  if (!e.resumen) return html`Sin probar`;
+  if (!e.resumen) return html`<span class="nota">Sin probar</span>`;
   const n = e.resumen.rompenRealistas;
-  return html`<b>${n}</b> ${n === 1 ? "fallo posible" : "fallos posibles"}${e.conReglas ? html`, <b>${e.conReglas.rompenRealistas}</b> con reglas` : ""}`;
+  const c = e.conReglas?.rompenRealistas;
+  return html`${barraDoble(n, c, 80)}<span class="solo-lector">${n} ${n === 1 ? "fallo posible" : "fallos posibles"}${c == null ? "" : `, ${c} con reglas`}</span><span aria-hidden="true">${c == null ? html`<b>${n}</b>` : html`${n} → <b>${c}</b>`}</span>`;
+}
+
+/** Gris: hoy. Tinta encima: con las reglas. El número va siempre al lado. */
+export function barraDoble(hoy: number, conReglas: number | undefined, tope: number): Html {
+  const ancho = (n: number) => `${Math.min(100, (n / Math.max(1, tope)) * 100)}%`;
+  return html`<span class="barra-doble" aria-hidden="true"><i style="width:${ancho(hoy)}"></i>${conReglas ? html`<i class="con-reglas" style="width:${ancho(conReglas)}"></i>` : ""}</span>`;
 }
 
 function filaWeb(e: EstadoWeb): Html {
@@ -59,6 +85,7 @@ function filaWeb(e: EstadoWeb): Html {
     <a class="web" href="/web/${e.web.id}">
       <span class="web-nombre">${e.web.nombre}</span>
       <span class="web-estado estado-web">${punto(e.tono)}${e.frase}</span>
+      <span class="web-tira">${e.repo?.guardianInstalado ? tira(cambiosDelCliente(e.pasos)) : ""}</span>
       <span class="web-fallos">${fallosWeb(e)}</span>
       <span class="web-ir" aria-hidden="true">→</span>
     </a>`;
@@ -77,12 +104,13 @@ function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: string): st
   return pagina({
     titulo: titulo ?? w.nombre,
     seccion: "webs",
+    webId: w.id,
     cuerpo: html`
       <div class="banda"><div class="migas"><a href="/">Mis webs</a> / ${w.nombre}</div>
       <div class="encabezado">
         <div>
           <h1 class="titulo-web">${w.nombre}</h1>
-          <p class="subtitulo estado-web">${punto(e.tono)}<span><strong>${e.frase}.</strong> ${e.detalle.replace(/\.$/, "")}.</span></p>
+          <p class="subtitulo estado-web">${punto(e.tono)}<span><strong>${e.frase}.</strong>${e.tono === "mal" ? "" : html` ${e.detalle.replace(/\.$/, "")}.`}</span></p>
         </div>
         ${w.copia || w.config ? html`<a class="boton" href="/probar?web=${w.id}">Probar un cambio</a>` : ""}
       </div>
@@ -107,7 +135,8 @@ export async function resumenWeb(w: Web): Promise<string> {
         ${e.repo?.guardianInstalado ? html`<div class="cifra"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}</span></div>` : ""}
       </div>
       ${r ? html`<p><a href="/web/${w.id}/informe">Ver los fallos y las reglas</a></p>` : ""}
-      ${cambios.length ? html`<h2>Últimos cambios del cliente</h2><ul class="historial">${cambios.slice(0, 3).map((p) => filaPaso(w, p))}</ul><p style="margin-top:16px"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
+      ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0])}` : ""}
+      ${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
       <details class="plegado"><summary>Datos técnicos</summary>
       ${w.nota ? html`<p class="nota">${w.nota}</p>` : ""}
       <div class="caja">
@@ -203,45 +232,76 @@ export function tituloLegible(t: string): string {
   return `${verbo} desde el panel en ${m[2].split("/").pop()}`;
 }
 
-function filaPaso(w: Web, p: Paso): Html {
-  const [texto, tono] = ESTADO_PASO[p.estado];
-  if (p.estado === "sincronizado")
-    return html`<li class="cambio cambio-sincro"><div class="cambio-cabeza">${punto("neutro")}<span class="cambio-titulo">Marcos cambió la web (${tituloLegible(p.titulo)}); la rama del cliente se puso al día</span><span class="cambio-fecha">${fecha(p.fecha)}</span></div></li>`;
+/** Qué se tocó, en pocas palabras: el campo con el fallo, el primero que cambió o el título del cambio. */
+function dondeCambio(p: Paso): string {
   const r = p.resultado;
-  const graves = r?.avisos.filter((a) => a.grave) ?? [];
-  const leves = r?.avisos.filter((a) => !a.grave) ?? [];
-  return html`
-    <li class="cambio">
-      <div class="cambio-cabeza">${chip(texto, tono)}<span class="cambio-titulo">${tituloLegible(p.titulo)}</span><span class="cambio-fecha" title="${fecha(p.fecha)}">${haceCuanto(p.fecha)}</span></div>
-      <div class="cambio-cuerpo">
-        ${graves.map((a) => html`<div class="aviso"><b>${a.donde}:</b> ${a.que}. <span class="nota">Qué hacer: ${a.hacer}.</span></div>`)}
-        ${leves.map((a) => html`<div class="aviso aviso-leve"><b>${a.donde}:</b> ${a.que}. <span class="nota">Qué hacer: ${a.hacer}.</span></div>`)}
-        ${r?.cambios.length ? html`<ul>${r.cambios.slice(0, 6).map((c) => html`<li>${c.campo}: <span class="antes">${c.antes}</span> → ${c.despues}</li>`)}${r.cambios.length > 6 ? html`<li class="nota">y ${r.cambios.length - 6} cambios más</li>` : ""}</ul>` : ""}
-        ${r && (r.nuevas.length || r.borradas.length || r.fotosNuevas.length || r.fotosBorradas.length) ? html`<ul>${r.nuevas.map((x) => html`<li>Nuevo: ${x}</li>`)}${r.borradas.map((x) => html`<li>Borrado: ${x}</li>`)}${r.fotosNuevas.map((x) => html`<li>Foto subida: ${x.split("/").pop()}</li>`)}${r.fotosBorradas.map((x) => html`<li>Foto borrada: ${x.split("/").pop()}</li>`)}</ul>` : ""}
-        ${!r && p.estado !== "en-curso" ? html`<p class="nota">No se pudo leer el aviso de esta ejecución.</p>` : ""}
-      </div>
-      <div class="enlaces">
-        <span>${p.autor}</span>${p.segundos ? html`<span>revisado en ${duracion(p.segundos)}</span>` : ""}
-        ${p.estado === "frenado" ? html`<a href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
-        ${p.resultado?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}" style="display:inline"><button type="submit" class="enlace-boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
-        <a href="${p.url}">Ver en GitHub</a>
-      </div>
-    </li>`;
+  return r?.avisos.find((a) => a.grave)?.donde ?? r?.cambios[0]?.campo ?? tituloLegible(p.titulo);
 }
 
-export async function historialWeb(w: Web, filtro?: string): Promise<string> {
+function motivo(p: Paso): string {
+  const a = p.resultado?.avisos.find((x) => x.grave);
+  return a ? `${a.que[0].toUpperCase()}${a.que.slice(1)}.` : "";
+}
+
+const etiqueta = (p: Paso) => html`<span class="etiqueta">${punto(ESTADO_PASO[p.estado][1])}${chip(...ESTADO_PASO[p.estado])}</span>`;
+
+/** Una línea de «Últimos cambios»: lleva al detalle. */
+function filaCambio(w: Web, p: Paso, nombre?: string): Html {
+  return html`<li><a href="/web/${w.id}/historial?cambio=${p.id}">${etiqueta(p)}<span class="fila-que">${dondeCambio(p)}${nombre ? html` <span class="nota">en ${nombre}</span>` : ""}</span><span class="nota" title="${fecha(p.fecha)}">${haceCuanto(p.fecha)}</span></a></li>`;
+}
+
+/** El detalle de un cambio: qué pasó, qué hay que hacer y la puerta. */
+function detalleCambio(w: Web, p: Paso): Html {
+  const r = p.resultado;
+  const avisos = [...(r?.avisos ?? [])].sort((a, b) => Number(b.grave) - Number(a.grave));
+  const sueltos = r ? [...r.nuevas.map((x) => `Nuevo: ${x}`), ...r.borradas.map((x) => `Borrado: ${x}`), ...r.fotosNuevas.map((x) => `Foto subida: ${x.split("/").pop()}`), ...r.fotosBorradas.map((x) => `Foto borrada: ${x.split("/").pop()}`)] : [];
+  return html`
+    <article class="detalle">
+      ${etiqueta(p)}
+      <h2>${p.estado === "sincronizado" ? "La rama del cliente se puso al día" : dondeCambio(p)}</h2>
+      <p class="nota">${p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p>
+      ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
+      ${puerta(p)}
+      ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${a.hacer}.</p></div>`)}
+      ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
+      ${!r && p.estado !== "en-curso" && p.estado !== "sincronizado" ? html`<p class="nota">No se pudo leer el aviso de esta ejecución.</p>` : ""}
+      <div class="acciones">
+        ${p.estado === "frenado" && r ? html`<a class="boton boton-principal" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
+        ${r?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}"><button type="submit" class="boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
+        <a class="boton" href="${p.url}">Ver en GitHub</a>
+      </div>
+    </article>`;
+}
+
+export async function historialWeb(w: Web, filtro?: string, cambio?: string): Promise<string> {
   const e = await estadoWeb(w);
   const cambios = cambiosDelCliente(e.pasos);
   const pasos = filtro === "cliente" ? e.pasos.filter((p) => p.rama === "contenido") : filtro === "frenados" ? e.pasos.filter((p) => p.estado === "frenado") : e.pasos;
-  const enlace = (f: string | undefined, t: string) => html`<a href="/web/${w.id}/historial${f ? "?ver=" + f : ""}"${crudo(f === filtro ? ' aria-current="page"' : "")}>${t}</a>`;
+  const pedido = pasos.find((p) => String(p.id) === cambio);
+  const elegido = pedido ?? pasos.find((p) => cambios.includes(p)) ?? pasos[0];
+  const base = `/web/${w.id}/historial`;
+  const enlace = (f: string | undefined, t: string) => html`<a href="${base}${f ? "?ver=" + f : ""}"${crudo(f === filtro ? ' aria-current="page"' : "")}>${t}</a>`;
   return ficha(
     e,
     "historial",
     html`
-      <p class="subtitulo" style="margin-bottom:24px">${cambios.length} cambios revisados: ${cambios.filter((p) => p.estado.startsWith("publicado")).length} publicados y ${cambios.filter((p) => p.estado === "frenado").length} frenados.</p>
       <nav class="filtros" aria-label="Filtrar">${enlace(undefined, "Todo")}${enlace("cliente", "Solo del cliente")}${enlace("frenados", "Frenados")}<a href="/web/${w.id}/mensual">Informe del mes</a><form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form></nav>
-      ${e.errorGitHub ? html`<p class="error">${e.errorGitHub}</p>` : ""}
-      ${pasos.length ? html`<ul class="historial">${pasos.map((p) => filaPaso(w, p))}</ul>` : html`<p class="vacio">Todavía no hay nada en el historial.</p>`}`,
+      ${e.errorGitHub ? fallo("No se puede leer GitHub", "La web sigue protegida: solo falla esta pantalla.", ["/token", "Revisar la conexión"], e.errorGitHub) : ""}
+      ${
+        elegido
+          ? html`<div class="doble${pedido ? " doble-elegido" : ""}">
+        <div class="doble-lista">
+          <p class="nota">${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cambios.filter((p) => p.estado.startsWith("publicado")).length} publicados y ${cambios.filter((p) => p.estado === "frenado").length} frenados.</p>
+          <ul>${pasos.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${etiqueta(p)}<span class="fila-que">${p.estado === "sincronizado" ? "Marcos cambió la web" : dondeCambio(p)}</span><span class="nota">${haceCuanto(p.fecha)}</span></a></li>`)}</ul>
+        </div>
+        <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${detalleCambio(w, elegido)}</div>
+      </div>`
+          : e.errorGitHub
+            ? ""
+            : filtro === "frenados"
+              ? vacio("Ningún cambio frenado", "Todo lo que ha cambiado el cliente ha pasado la revisión.", [base, "Ver todos"])
+              : vacio("Todavía no hay cambios", "Cuando el cliente edite su web, aquí verás si el cambio pasó o se frenó.")
+      }`,
     `Historial · ${w.nombre}`,
   );
 }

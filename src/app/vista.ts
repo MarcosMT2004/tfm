@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
 // Piezas comunes de las pantallas: la plantilla de la página, escapar texto, fechas y un Markdown mínimo.
 // Las pantallas se generan en el servidor como texto HTML: no hace falta ningún framework.
+import { readFileSync } from "node:fs";
+import { leerWebs } from "./registro.js";
 
 /** Escapa un texto para meterlo en HTML. Todo lo que viene de fuera (GitHub, informes) pasa por aquí. */
 export function esc(v: unknown): string {
@@ -116,15 +117,40 @@ export function markdown(md: string): Html {
 export interface Pagina {
   titulo: string;
   seccion?: "webs" | "cifras" | "probar";
+  webId?: string; // la web que se está viendo, para marcarla en el menú
   cuerpo: Html;
 }
 
-// [sección, dirección, nombre]
-const MENU: [Pagina["seccion"], string, string][] = [
-  ["webs", "/", "Webs"],
-  ["probar", "/probar", "Probar"],
-  ["cifras", "/cifras", "Resultados"],
+/** El último estado conocido de cada web, para el menú lateral. Lo rellena estadoWeb(). */
+export const ultimoTono = new Map<string, Tono>();
+
+const icono = (d: string) => `<svg class="icono" viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
+
+// [sección, dirección, nombre, icono]
+const MENU: [Pagina["seccion"], string, string, string][] = [
+  ["webs", "/", "Webs", icono('<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/>')],
+  ["probar", "/probar", "Probar", icono('<path d="M6 2v4L2.8 12.2A1.200 1.200 0 0 0 3.900 14h8.200a1.200 1.200 0 0 0 1.100-1.800L10 6V2M5 2h6"/>')],
+  ["cifras", "/cifras", "Resultados", icono('<path d="M3 13V8M8 13V3M13 13V6"/>')],
 ];
+
+function menuWebs(actual?: string): Html {
+  const webs = leerWebs().filter((w) => w.tipo !== "ajena"); // las del experimento no se vigilan
+  if (!webs.length) return html``;
+  return html`<nav class="lateral-webs" aria-label="Tus webs"><p>Tus webs</p>${webs.map((w) => {
+    const tono = ultimoTono.get(w.id);
+    return html`<a href="/web/${w.id}"${crudo(w.id === actual ? ' aria-current="page"' : "")}${crudo(tono === "mal" ? ' title="Último cambio frenado"' : "")}>${tono ? punto(tono) : html`<span class="punto punto-hueco" aria-hidden="true"></span>`}<span>${w.nombre}</span></a>`;
+  })}</nav>`;
+}
+
+/** Cuando no hay nada que enseñar: qué pasa y cómo seguir. */
+export function vacio(titulo: string, texto: string, accion?: [direccion: string, texto: string]): Html {
+  return html`<div class="estado-vacio"><h2>${titulo}</h2><p>${texto}</p>${accion ? html`<a class="boton" href="${accion[0]}">${accion[1]}</a>` : ""}</div>`;
+}
+
+/** Cuando algo falla: qué ha fallado, qué significa y cómo arreglarlo. */
+export function fallo(titulo: string, texto: string, accion?: [direccion: string, texto: string], detalle?: string): Html {
+  return html`<div class="estado-error" role="alert"><h2>${titulo}</h2><p>${texto}</p>${accion ? html`<a class="boton" href="${accion[0]}">${accion[1]}</a>` : ""}${detalle ? html`<details><summary>Detalle técnico</summary><pre>${detalle}</pre></details>` : ""}</div>`;
+}
 
 // El logo va dentro de la página (no como <img>) para poder mover su punto; sin su <style>, que afectaría a todo.
 const LOGO = readFileSync(new URL("./estatico/icono.svg", import.meta.url), "utf-8")
@@ -139,25 +165,24 @@ export function pagina(p: Pagina): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.titulo)} · Guardián</title>
 <link rel="icon" href="/estatico/icono.svg" type="image/svg+xml">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="/estatico/fuentes/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estatico/estilos.css">
-<link rel="expect" href="#pie" blocking="render">
+<link rel="expect" href="#contenido" blocking="render">
 <script src="/estatico/app.js"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Ir al contenido</a>
-<header class="cabecera">
-  <div class="contenedor cabecera-dentro">
-    <a class="marca" href="/">${LOGO.trim()}Guardián</a>
-    <nav class="menu" aria-label="Principal">${MENU.map(([s, href, t]) => `<a href="${href}"${s === p.seccion ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
-  </div>
+<header class="lateral">
+  <a class="marca" href="/">${LOGO.trim()}Guardián</a>
+  <nav class="menu" aria-label="Principal">${MENU.map(([s, href, t, ico]) => `<a href="${href}"${s === p.seccion && !p.webId ? ' aria-current="page"' : s === p.seccion ? ' aria-current="true"' : ""}>${ico}${t}</a>`).join("")}</nav>
+  ${menuWebs(p.webId)}
+  <footer class="pie"><span>Esta app solo mira: no cambia nada en tus webs.</span><a href="/token">Conexión con GitHub</a></footer>
 </header>
-<main class="contenedor" id="contenido">
+<main id="contenido">
 ${p.cuerpo}
 </main>
-<footer class="pie" id="pie"><div class="contenedor"><span>Esta app solo mira: no cambia nada en tus webs.</span><a href="/token">Conexión con GitHub</a></div></footer>
 </body>
 </html>`;
 }

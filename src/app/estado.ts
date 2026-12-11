@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { EstadoRepo, estadoRepo, historial, Paso, token } from "./github.js";
 import { leerResumen, leerReglas } from "./explicar.js";
 import type { Web } from "./registro.js";
-import { haceCuanto, type Tono } from "./vista.js";
+import { haceCuanto, ultimoTono, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
 
@@ -26,6 +26,20 @@ export interface EstadoWeb {
 /** Los cambios del cliente (rama contenido) que el Guardián ya terminó de revisar. */
 export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && p.estado !== "en-curso" && p.estado !== "sin-cambios");
 
+/** Las webs cuyo último cambio está frenado: es lo primero que hay que mirar. */
+export const frenadosAhora = (estados: EstadoWeb[]) =>
+  estados.flatMap((e) => {
+    const p = cambiosDelCliente(e.pasos)[0];
+    return p?.estado === "frenado" ? [{ e, p }] : [];
+  });
+
+/** Los últimos cambios de los clientes en todas las webs, del más nuevo al más viejo. */
+export const cambiosRecientes = (estados: EstadoWeb[], cuantos: number) =>
+  estados
+    .flatMap((e) => cambiosDelCliente(e.pasos).map((p) => ({ e, p })))
+    .sort((a, b) => b.p.fecha.localeCompare(a.p.fecha))
+    .slice(0, cuantos);
+
 export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWeb> {
   const e: EstadoWeb = { web, pasos: [], reglas: 0, instalar: false, frase: "", detalle: "", tono: "neutro" };
   if (web.resultados) {
@@ -44,6 +58,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
     }
   }
   Object.assign(e, frase(e));
+  if (conHistorial) ultimoTono.set(web.id, e.tono); // para el punto del menú lateral
   return e;
 }
 

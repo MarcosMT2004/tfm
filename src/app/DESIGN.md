@@ -3,44 +3,64 @@
 Leer antes de tocar cualquier pantalla de la app. Si el diseño cambia, se cambia primero aquí y después el código.
 
 ## Qué se busca
-Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria». Se entiende sin saber programar y se lee de un vistazo.
+Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «que parezca un producto profesional», al nivel de Linear, Vercel o Stripe. Entre dos propuestas eligió la **A (Puesto de control) con la puerta de la B**.
 
 ## Reglas
-1. **Una idea por pantalla.** El título dice qué es; debajo, una frase y como mucho tres cifras.
+1. **Lo importante, en 3 segundos.** Si hay un cambio frenado, es lo primero de «Mis webs», con su botón. Lo del experimento va al final.
 2. **Palabras normales.** «Fallos posibles», «con reglas», «frenado». Los nombres internos (Cliente Torpe, realistas, causas) solo donde se explican o dentro de «Datos técnicos».
 3. **Lo técnico, plegado.** Tablas completas, rutas y configuración van en un desplegable. No se borra: hace falta para la memoria.
-4. **El color solo dice estado:** verde bien, ámbar aviso, rojo frenado o grave. Todo lo demás, tinta y grises. Los gráficos también.
-5. **Rayas finas, no cajas.** Sin bandas de color, tarjetas, sombras ni degradados.
+4. **El color solo dice estado:** verde bien, ámbar aviso, rojo frenado o grave. Todo lo demás, tinta y grises, también los gráficos. El estado lleva siempre su palabra al lado.
+5. **Rayas finas, no tarjetas.** Hay un solo panel; dentro se separa con rayas. Sin sombras ni degradados.
+
+## Armazón
+- **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con el punto de su último estado. A la derecha, un panel blanco con borde y esquinas de 12 px.
+- **Móvil (hasta 860 px):** el logo arriba y los tres apartados fijos abajo.
+- **Cabecera de pantalla** (`.banda`): título a la izquierda, acciones a la derecha, raya debajo. Un botón principal por pantalla.
 
 ## Colores
-| Uso | Claro | Oscuro |
+| Uso (variable) | Claro | Oscuro |
 |---|---|---|
-| Fondo / texto | `#ffffff` / `#16181d` | `#131417` / `#f2f3f5` |
-| Texto secundario | `#565b66` | `#a7acb6` |
-| Rayas | `#e6e8eb`, `#c9cdd3` | `#2a2d33`, `#3f444c` |
+| Panel `--fondo` | `#ffffff` | `#17181b` |
+| Alrededor `--suelo` | `#f6f7f8` | `#0f1012` |
+| Texto `--texto` / secundario `--suave` | `#17191d` / `#5c626d` | `#eceef1` / `#a0a6b1` |
+| Rayas `--linea` / `--linea-fuerte` | `#e4e6ea` / `#ced2d8` | `#292c32` / `#3f444d` |
 | Bien / aviso / mal | `#17703f` / `#8a5a00` / `#b3261e` | `#6fcf97` / `#e6b450` / `#ff8a80` |
+| Fondo de algo frenado `--mal-fondo` | `#fdf1f0` | `#2a1817` |
 
 ## Letra y espacio
-- Solo **IBM Plex Sans** (licencia OFL; trazos rectos: a Marcos le gustan las formas redondeadas, pero no las letras), dentro de la app (funciona sin internet). h1 32 px, h2 20, texto 16, mínimo 13. Peso 600 en títulos y cifras.
-- Columna de 960 px. Botón principal: tinta sobre blanco; uno por pantalla.
+- Solo **IBM Plex Sans** (licencia OFL; trazos rectos: a Marcos le gustan las formas redondeadas, pero no las letras), dentro de la app (funciona sin internet). Texto 15 px, mínimo 13; h1 22, h2 17; el cambio frenado y el detalle, 22-24; cifras 34. Peso 600 en títulos y cifras.
+- Espaciados: 4, 8, 12, 16, 24, 32 y 48 px. El panel lleva 32 px a los lados (20 en el móvil).
+- Esquinas: 6 px en detalles, 8 en botones y campos, 10 en bloques, 12 en el panel.
+
+## Componentes
+| Componente | Dónde | Qué es |
+|---|---|---|
+| Alerta `.alerta` | Mis webs | El cambio frenado, con fondo rojo muy suave y «Ver el cambio» |
+| Tira `.tira` | Mis webs | Un trazo por cambio revisado, del más viejo al más nuevo (10 como mucho) |
+| **La puerta** `.puerta` | Detalle de un cambio | A la izquierda lo que hizo el cliente; en medio, la puerta; a la derecha, la web. Lo frenado se queda fuera y lo publicado pasa. Código en `puerta.ts` |
+| Lista y detalle `.doble` | Historial | Cambios a la izquierda y el elegido a la derecha. En el móvil, uno u otro |
+| Cifras `.cifras` | Ficha, Resultados | Tres como mucho, separadas por rayas |
+| Barras `.barra-doble` | Resultados, Mis webs | Gris: hoy. Tinta: con reglas. Siempre con el número al lado |
+| Estados `.estado-vacio`, `.estado-error` | Todas | Qué pasa, qué significa y un botón para seguir |
+| Carga | Todas | Pasados 0,3 s, una raya recorre lo alto y lo anterior se atenúa. En los botones, un aro |
 
 ## Logo
-Un arco (la puerta que vigila el Guardián) con un punto (el cambio que pasa). Hecho con Higgsfield (Recraft V4.1) y limpiado a mano en `estatico/icono.svg`. Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja.
+Un arco (la puerta que vigila el Guardián) con un punto (el cambio que pasa). Hecho con Higgsfield (Recraft V4.1) y limpiado a mano en `estatico/icono.svg`. Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja. **No se cambia.**
 
 ## Menú
-Webs, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está en el pie.
+Webs, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú.
 
 ## Movimiento
-Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pantalla. Corto: 0,1 a 0,5 s (hasta 0,9 s en gráfico, cifras y entrada del logo).
+Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pantalla. Corto: 0,1 a 0,5 s (hasta 0,9 s en gráfico, cifras, puerta y entrada del logo).
 - **Clics:** sale una onda del punto pulsado y el botón se hunde (93 %) y rebota. Al enviar, gira un aro y no se puede pulsar dos veces.
-- **Menú y pestañas:** la raya crece al pasar el ratón y viaja al apartado elegido. Entre pantallas, fundido; la cabecera no se mueve.
+- **La puerta:** al abrir un cambio, el punto va hacia la puerta: si está frenado, se queda a este lado; si no, la cruza.
+- **Pestañas:** la raya crece al pasar el ratón y viaja al apartado elegido. Entre pantallas, fundido; el menú no se mueve.
 - **Desplegables:** se abren deslizándose y la flecha gira.
 - **Abrir una web:** su nombre viaja desde la lista hasta el título de la ficha.
-- **Cifras:** suben hasta su número.
-- **Resultados:** al abrir, los puntos van de «hoy» a «con reglas» y crecen las barras.
+- **Cifras:** suben hasta su número. **Barras:** crecen al abrir.
 - **Logo (el Guardián vigila):** el punto sigue al ratón. Al pulsarlo parpadea; mientras la app trabaja, va y viene; al abrir la app, el arco sube y cae el punto (una vez por sesión).
 - **Actualizar:** aviso corto «Actualizado» abajo.
 Sin librerías. Nada que se mueva solo en bucle (salvo mientras algo está en curso) ni aparezca al bajar la página.
 
 ## Comprobar siempre
-390, 760 y 1280 px, en claro y oscuro; sin desborde lateral; botones y entradas de 44 px; foco visible; «reducir movimiento» respetado.
+320, 390, 860 y 1280 px, en claro y oscuro; sin desborde lateral; botones y entradas de 44 px; foco visible con teclado; contraste de 4,5 en textos; «reducir movimiento» respetado.

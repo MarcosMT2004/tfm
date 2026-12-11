@@ -94,5 +94,5 @@ test("Fotos: «conExif» pone a una foto la ubicación y el giro como lo haría 
 });
 
 test("Fotos: una HEIC de verdad (hecha con un programa de fotos, no a mano) se reconoce", () => {
-  assert.equal(leerFoto(new URL("./fotos-de-prueba/iphone.heic", import.meta.url).pathname).formato, "heic");
+  assert.equal(leerFoto("src/guardian/fotos-de-prueba/iphone.heic").formato, "heic");
 });

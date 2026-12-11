@@ -10,7 +10,7 @@ import { Campo, leerPanel, rutaTexto } from "../../cliente-torpe/panel.js";
 import { buscarWeb, leerWebs, Web } from "../registro.js";
 import { leerAprendido } from "../../cliente-torpe/aprendido.js";
 import { lanzar, Tarea, todas } from "../tareas.js";
-import { html, pagina } from "../vista.js";
+import { html, pagina, vacio } from "../vista.js";
 
 const TIPOS_SENCILLOS = new Set(["string", "text", "rich-text", "code", "number", "date", "select", "boolean", "image", "file"]);
 
@@ -50,7 +50,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
       ${aprendidoAhora !== undefined ? html`<p class="aviso-caja">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. La próxima vez que pases el Cliente Torpe con «--aprendido», probará ese valor en todos los campos del mismo tipo de todas las webs."}</p>` : ""}
       ${
         !webs.length
-          ? html`<p class="vacio">Ninguna web tiene copia de prueba en este ordenador. Añade una desde <a href="/anadir">Añadir web</a>.</p>`
+          ? vacio("No hay ninguna copia donde probar", "Las pruebas se hacen en una copia de la web, y en este ordenador no hay ninguna. Al añadir una web se hace sola.", ["/anadir", "Añadir web"])
           : html`
         <form class="formulario" method="get" action="/probar">
           <div class="campo">
@@ -80,7 +80,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
           <div><button class="boton boton-principal" type="submit">Revisar con el Guardián</button></div>
         </form>`
             : w
-              ? html`<p class="vacio">Esta web no tiene copia de prueba en este ordenador.</p>`
+              ? vacio("Esta web no tiene copia aquí", "Vuelve a añadirla para hacer su copia de prueba en este ordenador.", ["/anadir", "Añadir web"])
               : ""
         }`
       }

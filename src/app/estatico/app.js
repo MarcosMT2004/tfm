@@ -20,6 +20,22 @@ function marcarNombre(url) {
 addEventListener("pageswap", (e) => e.viewTransition && marcarNombre(e.activation?.entry?.url));
 addEventListener("pagereveal", (e) => e.viewTransition && marcarNombre(window.navigation?.activation?.from?.url));
 
+// Si una pantalla tarda en llegar (hay que leer GitHub), se nota que está cargando.
+let espera;
+const cargando = () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => {
+    document.documentElement.classList.add("cargando");
+    document.querySelector("main")?.setAttribute("aria-busy", "true");
+  }, 300);
+};
+addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[href]");
+  if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== location.origin || a.href.split("#")[0] === location.href.split("#")[0]) return;
+  cargando();
+});
+addEventListener("submit", (e) => !e.defaultPrevented && cargando());
+
 // Onda al pulsar, desde el punto exacto.
 addEventListener("pointerdown", (e) => {
   const el = e.target.closest?.(".boton, .web, .opcion");
@@ -106,14 +122,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   if (sessionStorage.getItem("actualizado")) {
     sessionStorage.removeItem("actualizado");
-    if (!document.querySelector(".error")) aviso("Actualizado");
+    if (!document.querySelector(".error, .estado-error")) aviso("Actualizado");
   }
 });
 
 // al volver con «atrás», el navegador puede enseñar la página tal como quedó: se quitan los botones trabajando
 addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
-  document.documentElement.classList.remove("trabajando");
+  clearTimeout(espera);
+  document.documentElement.classList.remove("trabajando", "cargando");
   document.querySelectorAll("[aria-busy]").forEach((b) => b.removeAttribute("aria-busy"));
 });
 
