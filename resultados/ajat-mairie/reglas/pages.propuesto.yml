@@ -61,6 +61,9 @@ content:
         description: 200 caractères au maximum. Il s'affiche dans la liste des actualités.
         options:
           maxlength: 200
+        pattern:
+          regex: ^(?![\s\S]*\S{44})[\s\S]*$
+          message: Ninguna palabra de más de 43 letras seguidas
       - name: publishDate
         label: Date de publication
         type: date
@@ -96,6 +99,9 @@ content:
           path: public/images
           extensions: [jpg, jpeg, png, webp]
           rename: safe
+        pattern:
+          regex: ^(?![\s\S]*\S{99})[\s\S]*$
+          message: Ninguna palabra de más de 98 letras seguidas
 
   - name: comptes-rendus
     label: Comptes rendus du conseil
@@ -156,6 +162,9 @@ content:
         options:
           minlength: 3
           maxlength: 120
+        pattern:
+          regex: ^(?![\s\S]*\S{41})[\s\S]*$
+          message: Ninguna palabra de más de 40 letras seguidas
       - name: summary
         label: Résumé (une phrase)
         type: text
@@ -191,6 +200,9 @@ content:
           path: public/images
           extensions: [jpg, jpeg, png, webp]
           rename: safe
+        pattern:
+          regex: ^(?![\s\S]*\S{99})[\s\S]*$
+          message: Ninguna palabra de más de 98 letras seguidas
 
   - name: associations
     label: Associations
@@ -308,6 +320,9 @@ content:
                 label: Texte du lien
                 type: string
                 required: true
+                pattern:
+                  regex: ^(?![\s\S]*\S{41})[\s\S]*$
+                  message: Ninguna palabra de más de 40 letras seguidas
               - name: url
                 label: Adresse (commence par https://)
                 type: string
@@ -339,6 +354,9 @@ content:
         options:
           minlength: 3
           maxlength: 120
+        pattern:
+          regex: ^(?![\s\S]*\S{41})[\s\S]*$
+          message: Ninguna palabra de más de 40 letras seguidas
       - name: description
         label: Résumé (une phrase)
         type: text
@@ -383,6 +401,9 @@ content:
               - name: license
                 label: Licence (par exemple « CC BY-SA 4.0 »)
                 type: string
+                pattern:
+                  regex: ^(?![\s\S]*\S{58})[\s\S]*$
+                  message: Ninguna palabra de más de 57 letras seguidas
               - name: licenseUrl
                 label: Adresse de la licence (commence par https://)
                 type: string
@@ -413,6 +434,9 @@ content:
           path: public/images
           extensions: [jpg, jpeg, png, webp]
           rename: safe
+        pattern:
+          regex: ^(?![\s\S]*\S{99})[\s\S]*$
+          message: Ninguna palabra de más de 98 letras seguidas
 
   - name: piscine
     label: Piscine municipale
@@ -441,6 +465,9 @@ content:
         type: rich-text
         options:
           format: markdown
+        pattern:
+          regex: ^(?![\s\S]*\S{99})[\s\S]*$
+          message: Ninguna palabra de más de 98 letras seguidas
 
   - name: mentions-legales
     label: Mentions légales
@@ -465,6 +492,9 @@ content:
         type: rich-text
         options:
           format: markdown
+        pattern:
+          regex: ^(?![\s\S]*\S{99})[\s\S]*$
+          message: Ninguna palabra de más de 98 letras seguidas
 
   - name: confidentialite
     label: Politique de confidentialité
@@ -489,6 +519,9 @@ content:
         type: rich-text
         options:
           format: markdown
+        pattern:
+          regex: ^(?![\s\S]*\S{99})[\s\S]*$
+          message: Ninguna palabra de más de 98 letras seguidas
 
   - name: accessibilite
     label: Déclaration d'accessibilité
@@ -513,6 +546,9 @@ content:
         type: rich-text
         options:
           format: markdown
+        pattern:
+          regex: ^(?![\s\S]*\S{99})[\s\S]*$
+          message: Ninguna palabra de más de 98 letras seguidas
 
   - name: texte-accueil
     label: Texte de l'accueil
@@ -570,6 +606,9 @@ content:
               - name: license
                 label: Licence (par exemple « CC BY-SA 4.0 »)
                 type: string
+                pattern:
+                  regex: ^(?![\s\S]*\S{39})[\s\S]*$
+                  message: Ninguna palabra de más de 38 letras seguidas
               - name: licenseUrl
                 label: Adresse de la licence (commence par https://)
                 type: string
@@ -618,6 +657,9 @@ content:
               - name: license
                 label: Licence (par exemple « CC BY-SA 4.0 »)
                 type: string
+                pattern:
+                  regex: ^(?![\s\S]*\S{58})[\s\S]*$
+                  message: Ninguna palabra de más de 57 letras seguidas
               - name: licenseUrl
                 label: Adresse de la licence (commence par https://)
                 type: string
@@ -666,6 +708,9 @@ content:
               - name: license
                 label: Licence (par exemple « CC BY-SA 4.0 »)
                 type: string
+                pattern:
+                  regex: ^(?![\s\S]*\S{58})[\s\S]*$
+                  message: Ninguna palabra de más de 57 letras seguidas
               - name: licenseUrl
                 label: Adresse de la licence (commence par https://)
                 type: string
@@ -700,6 +745,9 @@ content:
             required: true
             options:
               minlength: 3
+            pattern:
+              regex: ^(?![\s\S]*\S{46})[\s\S]*$
+              message: Ninguna palabra de más de 45 letras seguidas
           - name: address
             label: Adresse
             type: object
@@ -708,6 +756,9 @@ content:
                 label: Rue ou lieu-dit
                 type: string
                 required: true
+                pattern:
+                  regex: ^(?![\s\S]*\S{41})[\s\S]*$
+                  message: Ninguna palabra de más de 40 letras seguidas
               - name: postalCode
                 label: Code postal
                 type: string
@@ -719,6 +770,9 @@ content:
                 label: Commune
                 type: string
                 required: true
+                pattern:
+                  regex: ^(?![\s\S]*\S{42})[\s\S]*$
+                  message: Ninguna palabra de más de 41 letras seguidas
           - name: phone
             label: Téléphone
             type: string

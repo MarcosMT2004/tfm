@@ -572,6 +572,255 @@
       "origen": "prueba"
     },
     {
+      "campo": "environs.cover.credit.license",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "credit",
+          "license"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{58})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 57 letras seguidas",
+      "porque": "una palabra o enlace de más de 57 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.mairie.credit.license",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "mairie",
+          "credit",
+          "license"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{58})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 57 letras seguidas",
+      "porque": "una palabra o enlace de más de 57 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.salle.credit.license",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "salle",
+          "credit",
+          "license"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{58})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 57 letras seguidas",
+      "porque": "una palabra o enlace de más de 57 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "ouverture-du-nouveau-site.body",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "acte-naissance.body",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "liens.liens.items[0].label",
+      "defRuta": {
+        "entrada": 5,
+        "nombres": [
+          "liens",
+          "items",
+          "label"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
+      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "acte-naissance.title",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
+      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "ouverture-du-nouveau-site.title",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{30})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 29 letras seguidas",
+      "porque": "una palabra o enlace de más de 29 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "mairie.mairie.name",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "name"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{46})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 45 letras seguidas",
+      "porque": "una palabra o enlace de más de 45 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "environs.body",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "piscine.body",
+      "defRuta": {
+        "entrada": 7,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "mentions-legales.body",
+      "defRuta": {
+        "entrada": 8,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "ouverture-du-nouveau-site.summary",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "summary"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{44})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 43 letras seguidas",
+      "porque": "una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "confidentialite.body",
+      "defRuta": {
+        "entrada": 9,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "accessibilite.body",
+      "defRuta": {
+        "entrada": 10,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{99})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 98 letras seguidas",
+      "porque": "una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.accueil.credit.license",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "accueil",
+          "credit",
+          "license"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{39})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 38 letras seguidas",
+      "porque": "una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "environs.title",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
+      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
       "campo": "mairie.mairie.hoursNote",
       "defRuta": {
         "entrada": 13,
@@ -587,17 +836,35 @@
       "origen": "prueba"
     },
     {
-      "campo": "ouverture-du-nouveau-site.title",
+      "campo": "mairie.mairie.address.street",
       "defRuta": {
-        "entrada": 0,
+        "entrada": 13,
         "nombres": [
-          "title"
+          "mairie",
+          "address",
+          "street"
         ]
       },
       "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{30})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 29 letras seguidas",
-      "porque": "una palabra o enlace de más de 29 letras seguidas se sale de la pantalla en el móvil",
+      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
+      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "mairie.mairie.address.city",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "address",
+          "city"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{42})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 41 letras seguidas",
+      "porque": "una palabra o enlace de más de 41 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     }
   ],
@@ -683,13 +950,103 @@
       "arreglo": "marcar como obligatorios sus campos de dentro"
     },
     {
-      "campo": "mairie.mairie.hoursNote",
-      "que": "las palabras largas se salen de la pantalla (a partir de 32 letras)",
+      "campo": "environs.cover.credit.license",
+      "que": "las palabras largas se salen de la pantalla (a partir de 58 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "visuels.mairie.credit.license",
+      "que": "las palabras largas se salen de la pantalla (a partir de 58 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "visuels.salle.credit.license",
+      "que": "las palabras largas se salen de la pantalla (a partir de 58 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "ouverture-du-nouveau-site.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "acte-naissance.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "liens.liens.items[0].label",
+      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "acte-naissance.title",
+      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
       "campo": "ouverture-du-nouveau-site.title",
       "que": "las palabras largas se salen de la pantalla (a partir de 30 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "mairie.mairie.name",
+      "que": "las palabras largas se salen de la pantalla (a partir de 46 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "environs.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "piscine.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "mentions-legales.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "ouverture-du-nouveau-site.summary",
+      "que": "las palabras largas se salen de la pantalla (a partir de 44 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "confidentialite.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "accessibilite.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 99 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "visuels.accueil.credit.license",
+      "que": "las palabras largas se salen de la pantalla (a partir de 39 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "environs.title",
+      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "mairie.mairie.hoursNote",
+      "que": "las palabras largas se salen de la pantalla (a partir de 32 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "mairie.mairie.address.street",
+      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "mairie.mairie.address.city",
+      "que": "las palabras largas se salen de la pantalla (a partir de 42 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     }
   ]

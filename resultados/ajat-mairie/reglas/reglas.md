@@ -1,7 +1,7 @@
 # Reglas propuestas para el panel · Mairie d'Ajat (k1n0b0n, MIT)
 
-- Reglas nuevas para `.pages.yml`: **41** (29 sacadas del código de la web, 12 de las pruebas)
-- Cosas que el panel no puede impedir: **18** (para el Guardián o para el código de la web)
+- Reglas nuevas para `.pages.yml`: **59** (29 sacadas del código de la web, 30 de las pruebas)
+- Cosas que el panel no puede impedir: **36** (para el Guardián o para el código de la web)
 
 ## Reglas
 
@@ -46,8 +46,26 @@
 | `visuels.mairie.credit.licenseUrl` | obligatorio | si se deja vacío, la web se niega a publicar | prueba |
 | `visuels.salle.credit.author` | obligatorio | si se deja vacío, la web se niega a publicar | prueba |
 | `visuels.salle.credit.licenseUrl` | obligatorio | si se deja vacío, la web se niega a publicar | prueba |
-| `mairie.mairie.hoursNote` | formato: Ninguna palabra de más de 31 letras seguidas (`^(?![\s\S]*\S{32})[\s\S]*$`) | una palabra o enlace de más de 31 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `environs.cover.credit.license` | formato: Ninguna palabra de más de 57 letras seguidas (`^(?![\s\S]*\S{58})[\s\S]*$`) | una palabra o enlace de más de 57 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `visuels.mairie.credit.license` | formato: Ninguna palabra de más de 57 letras seguidas (`^(?![\s\S]*\S{58})[\s\S]*$`) | una palabra o enlace de más de 57 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `visuels.salle.credit.license` | formato: Ninguna palabra de más de 57 letras seguidas (`^(?![\s\S]*\S{58})[\s\S]*$`) | una palabra o enlace de más de 57 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `ouverture-du-nouveau-site.body` | formato: Ninguna palabra de más de 98 letras seguidas (`^(?![\s\S]*\S{99})[\s\S]*$`) | una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `acte-naissance.body` | formato: Ninguna palabra de más de 98 letras seguidas (`^(?![\s\S]*\S{99})[\s\S]*$`) | una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `liens.liens.items[0].label` | formato: Ninguna palabra de más de 40 letras seguidas (`^(?![\s\S]*\S{41})[\s\S]*$`) | una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `acte-naissance.title` | formato: Ninguna palabra de más de 40 letras seguidas (`^(?![\s\S]*\S{41})[\s\S]*$`) | una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil | prueba |
 | `ouverture-du-nouveau-site.title` | formato: Ninguna palabra de más de 29 letras seguidas (`^(?![\s\S]*\S{30})[\s\S]*$`) | una palabra o enlace de más de 29 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `mairie.mairie.name` | formato: Ninguna palabra de más de 45 letras seguidas (`^(?![\s\S]*\S{46})[\s\S]*$`) | una palabra o enlace de más de 45 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `environs.body` | formato: Ninguna palabra de más de 98 letras seguidas (`^(?![\s\S]*\S{99})[\s\S]*$`) | una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `piscine.body` | formato: Ninguna palabra de más de 98 letras seguidas (`^(?![\s\S]*\S{99})[\s\S]*$`) | una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `mentions-legales.body` | formato: Ninguna palabra de más de 98 letras seguidas (`^(?![\s\S]*\S{99})[\s\S]*$`) | una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `ouverture-du-nouveau-site.summary` | formato: Ninguna palabra de más de 43 letras seguidas (`^(?![\s\S]*\S{44})[\s\S]*$`) | una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `confidentialite.body` | formato: Ninguna palabra de más de 98 letras seguidas (`^(?![\s\S]*\S{99})[\s\S]*$`) | una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `accessibilite.body` | formato: Ninguna palabra de más de 98 letras seguidas (`^(?![\s\S]*\S{99})[\s\S]*$`) | una palabra o enlace de más de 98 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `visuels.accueil.credit.license` | formato: Ninguna palabra de más de 38 letras seguidas (`^(?![\s\S]*\S{39})[\s\S]*$`) | una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `environs.title` | formato: Ninguna palabra de más de 40 letras seguidas (`^(?![\s\S]*\S{41})[\s\S]*$`) | una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `mairie.mairie.hoursNote` | formato: Ninguna palabra de más de 31 letras seguidas (`^(?![\s\S]*\S{32})[\s\S]*$`) | una palabra o enlace de más de 31 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `mairie.mairie.address.street` | formato: Ninguna palabra de más de 40 letras seguidas (`^(?![\s\S]*\S{41})[\s\S]*$`) | una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil | prueba |
+| `mairie.mairie.address.city` | formato: Ninguna palabra de más de 41 letras seguidas (`^(?![\s\S]*\S{42})[\s\S]*$`) | una palabra o enlace de más de 41 letras seguidas se sale de la pantalla en el móvil | prueba |
 
 ## Lo que el panel no puede impedir
 
@@ -69,5 +87,23 @@
 | `visuels.salle.image` | si se borra una foto que aún se usa, la publicación se cae | Guardián: comprobar antes de publicar que todas las fotos existen |
 | `visuels.salle.image` | si se sube un archivo de texto con nombre de foto, la publicación se cae | Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión) |
 | `mairie.mairie.hours` | si se vacía el bloque entero, la web se niega a publicar | marcar como obligatorios sus campos de dentro |
-| `mairie.mairie.hoursNote` | las palabras largas se salen de la pantalla (a partir de 32 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `environs.cover.credit.license` | las palabras largas se salen de la pantalla (a partir de 58 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `visuels.mairie.credit.license` | las palabras largas se salen de la pantalla (a partir de 58 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `visuels.salle.credit.license` | las palabras largas se salen de la pantalla (a partir de 58 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `ouverture-du-nouveau-site.body` | las palabras largas se salen de la pantalla (a partir de 99 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `acte-naissance.body` | las palabras largas se salen de la pantalla (a partir de 99 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `liens.liens.items[0].label` | las palabras largas se salen de la pantalla (a partir de 41 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `acte-naissance.title` | las palabras largas se salen de la pantalla (a partir de 41 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
 | `ouverture-du-nouveau-site.title` | las palabras largas se salen de la pantalla (a partir de 30 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `mairie.mairie.name` | las palabras largas se salen de la pantalla (a partir de 46 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `environs.body` | las palabras largas se salen de la pantalla (a partir de 99 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `piscine.body` | las palabras largas se salen de la pantalla (a partir de 99 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `mentions-legales.body` | las palabras largas se salen de la pantalla (a partir de 99 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `ouverture-du-nouveau-site.summary` | las palabras largas se salen de la pantalla (a partir de 44 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `confidentialite.body` | las palabras largas se salen de la pantalla (a partir de 99 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `accessibilite.body` | las palabras largas se salen de la pantalla (a partir de 99 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `visuels.accueil.credit.license` | las palabras largas se salen de la pantalla (a partir de 39 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `environs.title` | las palabras largas se salen de la pantalla (a partir de 41 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `mairie.mairie.hoursNote` | las palabras largas se salen de la pantalla (a partir de 32 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `mairie.mairie.address.street` | las palabras largas se salen de la pantalla (a partir de 41 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |
+| `mairie.mairie.address.city` | las palabras largas se salen de la pantalla (a partir de 42 letras) | mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche |

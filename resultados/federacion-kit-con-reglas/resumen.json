@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "web": "Kit web para federaciones (rivera-ernesto, MIT)",
+  "copia": "federacion-kit-con-reglas",
+  "fecha": "2026-12-11T06:52:20.192Z",
+  "campos": 35,
+  "probados": 220,
+  "realistas": 100,
+  "rompen": 108,
+  "rompenRealistas": 7,
+  "minutos": 4.5,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.nombre",
+        "cacaoteros-del-bosque.sigla",
+        "cacaoteros-del-bosque.municipio",
+        "cacaoteros-del-bosque.departamento",
+        "cacaoteros-del-bosque.capacidad",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre",
+        "aceite-de-castana.nombre",
+        "aceite-de-castana.temporada",
+        "busqueda-de-compradores-de-cacao.titulo"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.contacto.email"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.contacto.email · correo-largo",
+      "detalle": "329px fuera de la pantalla · directorio/cacaoteros-del-bosque/index.html · «Ubicación»"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.body",
+        "aceite-de-castana.body",
+        "busqueda-de-compradores-de-cacao.body"
+      ],
+      "camposRealistas": [
+        "busqueda-de-compradores-de-cacao.body"
+      ],
+      "ejemplo": "busqueda-de-compradores-de-cacao.body · correo-largo",
+      "detalle": "292px fuera de la pantalla · noticias/busqueda-de-compradores-de-cacao/index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "recurso-roto",
+      "realista": true,
+      "campos": [
+        "aceite-de-castana.foto",
+        "busqueda-de-compradores-de-cacao.foto",
+        "galeria.items[0].imagen"
+      ],
+      "camposRealistas": [
+        "aceite-de-castana.foto",
+        "busqueda-de-compradores-de-cacao.foto",
+        "galeria.items[0].imagen"
+      ],
+      "ejemplo": "aceite-de-castana.foto · foto-borrada",
+      "detalle": "index.html → media/foto-que-ya-no-existe.jpg"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "decimal",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.familias"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.familias"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.familias · decimal",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "reference",
+      "cambio": "referencia-rota",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "aceite-de-castana.organizacion"
+      ],
+      "camposRealistas": [
+        "aceite-de-castana.organizacion"
+      ],
+      "ejemplo": "aceite-de-castana.organizacion · referencia-rota",
+      "detalle": "    at async #getPathsForRoute (file:///home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/runtime/prerender/static-paths.js:81:23)     at async generatePages (file:///home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/core/"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.nombre",
+        "cacaoteros-del-bosque.sigla",
+        "cacaoteros-del-bosque.municipio",
+        "cacaoteros-del-bosque.departamento",
+        "cacaoteros-del-bosque.capacidad",
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "aceite-de-castana.nombre",
+        "aceite-de-castana.temporada",
+        "busqueda-de-compradores-de-cacao.titulo",
+        "galeria.items[0].descripcion",
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.nombre · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.nombre",
+        "cacaoteros-del-bosque.sigla",
+        "cacaoteros-del-bosque.municipio",
+        "cacaoteros-del-bosque.departamento",
+        "cacaoteros-del-bosque.capacidad",
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "aceite-de-castana.nombre",
+        "aceite-de-castana.temporada",
+        "busqueda-de-compradores-de-cacao.titulo",
+        "galeria.items[0].descripcion",
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.nombre · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.nombre",
+        "cacaoteros-del-bosque.sigla",
+        "cacaoteros-del-bosque.municipio",
+        "cacaoteros-del-bosque.departamento",
+        "cacaoteros-del-bosque.capacidad",
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "aceite-de-castana.nombre",
+        "busqueda-de-compradores-de-cacao.titulo",
+        "galeria.items[0].descripcion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.nombre · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · solo-espacios",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "larguisimo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · larguisimo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · codigo-html",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.lat",
+        "cacaoteros-del-bosque.lon",
+        "cacaoteros-del-bosque.familias"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.lat · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.lat",
+        "cacaoteros-del-bosque.lon",
+        "cacaoteros-del-bosque.familias"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.lat · texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · correo-largo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.body",
+        "aceite-de-castana.body",
+        "busqueda-de-compradores-de-cacao.body"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.body · codigo-html",
+      "detalle": "aviso «1»"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.categoria",
+        "aceite-de-castana.disponibilidad",
+        "busqueda-de-compradores-de-cacao.tipo"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.categoria · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "opcion-rara",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.categoria",
+        "aceite-de-castana.disponibilidad",
+        "busqueda-de-compradores-de-cacao.tipo"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.categoria · opcion-rara",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "enorme",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.lat",
+        "cacaoteros-del-bosque.lon"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.lat · enorme",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.descripcion",
+        "busqueda-de-compradores-de-cacao.resumen"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.descripcion · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.descripcion",
+        "busqueda-de-compradores-de-cacao.resumen"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.descripcion · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.descripcion",
+        "busqueda-de-compradores-de-cacao.resumen"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.descripcion · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.email"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · palabra-sin-espacios",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "entrada-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.canales",
+        "galeria.items"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.canales · entrada-vacia",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.sigla"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.sigla · palabra-sin-espacios",
+      "detalle": "11px fuera de la pantalla · directorio/cacaoteros-del-bosque/index.html · «Cómo llegar a https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-s»"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "negativo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.familias"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.familias · negativo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "reference",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.organizacion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.organizacion · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.fecha"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.fecha · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "fecha-texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.fecha"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.fecha · fecha-texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "quitar-lista",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items · quitar-lista",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items[0].imagen"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items[0].imagen · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    }
+  ]
+}
