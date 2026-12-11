@@ -26,7 +26,9 @@ export const LOCALIZAR = String.raw`(() => {
     }
     return d;
   };
-  const nombre = (e) => e.tagName.toLowerCase() + (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/)[0] : "");
+  const conClase = (e) => e.tagName.toLowerCase() + (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/)[0] : "");
+  // sin clase («em», «span»), con su padre delante («h2.titulo em»): así se encuentra en el CSS
+  const nombre = (e) => (conClase(e).includes(".") || !e.parentElement || e.parentElement === document.body ? "" : conClase(e.parentElement) + " ") + conClase(e);
   // los arreglos de una línea que se prueban, de más suave a más fuerte
   const ARREGLOS = [["white-space", "normal"], ["overflow-wrap", "anywhere"], ["min-width", "0"], ["max-width", "100%"], ["width", "auto"]];
   // reglas de todas las hojas de estilo, también las que van dentro de @media

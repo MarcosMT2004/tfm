@@ -40,3 +40,9 @@ test("un texto cortado a propósito con «…» dentro de su caja no cuenta como
   const ps = await probar(".corto { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 30px }", `<p class="corto">Un texto larguísimo que se corta con puntos suspensivos y no pasa nada</p>`);
   assert.equal(ps.length, 0);
 });
+
+test("si el elemento no tiene clase, se nombra con su padre para poder encontrarlo en el CSS", async () => {
+  const ps = await probar(".titulo { font-size: 30px }", `<h2 class="titulo">Hola <em>Superextraordinariamentebonitoylargo</em></h2>`);
+  assert.ok(ps.length, "debería salirse");
+  assert.match(ps[0].arreglo ?? "", /h2\.titulo em/);
+});
