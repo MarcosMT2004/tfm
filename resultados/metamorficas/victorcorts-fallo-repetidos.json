@@ -1,0 +1,128 @@
+{
+  "web": "Víctor Corts",
+  "listas": [
+    {
+      "lista": "inicio.sala",
+      "etiqueta": "Obras que se ven en la portada (sala)",
+      "elementos": 20,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 25
+    },
+    {
+      "lista": "inicio.trayectoria",
+      "etiqueta": "Trayectoria (lista bajo el texto)",
+      "elementos": 8,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 15
+    },
+    {
+      "lista": "pintura.carrusel",
+      "etiqueta": "Carrusel de arriba (obras mezcladas)",
+      "elementos": 14,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 11
+    },
+    {
+      "lista": "pintura.series",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…)",
+      "elementos": 3,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 25
+    },
+    {
+      "lista": "pintura.series[0].obras",
+      "etiqueta": "Obras",
+      "elementos": 4,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 6
+    },
+    {
+      "lista": "pintura.actualidad",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "elementos": 6,
+      "duplicar": [
+        "«2026 Mq5a» sale 1 vez y debería salir 2 (el doble)",
+        "«Mural para el Museo de la Facultad de Informática Mq5a» sale 1 vez y debería salir 2 (el doble)",
+        "«Universitat Politècnica de València Mq5a» sale 1 vez y debería salir 2 (el doble)"
+      ],
+      "intercambiar": [],
+      "textosMirados": 19
+    },
+    {
+      "lista": "fotografia.carrusel",
+      "etiqueta": "Carrusel de arriba (fotos mezcladas)",
+      "elementos": 19,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 14
+    },
+    {
+      "lista": "fotografia.bloques",
+      "etiqueta": "Apartados (Digital, Analógica)",
+      "elementos": 2,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 46
+    },
+    {
+      "lista": "fotografia.bloques[0].proyectos",
+      "etiqueta": "Proyectos",
+      "elementos": 5,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 11
+    },
+    {
+      "lista": "fotografia.bloques[0].proyectos[0].fotos",
+      "etiqueta": "Fotos",
+      "elementos": 7,
+      "resultado": "no se ve en la web"
+    },
+    {
+      "lista": "fotografia.actualidad",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "elementos": 5,
+      "duplicar": [
+        "«2026 Mq10a» sale 1 vez y debería salir 2 (el doble)",
+        "«Tierra Llana: ediciones de enero y junio Mq10a» sale 1 vez y debería salir 2 (el doble)",
+        "«Revista autogestionada, Madridejos Mq10a» sale 1 vez y debería salir 2 (el doble)"
+      ],
+      "intercambiar": [],
+      "textosMirados": 17
+    },
+    {
+      "lista": "carteleria.carrusel",
+      "etiqueta": "Carrusel de arriba",
+      "elementos": 7,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 7
+    },
+    {
+      "lista": "carteleria.sueltos",
+      "etiqueta": "Carteles sueltos",
+      "elementos": 7,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 8
+    },
+    {
+      "lista": "carteleria.actualidad",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "elementos": 5,
+      "duplicar": [
+        "«2026 Mq13a» sale 1 vez y debería salir 2 (el doble)",
+        "«Primer premio del XLI concurso del cartel de la Feria de Madridejos Mq13a» sale 1 vez y debería salir 2 (el doble)",
+        "«Madridejos Mq13a» sale 2 veces y debería salir 4 (el doble)"
+      ],
+      "intercambiar": [],
+      "textosMirados": 15
+    }
+  ],
+  "minutos": 1.4
+}

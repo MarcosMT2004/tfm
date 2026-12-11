@@ -1,0 +1,30 @@
+{
+  "web": "Mairie d'Ajat (k1n0b0n, MIT)",
+  "listas": [
+    {
+      "lista": "liens.liens.items",
+      "etiqueta": "Liens",
+      "elementos": 5,
+      "duplicar": [
+        "«Démarches Mq0a» sale 1 vez y debería salir 2 (el doble)"
+      ],
+      "intercambiar": [],
+      "textosMirados": 8
+    },
+    {
+      "lista": "colección demarches",
+      "etiqueta": "Démarches",
+      "elementos": 5,
+      "duplicar": [],
+      "textosMirados": 10
+    },
+    {
+      "lista": "colección decouvrir",
+      "etiqueta": "Découvrir Ajat",
+      "elementos": 3,
+      "duplicar": [],
+      "textosMirados": 10
+    }
+  ],
+  "minutos": 0.2
+}

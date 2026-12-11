@@ -145,6 +145,17 @@ El Guardián avisa, sin frenar, si un valor nuevo se sale mucho de eso. Hace fal
 - las falsas alarmas sobre el contenido real (dejando uno fuera)
 - los aciertos sobre los cambios del Cliente Torpe
 
+## Relaciones metamórficas (ampliación 5)
+
+`src/cliente-torpe/metamorficas.ts` comprueba relaciones que siempre tienen que cumplirse, sin decidir «a ojo» qué está roto:
+
+- **Duplicar** un elemento de una lista o una entrada de una colección: sus textos salen el doble de veces y los demás, igual.
+- **Intercambiar** dos elementos: cada texto sale las mismas veces.
+
+Los textos del elemento probado llevan una marca (`Mq0a`) para contar exacto.
+
+`npx tsx src/cliente-torpe/metamorficas.ts --web webs/victorcorts.json --copia webs-de-prueba/victorcorts-actual-d2e78eb [--max 20] [--json …]`. Resultados en `resultados/metamorficas/`.
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.

@@ -1,0 +1,23 @@
+{
+  "web": "Photography portfolio (mason2048, MIT)",
+  "listas": [
+    {
+      "lista": "coast-and-night.photos",
+      "etiqueta": "专题照片序列",
+      "elementos": 4,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 4
+    },
+    {
+      "lista": "colección projects",
+      "etiqueta": "专题影集",
+      "elementos": 3,
+      "duplicar": [
+        "no se genera"
+      ],
+      "textosMirados": 25
+    }
+  ],
+  "minutos": 3
+}

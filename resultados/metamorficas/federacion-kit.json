@@ -1,0 +1,43 @@
+{
+  "web": "Kit web para federaciones (rivera-ernesto, MIT)",
+  "listas": [
+    {
+      "lista": "galeria.items",
+      "etiqueta": "Fotos y videos",
+      "elementos": 8,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 8
+    },
+    {
+      "lista": "colección organizaciones",
+      "etiqueta": "Organizaciones",
+      "elementos": 6,
+      "resultado": "no se genera al marcar",
+      "error": "  Stack trace:     at getEntryData (/home/user/tfm/webs-de-prueba/federacion-kit/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/webs-de-prueba/federacion-kit/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "lista": "colección productos",
+      "etiqueta": "Productos",
+      "elementos": 12,
+      "duplicar": [
+        "«Bolsa de 500 g» salía 30 veces y ahora 29 (no debería cambiar)",
+        "«Harina de castaña» salía 6 veces y ahora 5 (no debería cambiar)",
+        "«Bolsa de 5 kg» salía 5 veces y ahora 4 (no debería cambiar)"
+      ],
+      "textosMirados": 39
+    },
+    {
+      "lista": "colección noticias",
+      "etiqueta": "Noticias",
+      "elementos": 4,
+      "duplicar": [
+        "«Buscamos compradores de cacao silvestre Mq102a» sale 9 veces y debería salir 10 (el doble)",
+        "«Abierta la recepción de consultas de chocolateros y tostadores para la cosecha de este año. Mq102a» sale 5 veces y debería salir 6 (el doble)",
+        "«noticia» salía 8 veces y ahora 9 (no debería cambiar)"
+      ],
+      "textosMirados": 11
+    }
+  ],
+  "minutos": 0.2
+}

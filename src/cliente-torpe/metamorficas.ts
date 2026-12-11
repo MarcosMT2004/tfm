@@ -12,8 +12,9 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symli
 import { join, resolve } from "node:path";
 import { leerConfig } from "./config.js";
 import { construir } from "./detector.js";
-import { escribirDatos, leerDatos } from "./datos.js";
-import { leerPanel, rutaTexto } from "./panel.js";
+import { escribirDatos, formatoDe, leerDatos } from "./datos.js";
+import YAML from "yaml";
+import { CampoPanel, leerPanel, rutaTexto } from "./panel.js";
 
 /** El texto que ve quien visita la página: sin etiquetas, scripts ni estilos. */
 export function textoVisible(html: string): string {
@@ -81,16 +82,21 @@ function paginasHtml(dir: string, base = dir, salida = new Map<string, string>()
   return salida;
 }
 
-/** Marca un texto de un elemento: el primero de 4 letras o más. Devuelve el texto marcado. */
-function marcar(x: any, marca: string): string | undefined {
-  for (const [k, v] of Object.entries(x ?? {})) {
-    if (textosDe(v).length && typeof v === "string") {
-      x[k] = `${v.trim()} ${marca}`;
-      return x[k];
-    }
+/**
+ * Marca los textos de un elemento (también los de sus bloques) con la misma marca y los devuelve. Solo
+ * los campos de texto libre del panel (string o text sin «pattern»): una fecha, un desplegable o un enlace
+ * marcados dejarían de ser válidos y la web no se generaría. Se marcan todos porque no se sabe cuáles
+ * enseña la web (un «ancla» o un texto alternativo no se ven).
+ */
+function marcar(x: any, marca: string, defs: CampoPanel[]): string[] {
+  const marcados: string[] = [];
+  for (const d of defs) {
+    const v = x?.[d.name];
+    if (["string", "text"].includes(d.type) && !d.pattern && typeof v === "string" && textosDe(v).length) marcados.push((x[d.name] = `${v.trim()} ${marca}`));
+    else if (d.type === "object" && d.fields && v && typeof v === "object")
+      marcados.push(...(Array.isArray(v) ? v : [v]).flatMap((e) => (e && typeof e === "object" ? marcar(e, marca, d.fields!) : [])));
   }
-  for (const v of Object.values(x ?? {})) if (v && typeof v === "object" && !Array.isArray(v)) { const m = marcar(v, marca); if (m) return m; }
-  return undefined;
+  return marcados;
 }
 
 async function main() {
@@ -109,15 +115,20 @@ async function main() {
     for (const p of c.ruta) v = v?.[p];
     return { c, n: Array.isArray(v) ? v.length : 0 };
   }).filter((l) => l.n >= 2).slice(0, max);
+  let ultimoError = "";
   const generar = async () => {
     // se borra la salida anterior (en Víctor la salida es la propia carpeta: se sobrescribe)
     if (cfg.salida !== ".") rmSync(join(dir, cfg.salida), { recursive: true, force: true });
     const r = await construir(dir, cfg.construir);
+    if (!r.ok) ultimoError = r.salida.trim().split("\n").slice(-3).join(" ").slice(0, 300);
     return r.ok ? paginasHtml(join(dir, cfg.salida)) : undefined;
   };
   const filas: any[] = [];
   const t0 = Date.now();
+  // cada prueba empieza con los archivos de datos como en la copia original
+  const restaurar = () => new Set(listas.map((l) => l.c.archivo)).forEach((a) => cpSync(join(copia, a), join(dir, a)));
   for (const [i, { c, n }] of listas.entries()) {
+    restaurar();
     const archivo = join(dir, c.archivo);
     const original = readFileSync(join(copia, c.archivo), "utf-8");
     const cambiar = (f: (lista: any[]) => void) => {
@@ -130,34 +141,79 @@ async function main() {
     };
     const fila: any = { lista: rutaTexto(c), etiqueta: c.def.label ?? c.def.name, elementos: n };
     // 1. Versión de partida: los dos primeros elementos marcados
-    let m0: string | undefined, m1: string | undefined, otros: string[] = [];
+    let m0: string[] = [], m1: string[] = [], otros: string[] = [];
     const marcarDos = (l: any[]) => {
-      m0 = marcar(l[0], `Mq${i}a`);
-      m1 = marcar(l[1], `Mq${i}b`);
-      otros = [...new Set(l.slice(2).flatMap(textosDe))].filter((t) => !textosDe(l[0]).includes(t) && !textosDe(l[1]).includes(t));
+      m0 = marcar(l[0], `Mq${i}a`, c.def.fields ?? []);
+      m1 = marcar(l[1], `Mq${i}b`, c.def.fields ?? []);
+      // textos de los demás elementos; fuera los que están dentro de un texto marcado («2026» dentro de
+      // «2026 Mq6a»), porque al contar se contarían también ahí
+      otros = [...new Set(l.slice(2).flatMap(textosDe))].filter((t) => ![...m0, ...m1].some((m) => m.includes(t)));
     };
     cambiar(marcarDos);
     const partida = await generar();
-    if (!partida || !m0 || !m1) {
-      filas.push({ ...fila, resultado: !partida ? "no se genera al marcar" : "sin textos que marcar" });
+    if (!partida || !m0.length || !m1.length) {
+      filas.push({ ...fila, resultado: !partida ? "no se genera al marcar" : "sin textos que marcar", error: !partida ? ultimoError : undefined });
       continue;
     }
-    if (total(partida, m0) === 0) {
+    // solo cuentan los textos que la web enseña
+    const propios = m0.filter((t) => total(partida, t) > 0);
+    if (!propios.length) {
       filas.push({ ...fila, resultado: "no se ve en la web" });
       continue;
     }
-    const ajenos = [m1, ...otros.filter((t) => total(partida, t) > 0)];
+    const ajenos = [...m1, ...otros].filter((t) => total(partida, t) > 0);
     // 2. DUPLICAR el primero (se pone justo detrás, para que no quede fuera si la web enseña solo los primeros)
     cambiar((l) => { marcarDos(l); l.splice(1, 0, structuredClone(l[0])); });
     const dup = await generar();
-    fila.duplicar = dup ? violaDuplicar(partida, dup, [m0], ajenos) : ["no se genera"];
+    fila.duplicar = dup ? violaDuplicar(partida, dup, propios, ajenos) : ["no se genera"];
     // 3. INTERCAMBIAR los dos primeros
     cambiar((l) => { marcarDos(l); [l[0], l[1]] = [l[1], l[0]]; });
     const inter = await generar();
-    fila.intercambiar = inter ? violaIntercambiar(partida, inter, [m0, m1, ...ajenos.slice(1)]) : ["no se genera"];
-    fila.textosMirados = 1 + ajenos.length;
+    fila.intercambiar = inter ? violaIntercambiar(partida, inter, [...propios, ...ajenos]) : ["no se genera"];
+    fila.textosMirados = propios.length + ajenos.length;
     filas.push(fila);
     console.log(`${fila.lista}: duplicar ${fila.duplicar.length ? "✗ " + fila.duplicar[0] : "✓"} · intercambiar ${fila.intercambiar.length ? "✗ " + fila.intercambiar[0] : "✓"}`);
+  }
+  restaurar();
+  // DUPLICAR una entrada de una colección (una noticia, un proyecto, una asociación más): se copia la
+  // primera con otro nombre de archivo y sus textos marcados. Las demás entradas no deberían cambiar.
+  const panel = YAML.parse(readFileSync(join(copia, cfg.panel), "utf-8"));
+  for (const [i, e] of (panel.content ?? []).entries()) {
+    if (e.type !== "collection") continue;
+    const carpeta = String(e.path).replace(/^\/+|\/+$/g, "");
+    if (!existsSync(join(copia, carpeta))) continue;
+    const entradas = readdirSync(join(copia, carpeta)).filter((f) => /\.(md|mdx|json|ya?ml)$/.test(f)).sort();
+    if (entradas.length < 2) continue;
+    const fila: any = { lista: `colección ${e.name}`, etiqueta: e.label ?? e.name, elementos: entradas.length };
+    const formato = formatoDe(entradas[0], e.format);
+    const leer = (f: string) => leerDatos(join(copia, carpeta, f), formato);
+    const primera = leer(entradas[0]);
+    const { body, ...cabecera } = primera; // el texto largo (body) no se marca: se cuentan los campos
+    const m0 = marcar(cabecera, `Mq${100 + i}a`, e.fields ?? []);
+    const nueva = join(dir, carpeta, entradas[0].replace(/(\.\w+)$/, "-mq$1"));
+    // partida: la primera entrada marcada
+    writeFileSync(join(dir, carpeta, entradas[0]), readFileSync(join(copia, carpeta, entradas[0])));
+    escribirDatos(join(dir, carpeta, entradas[0]), formato, { ...cabecera, body });
+    const partida = await generar();
+    const otros = [...new Set(entradas.slice(1).flatMap((f) => { const { body: _b, ...c } = leer(f); return textosDe(c); }))].filter((t) => !m0.some((m) => m.includes(t)));
+    if (!partida) Object.assign(fila, { resultado: "no se genera al marcar", error: ultimoError });
+    else {
+      const propios = m0.filter((t) => total(partida, t) > 0);
+      const ajenos = otros.filter((t) => total(partida, t) > 0);
+      if (!propios.length) fila.resultado = "no se ve en la web";
+      else {
+        escribirDatos(nueva, formato, { ...cabecera, body });
+        const dup = await generar();
+        fila.duplicar = dup ? violaDuplicar(partida, dup, propios, ajenos) : ["no se genera"];
+        fila.textosMirados = propios.length + ajenos.length;
+        console.log(`${fila.lista}: duplicar ${fila.duplicar.length ? "✗ " + fila.duplicar[0] : "✓"}`);
+      }
+    }
+    // se deja la colección como estaba
+    rmSync(nueva, { force: true });
+    writeFileSync(join(dir, carpeta, entradas[0]), readFileSync(join(copia, carpeta, entradas[0])));
+    filas.push(fila);
+    if (filas.length >= max * 2) break;
   }
   const salida = { web: cfg.nombre, listas: filas, minutos: +((Date.now() - t0) / 60000).toFixed(1) };
   const json = arg("json");
