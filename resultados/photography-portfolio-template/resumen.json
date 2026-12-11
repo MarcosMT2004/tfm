@@ -1,0 +1,461 @@
+{
+  "version": 1,
+  "web": "Photography portfolio (mason2048, MIT)",
+  "copia": "photography-portfolio-template",
+  "fecha": "2026-12-11T05:54:02.324Z",
+  "campos": 43,
+  "probados": 317,
+  "realistas": 230,
+  "rompen": 64,
+  "rompenRealistas": 32,
+  "minutos": 5.1,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "coast-and-night.title",
+        "coast-and-night.location",
+        "coast-and-night.period",
+        "coast-and-night.category",
+        "site.name",
+        "site.aboutHeading",
+        "site.contactHeading",
+        "site.contactLabel"
+      ],
+      "camposRealistas": [
+        "coast-and-night.title",
+        "coast-and-night.location",
+        "coast-and-night.period",
+        "coast-and-night.category",
+        "site.name",
+        "site.aboutHeading",
+        "site.contactHeading",
+        "site.contactLabel"
+      ],
+      "ejemplo": "coast-and-night.title · correo-largo",
+      "detalle": "1569px fuera de la pantalla · projects/coast-and-night/index.html · «4 张»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "coast-and-night.title",
+        "site.name",
+        "site.aboutHeading",
+        "site.contactHeading"
+      ],
+      "camposRealistas": [
+        "coast-and-night.title",
+        "site.name",
+        "site.aboutHeading",
+        "site.contactHeading"
+      ],
+      "ejemplo": "coast-and-night.title · palabra-sin-espacios",
+      "detalle": "555px fuera de la pantalla · projects/coast-and-night/index.html · «4 张»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-no-es-imagen",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "coast-and-night.cover",
+        "coast-and-night.photos[0].image",
+        "site.heroImage",
+        "site.aboutImage"
+      ],
+      "camposRealistas": [
+        "coast-and-night.cover",
+        "coast-and-night.photos[0].image",
+        "site.heroImage",
+        "site.aboutImage"
+      ],
+      "ejemplo": "coast-and-night.cover · sube-no-es-imagen",
+      "detalle": "[11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy-img/src/image.js:850:21 [11ty]     "
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "coast-and-night.summary",
+        "site.aboutText",
+        "site.aboutTextSecondary",
+        "site.contactText"
+      ],
+      "camposRealistas": [
+        "coast-and-night.summary",
+        "site.aboutText",
+        "site.aboutTextSecondary",
+        "site.contactText"
+      ],
+      "ejemplo": "coast-and-night.summary · correo-largo",
+      "detalle": "186px fuera de la pantalla · projects/coast-and-night/index.html · «4 张»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "coast-and-night.coverAlt",
+        "coast-and-night.photos[0].alt",
+        "site.heroAlt",
+        "site.aboutImageAlt"
+      ],
+      "camposRealistas": [
+        "coast-and-night.coverAlt",
+        "coast-and-night.photos[0].alt",
+        "site.heroAlt",
+        "site.aboutImageAlt"
+      ],
+      "ejemplo": "coast-and-night.coverAlt · numero",
+      "detalle": "[11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy-i"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "coast-and-night.cover",
+        "coast-and-night.photos[0].image"
+      ],
+      "camposRealistas": [
+        "coast-and-night.cover",
+        "coast-and-night.photos[0].image"
+      ],
+      "ejemplo": "coast-and-night.cover · foto-borrada",
+      "detalle": "错误：coast-and-night.json: 找不到封面 /assets/images/foto-que-ya-no-existe.jpg  内容检查失败：1 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-pesada",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "coast-and-night.cover",
+        "coast-and-night.photos[0].image"
+      ],
+      "camposRealistas": [
+        "coast-and-night.cover",
+        "coast-and-night.photos[0].image"
+      ],
+      "ejemplo": "coast-and-night.cover · sube-pesada",
+      "detalle": "错误：coast-and-night.json 封面: 图片超过 5MB，请先运行 npm run photos 压缩  内容检查失败：1 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "site.heroImage",
+        "site.aboutImage"
+      ],
+      "camposRealistas": [
+        "site.heroImage",
+        "site.aboutImage"
+      ],
+      "ejemplo": "site.heroImage · foto-borrada",
+      "detalle": "[11ty]     at ShortcodeFunction.run (file:///home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-2/node_modules/@11ty/eleventy/src/Engines/Nunjucks.js:237:28) [11ty]     at Template.root [as rootRenderFunc] (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-templa"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "coast-and-night.slug"
+      ],
+      "camposRealistas": [
+        "coast-and-night.slug"
+      ],
+      "ejemplo": "coast-and-night.slug · numero",
+      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：1 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "coast-and-night.title"
+      ],
+      "camposRealistas": [
+        "coast-and-night.title"
+      ],
+      "ejemplo": "coast-and-night.title · codigo-html",
+      "detalle": "91px fuera de la pantalla · projects/coast-and-night/index.html · «4 张»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.title",
+        "coast-and-night.slug",
+        "coast-and-night.location",
+        "coast-and-night.period",
+        "coast-and-night.category"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.title · vaciar",
+      "detalle": "错误：coast-and-night.json: 缺少 title  内容检查失败：1 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.summary",
+        "coast-and-night.coverAlt",
+        "coast-and-night.photos[0].alt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.summary · vaciar",
+      "detalle": "错误：coast-and-night.json: 缺少 summary  内容检查失败：1 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "coast-and-night.coverAlt",
+        "site.heroAlt",
+        "site.aboutImageAlt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.coverAlt · nulo",
+      "detalle": "[11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-2/node_modules/nunjucks/src/environment.js:527:18), <anonymous>:104:1) [11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-2/node_modules/"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.cover",
+        "coast-and-night.photos[0].image"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.cover · vaciar",
+      "detalle": "错误：coast-and-night.json: 找不到封面 undefined  内容检查失败：2 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "site.heroImage",
+        "site.aboutImage"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "site.heroImage · vaciar",
+      "detalle": "[11ty]     at ShortcodeFunction.run (file:///home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-0/node_modules/@11ty/eleventy/src/Engines/Nunjucks.js:237:28) [11ty]     at Template.root [as rootRenderFunc] (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-templa"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "site.heroAlt",
+        "site.aboutImageAlt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "site.heroAlt · vaciar",
+      "detalle": "[11ty]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5) [11ty]     at async file:///home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy/src/TemplateMap.js:390:9 [11ty]     at async Promise.all (index 0)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.slug"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.slug · nulo",
+      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：2 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.slug"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.slug · solo-espacios",
+      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：2 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "larguisimo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.slug"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.slug · larguisimo",
+      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：2 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.slug"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.slug · palabra-sin-espacios",
+      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：2 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.slug"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.slug · correo-largo",
+      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：2 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.slug"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.slug · codigo-html",
+      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：2 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.order"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.order · vaciar",
+      "detalle": "错误：coast-and-night.json: 缺少 order  内容检查失败：1 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.published"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.published · vaciar",
+      "detalle": "错误：coast-and-night.json: 缺少 published  内容检查失败：1 个错误，2 个提醒。"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "quitar-lista",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.photos"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.photos · quitar-lista",
+      "detalle": "错误：coast-and-night.json: photos 至少需要 1 张  内容检查失败：2 个错误，2 个提醒。"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.photos"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.photos · lista-vacia",
+      "detalle": "错误：coast-and-night.json: photos 至少需要 1 张  内容检查失败：1 个错误，2 个提醒。"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "entrada-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.photos"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.photos · entrada-vacia",
+      "detalle": "错误：coast-and-night.json: 第 5 张 layout 无效  内容检查失败：3 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "sesenta",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.photos"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.photos · sesenta",
+      "detalle": "错误：coast-and-night.json: photos 不能超过 15 张  内容检查失败：1 个错误，2 个提醒。"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.photos[0].alt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.photos[0].alt · nulo",
+      "detalle": "错误：coast-and-night.json: 第 1 张缺少 alt  内容检查失败：1 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.photos[0].layout"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.photos[0].layout · vaciar",
+      "detalle": "错误：coast-and-night.json: 第 1 张 layout 无效  内容检查失败：1 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "opcion-rara",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.photos[0].layout"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.photos[0].layout · opcion-rara",
+      "detalle": "错误：coast-and-night.json: 第 1 张 layout 无效  内容检查失败：1 个错误，3 个提醒。"
+    }
+  ]
+}

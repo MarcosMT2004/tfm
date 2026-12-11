@@ -1,0 +1,781 @@
+{
+  "version": 1,
+  "web": "Kit web para federaciones (rivera-ernesto, MIT)",
+  "copia": "federacion-kit-azar-2",
+  "fecha": "2026-12-11T06:04:57.297Z",
+  "campos": 35,
+  "probados": 220,
+  "realistas": 55,
+  "rompen": 168,
+  "rompenRealistas": 24,
+  "minutos": 3.3,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-texto-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "aceite-de-castana.nombre",
+        "aceite-de-castana.temporada",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre",
+        "cacaoteros-del-bosque.municipio",
+        "cacaoteros-del-bosque.departamento",
+        "cacaoteros-del-bosque.sigla",
+        "busqueda-de-compradores-de-cacao.titulo"
+      ],
+      "camposRealistas": [
+        "aceite-de-castana.nombre",
+        "aceite-de-castana.temporada",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre",
+        "cacaoteros-del-bosque.municipio",
+        "cacaoteros-del-bosque.departamento",
+        "cacaoteros-del-bosque.sigla",
+        "busqueda-de-compradores-de-cacao.titulo"
+      ],
+      "ejemplo": "aceite-de-castana.nombre · azar-texto-largo #5",
+      "detalle": "239px fuera de la pantalla · index.html · «Gd&ZR€F >qapVM:a9sN/wo:lk-A!WíóoíRá('Af8oó€0 óIb,X?4ToN%! u1¡r.NcsM¿¡IE99BúJq?4t»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-borrar",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "aceite-de-castana.nombre",
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.nombre",
+        "cacaoteros-del-bosque.contacto.email",
+        "busqueda-de-compradores-de-cacao.titulo",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.contacto.canales[0].nombre"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.contacto.canales[0].nombre · azar-borrar #106",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.email",
+        "aceite-de-castana.presentaciones",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "galeria.items[0].video"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "galeria.items[0].video"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.contacto.canales[0].url · azar-vacio #110",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.lon",
+        "cacaoteros-del-bosque.lat"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.lon",
+        "cacaoteros-del-bosque.lat"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.lon · azar-entero #20",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "azar-texto-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.body",
+        "aceite-de-castana.body"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.body",
+        "aceite-de-castana.body"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.body · azar-texto-largo #27",
+      "detalle": "150px fuera de la pantalla · directorio/cacaoteros-del-bosque/index.html · «colaboradores de OpenStreetMap»"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.lat",
+        "cacaoteros-del-bosque.familias"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.lat",
+        "cacaoteros-del-bosque.familias"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.lat · azar-decimal #53",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.email"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.contacto.email"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.contacto.email · azar-texto-largo #55",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp"
+      ],
+      "camposRealistas": [
+        "cacaoteros-del-bosque.contacto.whatsapp"
+      ],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · azar-texto-corto #72",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.temporada",
+        "cacaoteros-del-bosque.sigla",
+        "galeria.items[0].descripcion",
+        "busqueda-de-compradores-de-cacao.titulo",
+        "aceite-de-castana.presentaciones",
+        "cacaoteros-del-bosque.contacto.email",
+        "cacaoteros-del-bosque.nombre",
+        "galeria.items[0].video",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.temporada · azar-entero #2",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.nombre",
+        "aceite-de-castana.presentaciones",
+        "busqueda-de-compradores-de-cacao.titulo",
+        "cacaoteros-del-bosque.capacidad",
+        "galeria.items[0].descripcion",
+        "cacaoteros-del-bosque.departamento",
+        "cacaoteros-del-bosque.sigla"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.nombre · azar-si-no #33",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items[0].descripcion",
+        "cacaoteros-del-bosque.municipio",
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "aceite-de-castana.nombre",
+        "cacaoteros-del-bosque.capacidad",
+        "aceite-de-castana.presentaciones"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items[0].descripcion · azar-decimal #22",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.whatsapp",
+        "cacaoteros-del-bosque.contacto.canales[0].nombre",
+        "busqueda-de-compradores-de-cacao.titulo",
+        "galeria.items[0].descripcion",
+        "cacaoteros-del-bosque.nombre"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.whatsapp · azar-nulo #54",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items[0].descripcion",
+        "cacaoteros-del-bosque.contacto.canales[0].url",
+        "cacaoteros-del-bosque.nombre",
+        "cacaoteros-del-bosque.municipio",
+        "cacaoteros-del-bosque.sigla"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items[0].descripcion · azar-lista-vacia #68",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-borrar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.disponibilidad",
+        "busqueda-de-compradores-de-cacao.tipo",
+        "aceite-de-castana.categoria"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.disponibilidad · azar-borrar #4",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.foto",
+        "galeria.items[0].imagen",
+        "busqueda-de-compradores-de-cacao.foto"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.foto · azar-si-no #26",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items[0].imagen",
+        "aceite-de-castana.foto",
+        "busqueda-de-compradores-de-cacao.foto"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items[0].imagen · azar-lista-vacia #65",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto",
+        "galeria.items",
+        "cacaoteros-del-bosque.contacto.canales"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto · azar-vacio #71",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-borrar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.familias",
+        "cacaoteros-del-bosque.lat",
+        "cacaoteros-del-bosque.lon"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.familias · azar-borrar #73",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.foto",
+        "aceite-de-castana.foto",
+        "cacaoteros-del-bosque.fotos"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.foto · azar-decimal #115",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.tipo",
+        "aceite-de-castana.categoria"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.tipo · azar-texto-largo #3",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items",
+        "cacaoteros-del-bosque.contacto"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items · azar-texto-largo #10",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.tipo",
+        "aceite-de-castana.categoria"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.tipo · azar-vacio #11",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.lon",
+        "cacaoteros-del-bosque.lat"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.lon · azar-texto-largo #17",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.familias",
+        "cacaoteros-del-bosque.lat"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.familias · azar-texto-corto #18",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.familias",
+        "cacaoteros-del-bosque.lon"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.familias · azar-si-no #24",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto.canales",
+        "galeria.items"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto.canales · azar-si-no #31",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items",
+        "cacaoteros-del-bosque.contacto.canales"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items · azar-nulo #43",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.foto",
+        "cacaoteros-del-bosque.fotos"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.foto · azar-entero #45",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.familias",
+        "cacaoteros-del-bosque.lat"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.familias · azar-lista-vacia #66",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.descripcion",
+        "busqueda-de-compradores-de-cacao.resumen"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.descripcion · azar-nulo #81",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items",
+        "cacaoteros-del-bosque.contacto.canales"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items · azar-texto-corto #114",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.categoria",
+        "aceite-de-castana.disponibilidad"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.categoria · azar-lista-vacia #167",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "reference",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.organizacion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.organizacion · azar-entero #6",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "reference",
+      "cambio": "azar-texto-largo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.organizacion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.organizacion · azar-texto-largo #7",
+      "detalle": "    at async #getPathsForRoute (file:///home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/runtime/prerender/static-paths.js:81:23)     at async generatePages (file:///home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/core/build/ge"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-borrar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto · azar-borrar #12",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.categoria"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.categoria · azar-texto-corto #15",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.tipo"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.tipo · azar-decimal #36",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.descripcion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.descripcion · azar-decimal #39",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.disponibilidad"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.disponibilidad · azar-nulo #48",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.fecha"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.fecha · azar-texto-largo #51",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "reference",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.organizacion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.organizacion · azar-nulo #80",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "azar-texto-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.fotos"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.fotos · azar-texto-largo #95",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.fecha"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.fecha · azar-lista-vacia #105",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "reference",
+      "cambio": "azar-texto-corto",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.organizacion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.organizacion · azar-texto-corto #104",
+      "detalle": "    at async #getPathsForRoute (file:///home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/runtime/prerender/static-paths.js:81:23)     at async generatePages (file:///home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/core/build/ge"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.descripcion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.descripcion · azar-si-no #128",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.disponibilidad"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.disponibilidad · azar-entero #129",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto · azar-lista-vacia #133",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "azar-lista-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.descripcion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.descripcion · azar-lista-vacia #135",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.familias"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.familias · azar-nulo #159",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "reference",
+      "cambio": "azar-borrar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.organizacion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.organizacion · azar-borrar #160",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "azar-vacio",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.familias"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.familias · azar-vacio #189",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "reference",
+      "cambio": "azar-vacio",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "aceite-de-castana.organizacion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "aceite-de-castana.organizacion · azar-vacio #202",
+      "detalle": "    at async #getPathsForRoute (file:///home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/runtime/prerender/static-paths.js:81:23)     at async generatePages (file:///home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-2/node_modules/astro/dist/core/build/ge"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "azar-texto-corto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.fecha"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.fecha · azar-texto-corto #205",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "azar-si-no",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "busqueda-de-compradores-de-cacao.tipo"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "busqueda-de-compradores-de-cacao.tipo · azar-si-no #212",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-entero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "cacaoteros-del-bosque.contacto"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "cacaoteros-del-bosque.contacto · azar-entero #215",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "azar-decimal",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "galeria.items"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "galeria.items · azar-decimal #218",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/federacion-kit-azar-2/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:230:6)"
+    }
+  ]
+}
