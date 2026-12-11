@@ -5,7 +5,7 @@ import { cambiosDelCliente, EstadoWeb, estadoWeb } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible } from "../explicar.js";
 import type { Paso } from "../github.js";
 import { leerWebs, Web } from "../registro.js";
-import { chip, crudo, duracion, esc, fecha, haceCuanto, html, Html, markdown, pagina, punto, Tono } from "../vista.js";
+import { chip, crudo, duracion, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono } from "../vista.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Webs ajenas del experimento" };
 
@@ -140,7 +140,7 @@ export async function informeWeb(w: Web): Promise<string> {
     e,
     "informe",
     html`
-      <p class="subtitulo" style="margin-bottom:20px">El Cliente Torpe probó en una copia ${r.probados} cambios raros en los ${r.campos} campos del panel (${fecha(r.fecha, false)}, ${r.minutos} min). Aquí están, en palabras normales, los que rompen algo.</p>
+      <p class="subtitulo" style="margin-bottom:20px">El Cliente Torpe probó en una copia ${r.probados} cambios raros en los ${r.campos} campos del panel (${fecha(r.fecha, false)}, ${num(r.minutos)} min). Aquí están, en palabras normales, los que rompen algo.</p>
       <div class="cifras">
         <div class="cifra"><b>${r.realistas}</b><span>cambios que el panel deja guardar hoy</span></div>
         <div class="cifra cifra-acento"><b>${r.rompenRealistas}</b><span>de ellos rompen algo</span></div>
@@ -156,9 +156,9 @@ export async function informeWeb(w: Web): Promise<string> {
           ? html`
         <h2>Reglas propuestas para el panel</h2>
         <p class="nota">Se añaden al <code>.pages.yml</code>. Así el propio panel no deja guardar lo que la web rechaza.</p>
-        <div class="envoltura-tabla"><table class="tabla">
+        <div class="envoltura-tabla"><table class="tabla tabla-apilada">
           <thead><tr><th>Campo</th><th>Regla</th><th>Por qué</th><th>De dónde sale</th></tr></thead>
-          <tbody>${reglas.reglas.map((g) => html`<tr><td>${campoLegible(g.campo)}</td><td>${reglaLegible(g)}</td><td>${g.porque}</td><td class="nota">${g.origen}</td></tr>`)}</tbody>
+          <tbody>${reglas.reglas.map((g) => html`<tr><td><strong>${campoLegible(g.campo)}</strong></td><td>${reglaLegible(g)}</td><td>${g.porque}</td><td class="nota">${g.origen}</td></tr>`)}</tbody>
         </table></div>
         ${
           reglas.notas.length

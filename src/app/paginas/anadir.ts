@@ -50,7 +50,7 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
       </form>
       ${
         recientes.length
-          ? html`<h2>Revisiones de esta sesión</h2>
+          ? html`<h2>Últimas revisiones y pruebas</h2>
         <ul class="historial">${recientes.map((t) => html`<li class="cambio"><div class="cambio-cabeza">${estadoChip(t)}<a class="cambio-titulo" href="/tarea/${t.id}">${t.titulo}</a><span class="cambio-fecha">${fecha(t.inicio)}</span></div></li>`)}</ul>`
           : ""
       }`,
@@ -107,11 +107,12 @@ export function paginaTarea(id: string): string | undefined {
   if (!t) return undefined;
   const estadoPaso = (i: number) => (t.estado === "bien" || i < t.pasoActual ? "hecho" : i === t.pasoActual && t.estado === "en-curso" ? "ahora" : t.estado === "mal" && i === t.pasoActual ? "mal" : "pendiente");
   const tono = (i: number) => ({ hecho: "bien", ahora: "acento", mal: "mal", pendiente: "neutro" })[estadoPaso(i)] as "bien";
+  const esPrueba = !!t.aviso;
   return pagina({
     titulo: t.titulo,
-    seccion: "anadir",
+    seccion: esPrueba ? "probar" : "anadir",
     cuerpo: html`
-      <div class="migas"><a href="/anadir">Añadir web</a> / ${t.titulo}</div>
+      <div class="migas">${esPrueba ? html`<a href="/probar">Probar un cambio</a>` : html`<a href="/anadir">Añadir web</a>`} / ${t.titulo}</div>
       <div class="encabezado"><div>
         <h1>${t.titulo}</h1>
         <p class="subtitulo" data-estado-tarea>${t.estado === "en-curso" ? `En curso desde ${fecha(t.inicio)}. Puedes cerrar esta página: sigue en segundo plano.` : t.estado === "bien" ? `Terminada en ${duracion(Math.round(((t.fin ?? 0) - t.inicio) / 1000))}.` : "Se ha parado por un error. Mira el final del registro."}</p>
@@ -120,7 +121,7 @@ export function paginaTarea(id: string): string | undefined {
       ${t.aviso ? html`<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a>` : ""}
       </div>
       ${t.estado !== "en-curso" && leerAviso(t.aviso) ? html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>` : ""}
-      <ol class="pasos">${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>
+      <ol class="pasos" ${t.pasos.length === 1 ? html`hidden` : ""}>${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>
       <div class="consola" ${t.estado === "en-curso" ? html`data-tarea="${t.id}"` : ""}>${t.lineas.map((l) => (l.startsWith("== ") ? html`<div class="titulo-paso">${l}</div>` : html`<div>${l}</div>`))}</div>`,
   });
 }

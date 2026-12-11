@@ -66,7 +66,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
           <input type="hidden" name="web" value="${w.id}">
           <div class="campo">
             <label for="campo">Campo del panel</label>
-            <select id="campo" name="campo">${campos.map((c) => html`<option value="${c.id}" ${c.id === elegido?.id ? "selected" : ""}>${c.nombre}</option>`)}</select>
+            <select id="campo" name="campo">${campos.map((c) => html`<option value="${c.id}" data-valor="${c.valor}" ${c.id === elegido?.id ? "selected" : ""}>${c.nombre}</option>`)}</select>
             <div class="ayuda">${campos.length} campos de un solo valor. Las listas y bloques se prueban con el Cliente Torpe.</div>
           </div>
           <div class="campo">

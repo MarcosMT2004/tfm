@@ -41,6 +41,9 @@ export function haceCuanto(iso: string | number | undefined, ahora = Date.now())
   return fecha(iso, false);
 }
 
+/** Números a la española: 3,8 en vez de 3.8. */
+export const num = (n: number, decimales = 1) => n.toLocaleString("es-ES", { maximumFractionDigits: decimales });
+
 export function duracion(seg: number | undefined): string {
   if (seg == null) return "";
   return seg < 90 ? `${seg} s` : `${Math.round(seg / 60)} min`;
@@ -115,11 +118,12 @@ export interface Pagina {
   cuerpo: Html;
 }
 
-const MENU: [Pagina["seccion"], string, string][] = [
-  ["webs", "/", "Mis webs"],
-  ["anadir", "/anadir", "Añadir web"],
-  ["probar", "/probar", "Probar un cambio"],
-  ["cifras", "/cifras", "Cifras"],
+// [sección, dirección, nombre, nombre corto para el móvil]
+const MENU: [Pagina["seccion"], string, string, string][] = [
+  ["webs", "/", "Mis webs", "Webs"],
+  ["anadir", "/anadir", "Añadir web", "Añadir"],
+  ["probar", "/probar", "Probar un cambio", "Probar"],
+  ["cifras", "/cifras", "Cifras", "Cifras"],
 ];
 
 export function pagina(p: Pagina): string {
@@ -136,8 +140,8 @@ export function pagina(p: Pagina): string {
 <body>
 <header class="cabecera">
   <div class="contenedor cabecera-dentro">
-    <a class="marca" href="/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1 2 3.5v4C2 11 4.6 14 8 15c3.4-1 6-4 6-7.5v-4z" fill="currentColor"/></svg>Guardián</a>
-    <nav class="menu">${MENU.map(([s, href, t]) => `<a href="${href}"${s === p.seccion ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+    <a class="marca" href="/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1 2 3.5v4C2 11 4.6 14 8 15c3.4-1 6-4 6-7.5v-4z" fill="currentColor"/></svg><span>Guardián</span></a>
+    <nav class="menu">${MENU.map(([s, href, t, c]) => `<a href="${href}"${s === p.seccion ? ' aria-current="page"' : ""}><span class="largo">${t}</span><span class="corto">${c}</span></a>`).join("")}</nav>
   </div>
 </header>
 <main class="contenedor">

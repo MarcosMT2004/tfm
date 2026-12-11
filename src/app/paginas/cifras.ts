@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { leerWebs } from "../registro.js";
-import { html, pagina } from "../vista.js";
+import { html, num, pagina } from "../vista.js";
 
 export async function cifras(): Promise<string> {
   const estados = await Promise.all(leerWebs().map((w) => estadoWeb(w)));
@@ -39,11 +39,11 @@ export async function cifras(): Promise<string> {
 
       <h2>Cliente Torpe y reglas, por web</h2>
       <div class="envoltura-tabla"><table class="tabla">
-        <thead><tr><th>Web</th><th class="num">Campos</th><th class="num">Cambios probados</th><th class="num">Realistas</th><th class="num">Rompen algo (realistas)</th><th class="num">Fallos distintos</th><th class="num">Reglas</th><th class="num">Con el panel propuesto</th><th class="num">Tiempo</th></tr></thead>
+        <thead><tr><th>Web</th><th class="num">Campos</th><th class="num">Probados</th><th class="num">Realistas</th><th class="num">Rompen algo (realistas)</th><th class="num">Fallos distintos</th><th class="num">Reglas</th><th class="num">Con el panel nuevo</th><th class="num">Tiempo</th></tr></thead>
         <tbody>${conInforme.map((e) => {
           const r = e.resumen!;
           const baja = e.conReglas ? Math.round((1 - e.conReglas.rompenRealistas / Math.max(1, r.rompenRealistas)) * 100) : undefined;
-          return html`<tr><td><a href="/web/${e.web.id}/informe">${e.web.nombre}</a></td><td class="num">${r.campos}</td><td class="num">${r.probados}</td><td class="num">${r.realistas}</td><td class="num">${r.rompenRealistas}</td><td class="num">${causasRealistas(e)}</td><td class="num">${e.reglas}</td><td class="num">${e.conReglas ? `${e.conReglas.rompenRealistas} (−${baja} %)` : "—"}</td><td class="num">${r.minutos} min</td></tr>`;
+          return html`<tr><td><a href="/web/${e.web.id}/informe">${e.web.nombre}</a></td><td class="num">${r.campos}</td><td class="num">${r.probados}</td><td class="num">${r.realistas}</td><td class="num">${r.rompenRealistas}</td><td class="num">${causasRealistas(e)}</td><td class="num">${e.reglas}</td><td class="num">${e.conReglas ? `${e.conReglas.rompenRealistas} (−${baja} %)` : "—"}</td><td class="num">${num(r.minutos)} min</td></tr>`;
         })}
         <tr><td><strong>Total</strong></td><td class="num">${suma((e) => e.resumen!.campos)}</td><td class="num">${suma((e) => e.resumen!.probados)}</td><td class="num">${suma((e) => e.resumen!.realistas)}</td><td class="num"><strong>${suma((e) => e.resumen!.rompenRealistas)}</strong></td><td class="num">${suma(causasRealistas)}</td><td class="num">${suma((e) => e.reglas)}</td><td class="num"><strong>${suma((e) => e.conReglas?.rompenRealistas ?? e.resumen!.rompenRealistas)}</strong></td><td class="num">${Math.round(suma((e) => e.resumen!.minutos))} min</td></tr>
         </tbody>
@@ -55,7 +55,7 @@ export async function cifras(): Promise<string> {
         <div class="cifra"><b>${conGuardian.length}</b><span>repositorios con el Guardián</span></div>
         <div class="cifra"><b>${pasos.length}</b><span>cambios del cliente revisados</span></div>
         <div class="cifra"><b>${publicados} / ${frenados}</b><span>publicados / frenados</span></div>
-        <div class="cifra"><b>${mediana ? `${Math.round(mediana / 6) / 10} min` : "—"}</b><span>tiempo típico por cambio (mediana)</span></div>
+        <div class="cifra"><b>${mediana ? `${num(mediana / 60)} min` : "—"}</b><span>tiempo típico por cambio (mediana)</span></div>
       </div>
       ${conGuardian.length ? "" : html`<p class="nota">Sin token de GitHub no se pueden contar.</p>`}
 

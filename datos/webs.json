@@ -36,7 +36,8 @@
       "config": "webs/federacion-kit.json",
       "resultados": "resultados/federacion-kit",
       "nota": "Web ajena (licencia MIT) para el experimento del TFM. Astro.",
-      "copia": "webs-de-prueba/federacion-kit"
+      "copia": "webs-de-prueba/federacion-kit",
+      "anadida": "2026-12-11T04:57:19.018Z"
     },
     {
       "id": "portfolio",

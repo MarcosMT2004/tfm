@@ -1,5 +1,5 @@
 {
-  "nombre": "Kit para federaciones",
+  "nombre": "Kit web para federaciones",
   "construir": "npm run build",
   "panel": ".pages.yml",
   "salida": "dist",

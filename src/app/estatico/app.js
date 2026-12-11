@@ -14,7 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.data.startsWith("== ")) {
         d.className = "titulo-paso";
         const n = [...pasos].findIndex((p) => p.dataset.titulo === e.data.slice(3));
-        pasos.forEach((p, i) => (p.dataset.estado = i < n ? "hecho" : i === n ? "ahora" : "pendiente"));
+        // los programas también escriben «== …» para sus partes: solo cuentan los títulos de los pasos
+        if (n >= 0) pasos.forEach((p, i) => (p.dataset.estado = i < n ? "hecho" : i === n ? "ahora" : "pendiente"));
       }
       consola.appendChild(d);
       if (seguir) consola.scrollTop = consola.scrollHeight;
@@ -24,6 +25,10 @@ document.addEventListener("DOMContentLoaded", () => {
       location.reload();
     });
   }
+  // «Probar un cambio»: al elegir otro campo, se pone su valor de hoy para editarlo
+  const campo = document.querySelector("select#campo");
+  const valor = document.querySelector("textarea#valor");
+  if (campo && valor) campo.addEventListener("change", () => (valor.value = campo.selectedOptions[0]?.dataset.valor ?? ""));
   for (const f of document.querySelectorAll("form[data-espera]"))
     f.addEventListener("submit", () => {
       const b = f.querySelector("button[type=submit]");

@@ -9,7 +9,44 @@ Un sistema que evita que una web se rompa cuando el cliente la edita desde su pa
 
 ## Estado
 
-Hay Cliente Torpe y buscador de reglas (`src/cliente-torpe/`) y una primera versión del Guardián (`src/guardian/`).
+Hay Cliente Torpe y buscador de reglas (`src/cliente-torpe/`), Guardián (`src/guardian/`) y una app web
+para manejarlo todo sin terminal (`src/app/`).
+
+## App del Guardián
+
+```bash
+npm install
+npm run app          # abre http://localhost:4321
+```
+
+| Pantalla | Qué enseña |
+|---|---|
+| **Mis webs** | Cada web con su estado en una frase: «Guardián activo», «Último cambio frenado: …», «Sin Guardián». |
+| **Ficha de una web** | Resumen, **Informe** (los fallos del Cliente Torpe en palabras normales y las reglas propuestas), **Historial** (cada cambio del cliente que revisó el Guardián en GitHub Actions: publicado o frenado y por qué, con el correo que le llegó) e **Instalar el Guardián**. |
+| **Añadir web** | Pegas el repositorio (o una carpeta del ordenador): copia la web en `webs-de-prueba/`, instala lo que necesita y pasa `npm run preparar`, con el progreso en directo. |
+| **Probar un cambio** | Eliges un campo del panel, escribes un valor y ves qué diría el Guardián. Todo en una copia. |
+| **Cifras** | Los números de todas las webs juntos (para el capítulo de resultados). |
+
+- **GitHub, solo lectura.** Para ver el estado y el historial hace falta un token con permiso de lectura
+  (Actions y contenido) de los repositorios de las webs: `GITHUB_TOKEN=... npm run app` (en Windows,
+  PowerShell: `$env:GITHUB_TOKEN="..."; npm run app`). Si está instalada la herramienta `gh`, usa la suya.
+  Sin token, todo lo local (informes, añadir web, probar un cambio) funciona igual.
+- **Solo en este ordenador:** escucha en `127.0.0.1`. Todavía no hay usuarios ni contraseñas.
+- Las webs que lleva están en `datos/webs.json`. Lo que ya se leyó de GitHub se guarda en `datos/cache/`.
+- El historial lee el artefacto `guardian` de cada ejecución (`resultado.json`, lo deja la plantilla
+  desde el 11-12-2026); en las ejecuciones anteriores, saca el aviso del registro.
+- Pruebas: `npm test`. Se pasan solas en cada subida (`.github/workflows/comprobar.yml`).
+
+| Archivo (`src/app/`) | Qué hace |
+|---|---|
+| `servidor.ts` | Servidor `node:http` y rutas; arranca con `npm run app` |
+| `vista.ts`, `estatico/` | Plantilla de las páginas, escapar texto, Markdown mínimo, estilos |
+| `registro.ts` | Las webs de `datos/webs.json` |
+| `github.ts`, `zip.ts`, `aviso.ts` | Lectura de GitHub (estado, ejecuciones, artefactos y registros) |
+| `estado.ts` | El estado de cada web en una frase |
+| `explicar.ts` | Fallos y reglas en palabras normales |
+| `tareas.ts`, `clonar.mjs`, `instalar-dependencias.mjs` | Tareas largas en segundo plano con progreso en directo |
+| `paginas/` | Una pantalla por archivo |
 
 ## Cliente Torpe (versión de la fase 0)
 
@@ -49,7 +86,7 @@ Revisa un cambio del cliente **antes de publicarlo** y le explica, en palabras n
 publicar y qué tiene que arreglar.
 
 ```bash
-npm run guardian -- --web webs/ajat-mairie.json --antes <versión publicada> --despues <versión nueva> --informe aviso.md
+npm run guardian -- --web webs/ajat-mairie.json --antes <versión publicada> --despues <versión nueva> --informe aviso.md --json resultado.json
 ```
 
 1. Compara las dos versiones campo a campo, con los nombres que el cliente ve en el panel.

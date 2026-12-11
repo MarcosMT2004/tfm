@@ -4,7 +4,7 @@
 // el servidor le manda cada línea nueva).
 import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { token } from "./github.js";
 
@@ -35,7 +35,21 @@ export interface Tarea {
   aviso?: string;
 }
 
+const CARPETA = "datos/tareas";
 const tareas = new Map<string, Tarea>();
+
+// Las tareas terminadas se guardan en disco (datos/tareas/<id>.json y .log) para verlas tras reiniciar.
+if (existsSync(CARPETA))
+  for (const f of readdirSync(CARPETA).filter((x) => x.endsWith(".json"))) {
+    try {
+      const t: Tarea = JSON.parse(readFileSync(join(CARPETA, f), "utf-8"));
+      const log = join(CARPETA, `${t.id}.log`);
+      t.lineas = existsSync(log) ? readFileSync(log, "utf-8").replace(/\n$/, "").split("\n").slice(-5000) : [];
+      tareas.set(t.id, t);
+    } catch {
+      /* un archivo dañado no impide arrancar */
+    }
+  }
 export const avisos = new EventEmitter(); // «linea:<id>» y «fin:<id>»
 avisos.setMaxListeners(100);
 
@@ -56,7 +70,7 @@ function escribir(t: Tarea, linea: string) {
   t.lineas.push(linea);
   if (t.lineas.length > 5000) t.lineas.splice(0, t.lineas.length - 5000);
   try {
-    appendFileSync(join("datos/tareas", `${t.id}.log`), linea + "\n");
+    appendFileSync(join(CARPETA, `${t.id}.log`), linea + "\n");
   } catch {
     /* el registro en disco es solo una copia */
   }
@@ -64,7 +78,7 @@ function escribir(t: Tarea, linea: string) {
 }
 
 export function lanzar(datos: Omit<Tarea, "id" | "pasoActual" | "estado" | "lineas" | "inicio">): Tarea {
-  mkdirSync("datos/tareas", { recursive: true });
+  mkdirSync(CARPETA, { recursive: true });
   const id = `${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}-${datos.webId}`;
   const t: Tarea = { ...datos, id, pasoActual: 0, estado: "en-curso", lineas: [], inicio: Date.now() };
   tareas.set(id, t);
@@ -115,5 +129,7 @@ function terminar(t: Tarea, estado: EstadoTarea) {
   t.estado = estado;
   t.fin = Date.now();
   escribir(t, estado === "bien" ? "✓ Terminado." : "Se ha parado.");
+  const { lineas, alAcabar, ...guardar } = t;
+  writeFileSync(join(CARPETA, `${t.id}.json`), JSON.stringify(guardar, null, 2));
   avisos.emit(`fin:${t.id}`, estado);
 }
