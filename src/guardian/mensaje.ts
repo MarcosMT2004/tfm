@@ -36,6 +36,7 @@ function traducirZod(m: string): string {
 
 /** Las líneas «**campo**: mensaje» que escribe Astro cuando los datos no cuadran con el esquema. */
 function camposDeAstro(log: string): { campo: string; mensaje: string }[] {
+  log = log.replace(/\x1b\[[0-9;]*m/g, ""); // en GitHub Actions, Astro pinta colores
   const salida: { campo: string; mensaje: string }[] = [];
   // Astro 5 escribe «  order**: **order: Expected type …» (antes, «**order**: Expected …»)
   const bloque = log.match(/does not match collection schema\.?\s*\n([\s\S]*?)\n\s*(Hint:|Error reference:|Location:)/)?.[1] ?? "";
@@ -106,7 +107,9 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
  * (el primero es el de las comprobaciones rápidas, que ya lo dice en palabras normales). */
 function sinRepetir(avisos: Aviso[]): Aviso[] {
   const vistos = new Set<string>();
+  const conCampo = new Set(avisos.filter((a) => a.grave && !a.general).map((a) => a.donde));
   return avisos.filter((a) => {
+    if (a.grave && a.general && conCampo.has(a.donde)) return false; // ya hay un aviso concreto para ese campo
     const k = a.grave && !a.general ? a.donde : `${a.donde}|${a.que}`;
     if (vistos.has(k)) return false;
     vistos.add(k);
@@ -139,7 +142,7 @@ export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entra
   if (o.problemas.length) {
     l.push("", "<details><summary>Detalles técnicos (para Marcos)</summary>", "");
     for (const p of o.problemas) l.push(`- ${p.firma} · ${p.detalle}`);
-    if (graves.length && o.log) l.push("", "```", o.log.trim().split("\n").slice(-25).join("\n"), "```");
+    if (graves.length && o.log) l.push("", "```", o.log.replace(/\x1b\[[0-9;]*m/g, "").trim().split("\n").slice(-25).join("\n"), "```");
     l.push("", "</details>");
   }
   return { texto: l.join("\n") + "\n", bloquea };
