@@ -136,3 +136,25 @@ test("después de un fallo: ventanas de 7 días hacia delante (GitHub da primero
     { desde: "2026-01-08T10:00:00.000Z", hasta: "2026-01-15T10:00:00.000Z" },
   ]);
 });
+
+test("publicación: con soloPublicar, una comprobación que no publica (lint, lighthouse) no cuenta", () => {
+  const ck = [
+    { app: "github-actions", name: "lighthouse", conclusion: "failure" },
+    { app: "github-actions", name: "build-and-deploy", conclusion: "success" },
+  ];
+  assert.equal(resultadoPublicacion([], ck).estado, "fallo");
+  assert.equal(resultadoPublicacion([], ck, true).estado, "publicado");
+  assert.equal(resultadoPublicacion([{ context: "Vercel", state: "failure" }], [], true).estado, "fallo");
+});
+
+test("resumen: distingue el cambio que rompe una web que iba bien del que llega con la web ya rota", () => {
+  const regs: Registro[] = [
+    { ...base, sha: "1", fecha: "2026-01-01T10:00:00Z", panel: true, estado: "fallo", antes: "publicado" },
+    { ...base, sha: "2", fecha: "2026-01-02T10:00:00Z", panel: true, estado: "fallo", antes: "fallo" },
+    { ...base, sha: "3", fecha: "2026-01-03T10:00:00Z", panel: true, estado: "fallo", antes: "sin-dato" },
+  ];
+  const r = resumir(regs);
+  assert.equal(r.fallos, 3);
+  assert.equal(r.rompen, 1);
+  assert.equal(r.llegaYaRota, 1);
+});

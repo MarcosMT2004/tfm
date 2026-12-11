@@ -123,14 +123,21 @@ async function buscar(rangos: string[], paginas = 10): Promise<Encontrado[]> {
   return [...todos.values()];
 }
 
-/** Paso 2: cómo acabó la publicación de un cambio. */
+/** Paso 2: cómo acabó la publicación de un cambio. `todas` cuenta cualquier comprobación (también
+ *  lint, tests o lighthouse); la cifra principal es la otra, solo lo que genera o publica la web. */
 async function publicacion(repo: string, sha: string) {
   const st = await apiGuardada(`/repos/${repo}/commits/${sha}/status`);
   const ck = await apiGuardada(`/repos/${repo}/commits/${sha}/check-runs?per_page=100`);
-  return resultadoPublicacion(
-    (st?.statuses ?? []).map((s: any) => ({ context: s.context, state: s.state })),
-    (ck?.check_runs ?? []).map((c: any) => ({ app: c.app?.slug ?? "", name: c.name, conclusion: c.conclusion })),
-  );
+  const estados = (st?.statuses ?? []).map((s: any) => ({ context: s.context, state: s.state }));
+  const comprobaciones = (ck?.check_runs ?? []).map((c: any) => ({ app: c.app?.slug ?? "", name: c.name, conclusion: c.conclusion }));
+  return { ...resultadoPublicacion(estados, comprobaciones, true), todas: resultadoPublicacion(estados, comprobaciones).estado };
+}
+
+/** Cómo estaba la web justo antes del cambio: la publicación del cambio anterior en Git (el «padre»). */
+async function antes(repo: string, sha: string) {
+  const c = await apiGuardada(`/repos/${repo}/commits/${sha}`);
+  const padre = c?.parents?.[0]?.sha;
+  return padre ? (await publicacion(repo, padre)).estado : "sin-dato";
 }
 
 /** Paso 3: tamaño de una foto subida (GitHub lo da al pedir el archivo en ese cambio). */
@@ -166,6 +173,7 @@ async function main() {
   console.log(`${encontrados.length} cambios en ${porWeb.size} webs; se estudian ${webs.length} webs (con 3 cambios o más)`);
 
   const registros: Registro[] = [];
+  const conTodas: Registro[] = []; // los mismos cambios, contando cualquier comprobación (para comparar)
   let n = 0;
   for (const [repo, lista] of webs) {
     n++;
@@ -177,7 +185,10 @@ async function main() {
       const archivos = m.rutas.slice(-1).map((f) => ({ filename: f, status: m.accion === "borrar" ? "removed" : "added", additions: 0, deletions: 0 }));
       const c = clasificarArchivos(archivos);
       if (c.fotos.length && m.accion !== "borrar") c.fotos[0].bytes = await tamano(repo, m.rutas.slice(-1)[0], e.sha);
-      propios.push({ repo, sha: e.sha, fecha: e.fecha, panel: true, accion: m.accion, estado: p.estado, plataformas: p.plataformas, ...c });
+      const r: Registro = { repo, sha: e.sha, fecha: e.fecha, panel: true, accion: m.accion, estado: p.estado, plataformas: p.plataformas, ...c };
+      if (p.estado === "fallo") r.antes = await antes(repo, e.sha);
+      propios.push(r);
+      conTodas.push({ ...r, estado: p.todas, antes: undefined });
     }
     // Paso 4: tras cada fallo, los cambios que vinieron después (de quien sea) hasta que se vuelve a publicar.
     for (const f of propios.filter((r) => r.estado === "fallo")) {
@@ -208,7 +219,7 @@ async function main() {
 
   // Los registros completos se quedan en el ordenador; fuera solo salen cifras sin nombres.
   writeFileSync(join(DIR, `registros${porDia ? "-por-dia" : ""}.json`), JSON.stringify(registros, null, 1));
-  const resumen = { fecha: new Date().toISOString(), periodo: `${desde}..${hasta}`, muestra: porDia ? "100 más recientes de cada día" : "1000 más recientes de cada mes", cambiosEncontrados: encontrados.length, websEncontradas: porWeb.size, limites: { maxWebs, maxCambios }, ...resumir(registros) };
+  const resumen = { fecha: new Date().toISOString(), periodo: `${desde}..${hasta}`, muestra: porDia ? "100 más recientes de cada día" : "1000 más recientes de cada mes", cambiosEncontrados: encontrados.length, websEncontradas: porWeb.size, limites: { maxWebs, maxCambios }, ...resumir(registros), contandoCualquierComprobacion: (({ conDato, fallos, porcentajeFallos, websConAlgunFallo }) => ({ conDato, fallos, porcentajeFallos, websConAlgunFallo }))(resumir(conTodas)) };
   mkdirSync(SALIDA, { recursive: true });
   writeFileSync(join(SALIDA, `resumen${porDia ? "-por-dia" : ""}.json`), JSON.stringify(resumen, null, 2));
   console.log(JSON.stringify(resumen, null, 2));

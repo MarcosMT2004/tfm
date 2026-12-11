@@ -47,13 +47,18 @@ function plataforma(texto: string): string {
   return "otra";
 }
 
-export function resultadoPublicacion(estados: Estado[], comprobaciones: Comprobacion[]): { estado: Publicacion; plataformas: string[] } {
+/** Nombres de comprobaciones de GitHub Actions que generan o publican la web (no lint, tests, lighthouse…). */
+const PUBLICA = /build|deploy|publish|pages|jekyll|hugo|astro|eleventy|11ty|gatsby|vercel|netlify|cloudflare/i;
+
+/** `soloPublicar`: ignora las comprobaciones de GitHub Actions que no generan ni publican la web. */
+export function resultadoPublicacion(estados: Estado[], comprobaciones: Comprobacion[], soloPublicar = false): { estado: Publicacion; plataformas: string[] } {
   const pasos: { plataforma: string; r: "bien" | "mal" | "enMarcha" | "nada" }[] = [];
   for (const e of estados) {
     const r = e.state === "success" ? "bien" : e.state === "failure" || e.state === "error" ? "mal" : "enMarcha";
     pasos.push({ plataforma: plataforma(e.context), r });
   }
   for (const c of comprobaciones) {
+    if (soloPublicar && c.app === "github-actions" && !PUBLICA.test(c.name)) continue;
     // GitHub Pages sale como una comprobación de github-actions con ese nombre.
     const p = plataforma(c.name) === "github-pages" ? "github-pages" : plataforma(c.app);
     const r = c.conclusion === null ? "enMarcha" : c.conclusion === "success" ? "bien" : ["failure", "timed_out", "startup_failure"].includes(c.conclusion) ? "mal" : "nada";
@@ -111,6 +116,7 @@ export interface Registro {
   sha: string;
   fecha: string;
   panel: boolean; // true si lo hizo el panel (cliente); false si fue otra persona (programador)
+  antes?: Publicacion; // cómo estaba la publicación del cambio anterior (el «padre» en Git)
   extra?: boolean; // true: no es de la muestra, solo se añade para ver cómo se arregló un fallo
   accion?: Accion;
   estado: Publicacion;
@@ -185,6 +191,8 @@ export function resumir(regs: Registro[]) {
     cambiosPanel: panel.length,
     conDato: conDato.length,
     fallos: fallos.length,
+    rompen: fallos.filter((r) => r.antes === "publicado").length, // la web iba bien y este cambio la rompió
+    llegaYaRota: fallos.filter((r) => r.antes === "fallo").length, // ya fallaba antes de este cambio
     porcentajeFallos: conDato.length ? Math.round((1000 * fallos.length) / conDato.length) / 10 : null,
     websConAlgunFallo,
     porAccion: contar(panel.map((r) => r.accion ?? "?")),
