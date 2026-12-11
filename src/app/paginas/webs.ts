@@ -212,6 +212,7 @@ function filaPaso(w: Web, p: Paso): Html {
       <div class="enlaces">
         <span>${p.autor}</span>${p.segundos ? html`<span>revisado en ${duracion(p.segundos)}</span>` : ""}
         ${p.estado === "frenado" ? html`<a href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
+        ${p.resultado?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}" style="display:inline"><button type="submit" class="enlace-boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
         <a href="${p.url}">Ver en GitHub</a>
       </div>
     </li>`;

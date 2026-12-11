@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { vaciarCache } from "./github.js";
 import { buscarWeb } from "./registro.js";
+import { estadoWeb } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { html, pagina } from "./vista.js";
 import { correoWeb, historialWeb, informeWeb, instalarWeb, misWebs, resumenWeb } from "./paginas/webs.js";
@@ -38,6 +39,17 @@ const RUTAS: Ruta[] = [
   [/^\/web\/([\w-]+)\/informe$/, "GET", conWeb((w) => (w.resultados ? informeWeb(w) : undefined))],
   [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined))],
   [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],
+  [
+    /^\/web\/([\w-]+)\/aprender\/(\d+)$/,
+    "POST",
+    async (m) => {
+      const w = buscarWeb(m[1]);
+      if (!w) return undefined;
+      const p = (await estadoWeb(w)).pasos.find((x) => x.id === Number(m[2]));
+      if (!p?.resultado) return undefined;
+      return { redirigir: `/probar?aprendido=${aprender({ ...p.resultado, web: p.resultado.web || w.nombre })}` };
+    },
+  ],
   [/^\/web\/([\w-]+)\/instalar$/, "GET", conWeb((w) => (w.resultados ? instalarWeb(w) : undefined))],
   [/^\/anadir$/, "GET", () => ({ html: formularioAnadir() })],
   [
