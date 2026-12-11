@@ -1,0 +1,48 @@
+// Idea 6 de la tercera ronda: borrados sin querer y contenido que se pierde al guardar. En Pages CMS está
+// abierta la incidencia #482 («iframe embeds are lost when an entry is saved from the visual editor»), y
+// un cliente puede borrar media página sin darse cuenta (seleccionar todo y escribir encima). El Guardián
+// compara cada texto antes y después: si pierde más de la mitad, o desaparecen vídeos, fotos o enlaces
+// que tenía, lo pregunta antes de publicar. No frena: puede ser a propósito.
+import type { Aviso } from "./comprobaciones.js";
+
+const MINIMO = 200; // en textos cortos (un título, un horario) cambiarlo entero es lo normal
+const PERDIDA = 0.5; // avisa si queda menos de la mitad
+
+/** Vídeos incrustados, fotos y enlaces que tiene un texto (en Markdown o en HTML). */
+export function piezas(t: string) {
+  const videos = (t.match(/<(iframe|video|embed)\b/gi) ?? []).length;
+  const fotos = (t.match(/!\[[^\]]*\]\([^)]*\)/g) ?? []).length + (t.match(/<img\b/gi) ?? []).length;
+  const enlaces = (t.match(/(?<!!)\[[^\]]*\]\([^)]*\)/g) ?? []).length + (t.match(/<a\s[^>]*href/gi) ?? []).length;
+  return { videos, fotos, enlaces };
+}
+
+const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
+
+export function avisosDeBorrados(cambios: { etiqueta: string; antes: any; despues: any }[]): Aviso[] {
+  const avisos: Aviso[] = [];
+  for (const c of cambios) {
+    if (typeof c.antes !== "string" || c.antes.length < MINIMO) continue;
+    const despues = typeof c.despues === "string" ? c.despues : "";
+    const motivos: string[] = [];
+    if (despues.length < c.antes.length * PERDIDA) {
+      const pct = Math.round((100 * (c.antes.length - despues.length)) / c.antes.length);
+      motivos.push(`se ha borrado el ${pct} % del texto (de ${c.antes.length} a ${despues.length} letras)`);
+    }
+    const a = piezas(c.antes);
+    const d = piezas(despues);
+    const perdidas = [
+      a.videos > d.videos ? plural(a.videos - d.videos, "vídeo", "vídeos") : "",
+      a.fotos > d.fotos ? plural(a.fotos - d.fotos, "foto", "fotos") : "",
+      a.enlaces > d.enlaces ? plural(a.enlaces - d.enlaces, "enlace", "enlaces") : "",
+    ].filter(Boolean);
+    if (perdidas.length) motivos.push(`han desaparecido ${perdidas.join(", ")} que tenía el texto`);
+    if (!motivos.length) continue;
+    avisos.push({
+      grave: false,
+      donde: c.etiqueta,
+      que: `${motivos.join(", y ")}`,
+      hacer: "si no lo querías borrar, recupera la versión anterior desde el historial; si es a propósito, no hace falta nada",
+    });
+  }
+  return avisos;
+}

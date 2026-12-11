@@ -37,3 +37,16 @@ test("realismo: un bloque opcional se puede vaciar aunque tenga obligatorios den
   assert.equal(panelLoDeja(horario, BORRAR), true);
   assert.equal(panelLoDeja(campo({ ...horario.def, required: true }), BORRAR), false);
 });
+
+import { generarMutaciones, PEGADO_DE_WORD, SOLO_INVISIBLE } from "./mutaciones.js";
+
+test("invisibles (ronda 3, idea 3): el Cliente Torpe pega desde Word y pega invisibles, y el panel lo deja", () => {
+  const obligatorio = campo({ name: "titulo", type: "string", required: true, options: { minlength: 3 } } as CampoPanel);
+  const ms = generarMutaciones([obligatorio]);
+  const word = ms.find((m) => m.cambio === "pegado-de-word");
+  const invisible = ms.find((m) => m.cambio === "solo-invisible");
+  assert.ok(word?.realista && invisible?.realista);
+  assert.ok(PEGADO_DE_WORD.includes("\u00A0"));
+  // tres espacios de ancho cero: JavaScript no los quita con trim(), así que pasan «obligatorio» y «3 letras»
+  assert.equal(panelLoDeja(obligatorio, SOLO_INVISIBLE), true);
+});

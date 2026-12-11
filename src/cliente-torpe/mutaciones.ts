@@ -45,6 +45,10 @@ const ENLACE = "https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra
 // Un correo largo pegado en un texto: el navegador no puede partirlo (no tiene guiones ni barras), a
 // diferencia de un enlace. Lo descubrió la comparación con el azar (11-12-2026): las «palabras» largas al
 // azar se salían de la pantalla en campos donde el enlace sí se partía.
+/** Texto pegado desde Word o WhatsApp: los espacios son «duros» (U+00A0) y la línea no se puede partir. */
+export const PEGADO_DE_WORD = "Exposición colectiva de pintura y fotografía en la sala de cultura".replace(/ /g, "\u00A0");
+/** Tres espacios de ancho cero: no se ven, pero JavaScript no los quita con trim(): el campo parece relleno. */
+export const SOLO_INVISIBLE = "\u200B\u200B\u200B";
 const CORREO = "informacion.asociacion.productores@federaciondeasociacionesdeproductores.org";
 export const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
 
@@ -100,6 +104,9 @@ function textos(c: Campo): Plan[] {
     ["palabra-sin-espacios", "pega un enlace largo sin espacios", () => ENLACE],
     ["correo-largo", "pega un correo electrónico largo (no se puede partir)", () => CORREO],
     ["codigo-html", "pega texto con código HTML", () => HTML],
+    // tercera ronda, idea 3: lo que se cuela al copiar y pegar
+    ["pegado-de-word", "pega desde Word una frase con espacios que no dejan partir la línea", () => (max ? PEGADO_DE_WORD.slice(0, max) : PEGADO_DE_WORD)],
+    ["solo-invisible", "pega un carácter invisible: el campo parece relleno pero sale vacío", () => SOLO_INVISIBLE],
   ];
 }
 

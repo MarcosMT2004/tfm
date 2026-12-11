@@ -23,6 +23,10 @@ import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par } from "./re
 import { paginasHtml } from "../cliente-torpe/metamorficas.js";
 import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenido.js";
 import { avisosDelComprobador } from "./comprobador.js";
+import { avisosDeVisibilidad } from "./visible.js";
+import { avisosDeInvisibles } from "./invisibles.js";
+import { avisosDeTerceros, htmlDeLaWeb } from "./terceros.js";
+import { leerDatos } from "../cliente-torpe/datos.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
@@ -59,6 +63,8 @@ async function main() {
   // datos personales nuevos en los textos (DNI, cuenta, teléfono, correo que no estaban ya en la web)
   const publicado = dif.archivos.map((f) => (existsSync(join(antes, f.archivo)) ? readFileSync(join(antes, f.archivo), "utf-8") : "")).join("\n");
   avisos.push(...avisosDePersonales(dif.cambios, publicado));
+  // caracteres invisibles pegados de Word o WhatsApp (el texto no se parte, o el campo sale vacío)
+  avisos.push(...avisosDeInvisibles(dif.cambios));
   // valores muy distintos de los que ya hay en el mismo campo (aprendido del contenido publicado)
   avisos.push(...avisosDelContenido(antes, despues, dif, cfg.panel));
 
@@ -69,6 +75,8 @@ async function main() {
   avisos.push(...comprobacionesRapidas({ ...dif, cambios: dif.cambios, fotosBorradas: [] }, despues, banco.base).filter((a) => /entero/.test(a.que)));
   await banco.abrirTrabajos(1);
   let pares: Par[] = [];
+  let textoDespues = ""; // texto visible de la web con el cambio (para «¿se ve el cambio?»)
+  let htmlDespues: string[] = []; // HTML de la web con el cambio (para los terceros que entran)
   const r = await banco.probar((carpeta) => {
     // se pone el contenido nuevo: archivos de datos y fotos, tal como los dejó el panel
     for (const f of dif.archivos) {
@@ -81,11 +89,33 @@ async function main() {
   }, baseRota, (carpeta) => {
     // páginas que cambian de dirección o desaparecen (enlaces ya compartidos que darían error)
     if (dif.entradasNuevas.length || dif.entradasBorradas.length || dif.cambios.length) pares = emparejar(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(join(carpeta, cfg.salida)));
+    textoDespues = [...paginasHtml(join(carpeta, cfg.salida)).values()].join(" ");
+    htmlDespues = htmlDeLaWeb(join(carpeta, cfg.salida));
   });
   await banco.cerrar();
   // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
   const problemas = r.problemas;
   avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios));
+  // «¿se ve el cambio?»: solo si la web se ha generado bien (si no, ya hay un aviso más grave)
+  if (textoDespues && !problemas.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo))) {
+    const textoAntes = [...paginasHtml(join(banco.base, cfg.salida)).values()].join(" ");
+    const datos: Record<string, any> = {};
+    const hermanas: Record<string, string[]> = {};
+    const datosAntes: Record<string, any> = {};
+    for (const f of dif.archivos.filter((a) => dif.cambios.some((c) => c.archivo === a.archivo))) {
+      datos[f.archivo] = leerDatos(join(despues, f.archivo), f.formato);
+      if (existsSync(join(antes, f.archivo))) datosAntes[f.archivo] = leerDatos(join(antes, f.archivo), f.formato);
+      if (dif.entradasNuevas.includes(f.archivo)) {
+        const carpetaEntrada = dirname(f.archivo);
+        hermanas[f.archivo] = dif.archivos
+          .filter((a) => dirname(a.archivo) === carpetaEntrada && !dif.entradasNuevas.includes(a.archivo))
+          .flatMap((a) => Object.values(leerDatos(join(antes, a.archivo), a.formato) ?? {}).filter((v): v is string => typeof v === "string"));
+      }
+    }
+    // terceros (YouTube, Google Maps, Instagram…) que la web empieza a cargar por lo que pegó el cliente
+    avisos.push(...avisosDeTerceros({ antes: htmlDeLaWeb(join(banco.base, cfg.salida)), despues: htmlDespues, cambios: dif.cambios }));
+    avisos.push(...avisosDeVisibilidad({ cambios: dif.cambios, textoAntes, textoDespues, datos, hermanas, datosAntes, ahora: new Date() }));
+  }
   // si la web tiene archivo de redirecciones, se añaden en la versión nueva (el flujo de GitHub lo sube)
   if (cfg.redirecciones) anadirRedirecciones(despues, cfg.redirecciones, pares);
   avisos.push(...avisosDeRedirecciones(pares, !!cfg.redirecciones));

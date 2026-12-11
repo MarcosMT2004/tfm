@@ -6,7 +6,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { BORRAR, cambiarDatos } from "../cliente-torpe/mutaciones.js";
+import { BORRAR, cambiarDatos, PEGADO_DE_WORD, SOLO_INVISIBLE } from "../cliente-torpe/mutaciones.js";
 import { conExif, prepararFotosRaras } from "../cliente-torpe/imagenes.js";
 
 interface Caso {
@@ -25,6 +25,7 @@ const FEDERACION = { web: "webs/federacion-kit.json", copia: "webs-de-prueba/fed
 // web de HTML ya hecho: no se genera, la página lee datos/*.json al abrirse
 const TIERRA = { web: "webs/tierra-llana.json", copia: "webs-de-prueba/tierra-llana" };
 const ENVIRONS = "src/content/pages/decouvrir/environs.md";
+const NOTICIA = "src/content/actualites/ouverture-du-nouveau-site.md";
 
 const CASOS: Caso[] = [
   { id: "ajat-titulo", ...AJAT, que: "cambia el título de «Les environs»", espera: "publica", editar: (c) => cambiarDatos(c, ENVIRONS, "yaml-frontmatter", ["title"], () => "Les environs d'Ajat et du causse") },
@@ -78,6 +79,17 @@ const CASOS: Caso[] = [
   // idea 6: datos personales de otra persona en una noticia
   { id: "federacion-noticia-dni", ...FEDERACION, que: "escribe en una noticia el DNI y el móvil de la ganadora de un sorteo", espera: "avisa", editar: (c) => cambiarDatos(c, "src/content/noticias/feria-de-productos-amazonicos.md", "yaml-frontmatter", ["body"], (t) => `${t}\n\nGanadora del sorteo: Ana Pérez, DNI 12345678Z, móvil 612 345 678.\n`) },
   { id: "federacion-borra-asociacion", ...FEDERACION, que: "borra una asociación que todavía tiene productos", espera: "bloquea", editar: (c) => rmSync(join(c, "src/content/organizaciones/castanal-del-norte.md")) },
+  // tercera ronda, idea 1: «¿se ve el cambio?» (se publica sin error, pero no sale en la web)
+  { id: "ajat-noticia-futura", ...AJAT, que: "pone a una noticia ya publicada una fecha del mes que viene", espera: "avisa", editar: (c) => cambiarDatos(c, NOTICIA, "yaml-frontmatter", ["publishDate"], () => "2027-01-15") },
+  { id: "ajat-noticia-borrador", ...AJAT, que: "marca como borrador una noticia publicada y le cambia el título", espera: "avisa", editar: (c) => { cambiarDatos(c, NOTICIA, "yaml-frontmatter", ["draft"], () => true); cambiarDatos(c, NOTICIA, "yaml-frontmatter", ["title"], () => "Le nouveau site de la mairie est ouvert") } },
+  { id: "ajat-noticia-nueva-sin-desmarcar", ...AJAT, que: "crea una noticia y no quita la casilla «borrador», que viene marcada", espera: "avisa", editar: (c) => writeFileSync(join(c, "src/content/actualites/fete-du-village.md"), "---\ntitle: Fête du village le 20 juin\nsummary: Repas, musique et jeux pour les enfants sur la place de la mairie.\ndraft: true\npublishDate: 2026-12-01\n---\nVenez nombreux.\n") },
+  { id: "ajat-noticia-titulo", ...AJAT, que: "cambia el título de una noticia publicada (control: sí se ve)", espera: "publica", editar: (c) => cambiarDatos(c, NOTICIA, "yaml-frontmatter", ["title"], () => "Le nouveau site de la mairie est ouvert") },
+  // tercera ronda, idea 2: terceros que entran con lo que pega el cliente (cookies sin permiso)
+  { id: "federacion-noticia-youtube", ...FEDERACION, que: "pega en una noticia el vídeo de YouTube tal como lo da el botón «Insertar»", espera: "avisa", editar: (c) => cambiarDatos(c, "src/content/noticias/feria-de-productos-amazonicos.md", "yaml-frontmatter", ["body"], (t) => `${t}\n\n<iframe width="560" height="315" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="YouTube video player" frameborder="0" allowfullscreen></iframe>\n`) },
+  { id: "federacion-noticia-youtube-nocookie", ...FEDERACION, que: "pega el mismo vídeo en la forma sin cookies (control)", espera: "publica", editar: (c) => cambiarDatos(c, "src/content/noticias/feria-de-productos-amazonicos.md", "yaml-frontmatter", ["body"], (t) => `${t}\n\n<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="Vídeo" frameborder="0" allowfullscreen></iframe>\n`) },
+  // tercera ronda, idea 3: caracteres invisibles pegados de Word o WhatsApp
+  { id: "victor-titulo-pegado-de-word", ...VICTOR, que: "pega desde Word el título de la presentación (espacios que no dejan partir la línea)", espera: "avisa", editar: (c) => cambiarDatos(c, "datos/inicio.json", "json", ["titulo_presentacion"], () => PEGADO_DE_WORD) },
+  { id: "victor-titulo-invisible", ...VICTOR, que: "deja el título de la presentación con solo caracteres invisibles", espera: "avisa", editar: (c) => cambiarDatos(c, "datos/inicio.json", "json", ["titulo_presentacion"], () => SOLO_INVISIBLE) },
   { id: "federacion-nuevo-producto", ...FEDERACION, que: "añade un producto nuevo bien rellenado", espera: "publica", editar: (c) => writeFileSync(join(c, "src/content/productos/miel-de-monte.md"), "---\nnombre: Miel de monte\ncategoria: otros\norganizacion: rio-claro\npresentaciones:\n  - Tarro de 500 g\ndisponibilidad: disponible\ntemporada: Todo el año\nfoto: /media/prod-aceite-de-castana.svg\n---\nMiel cruda de flores del monte.\n") },
   // web sin generar (Tierra Llana)
   { id: "tierra-precio", ...TIERRA, que: "cambia el precio de la camiseta en mano", espera: "publica", editar: (c) => cambiarDatos(c, "datos/camisetas.json", "json", ["en_mano"], () => "18 €") },
