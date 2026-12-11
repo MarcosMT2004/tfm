@@ -121,8 +121,9 @@ export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entra
   const avisos = sinRepetir(o.avisos);
   const graves = avisos.filter((a) => a.grave);
   const leves = avisos.filter((a) => !a.grave);
-  // si una comprobación rápida ya explica el fallo, el aviso genérico «no se puede generar» sobra
-  const conCampo = graves.filter((a) => !/^con este cambio la web no se puede generar/.test(a.que));
+  // si una comprobación ya explica el fallo, los avisos genéricos («no se puede generar», «la web no
+  // acepta los datos») sobran
+  const conCampo = graves.filter((a) => !/^(con este cambio la web no se puede generar|la web ha comprobado los datos y no los acepta)/.test(a.que));
   const mostrarGraves = conCampo.length ? conCampo : graves;
   const bloquea = graves.length > 0;
   const l: string[] = [];

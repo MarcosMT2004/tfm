@@ -5,7 +5,8 @@
 //
 // 1. Mira qué ha cambiado, campo a campo, con los nombres del panel (cambios.ts).
 // 2. Comprobaciones rápidas de lo que el panel no puede impedir: fotos que no existen o no son fotos,
-//    fotos borradas que se siguen usando, decimales donde la web quiere enteros (comprobaciones.ts).
+//    fotos borradas que se siguen usando, decimales donde la web quiere enteros (comprobaciones.ts), y
+//    qué regla del comprobador propio de la web no se cumple, si lo tiene y frena (comprobador.ts).
 // 3. Genera la web con el cambio y pasa el mismo detector que el Cliente Torpe; solo cuenta lo que
 //    no fallaba ya en la versión publicada (banco.ts).
 // 4. Escribe el aviso (mensaje.ts). Sale con código 1 si el cambio no se debe publicar.
@@ -16,6 +17,7 @@ import { Banco } from "../cliente-torpe/banco.js";
 import { corto, diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas } from "./comprobaciones.js";
+import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
@@ -43,6 +45,8 @@ async function main() {
     return;
   }
   const avisos = comprobacionesRapidas(dif, despues, undefined, cfg.panel);
+  // si la web trae un comprobador propio y frena el cambio, se explica qué regla suya no se cumple
+  avisos.push(...avisosDelComprobador(antes, despues, cfg.construir, dif));
 
   // La versión publicada se genera tal cual: lo que ya fallaba ahí no es culpa de este cambio.
   const banco = new Banco(cfg, antes, resolve("resultados/tmp/guardian"));

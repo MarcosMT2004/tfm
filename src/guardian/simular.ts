@@ -45,6 +45,8 @@ const CASOS: Caso[] = [
       cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["cover"], () => "/assets/images/nueva.png");
     },
   },
+  { id: "portfolio-orden-repetido", ...PORTFOLIO, que: "pone a un proyecto el mismo orden que tiene otro", espera: "bloquea", editar: (c) => cambiarDatos(c, "content/projects/mountains-and-valleys.json", "json", ["order"], () => JSON.parse(readFileSync(join(c, "content/projects/coast-and-night.json"), "utf-8")).order) },
+  { id: "portfolio-slug-cambiado", ...PORTFOLIO, que: "cambia la dirección (slug) de un proyecto ya creado", espera: "bloquea", editar: (c) => cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["slug"], () => "costa-de-noche") },
   { id: "federacion-borra-asociacion", ...FEDERACION, que: "borra una asociación que todavía tiene productos", espera: "bloquea", editar: (c) => rmSync(join(c, "src/content/organizaciones/castanal-del-norte.md")) },
   { id: "federacion-nuevo-producto", ...FEDERACION, que: "añade un producto nuevo bien rellenado", espera: "publica", editar: (c) => writeFileSync(join(c, "src/content/productos/miel-de-monte.md"), "---\nnombre: Miel de monte\ncategoria: otros\norganizacion: rio-claro\npresentaciones:\n  - Tarro de 500 g\ndisponibilidad: disponible\ntemporada: Todo el año\nfoto: /media/prod-aceite-de-castana.svg\n---\nMiel cruda de flores del monte.\n") },
 ];

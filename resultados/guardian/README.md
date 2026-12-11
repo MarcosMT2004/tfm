@@ -1,6 +1,6 @@
 # Pruebas del Guardián
 
-Fecha: 2026-12-11 03:14 (UTC)
+Fecha: 2026-12-11 03:14 (UTC); los dos casos de orden repetido y slug cambiado, 2026-12-11 14:30 (UTC)
 
 | Caso | Qué hace el cliente | Debería | Dice | ¿Bien? | Tiempo |
 |---|---|---|---|---|---|
@@ -12,5 +12,7 @@ Fecha: 2026-12-11 03:14 (UTC)
 | [victor-palabra-larga](victor-palabra-larga.md) | pone una palabra muy larga en un título en cursiva | avisa | avisa | ✅ | 15 s |
 | [victor-telefono](victor-telefono.md) | cambia el teléfono | publica | publica | ✅ | 19 s |
 | [portfolio-cortada](portfolio-cortada.md) | sube una portada que se cortó al subirla | bloquea | bloquea | ✅ | 15 s |
+| [portfolio-orden-repetido](portfolio-orden-repetido.md) | pone a un proyecto el mismo orden que tiene otro | bloquea | bloquea | ✅ | 67 s |
+| [portfolio-slug-cambiado](portfolio-slug-cambiado.md) | cambia la dirección (slug) de un proyecto ya creado | bloquea | bloquea | ✅ | 66 s |
 | [federacion-borra-asociacion](federacion-borra-asociacion.md) | borra una asociación que todavía tiene productos | bloquea | bloquea | ✅ | 46 s |
 | [federacion-nuevo-producto](federacion-nuevo-producto.md) | añade un producto nuevo bien rellenado | publica | publica | ✅ | 47 s |

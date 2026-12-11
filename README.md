@@ -78,7 +78,7 @@ Qué hace:
 ## Buscador de reglas
 
 ```bash
-npx tsx src/cliente-torpe/reglas.ts --web webs/photography-portfolio.json --copia webs-de-prueba/photography-portfolio --nombre photography-portfolio-template
+npx tsx src/cliente-torpe/reglas.ts --web webs/photography-portfolio.json --copia webs-de-prueba/photography-portfolio-template
 ```
 
 Propone el `.pages.yml` con las reglas que le faltan al panel (en `resultados/<web>/reglas/`). Las saca de tres sitios:
