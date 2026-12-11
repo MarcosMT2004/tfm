@@ -112,7 +112,8 @@ export interface Resumen {
   rompen: number;
   rompenRealistas: number;
   minutos: number;
-  causas: { tipoCampo: string; cambio: string; rotura: string; realista: boolean; campos: string[]; ejemplo: string; detalle: string }[];
+  /** campos: todos los que dan esa causa; camposRealistas: solo con cambios que el panel deja guardar. */
+  causas: { tipoCampo: string; cambio: string; rotura: string; realista: boolean; campos: string[]; camposRealistas?: string[]; ejemplo: string; detalle: string }[];
 }
 
 function resumen(d: Datos, rompen: Resultado[]): Resumen {
@@ -120,8 +121,9 @@ function resumen(d: Datos, rompen: Resultado[]): Resumen {
   for (const r of rompen)
     for (const p of r.problemas) {
       const k = `${r.tipoCampo}|${r.cambio}|${p.tipo}`;
-      const c = causas.get(k) ?? { tipoCampo: r.tipoCampo, cambio: r.cambio, rotura: p.tipo, realista: false, campos: [], ejemplo: r.id, detalle: p.detalle };
+      const c = causas.get(k) ?? { tipoCampo: r.tipoCampo, cambio: r.cambio, rotura: p.tipo, realista: false, campos: [], camposRealistas: [], ejemplo: r.id, detalle: p.detalle };
       if (!c.campos.includes(r.campo)) c.campos.push(r.campo);
+      if (r.realista && !c.camposRealistas!.includes(r.campo)) c.camposRealistas!.push(r.campo);
       if (r.realista && !c.realista) Object.assign(c, { realista: true, ejemplo: r.id, detalle: p.detalle });
       causas.set(k, c);
     }

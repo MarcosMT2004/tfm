@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { leerWebs } from "../registro.js";
 import { html, num, pagina } from "../vista.js";
+import { comparar } from "../../cliente-torpe/comparar.js";
 
 export async function cifras(): Promise<string> {
   const estados = await Promise.all(leerWebs().map((w) => estadoWeb(w)));
@@ -22,6 +23,7 @@ export async function cifras(): Promise<string> {
   const filas = tablaCasos.slice(2).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
   const aciertos = filas.filter((f) => f[4] === "✅").length;
 
+  const comparaciones = conInforme.map((e) => comparar(e.web.resultados!)).filter((c) => !!c);
   return pagina({
     titulo: "Cifras",
     seccion: "cifras",
@@ -49,6 +51,18 @@ export async function cifras(): Promise<string> {
         </tbody>
       </table></div>
       <p class="nota">«Realistas»: cambios que el panel de hoy deja guardar. «Con el panel propuesto»: el Cliente Torpe repetido con las reglas puestas; lo que queda es trabajo del Guardián.</p>
+
+      ${
+        comparaciones.length
+          ? html`<h2>Cliente Torpe frente a cambios al azar</h2>
+      <p class="nota">Mismo número de pruebas, mismo detector. La única diferencia es cómo se eligen los cambios: el Cliente Torpe según el tipo de cada campo; al azar, un campo cualquiera con un valor cualquiera (media de varias semillas). Se cuentan solo cambios que el panel deja guardar.</p>
+      <div class="envoltura-tabla"><table class="tabla">
+        <thead><tr><th>Web</th><th class="num">Pruebas</th><th class="num">Rompen algo<br>Torpe · azar</th><th class="num">Fallos distintos<br>Torpe · azar</th><th class="num">Graves<br>Torpe · azar</th><th class="num">Causas distintas<br>Torpe · azar</th><th class="num">Solo el azar</th></tr></thead>
+        <tbody>${comparaciones.map((c) => html`<tr><td>${c.web}</td><td class="num">${c.pruebas}</td><td class="num">${c.torpe.rompenRealistas} · ${num(c.azar.rompenRealistas)}</td><td class="num"><strong>${c.torpe.pares}</strong> · ${num(c.azar.pares)}</td><td class="num">${c.torpe.graves} · ${num(c.azar.graves)}</td><td class="num">${c.torpe.causas} · ${num(c.azar.causas)}</td><td class="num">${c.soloAzar.length}</td></tr>`)}</tbody>
+      </table></div>
+      ${comparaciones.some((c) => !c.exacto) ? html`<p class="nota">Algún resultado es anterior al 11-12-2026 y no separa los campos realistas: esos números no son exactos hasta repetir las pruebas.</p>` : ""}`
+          : ""
+      }
 
       <h2>Guardián en GitHub Actions</h2>
       <div class="cifras">

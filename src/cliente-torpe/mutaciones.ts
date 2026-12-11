@@ -21,7 +21,7 @@ export interface Mutacion {
   aplicar(carpeta: string, fotosRaras: string): void;
 }
 
-const BORRAR = Symbol("borrar");
+export const BORRAR = Symbol("borrar");
 
 export function cambiarDatos(carpeta: string, archivo: string, formato: Formato, ruta: Ruta, nuevo: (actual: any) => any) {
   const ruta_ = join(carpeta, archivo);
@@ -45,7 +45,7 @@ const ENLACE = "https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra
 const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
 
 /** ¿Dejaría el panel guardar este valor en este campo? */
-function panelLoDeja(c: Campo, v: any): boolean {
+export function panelLoDeja(c: Campo, v: any): boolean {
   const d = c.def;
   if ((d as any).readonly) return false; // un campo de solo lectura no se puede cambiar desde el panel
   const tieneObligatorios = (d.fields ?? []).some((f) => f.required);

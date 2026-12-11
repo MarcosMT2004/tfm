@@ -25,7 +25,7 @@ export async function misWebs(): Promise<string> {
           <h1>Mis webs</h1>
           <p class="subtitulo">${webs.length} webs · ${activas} con el Guardián activo${frenadas ? ` · ${frenadas} con un cambio frenado` : ""}</p>
         </div>
-        <a class="boton boton-principal" href="/anadir">Añadir web</a>
+        <div style="display:flex;gap:8px"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
       </div>
       ${sinToken ? html`<p class="error">No hay token de GitHub: el estado del Guardián y el historial no se pueden leer. Arranca la app con <code>GITHUB_TOKEN</code> (ver el README).</p>` : ""}
       ${grupos.map(
@@ -228,7 +228,7 @@ export async function historialWeb(w: Web, filtro?: string): Promise<string> {
     html`
       <div class="encabezado" style="margin-bottom:16px">
         <p class="subtitulo">Cada vez que el cliente guarda en el panel, el Guardián revisa el cambio en GitHub Actions. ${cambios.length} cambios revisados: ${cambios.filter((p) => p.estado.startsWith("publicado")).length} publicados y ${cambios.filter((p) => p.estado === "frenado").length} frenados.</p>
-        <nav class="menu">${enlace(undefined, "Todo")}${enlace("cliente", "Solo del cliente")}${enlace("frenados", "Frenados")}</nav>
+        <nav class="menu"><form method="post" action="/actualizar" style="display:inline"><button class="boton" type="submit" style="height:32px;margin-right:8px">Actualizar</button></form>${enlace(undefined, "Todo")}${enlace("cliente", "Solo del cliente")}${enlace("frenados", "Frenados")}</nav>
       </div>
       ${e.errorGitHub ? html`<p class="error">${e.errorGitHub}</p>` : ""}
       ${pasos.length ? html`<ul class="historial">${pasos.map((p) => filaPaso(w, p))}</ul>` : html`<p class="vacio">Todavía no hay nada en el historial.</p>`}`,
