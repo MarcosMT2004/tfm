@@ -1,0 +1,47 @@
+{
+  "web": "webs-de-prueba/victorcorts-actual-d2e78eb",
+  "camposConReglas": 45,
+  "falsasAlarmas": {
+    "0": {
+      "mirados": 519,
+      "avisos": 7,
+      "ejemplos": [
+        "Portada y Conóceme › Obras que se ven en la portada (sala) › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»; sale al ampliar la foto): mide 84 letras y los demás, entre 16 y 61",
+        "Fotografía › Carrusel de arriba (fotos mezcladas) › Título (por ejemplo «Il muro»): mide 52 letras y los demás, entre 4 y 20",
+        "Fotografía › Apartados (Digital, Analógica) › Proyectos › Ancla en la página (no tocar; si se deja vacío se crea sola): tiene una palabra de 19 letras y en los demás la más larga tiene 12",
+        "Fotografía › Apartados (Digital, Analógica) › Proyectos › Título del proyecto: mide 52 letras y los demás, entre 8 y 19"
+      ]
+    },
+    "1": {
+      "mirados": 519,
+      "avisos": 3,
+      "ejemplos": [
+        "Fotografía › Carrusel de arriba (fotos mezcladas) › Título (por ejemplo «Il muro»): mide 52 letras y los demás, entre 4 y 20",
+        "Fotografía › Apartados (Digital, Analógica) › Proyectos › Título del proyecto: mide 52 letras y los demás, entre 8 y 19",
+        "Cartelería › Actualidad: premios, artículos y exposiciones › Dónde (opcional): mide 29 letras y los demás, entre 7 y 11"
+      ]
+    },
+    "0.25": {
+      "mirados": 519,
+      "avisos": 5,
+      "ejemplos": [
+        "Portada y Conóceme › Obras que se ven en la portada (sala) › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»; sale al ampliar la foto): mide 84 letras y los demás, entre 16 y 61",
+        "Fotografía › Carrusel de arriba (fotos mezcladas) › Título (por ejemplo «Il muro»): mide 52 letras y los demás, entre 4 y 20",
+        "Fotografía › Apartados (Digital, Analógica) › Proyectos › Ancla en la página (no tocar; si se deja vacío se crea sola): tiene una palabra de 19 letras y en los demás la más larga tiene 12",
+        "Fotografía › Apartados (Digital, Analógica) › Proyectos › Título del proyecto: mide 52 letras y los demás, entre 8 y 19"
+      ]
+    },
+    "0.5": {
+      "mirados": 519,
+      "avisos": 4,
+      "ejemplos": [
+        "Fotografía › Carrusel de arriba (fotos mezcladas) › Título (por ejemplo «Il muro»): mide 52 letras y los demás, entre 4 y 20",
+        "Fotografía › Apartados (Digital, Analógica) › Proyectos › Ancla en la página (no tocar; si se deja vacío se crea sola): tiene una palabra de 19 letras y en los demás la más larga tiene 12",
+        "Fotografía › Apartados (Digital, Analógica) › Proyectos › Título del proyecto: mide 52 letras y los demás, entre 8 y 19",
+        "Cartelería › Actualidad: premios, artículos y exposiciones › Dónde (opcional): mide 29 letras y los demás, entre 7 y 11"
+      ]
+    }
+  },
+  "cambiosDelClienteTorpe": {},
+  "soloRealistas": {}
+}

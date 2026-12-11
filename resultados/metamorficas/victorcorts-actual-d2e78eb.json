@@ -1,0 +1,116 @@
+{
+  "web": "Víctor Corts",
+  "listas": [
+    {
+      "lista": "inicio.sala",
+      "etiqueta": "Obras que se ven en la portada (sala)",
+      "elementos": 20,
+      "resultado": "no se ve en la web"
+    },
+    {
+      "lista": "inicio.trayectoria",
+      "etiqueta": "Trayectoria (lista bajo el texto)",
+      "elementos": 8,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 13
+    },
+    {
+      "lista": "pintura.carrusel",
+      "etiqueta": "Carrusel de arriba (obras mezcladas)",
+      "elementos": 14,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 12
+    },
+    {
+      "lista": "pintura.series",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…)",
+      "elementos": 3,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 10
+    },
+    {
+      "lista": "pintura.series[0].obras",
+      "etiqueta": "Obras",
+      "elementos": 4,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 4
+    },
+    {
+      "lista": "pintura.actualidad",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "elementos": 6,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 15
+    },
+    {
+      "lista": "fotografia.carrusel",
+      "etiqueta": "Carrusel de arriba (fotos mezcladas)",
+      "elementos": 19,
+      "duplicar": [
+        "«Banderines» salía 11 veces y ahora 12 (no debería cambiar)"
+      ],
+      "intercambiar": [],
+      "textosMirados": 15
+    },
+    {
+      "lista": "fotografia.bloques",
+      "etiqueta": "Apartados (Digital, Analógica)",
+      "elementos": 2,
+      "resultado": "no se ve en la web"
+    },
+    {
+      "lista": "fotografia.bloques[0].proyectos",
+      "etiqueta": "Proyectos",
+      "elementos": 5,
+      "resultado": "no se ve en la web"
+    },
+    {
+      "lista": "fotografia.bloques[0].proyectos[0].fotos",
+      "etiqueta": "Fotos",
+      "elementos": 7,
+      "resultado": "no se ve en la web"
+    },
+    {
+      "lista": "fotografia.actualidad",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "elementos": 5,
+      "duplicar": [
+        "«2026» salía 33 veces y ahora 34 (no debería cambiar)"
+      ],
+      "intercambiar": [],
+      "textosMirados": 13
+    },
+    {
+      "lista": "carteleria.carrusel",
+      "etiqueta": "Carrusel de arriba",
+      "elementos": 7,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 7
+    },
+    {
+      "lista": "carteleria.sueltos",
+      "etiqueta": "Carteles sueltos",
+      "elementos": 7,
+      "duplicar": [],
+      "intercambiar": [],
+      "textosMirados": 8
+    },
+    {
+      "lista": "carteleria.actualidad",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "elementos": 5,
+      "duplicar": [
+        "«2026» salía 33 veces y ahora 34 (no debería cambiar)"
+      ],
+      "intercambiar": [],
+      "textosMirados": 13
+    }
+  ],
+  "minutos": 1.3
+}

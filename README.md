@@ -131,6 +131,20 @@ El Guardián mira las cabeceras de cada foto subida (`src/guardian/fotos.ts`, si
 
 `npx tsx src/guardian/fuga-gps.ts --web … --copia … --foto …` mide si la ubicación de una foto llega a la web generada.
 
+## Reglas sacadas del contenido (ampliación 6)
+
+`src/cliente-torpe/contenido.ts` aprende de lo que ya hay puesto en cada campo, en todas las entradas y en todos los elementos de las listas:
+
+- el largo de los textos y su palabra más larga
+- el rango de los números, y si todos son enteros
+
+El Guardián avisa, sin frenar, si un valor nuevo se sale mucho de eso. Hace falta un mínimo de 3 ejemplos, y se deja un margen del 50 % más una holgura fija; por corto nunca avisa.
+
+`npx tsx src/cliente-torpe/contenido-medir.ts --copia … [--resultados …/resultados.json]` mide dos cosas:
+
+- las falsas alarmas sobre el contenido real (dejando uno fuera)
+- los aciertos sobre los cambios del Cliente Torpe
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.

@@ -1,0 +1,91 @@
+{
+  "web": "webs-de-prueba/ajat-mairie",
+  "camposConReglas": 15,
+  "falsasAlarmas": {
+    "0": {
+      "mirados": 35,
+      "avisos": 3,
+      "ejemplos": [
+        "Démarches › Ordre d'affichage (1 = en premier): vale 5 y los demás, entre 1 y 4",
+        "Démarches › Ordre d'affichage (1 = en premier): vale 1 y los demás, entre 2 y 5",
+        "Liens utiles › Liens › Liens › Adresse (commence par https://): tiene una palabra de 35 letras y en los demás la más larga tiene 29"
+      ]
+    },
+    "1": {
+      "mirados": 35,
+      "avisos": 0,
+      "ejemplos": []
+    },
+    "0.25": {
+      "mirados": 35,
+      "avisos": 2,
+      "ejemplos": [
+        "Démarches › Ordre d'affichage (1 = en premier): vale 5 y los demás, entre 1 y 4",
+        "Démarches › Ordre d'affichage (1 = en premier): vale 1 y los demás, entre 2 y 5"
+      ]
+    },
+    "0.5": {
+      "mirados": 35,
+      "avisos": 0,
+      "ejemplos": []
+    }
+  },
+  "cambiosDelClienteTorpe": {
+    "0": {
+      "rompeAvisa": 14,
+      "rompeCalla": 47,
+      "bienAvisa": 40,
+      "bienCalla": 13
+    },
+    "1": {
+      "rompeAvisa": 11,
+      "rompeCalla": 50,
+      "bienAvisa": 32,
+      "bienCalla": 21
+    },
+    "0.25": {
+      "rompeAvisa": 13,
+      "rompeCalla": 48,
+      "bienAvisa": 39,
+      "bienCalla": 14
+    },
+    "0.5": {
+      "rompeAvisa": 12,
+      "rompeCalla": 49,
+      "bienAvisa": 38,
+      "bienCalla": 15
+    }
+  },
+  "soloRealistas": {
+    "0": {
+      "rompeAvisa": 9,
+      "rompeCalla": 9,
+      "bienAvisa": 40,
+      "bienCalla": 11
+    },
+    "1": {
+      "rompeAvisa": 8,
+      "rompeCalla": 10,
+      "bienAvisa": 32,
+      "bienCalla": 19
+    },
+    "0.25": {
+      "rompeAvisa": 9,
+      "rompeCalla": 9,
+      "bienAvisa": 39,
+      "bienCalla": 12
+    },
+    "0.5": {
+      "rompeAvisa": 8,
+      "rompeCalla": 10,
+      "bienAvisa": 38,
+      "bienCalla": 13
+    }
+  },
+  "seEscapan": {
+    "vaciar": 3,
+    "solo-espacios": 3,
+    "correo-largo": 2,
+    "codigo-html": 2
+  }
+}

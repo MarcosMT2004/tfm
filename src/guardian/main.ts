@@ -18,6 +18,7 @@ import { corto, diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
 import { avisosDeFotos } from "./fotos.js";
+import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenido.js";
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 
@@ -52,6 +53,8 @@ async function main() {
   avisos.push(...datosOcultosBorrados(antes, despues, dif, cfg.panel));
   // fotos subidas: ubicación GPS, HEIC del iPhone, fotos de lado y enormes
   avisos.push(...avisosDeFotos(dif.fotosNuevas, despues));
+  // valores muy distintos de los que ya hay en el mismo campo (aprendido del contenido publicado)
+  avisos.push(...avisosDelContenido(antes, despues, dif, cfg.panel));
 
   // La versión publicada se genera tal cual: lo que ya fallaba ahí no es culpa de este cambio.
   const banco = new Banco(cfg, antes, resolve("resultados/tmp/guardian"));
@@ -74,7 +77,7 @@ async function main() {
   const problemas = r.problemas;
   avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios));
 
-  const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos, problemas, log: r.log });
+  const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos: sinRarosRepetidos(avisos), problemas, log: r.log });
   if (informe) writeFileSync(informe, m.texto);
   guardarJson({
     version: 1,

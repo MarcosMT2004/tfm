@@ -1,0 +1,40 @@
+{
+  "web": "webs-de-prueba/federacion-kit",
+  "camposConReglas": 19,
+  "falsasAlarmas": {
+    "0": {
+      "mirados": 144,
+      "avisos": 6,
+      "ejemplos": [
+        "Organizaciones › Latitud (ej. -11.05): vale -11.75 y los demás, entre -11.3 y -10.2",
+        "Organizaciones › Latitud (ej. -11.05): vale -10.2 y los demás, entre -11.75 y -10.45",
+        "Organizaciones › Longitud (ej. -66.10): vale -65.3 y los demás, entre -66.95 y -65.55",
+        "Organizaciones › Longitud (ej. -66.10): vale -66.95 y los demás, entre -66.75 y -65.3"
+      ]
+    },
+    "1": {
+      "mirados": 144,
+      "avisos": 1,
+      "ejemplos": [
+        "Organizaciones › Familias socias: vale 112 y los demás, entre 29 y 54"
+      ]
+    },
+    "0.25": {
+      "mirados": 144,
+      "avisos": 2,
+      "ejemplos": [
+        "Organizaciones › Latitud (ej. -11.05): vale -11.75 y los demás, entre -11.3 y -10.2",
+        "Organizaciones › Familias socias: vale 112 y los demás, entre 29 y 54"
+      ]
+    },
+    "0.5": {
+      "mirados": 144,
+      "avisos": 1,
+      "ejemplos": [
+        "Organizaciones › Familias socias: vale 112 y los demás, entre 29 y 54"
+      ]
+    }
+  },
+  "cambiosDelClienteTorpe": {},
+  "soloRealistas": {}
+}

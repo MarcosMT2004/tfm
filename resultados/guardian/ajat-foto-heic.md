@@ -15,12 +15,12 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 
 ```
  (+2ms) 
-16:07:01   ├─ /robots.txt (+1ms) 
-16:07:01   ├─ /salle-des-fetes/index.html (+6ms) 
-16:07:01   ├─ /index.html (+7ms) 
-16:07:01   ├─ /accessibilite/index.html (+2ms) 
-16:07:01   ├─ /confidentialite/index.html (+1ms) 
-16:07:01   ├─ /decouvrir/environs/index.html16:07:01 [ERROR] Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
+16:27:12   ├─ /robots.txt (+1ms) 
+16:27:12   ├─ /salle-des-fetes/index.html (+6ms) 
+16:27:12   ├─ /index.html (+8ms) 
+16:27:12   ├─ /accessibilite/index.html (+2ms) 
+16:27:12   ├─ /confidentialite/index.html (+1ms) 
+16:27:12   ├─ /decouvrir/environs/index.html16:27:12 [ERROR] Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_BHdDgA_Q.mjs:239:21)
     at file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Illustration_TFqILtWp.mjs:20:10
     at AstroComponentInstance.Illustration [as factory] (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Base_BY7tx6CP.mjs:21:10)
@@ -31,7 +31,7 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
     at async renderPage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:2433:10)
     at async handlePages (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.BWUNJzRM.mjs:3237:16)
     at async callMiddleware (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.BWUNJzRM.mjs:4116:9)
-16:07:01 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
+16:27:12 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
 Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
   Stack trace:
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_BHdDgA_Q.mjs:239:21)

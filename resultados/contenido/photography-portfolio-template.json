@@ -1,0 +1,79 @@
+{
+  "web": "webs-de-prueba/photography-portfolio-template",
+  "camposConReglas": 10,
+  "falsasAlarmas": {
+    "0": {
+      "mirados": 26,
+      "avisos": 0,
+      "ejemplos": []
+    },
+    "1": {
+      "mirados": 26,
+      "avisos": 0,
+      "ejemplos": []
+    },
+    "0.25": {
+      "mirados": 26,
+      "avisos": 0,
+      "ejemplos": []
+    },
+    "0.5": {
+      "mirados": 26,
+      "avisos": 0,
+      "ejemplos": []
+    }
+  },
+  "cambiosDelClienteTorpe": {
+    "0": {
+      "rompeAvisa": 11,
+      "rompeCalla": 16,
+      "bienAvisa": 27,
+      "bienCalla": 23
+    },
+    "1": {
+      "rompeAvisa": 10,
+      "rompeCalla": 17,
+      "bienAvisa": 25,
+      "bienCalla": 25
+    },
+    "0.25": {
+      "rompeAvisa": 11,
+      "rompeCalla": 16,
+      "bienAvisa": 27,
+      "bienCalla": 23
+    },
+    "0.5": {
+      "rompeAvisa": 11,
+      "rompeCalla": 16,
+      "bienAvisa": 27,
+      "bienCalla": 23
+    }
+  },
+  "soloRealistas": {
+    "0": {
+      "rompeAvisa": 7,
+      "rompeCalla": 0,
+      "bienAvisa": 25,
+      "bienCalla": 9
+    },
+    "1": {
+      "rompeAvisa": 6,
+      "rompeCalla": 1,
+      "bienAvisa": 24,
+      "bienCalla": 10
+    },
+    "0.25": {
+      "rompeAvisa": 7,
+      "rompeCalla": 0,
+      "bienAvisa": 25,
+      "bienCalla": 9
+    },
+    "0.5": {
+      "rompeAvisa": 7,
+      "rompeCalla": 0,
+      "bienAvisa": 25,
+      "bienCalla": 9
+    }
+  },
+  "seEscapan": {}
+}
