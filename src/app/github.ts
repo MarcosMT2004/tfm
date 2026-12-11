@@ -14,9 +14,12 @@ import type { Resultado } from "../guardian/resultado.js";
 const API = "https://api.github.com";
 let tokenGuardado: string | null | undefined;
 
+/** Donde la pantalla «Token de GitHub» guarda el token. No se sube a GitHub (.gitignore). */
+export const ARCHIVO_TOKEN = join("datos", "token-github.txt");
+
 export function token(): string | null {
   if (tokenGuardado !== undefined) return tokenGuardado;
-  tokenGuardado = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || null;
+  tokenGuardado = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || (existsSync(ARCHIVO_TOKEN) ? readFileSync(ARCHIVO_TOKEN, "utf-8").trim() : "") || null;
   if (!tokenGuardado) {
     try {
       tokenGuardado = execFileSync("gh", ["auth", "token"], { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
@@ -57,6 +60,27 @@ async function pedirConCache(ruta: string, segundos = 60): Promise<any> {
 }
 
 export function vaciarCache() {
+  memoria.clear();
+}
+
+/** Guarda el token en este ordenador y comprueba que GitHub lo acepta. Devuelve el usuario o un error. */
+export async function guardarToken(t: string): Promise<{ usuario?: string; error?: string }> {
+  t = t.trim();
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) return { error: "Eso no parece un token de GitHub: empieza por «github_pat_» o «ghp_»." };
+  const r = await fetch(`${API}/user`, { headers: { Authorization: `Bearer ${t}`, "User-Agent": "guardian-app", Accept: "application/vnd.github+json" } }).catch(() => undefined);
+  if (!r) return { error: "No se ha podido llegar a GitHub. Mira la conexión a internet." };
+  if (r.status === 401) return { error: "GitHub dice que ese token no vale (puede que haya caducado o esté mal copiado)." };
+  const usuario = r.ok ? ((await r.json()) as any).login : undefined;
+  mkdirSync("datos", { recursive: true });
+  writeFileSync(ARCHIVO_TOKEN, t + "\n", { mode: 0o600 });
+  tokenGuardado = t;
+  memoria.clear();
+  return { usuario };
+}
+
+export function borrarToken() {
+  if (existsSync(ARCHIVO_TOKEN)) writeFileSync(ARCHIVO_TOKEN, "");
+  tokenGuardado = undefined;
   memoria.clear();
 }
 

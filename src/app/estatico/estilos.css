@@ -368,3 +368,7 @@ details[open] summary { margin-bottom: 8px; }
 .saltar:focus { top: 10px; }
 .marca img { border-radius: 6px; display: block; }
 .banda > .encabezado:last-child { margin-bottom: 0; }
+.lista-pasos { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.lista-pasos li::marker { font-weight: 700; color: var(--suave); }
+.campo input[type=password] { width: 100%; font: inherit; font-size: 16px; color: var(--texto); background: var(--superficie); border: 1px solid var(--linea-fuerte); border-radius: var(--radio); padding: 10px 12px; min-height: 44px; }
+.campo input[type=password]:focus { outline: 2px solid var(--acento); outline-offset: -1px; border-color: transparent; }

@@ -16,7 +16,7 @@ export async function misWebs(): Promise<string> {
   const grupos = (["cliente", "prueba", "ajena"] as const).map((t) => [t, estados.filter((e) => e.web.tipo === t)] as const).filter(([, es]) => es.length);
   const activas = estados.filter((e) => e.repo?.guardianInstalado).length;
   const frenados = estados.reduce((n, e) => n + cambiosDelCliente(e.pasos).filter((p) => p.estado === "frenado").length, 0);
-  const sinToken = estados.find((e) => e.errorGitHub?.startsWith("Sin token"));
+  const sinToken = estados.find((e) => e.errorGitHub);
   const medidas = estados.filter((e) => e.resumen && e.conReglas);
   const hoy = medidas.reduce((n, e) => n + e.resumen!.rompenRealistas, 0);
   const luego = medidas.reduce((n, e) => n + e.conReglas!.rompenRealistas, 0);
@@ -41,7 +41,7 @@ export async function misWebs(): Promise<string> {
           <div class="cifra"><b>${sinToken ? "—" : frenados}</b><span>cambios frenados por el Guardián</span></div>
         </div>
       </div>
-      ${sinToken ? html`<p class="error">Falta el token de GitHub, así que no se ve el recorrido de los cambios ni el historial. Arranca la app con <code>GITHUB_TOKEN</code> (está en el README).</p>` : ""}
+      ${sinToken ? html`<p class="error">${sinToken.errorGitHub!.startsWith("Sin token") ? "Falta el token de GitHub" : sinToken.errorGitHub}, así que no se ve el recorrido de los cambios ni el historial. <a href="/token">Pon o cambia el token aquí</a>: son dos minutos.</p>` : ""}
       ${grupos.map(
         ([tipo, es]) => html`
           <h2 class="grupo-titulo">${TIPOS[tipo]} <span>${es.length}</span></h2>

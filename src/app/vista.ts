@@ -157,7 +157,7 @@ ${ICONO ? `<link rel="icon" href="/estatico/icono.svg" type="image/svg+xml">` : 
 <main class="contenedor" id="contenido">
 ${p.cuerpo}
 </main>
-<footer class="pie"><div class="contenedor"><span>Cliente Torpe + Guardián</span><span>Solo lee GitHub: la app no publica ni cambia nada en tus webs.</span></div></footer>
+<footer class="pie"><div class="contenedor"><span>Cliente Torpe + Guardián</span><span>Solo lee GitHub: la app no publica ni cambia nada en tus webs. <a href="/token">Token de GitHub</a></span></div></footer>
 </body>
 </html>`;
 }

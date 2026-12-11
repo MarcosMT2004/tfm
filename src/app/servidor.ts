@@ -9,7 +9,8 @@ import { createServer, IncomingMessage, ServerResponse } from "node:http";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { vaciarCache } from "./github.js";
+import { guardarToken, vaciarCache } from "./github.js";
+import { paginaToken } from "./paginas/token.js";
 import { buscarWeb } from "./registro.js";
 import { estadoWeb } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
@@ -86,6 +87,15 @@ const RUTAS: Ruta[] = [
       if (!r) return undefined;
       const nuevos = aprender(r);
       return { redirigir: `/probar?web=${encodeURIComponent(t.webId.replace(/^probar-/, ""))}&aprendido=${nuevos}` };
+    },
+  ],
+  [/^\/token$/, "GET", () => ({ html: paginaToken() })],
+  [
+    /^\/token$/,
+    "POST",
+    async (_m, req) => {
+      const r = await guardarToken((await formulario(req)).token ?? "");
+      return r.error ? { estado: 400, html: paginaToken({ error: r.error }) } : { html: paginaToken({ bien: `Guardado y comprobado${r.usuario ? ` (cuenta ${r.usuario})` : ""}. Ya se puede leer GitHub.` }) };
     },
   ],
   [/^\/actualizar$/, "POST", (_m, req) => {
