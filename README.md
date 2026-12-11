@@ -65,3 +65,15 @@ Pruebas con cambios simulados en las copias de `webs-de-prueba/`: `npx tsx src/g
 
 Para usarlo en una web real: `plantillas/guardian.yml` (GitHub Actions). El cliente trabaja en la rama
 `contenido` desde Pages CMS, y el cambio solo pasa a `main` (y se publica) si el Guardián da el visto bueno.
+
+## Preparar una web nueva
+
+```bash
+npm run preparar -- --copia webs-de-prueba/mi-web --nombre "Web de Ana" [--rapido]
+```
+
+Averigua cómo se genera la web (orden, carpeta de salida, límite del sitio donde se publica,
+comprobaciones propias, si borra fotos al generarse), pasa el Cliente Torpe y el buscador de reglas,
+y deja en `resultados/<carpeta>/instalar/` lo que hay que copiar en la web: `.guardian.json`, el flujo
+del Guardián y el `.pages.yml` con las reglas propuestas, con un `LEEME.md` de pasos. Con `--rapido`
+solo prepara la configuración y la plantilla, sin pruebas.

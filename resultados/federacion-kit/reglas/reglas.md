@@ -1,4 +1,4 @@
-# Reglas propuestas para el panel · Kit web para federaciones (rivera-ernesto, MIT)
+# Reglas propuestas para el panel · Kit para federaciones
 
 - Reglas nuevas para `.pages.yml`: **13** (11 sacadas del código de la web, 2 de las pruebas)
 - Cosas que el panel no puede impedir: **7** (para el Guardián o para el código de la web)
