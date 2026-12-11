@@ -1,0 +1,3151 @@
+{
+  "web": "Víctor Corts",
+  "minutos": 11.0036,
+  "solos": {
+    "inicio.sala[0].alt": 0,
+    "inicio.sala[0].ficha": 0,
+    "inicio.frase": 0,
+    "inicio.sala[0].titulo": 0,
+    "inicio.foto_presentacion_alt": 0,
+    "inicio.titulo_presentacion": 0,
+    "inicio.presentacion": 0,
+    "inicio.titulo_presentacion_cursiva": 0,
+    "inicio.trayectoria[0].fecha": 0,
+    "inicio.trayectoria[0].texto": 0,
+    "inicio.email": 0,
+    "inicio.telefono": 0,
+    "inicio.instagram": 5,
+    "inicio.lugar": 0,
+    "inicio.subtitulo_portada": 0,
+    "inicio.sala_etiqueta": 0,
+    "inicio.sala_titulo_cursiva": 0,
+    "inicio.sala_titulo": 0,
+    "inicio.conoceme_etiqueta": 0,
+    "inicio.cierre_titulo": 0,
+    "inicio.cierre_boton": 5,
+    "inicio.cierre_titulo_cursiva": 0,
+    "inicio.seo_titulo": 0,
+    "inicio.pie_frase": 0,
+    "inicio.seo_descripcion": 0,
+    "pintura.intro": 0,
+    "pintura.carrusel[0].titulo": 0,
+    "pintura.portada_alt": 0,
+    "pintura.carrusel[0].ficha": 0,
+    "pintura.carrusel[0].alt": 0,
+    "pintura.series[0].texto": 0,
+    "pintura.series[0].id": 0,
+    "pintura.series[0].titulo": 0,
+    "pintura.series[0].obras[0].titulo": 0,
+    "pintura.series[0].titulo_cursiva": 0,
+    "pintura.series[0].obras[0].ficha": 0,
+    "pintura.series[0].obras[0].alt": 0,
+    "pintura.actualidad_titulo": 0,
+    "pintura.actualidad_titulo_cursiva": 0,
+    "pintura.seo_titulo": 0,
+    "pintura.seo_descripcion": 0,
+    "pintura.actualidad_intro": 0,
+    "pintura.actualidad[0].fecha": 0,
+    "pintura.actualidad[0].titulo": 0,
+    "pintura.actualidad[0].lugar": 0,
+    "pintura.actualidad[0].enlace": 0,
+    "fotografia.intro": 0,
+    "fotografia.portada_alt": 0,
+    "fotografia.carrusel[0].titulo": 0,
+    "fotografia.carrusel[0].ficha": 0,
+    "fotografia.carrusel[0].alt": 0,
+    "fotografia.bloques[0].titulo": 0,
+    "fotografia.bloques[0].texto": 0,
+    "fotografia.bloques[0].proyectos[0].id": 0,
+    "fotografia.bloques[0].id": 0,
+    "fotografia.bloques[0].proyectos[0].titulo": 0,
+    "fotografia.bloques[0].titulo_cursiva": 0,
+    "fotografia.bloques[0].proyectos[0].tipo": 0,
+    "fotografia.bloques[0].proyectos[0].texto": 0,
+    "fotografia.bloques[0].proyectos[0].datos": 0,
+    "fotografia.bloques[0].proyectos[0].enlace": 0,
+    "fotografia.bloques[0].proyectos[0].libro": 0,
+    "fotografia.bloques[0].proyectos[0].fotos[0].titulo": 0,
+    "fotografia.bloques[0].proyectos[0].fotos[0].ficha": 0,
+    "fotografia.bloques[0].proyectos[0].fotos[0].alt": 0,
+    "fotografia.actualidad_titulo": 0,
+    "fotografia.actualidad_titulo_cursiva": 0,
+    "fotografia.seo_titulo": 0,
+    "fotografia.seo_descripcion": 0,
+    "fotografia.actualidad_intro": 0,
+    "fotografia.actualidad[0].fecha": 0,
+    "fotografia.actualidad[0].titulo": 0,
+    "fotografia.actualidad[0].lugar": 0,
+    "fotografia.actualidad[0].enlace": 0,
+    "carteleria.intro": 0,
+    "carteleria.portada_alt": 0,
+    "carteleria.carrusel[0].titulo": 0,
+    "carteleria.carrusel[0].ficha": 0,
+    "carteleria.carrusel[0].alt": 0,
+    "carteleria.sueltos_etiqueta": 0,
+    "carteleria.sueltos_titulo": 0,
+    "carteleria.sueltos_titulo_cursiva": 0,
+    "carteleria.sueltos_texto": 0,
+    "carteleria.sueltos[0].titulo": 0,
+    "carteleria.sueltos[0].ficha": 0,
+    "carteleria.sueltos[0].alt": 0,
+    "carteleria.actualidad_titulo": 0,
+    "carteleria.actualidad_titulo_cursiva": 0,
+    "carteleria.seo_titulo": 0,
+    "carteleria.seo_descripcion": 0,
+    "carteleria.actualidad_intro": 0,
+    "carteleria.actualidad[0].fecha": 0,
+    "carteleria.actualidad[0].titulo": 0,
+    "carteleria.actualidad[0].lugar": 0,
+    "carteleria.actualidad[0].enlace": 0,
+    "legal.titular": 0,
+    "legal.nif": 0,
+    "legal.domicilio": 0,
+    "legal.actualizado": 0
+  },
+  "pares": [
+    {
+      "a": "inicio.frase",
+      "b": "inicio.foto_presentacion_alt",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.titulo_presentacion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.titulo_presentacion_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.presentacion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.email",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.telefono",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.instagram",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.lugar",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.subtitulo_portada",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.frase",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.titulo_presentacion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.titulo_presentacion_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.presentacion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.email",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.telefono",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.instagram",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.lugar",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.subtitulo_portada",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.foto_presentacion_alt",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.titulo_presentacion_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.presentacion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.email",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.telefono",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.instagram",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.lugar",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.subtitulo_portada",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.presentacion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.email",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.telefono",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.instagram",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.lugar",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.subtitulo_portada",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.titulo_presentacion_cursiva",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.email",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.telefono",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.instagram",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.lugar",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.subtitulo_portada",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.presentacion",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.telefono",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.instagram",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.lugar",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.subtitulo_portada",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.email",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.instagram",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.lugar",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.subtitulo_portada",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.telefono",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.lugar",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.subtitulo_portada",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.sala_etiqueta",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.sala_titulo",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.cierre_titulo",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "47px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.pie_frase",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.seo_titulo",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.instagram",
+      "b": "inicio.seo_descripcion",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · aviso-legal.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · carteleria.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · fotografia.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · index.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (a.link)",
+          "detalle": "7px fuera de la pantalla · pintura.html · «Instagram @madridejosexposicionesobraseleccionadacertamenpr madridejosexposicion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.subtitulo_portada",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "47px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "47px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "47px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "47px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "47px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertamenpr madridejosexposicionesobraselec»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.lugar",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.sala_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.subtitulo_portada",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.sala_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_etiqueta",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo",
+      "b": "inicio.sala_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.sala_titulo",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo_cursiva",
+      "b": "inicio.conoceme_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo_cursiva",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo_cursiva",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo_cursiva",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.sala_titulo_cursiva",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo_cursiva",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala_titulo_cursiva",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.conoceme_etiqueta",
+      "b": "inicio.cierre_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.conoceme_etiqueta",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.conoceme_etiqueta",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.conoceme_etiqueta",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.conoceme_etiqueta",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.conoceme_etiqueta",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.cierre_titulo",
+      "b": "inicio.cierre_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "inicio.cierre_titulo",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.cierre_titulo",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.cierre_titulo",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.cierre_titulo",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.cierre_titulo_cursiva",
+      "b": "inicio.cierre_boton",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.cierre_titulo_cursiva",
+      "b": "inicio.pie_frase",
+      "problemas": []
+    },
+    {
+      "a": "inicio.cierre_titulo_cursiva",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.cierre_titulo_cursiva",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.cierre_boton",
+      "b": "inicio.pie_frase",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.cierre_boton",
+      "b": "inicio.seo_titulo",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.cierre_boton",
+      "b": "inicio.seo_descripcion",
+      "problemas": [
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: aviso-legal.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · aviso-legal.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: carteleria.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · carteleria.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: fotografia.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · fotografia.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: index.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · index.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        },
+        {
+          "tipo": "se-sale",
+          "firma": "se-sale: pintura.html en movil (span)",
+          "detalle": "11px fuera de la pantalla · pintura.html · «madridejosexposicionesobraseleccionadacertam madridejosexposicionesobraseleccion»"
+        }
+      ]
+    },
+    {
+      "a": "inicio.pie_frase",
+      "b": "inicio.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "inicio.pie_frase",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.seo_titulo",
+      "b": "inicio.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala[0].titulo",
+      "b": "inicio.sala[0].ficha",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala[0].titulo",
+      "b": "inicio.sala[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "inicio.sala[0].ficha",
+      "b": "inicio.sala[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "inicio.trayectoria[0].fecha",
+      "b": "inicio.trayectoria[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "pintura.intro",
+      "b": "pintura.portada_alt",
+      "problemas": []
+    },
+    {
+      "a": "pintura.intro",
+      "b": "pintura.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "pintura.intro",
+      "b": "pintura.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "pintura.intro",
+      "b": "pintura.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "pintura.intro",
+      "b": "pintura.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "pintura.intro",
+      "b": "pintura.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "pintura.portada_alt",
+      "b": "pintura.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "pintura.portada_alt",
+      "b": "pintura.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "pintura.portada_alt",
+      "b": "pintura.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "pintura.portada_alt",
+      "b": "pintura.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "pintura.portada_alt",
+      "b": "pintura.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad_titulo",
+      "b": "pintura.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad_titulo",
+      "b": "pintura.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad_titulo",
+      "b": "pintura.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad_titulo",
+      "b": "pintura.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad_titulo_cursiva",
+      "b": "pintura.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad_titulo_cursiva",
+      "b": "pintura.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad_titulo_cursiva",
+      "b": "pintura.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "pintura.seo_titulo",
+      "b": "pintura.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "pintura.seo_titulo",
+      "b": "pintura.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "pintura.seo_descripcion",
+      "b": "pintura.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "pintura.carrusel[0].titulo",
+      "b": "pintura.carrusel[0].ficha",
+      "problemas": []
+    },
+    {
+      "a": "pintura.carrusel[0].titulo",
+      "b": "pintura.carrusel[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "pintura.carrusel[0].ficha",
+      "b": "pintura.carrusel[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].id",
+      "b": "pintura.series[0].titulo",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].id",
+      "b": "pintura.series[0].titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].id",
+      "b": "pintura.series[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].titulo",
+      "b": "pintura.series[0].titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].titulo",
+      "b": "pintura.series[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].titulo_cursiva",
+      "b": "pintura.series[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].obras[0].titulo",
+      "b": "pintura.series[0].obras[0].ficha",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].obras[0].titulo",
+      "b": "pintura.series[0].obras[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "pintura.series[0].obras[0].ficha",
+      "b": "pintura.series[0].obras[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad[0].fecha",
+      "b": "pintura.actualidad[0].titulo",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad[0].fecha",
+      "b": "pintura.actualidad[0].lugar",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad[0].fecha",
+      "b": "pintura.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad[0].titulo",
+      "b": "pintura.actualidad[0].lugar",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad[0].titulo",
+      "b": "pintura.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "pintura.actualidad[0].lugar",
+      "b": "pintura.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.intro",
+      "b": "fotografia.portada_alt",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.intro",
+      "b": "fotografia.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.intro",
+      "b": "fotografia.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.intro",
+      "b": "fotografia.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.intro",
+      "b": "fotografia.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.intro",
+      "b": "fotografia.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.portada_alt",
+      "b": "fotografia.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.portada_alt",
+      "b": "fotografia.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.portada_alt",
+      "b": "fotografia.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.portada_alt",
+      "b": "fotografia.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.portada_alt",
+      "b": "fotografia.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad_titulo",
+      "b": "fotografia.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad_titulo",
+      "b": "fotografia.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad_titulo",
+      "b": "fotografia.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad_titulo",
+      "b": "fotografia.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad_titulo_cursiva",
+      "b": "fotografia.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad_titulo_cursiva",
+      "b": "fotografia.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad_titulo_cursiva",
+      "b": "fotografia.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.seo_titulo",
+      "b": "fotografia.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.seo_titulo",
+      "b": "fotografia.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.seo_descripcion",
+      "b": "fotografia.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.carrusel[0].titulo",
+      "b": "fotografia.carrusel[0].ficha",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.carrusel[0].titulo",
+      "b": "fotografia.carrusel[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.carrusel[0].ficha",
+      "b": "fotografia.carrusel[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].id",
+      "b": "fotografia.bloques[0].titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].id",
+      "b": "fotografia.bloques[0].titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].id",
+      "b": "fotografia.bloques[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].titulo",
+      "b": "fotografia.bloques[0].titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].titulo",
+      "b": "fotografia.bloques[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].titulo_cursiva",
+      "b": "fotografia.bloques[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].id",
+      "b": "fotografia.bloques[0].proyectos[0].titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].id",
+      "b": "fotografia.bloques[0].proyectos[0].tipo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].id",
+      "b": "fotografia.bloques[0].proyectos[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].id",
+      "b": "fotografia.bloques[0].proyectos[0].datos",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].id",
+      "b": "fotografia.bloques[0].proyectos[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].id",
+      "b": "fotografia.bloques[0].proyectos[0].libro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].titulo",
+      "b": "fotografia.bloques[0].proyectos[0].tipo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].titulo",
+      "b": "fotografia.bloques[0].proyectos[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].titulo",
+      "b": "fotografia.bloques[0].proyectos[0].datos",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].titulo",
+      "b": "fotografia.bloques[0].proyectos[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].titulo",
+      "b": "fotografia.bloques[0].proyectos[0].libro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].tipo",
+      "b": "fotografia.bloques[0].proyectos[0].texto",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].tipo",
+      "b": "fotografia.bloques[0].proyectos[0].datos",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].tipo",
+      "b": "fotografia.bloques[0].proyectos[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].tipo",
+      "b": "fotografia.bloques[0].proyectos[0].libro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].texto",
+      "b": "fotografia.bloques[0].proyectos[0].datos",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].texto",
+      "b": "fotografia.bloques[0].proyectos[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].texto",
+      "b": "fotografia.bloques[0].proyectos[0].libro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].datos",
+      "b": "fotografia.bloques[0].proyectos[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].datos",
+      "b": "fotografia.bloques[0].proyectos[0].libro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].enlace",
+      "b": "fotografia.bloques[0].proyectos[0].libro",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].fotos[0].titulo",
+      "b": "fotografia.bloques[0].proyectos[0].fotos[0].ficha",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].fotos[0].titulo",
+      "b": "fotografia.bloques[0].proyectos[0].fotos[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.bloques[0].proyectos[0].fotos[0].ficha",
+      "b": "fotografia.bloques[0].proyectos[0].fotos[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad[0].fecha",
+      "b": "fotografia.actualidad[0].titulo",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad[0].fecha",
+      "b": "fotografia.actualidad[0].lugar",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad[0].fecha",
+      "b": "fotografia.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad[0].titulo",
+      "b": "fotografia.actualidad[0].lugar",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad[0].titulo",
+      "b": "fotografia.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "fotografia.actualidad[0].lugar",
+      "b": "fotografia.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.portada_alt",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.sueltos_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.sueltos_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.sueltos_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.sueltos_texto",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.intro",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.sueltos_etiqueta",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.sueltos_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.sueltos_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.sueltos_texto",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.portada_alt",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_etiqueta",
+      "b": "carteleria.sueltos_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_etiqueta",
+      "b": "carteleria.sueltos_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_etiqueta",
+      "b": "carteleria.sueltos_texto",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_etiqueta",
+      "b": "carteleria.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_etiqueta",
+      "b": "carteleria.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_etiqueta",
+      "b": "carteleria.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_etiqueta",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_etiqueta",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo",
+      "b": "carteleria.sueltos_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo",
+      "b": "carteleria.sueltos_texto",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo",
+      "b": "carteleria.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo",
+      "b": "carteleria.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo",
+      "b": "carteleria.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo_cursiva",
+      "b": "carteleria.sueltos_texto",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo_cursiva",
+      "b": "carteleria.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo_cursiva",
+      "b": "carteleria.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo_cursiva",
+      "b": "carteleria.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo_cursiva",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_titulo_cursiva",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_texto",
+      "b": "carteleria.actualidad_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_texto",
+      "b": "carteleria.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_texto",
+      "b": "carteleria.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_texto",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos_texto",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad_titulo",
+      "b": "carteleria.actualidad_titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad_titulo",
+      "b": "carteleria.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad_titulo",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad_titulo",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad_titulo_cursiva",
+      "b": "carteleria.seo_titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad_titulo_cursiva",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad_titulo_cursiva",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.seo_titulo",
+      "b": "carteleria.seo_descripcion",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.seo_titulo",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.seo_descripcion",
+      "b": "carteleria.actualidad_intro",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.carrusel[0].titulo",
+      "b": "carteleria.carrusel[0].ficha",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.carrusel[0].titulo",
+      "b": "carteleria.carrusel[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.carrusel[0].ficha",
+      "b": "carteleria.carrusel[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos[0].titulo",
+      "b": "carteleria.sueltos[0].ficha",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos[0].titulo",
+      "b": "carteleria.sueltos[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.sueltos[0].ficha",
+      "b": "carteleria.sueltos[0].alt",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad[0].fecha",
+      "b": "carteleria.actualidad[0].titulo",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad[0].fecha",
+      "b": "carteleria.actualidad[0].lugar",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad[0].fecha",
+      "b": "carteleria.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad[0].titulo",
+      "b": "carteleria.actualidad[0].lugar",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad[0].titulo",
+      "b": "carteleria.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "carteleria.actualidad[0].lugar",
+      "b": "carteleria.actualidad[0].enlace",
+      "problemas": []
+    },
+    {
+      "a": "legal.titular",
+      "b": "legal.nif",
+      "problemas": []
+    },
+    {
+      "a": "legal.titular",
+      "b": "legal.domicilio",
+      "problemas": []
+    },
+    {
+      "a": "legal.titular",
+      "b": "legal.actualizado",
+      "problemas": []
+    },
+    {
+      "a": "legal.nif",
+      "b": "legal.domicilio",
+      "problemas": []
+    },
+    {
+      "a": "legal.nif",
+      "b": "legal.actualizado",
+      "problemas": []
+    },
+    {
+      "a": "legal.domicilio",
+      "b": "legal.actualizado",
+      "problemas": []
+    }
+  ],
+  "ultimos": [
+    {
+      "campo": "inicio.sala[0].titulo",
+      "ultimo": "inicio.sala[19].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "inicio.sala[0].ficha",
+      "ultimo": "inicio.sala[19].ficha",
+      "problemas": []
+    },
+    {
+      "campo": "inicio.sala[0].alt",
+      "ultimo": "inicio.sala[19].alt",
+      "problemas": []
+    },
+    {
+      "campo": "inicio.trayectoria[0].fecha",
+      "ultimo": "inicio.trayectoria[7].fecha",
+      "problemas": []
+    },
+    {
+      "campo": "inicio.trayectoria[0].texto",
+      "ultimo": "inicio.trayectoria[7].texto",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.carrusel[0].titulo",
+      "ultimo": "pintura.carrusel[13].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.carrusel[0].ficha",
+      "ultimo": "pintura.carrusel[13].ficha",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.carrusel[0].alt",
+      "ultimo": "pintura.carrusel[13].alt",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.series[0].id",
+      "ultimo": "pintura.series[2].id",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.series[0].titulo",
+      "ultimo": "pintura.series[2].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.series[0].titulo_cursiva",
+      "ultimo": "pintura.series[2].titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.series[0].texto",
+      "ultimo": "pintura.series[2].texto",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.series[0].obras[0].titulo",
+      "ultimo": "pintura.series[2].obras[3].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.series[0].obras[0].ficha",
+      "ultimo": "pintura.series[2].obras[3].ficha",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.series[0].obras[0].alt",
+      "ultimo": "pintura.series[2].obras[3].alt",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.actualidad[0].fecha",
+      "ultimo": "pintura.actualidad[5].fecha",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.actualidad[0].titulo",
+      "ultimo": "pintura.actualidad[5].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.actualidad[0].lugar",
+      "ultimo": "pintura.actualidad[5].lugar",
+      "problemas": []
+    },
+    {
+      "campo": "pintura.actualidad[0].enlace",
+      "ultimo": "pintura.actualidad[5].enlace",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.carrusel[0].titulo",
+      "ultimo": "fotografia.carrusel[18].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.carrusel[0].ficha",
+      "ultimo": "fotografia.carrusel[18].ficha",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.carrusel[0].alt",
+      "ultimo": "fotografia.carrusel[18].alt",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].id",
+      "ultimo": "fotografia.bloques[1].id",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].titulo",
+      "ultimo": "fotografia.bloques[1].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].titulo_cursiva",
+      "ultimo": "fotografia.bloques[1].titulo_cursiva",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].texto",
+      "ultimo": "fotografia.bloques[1].texto",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].id",
+      "ultimo": "fotografia.bloques[1].proyectos[3].id",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].titulo",
+      "ultimo": "fotografia.bloques[1].proyectos[3].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].tipo",
+      "ultimo": "fotografia.bloques[1].proyectos[3].tipo",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].texto",
+      "ultimo": "fotografia.bloques[1].proyectos[3].texto",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].datos",
+      "ultimo": "fotografia.bloques[1].proyectos[3].datos",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].enlace",
+      "ultimo": "fotografia.bloques[1].proyectos[3].enlace",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].libro",
+      "ultimo": "fotografia.bloques[1].proyectos[3].libro",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].fotos[0].titulo",
+      "ultimo": "fotografia.bloques[1].proyectos[3].fotos[6].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].fotos[0].ficha",
+      "ultimo": "fotografia.bloques[1].proyectos[3].fotos[6].ficha",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].fotos[0].alt",
+      "ultimo": "fotografia.bloques[1].proyectos[3].fotos[6].alt",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.actualidad[0].fecha",
+      "ultimo": "fotografia.actualidad[4].fecha",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.actualidad[0].titulo",
+      "ultimo": "fotografia.actualidad[4].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.actualidad[0].lugar",
+      "ultimo": "fotografia.actualidad[4].lugar",
+      "problemas": []
+    },
+    {
+      "campo": "fotografia.actualidad[0].enlace",
+      "ultimo": "fotografia.actualidad[4].enlace",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.carrusel[0].titulo",
+      "ultimo": "carteleria.carrusel[6].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.carrusel[0].ficha",
+      "ultimo": "carteleria.carrusel[6].ficha",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.carrusel[0].alt",
+      "ultimo": "carteleria.carrusel[6].alt",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.sueltos[0].titulo",
+      "ultimo": "carteleria.sueltos[6].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.sueltos[0].ficha",
+      "ultimo": "carteleria.sueltos[6].ficha",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.sueltos[0].alt",
+      "ultimo": "carteleria.sueltos[6].alt",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.actualidad[0].fecha",
+      "ultimo": "carteleria.actualidad[4].fecha",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.actualidad[0].titulo",
+      "ultimo": "carteleria.actualidad[4].titulo",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.actualidad[0].lugar",
+      "ultimo": "carteleria.actualidad[4].lugar",
+      "problemas": []
+    },
+    {
+      "campo": "carteleria.actualidad[0].enlace",
+      "ultimo": "carteleria.actualidad[4].enlace",
+      "problemas": []
+    }
+  ]
+}

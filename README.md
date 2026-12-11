@@ -110,6 +110,16 @@ dependen del diseño (letras, letras seguidas, elementos y «sin código»). Par
 (el valor de hoy ya rompe la web: busca el nuevo), **sube**, **sobra** o sigue igual. También mira si el
 contenido de hoy se rompe con el código nuevo. Deja `informe.md`, `codigo.json` y `pages.actualizado.yml`.
 
+## Parejas y últimos elementos (ampliación 3)
+
+```bash
+npx tsx src/cliente-torpe/pares.ts --web webs/<web>.json --copia webs-de-prueba/<copia> --panel resultados/<copia>/reglas/pages.propuesto.yml
+```
+
+Con el panel propuesto, pone en cada texto lo peor que deja guardar (todo el largo, con las palabras más
+largas permitidas): cada texto solo, cada pareja de textos de la misma tarjeta y el último elemento de
+cada lista. Cuenta como nuevo lo que solo rompe en pareja o en el último elemento.
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.
