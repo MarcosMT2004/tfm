@@ -53,3 +53,17 @@ test("aprendido: guarda cada valor frenado una vez y lo prueba en los campos del
   assert.deepEqual(m.map((x) => x.campo), ["x.precio", "x.plazas"]);
   assert.ok(m.every((x) => x.realista && x.cambio === "aprendido-1"));
 });
+
+test("azar: solo cuenta como realista lo que el control del panel puede guardar", async () => {
+  const { controlLoGuarda } = await import("./azar.js");
+  const { BORRAR } = await import("./mutaciones.js");
+  const campo = (type: string, formato: "json" | "yaml" = "json", list = false) => ({ archivo: "x", formato, ruta: ["a"], def: { name: "a", type, list }, medio: { input: "img", output: "/img" }, defRuta: { entrada: 0, nombres: ["a"] } });
+  assert.equal(controlLoGuarda(campo("string"), "hola"), true);
+  assert.equal(controlLoGuarda(campo("string"), true), false); // un cuadro de texto no guarda sí/no
+  assert.equal(controlLoGuarda(campo("string", "json"), 12), true); // visto en JSON (Víctor)
+  assert.equal(controlLoGuarda(campo("string", "yaml"), 12), false);
+  assert.equal(controlLoGuarda(campo("number"), "doce"), false);
+  assert.equal(controlLoGuarda(campo("image"), "algo.jpg"), false); // las fotos se eligen, no se escriben
+  assert.equal(controlLoGuarda(campo("image"), BORRAR), true);
+  assert.equal(controlLoGuarda(campo("object", "json", true), []), true);
+});

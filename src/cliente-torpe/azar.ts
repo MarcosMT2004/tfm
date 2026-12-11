@@ -15,7 +15,7 @@ import { Banco } from "./banco.js";
 import { escribirInforme, Resultado, Resumen } from "./informe.js";
 import { comparacionMarkdown, comparar } from "./comparar.js";
 import { BORRAR, cambiarDatos, panelLoDeja } from "./mutaciones.js";
-import { rutaTexto } from "./panel.js";
+import { Campo, rutaTexto } from "./panel.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -63,6 +63,22 @@ export function valorAlAzar(g: ReturnType<typeof azar>): [string, unknown] {
   }
 }
 
+/**
+ * ¿Puede el control del panel guardar un valor de ese tipo? Un cuadro de texto siempre guarda texto; un
+ * número, números; una foto se elige de la biblioteca. Son las mismas reglas de realismo que usa el
+ * Cliente Torpe (mutaciones.ts): número o «null» en un texto solo cuentan en JSON. Sin esto, el azar
+ * contaría como «realistas» cambios que ningún cliente puede hacer desde el panel.
+ */
+export function controlLoGuarda(c: Campo, v: unknown): boolean {
+  if (v === BORRAR || v === "") return true; // vaciar se puede en cualquier campo (luego panelLoDeja mira «required»)
+  const t = c.def.type;
+  if (c.def.list || t === "object") return Array.isArray(v) && !!c.def.list && v.length === 0;
+  if (["string", "text", "rich-text", "code", "select", "date"].includes(t)) return typeof v === "string" || ((typeof v === "number" || v === null) && c.formato === "json" && t !== "select" && t !== "date");
+  if (t === "number") return typeof v === "number";
+  if (t === "boolean") return typeof v === "boolean";
+  return false; // fotos, archivos, referencias: se eligen de una lista, no se escriben
+}
+
 async function main() {
   const cfg = leerConfig(arg("web")!);
   const copia = resolve(arg("copia")!);
@@ -81,7 +97,7 @@ async function main() {
   const planes = Array.from({ length: pruebas }, (_, i) => {
     const c = g.uno(campos);
     const [cambio, valor] = valorAlAzar(g);
-    return { i, c, cambio, valor, realista: panelLoDeja(c, valor) };
+    return { i, c, cambio, valor, realista: controlLoGuarda(c, valor) && panelLoDeja(c, valor) };
   });
   await banco.abrirTrabajos(Number(arg("trabajadores", "4")));
   const resultados: Resultado[] = [];
