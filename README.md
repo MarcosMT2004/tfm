@@ -9,7 +9,7 @@ Un sistema que evita que una web se rompa cuando el cliente la edita desde su pa
 
 ## Estado
 
-Fase 0: prueba de la idea. Hay un Cliente Torpe sencillo (`src/cliente-torpe/`).
+Hay Cliente Torpe y buscador de reglas (`src/cliente-torpe/`) y una primera versión del Guardián (`src/guardian/`).
 
 ## Cliente Torpe (versión de la fase 0)
 
