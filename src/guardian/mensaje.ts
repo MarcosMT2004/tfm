@@ -117,7 +117,7 @@ function sinRepetir(avisos: Aviso[]): Aviso[] {
   });
 }
 
-export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entradasNuevas: string[]; entradasBorradas: string[]; fotosNuevas: string[]; fotosBorradas: string[]; avisos: Aviso[]; problemas: Problema[]; log: string }): { texto: string; bloquea: boolean } {
+export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entradasNuevas: string[]; entradasBorradas: string[]; fotosNuevas: string[]; fotosBorradas: string[]; avisos: Aviso[]; problemas: Problema[]; log: string }): { texto: string; bloquea: boolean; avisos: Aviso[] } {
   const avisos = sinRepetir(o.avisos);
   const graves = avisos.filter((a) => a.grave);
   const leves = avisos.filter((a) => !a.grave);
@@ -145,5 +145,5 @@ export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entra
     if (graves.length && o.log) l.push("", "```", o.log.replace(/\x1b\[[0-9;]*m/g, "").trim().split("\n").slice(-25).join("\n"), "```");
     l.push("", "</details>");
   }
-  return { texto: l.join("\n") + "\n", bloquea };
+  return { texto: l.join("\n") + "\n", bloquea, avisos: [...mostrarGraves, ...leves] };
 }

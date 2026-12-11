@@ -1,7 +1,7 @@
 // Guardián: revisa un cambio del cliente ANTES de publicarlo y le dice, en palabras normales, si se
 // puede publicar y qué arreglar.
 //
-//   npm run guardian -- --web webs/ajat-mairie.json --antes <versión publicada> --despues <versión nueva> [--informe aviso.md]
+//   npm run guardian -- --web webs/ajat-mairie.json --antes <versión publicada> --despues <versión nueva> [--informe aviso.md] [--json resultado.json]
 //
 // 1. Mira qué ha cambiado, campo a campo, con los nombres del panel (cambios.ts).
 // 2. Comprobaciones rápidas de lo que el panel no puede impedir: fotos que no existen o no son fotos,
@@ -13,7 +13,8 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { leerConfig } from "../cliente-torpe/config.js";
 import { Banco } from "../cliente-torpe/banco.js";
-import { diferencias } from "./cambios.js";
+import { corto, diferencias } from "./cambios.js";
+import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas } from "./comprobaciones.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 
@@ -28,6 +29,8 @@ async function main() {
   const antes = resolve(arg("antes")!);
   const despues = resolve(arg("despues")!);
   const informe = arg("informe");
+  const json = arg("json"); // resultado para la app (Historial): qué cambió, si se publica y por qué
+  const guardarJson = (r: Resultado) => json && writeFileSync(json, JSON.stringify(r, null, 2));
   const inicio = Date.now();
 
   const dif = diferencias(antes, despues, cfg.panel);
@@ -35,6 +38,7 @@ async function main() {
   if (!dif.cambios.length && !dif.fotosNuevas.length && !dif.fotosBorradas.length && !dif.entradasNuevas.length && !dif.entradasBorradas.length) {
     const texto = `# ✅ No hay cambios de contenido en ${cfg.nombre}\n`;
     if (informe) writeFileSync(informe, texto);
+    guardarJson({ version: 1, web: cfg.nombre, fecha: new Date().toISOString(), veredicto: "sin-cambios", cambios: [], nuevas: [], borradas: [], fotosNuevas: [], fotosBorradas: [], avisos: [], segundos: 0 });
     console.log(texto);
     return;
   }
@@ -63,6 +67,19 @@ async function main() {
 
   const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos, problemas, log: r.log });
   if (informe) writeFileSync(informe, m.texto);
+  guardarJson({
+    version: 1,
+    web: cfg.nombre,
+    fecha: new Date().toISOString(),
+    veredicto: m.bloquea ? "frenado" : m.avisos.length ? "publicado-con-avisos" : "publicado",
+    cambios: dif.cambios.map((c) => ({ campo: c.etiqueta, antes: corto(c.antes), despues: corto(c.despues) })),
+    nuevas: dif.entradasNuevas,
+    borradas: dif.entradasBorradas,
+    fotosNuevas: dif.fotosNuevas,
+    fotosBorradas: dif.fotosBorradas,
+    avisos: m.avisos.map((a) => ({ grave: a.grave, donde: a.donde, que: a.que, hacer: a.hacer })),
+    segundos: Math.round((Date.now() - inicio) / 1000),
+  });
   console.log(m.texto);
   console.log(`(${((Date.now() - inicio) / 1000).toFixed(0)} s)`);
   process.exitCode = m.bloquea ? 1 : 0;

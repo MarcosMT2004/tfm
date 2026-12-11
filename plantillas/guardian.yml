@@ -113,12 +113,24 @@ jobs:
         id: guardian
         run: |
           cd tfm
-          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md
+          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json
         continue-on-error: true
 
       - name: Aviso en el resumen
         if: always()
         run: test -f aviso.md && cat aviso.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # La app del Guardián (npm run app) lee este artefacto para el historial: qué cambió y por qué se frenó.
+      - name: Guardar el aviso para el historial
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian
+          path: |
+            aviso.md
+            resultado.json
+          if-no-files-found: ignore
+          retention-days: 90
 
       - name: Publicar (pasar el cambio a main)
         if: steps.guardian.outcome == 'success'
