@@ -1,0 +1,11 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+  <title>Guardián</title>
+  <rect width="1024" height="1024" rx="240" fill="#00463C" />
+  <g id="shield">
+    <path d="M496 159Q512 147 528 159C620 231 708 263 809 270Q837 272 837 298V451C837 652 731 787 528 898Q512 908 496 898C293 787 187 652 187 451V298Q187 272 215 270C316 263 404 231 496 159Z" fill="#E6F5C8" />
+    <g id="signal">
+      <circle cx="512" cy="410" r="74" fill="#FF6F59" />
+      <circle cx="512" cy="582" r="74" fill="#00463C" />
+    </g>
+  </g>
+</svg>
