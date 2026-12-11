@@ -5,6 +5,7 @@ import { cambiosDelCliente, EstadoWeb, estadoWeb } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible } from "../explicar.js";
 import type { Paso } from "../github.js";
 import { leerWebs, Web } from "../registro.js";
+import { comparar } from "../../cliente-torpe/comparar.js";
 import { chip, crudo, duracion, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono } from "../vista.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Webs ajenas del experimento" };
@@ -129,6 +130,7 @@ export async function informeWeb(w: Web): Promise<string> {
   const realistas = fallos.filter((f) => f.realista);
   const otros = fallos.filter((f) => !f.realista);
   const reglas = leerReglas(w.resultados!);
+  const comp = comparar(w.resultados!);
   const filaFallo = (f: ReturnType<typeof explicarCausa>) => html`
     <li class="fallo">
       ${punto(f.grave ? "mal" : "aviso")}
@@ -148,6 +150,7 @@ export async function informeWeb(w: Web): Promise<string> {
         <div class="cifra"><b>${e.conReglas ? e.conReglas.rompenRealistas : "—"}</b><span>rompen algo con el panel propuesto</span></div>
       </div>
       <p class="nota">${punto("mal")} grave: la web no se publica o queda rota · ${punto("aviso")} leve: se ve mal pero se publica</p>
+      ${comp ? html`<p class="nota">Frente a cambios al azar con el mismo número de pruebas (media de ${comp.semillas} semillas): el Cliente Torpe encuentra <strong>${comp.torpe.pares}</strong> fallos distintos y el azar ${num(comp.azar.pares)}${comp.soloAzar.length ? `; el azar encontró ${comp.soloAzar.length} que el Cliente Torpe no` : ", y nada que el Cliente Torpe no encontrase"}. Ver <a href="/cifras">Cifras</a>.</p>` : ""}
       <h2>Lo que puede hacer el cliente hoy y rompe la web</h2>
       ${realistas.length ? html`<ul class="fallos">${realistas.map(filaFallo)}</ul>` : html`<p class="vacio">Ningún cambio que el panel deja guardar rompe la web.</p>`}
       ${otros.length ? html`<details style="margin-top:16px"><summary>${otros.length} fallos más que el panel ya impide (solo pasarían editando los archivos a mano)</summary><ul class="fallos">${otros.map(filaFallo)}</ul></details>` : ""}
