@@ -66,4 +66,7 @@ test("azar: solo cuenta como realista lo que el control del panel puede guardar"
   assert.equal(controlLoGuarda(campo("image"), "algo.jpg"), false); // las fotos se eligen, no se escriben
   assert.equal(controlLoGuarda(campo("image"), BORRAR), true);
   assert.equal(controlLoGuarda(campo("object", "json", true), []), true);
+  assert.equal(controlLoGuarda(campo("object"), ""), false); // un bloque no se guarda como texto vacío
+  assert.equal(controlLoGuarda(campo("select"), ""), false);
+  assert.equal(controlLoGuarda(campo("string"), ""), true);
 });

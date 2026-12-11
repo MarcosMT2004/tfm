@@ -70,8 +70,10 @@ export function valorAlAzar(g: ReturnType<typeof azar>): [string, unknown] {
  * contaría como «realistas» cambios que ningún cliente puede hacer desde el panel.
  */
 export function controlLoGuarda(c: Campo, v: unknown): boolean {
-  if (v === BORRAR || v === "") return true; // vaciar se puede en cualquier campo (luego panelLoDeja mira «required»)
   const t = c.def.type;
+  if (v === BORRAR) return true; // quitar el valor se puede en cualquier campo (luego panelLoDeja mira «required»)
+  // un texto vacío solo lo guarda un cuadro de texto; un bloque o una lista no se guardan como «»
+  if (v === "") return ["string", "text", "rich-text", "code", "date"].includes(t) && !c.def.list;
   if (c.def.list || t === "object") return Array.isArray(v) && !!c.def.list && v.length === 0;
   if (["string", "text", "rich-text", "code", "select", "date"].includes(t)) return typeof v === "string" || ((typeof v === "number" || v === null) && c.formato === "json" && t !== "select" && t !== "date");
   if (t === "number") return typeof v === "number";
