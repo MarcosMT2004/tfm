@@ -23,7 +23,10 @@ export async function cifras(): Promise<string> {
   const filas = tablaCasos.slice(2).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
   const aciertos = filas.filter((f) => f[4] === "✅").length;
 
-  const comparaciones = conInforme.map((e) => comparar(e.web.resultados!)).filter((c) => !!c);
+  const comparaciones = conInforme.flatMap((e) => {
+    const c = comparar(e.web.resultados!);
+    return c ? [{ ...c, web: e.web.nombre }] : [];
+  });
   return pagina({
     titulo: "Cifras",
     seccion: "cifras",
