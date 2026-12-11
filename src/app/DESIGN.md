@@ -2,51 +2,45 @@
 
 Leer antes de tocar cualquier pantalla de la app. Si el diseño cambia, se cambia primero aquí y después el código.
 
-## Para qué y para quién
-Una herramienta de trabajo para revisar webs de clientes: qué fallos puede provocar el cliente desde el panel, qué reglas lo evitan y qué ha frenado el Guardián. Primero la usa Marcos; más adelante, clientes que no saben de programación. Tiene que verse seria, ordenada y fiable, pero no como una plantilla.
+## Qué se busca
+Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria». Se entiende sin saber programar y se lee de un vistazo.
 
-## Idea
-Un puesto de mando de señales de tren. Cada cambio del cliente es un tren que va del **Panel** a la **Web** pasando por el **Guardián**, que le deja pasar o le para. Esa idea sale en:
-- el recorrido de cada web en «Mis webs» (Panel → Guardián → Web; cuadro coral cuando se frena),
-- el gráfico de antes y después en «Cifras»,
-- el icono (escudo con señal).
+## Reglas
+1. **Una idea por pantalla.** El título dice qué es; debajo, una frase y como mucho tres cifras.
+2. **Palabras normales.** «Fallos posibles», «con reglas», «frenado». Los nombres internos (Cliente Torpe, realistas, causas) solo donde se explican o dentro de «Datos técnicos».
+3. **Lo técnico, plegado.** Tablas completas, rutas y configuración van en un desplegable. No se borra: hace falta para la memoria.
+4. **El color solo dice estado:** verde bien, ámbar aviso, rojo frenado o grave. Todo lo demás, tinta y grises. Los gráficos también.
+5. **Rayas finas, no cajas.** Sin bandas de color, tarjetas, sombras ni degradados.
 
 ## Colores
 | Uso | Claro | Oscuro |
 |---|---|---|
-| Banda de arriba (cabecera, título, cifras, pestañas) | verde profundo `#00463c` | `#003129` |
-| Cifras en la banda, botón principal en la banda | verde lima claro `#e6f5c8` | igual |
-| Lo que se frena o falla | coral `#ff6f59` (sobre verde), `#c2381f` (texto sobre blanco) | `#ff8b77` |
-| Lo que pasa bien | `#0b7650` | `#72d3a6` |
-| Avisos leves | `#925f00` | `#e9bb5c` |
-| Fondo / texto | blanco / `#0f1f1b` | `#0b1513` / `#e6eeeb` |
+| Fondo / texto | `#ffffff` / `#16181d` | `#131417` / `#f2f3f5` |
+| Texto secundario | `#565b66` | `#a7acb6` |
+| Rayas | `#e6e8eb`, `#c9cdd3` | `#2a2d33`, `#3f444c` |
+| Bien / aviso / mal | `#17703f` / `#8a5a00` / `#b3261e` | `#6fcf97` / `#e6b450` / `#ff8a80` |
 
-Un color manda (el verde), el lima lo acompaña y el coral marca solo lo importante. Nada de degradados morados, sombras grandes ni tarjetas con borde de color.
+## Letra y espacio
+- Solo **IBM Plex Sans** (licencia OFL; trazos rectos: a Marcos le gustan las formas redondeadas, pero no las letras), dentro de la app (funciona sin internet). h1 32 px, h2 20, texto 16, mínimo 13. Peso 600 en títulos y cifras.
+- Columna de 960 px. Botón principal: tinta sobre blanco; uno por pantalla.
 
-## Letra
-- **Inter Tight 700** para títulos y cifras grandes (h1 32–46 px, h2 22 px, cifras 32–44 px). Interlineado 1,05–1,1 y −0,02 em.
-- **Inter** para el texto (16 px, nunca menos de 13 px).
-- Las dos van dentro de la app (`estatico/fuentes`, licencia OFL): funciona sin internet.
-- Todos los títulos con el mismo estilo. Etiquetas en minúscula normal, nada de MAYÚSCULAS espaciadas.
+## Logo
+Un arco (la puerta que vigila el Guardián) con un punto (el cambio que pasa). Hecho con Higgsfield (Recraft V4.1) y limpiado a mano en `estatico/icono.svg`. Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja.
 
-## Composición
-- Arriba, una **banda verde a todo lo ancho** con migas, título (que dice el resultado, no solo el nombre), cifras clave y pestañas.
-- Debajo, contenido blanco en 1120 px como máximo.
-- Listas y tablas con una **raya gruesa arriba** y rayas finas entre filas, como un tablero de horarios. Sin cajas dentro de cajas.
-- Botón principal: lima sobre verde en la banda; verde sobre blanco fuera de ella.
+## Menú
+Webs, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está en el pie.
 
-## Gráficos
-- Antes y después: punto coral (hoy) y punto lima o verde (con reglas) unidos por un tramo; cifras «58 → 0» al lado.
-- Comparaciones: barras horizontales, el Cliente Torpe en verde y el azar en gris; el valor en su propia columna.
-- Siempre hay una tabla con todos los números debajo del gráfico.
+## Movimiento
+Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pantalla. Corto: 0,1 a 0,5 s (hasta 0,9 s en gráfico, cifras y entrada del logo).
+- **Clics:** sale una onda del punto pulsado y el botón se hunde (93 %) y rebota. Al enviar, gira un aro y no se puede pulsar dos veces.
+- **Menú y pestañas:** la raya crece al pasar el ratón y viaja al apartado elegido. Entre pantallas, fundido; la cabecera no se mueve.
+- **Desplegables:** se abren deslizándose y la flecha gira.
+- **Abrir una web:** su nombre viaja desde la lista hasta el título de la ficha.
+- **Cifras:** suben hasta su número.
+- **Resultados:** al abrir, los puntos van de «hoy» a «con reglas» y crecen las barras.
+- **Logo (el Guardián vigila):** el punto sigue al ratón. Al pulsarlo parpadea; mientras la app trabaja, va y viene; al abrir la app, el arco sube y cae el punto (una vez por sesión).
+- **Actualizar:** aviso corto «Actualizado» abajo.
+Sin librerías. Nada que se mueva solo en bucle (salvo mientras algo está en curso) ni aparezca al bajar la página.
 
-## Móvil, tableta y accesibilidad
-- Probar en 390 px, 720 px y 1280 px, en claro y oscuro.
-- En el móvil el menú usa nombres cortos, las cifras van de dos en dos y las tablas esconden las columnas secundarias (`.solo-pc`).
-- Enlace «Ir al contenido» visible con el foco, foco coral en botones y enlaces, zonas de toque de 40–44 px.
-- Lo único que se mueve es el punto del paso en curso, y se para con «reducir movimiento».
-
-## Qué NO hacer
-- Tres tarjetas iguales con icono, emojis como iconos, aspecto de plantilla.
-- Colores de estado (coral, verde) para cosas que no son estado.
-- Textos técnicos en la parte visible: lo técnico va en «Detalle técnico».
+## Comprobar siempre
+390, 760 y 1280 px, en claro y oscuro; sin desborde lateral; botones y entradas de 44 px; foco visible; «reducir movimiento» respetado.

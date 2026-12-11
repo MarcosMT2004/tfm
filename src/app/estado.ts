@@ -47,8 +47,8 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
 }
 
 function frase(e: EstadoWeb): Pick<EstadoWeb, "frase" | "detalle" | "tono"> {
-  const torpe = e.resumen ? `Cliente Torpe: ${e.resumen.rompenRealistas} cambios realistas rompen algo` : "Sin pasar por el Cliente Torpe";
-  if (!e.repo && e.web.tipo === "ajena") return { frase: "Solo Cliente Torpe", detalle: torpe, tono: "neutro" };
+  const torpe = e.resumen ? `El cliente podría romperla de ${e.resumen.rompenRealistas} formas desde el panel` : "Todavía no se ha probado";
+  if (!e.repo && e.web.tipo === "ajena") return { frase: "Solo para pruebas", detalle: torpe, tono: "neutro" };
   if (!e.repo) return { frase: e.errorGitHub ? "No se pudo leer GitHub" : "Sin repositorio", detalle: e.errorGitHub ? `${torpe}. ${e.errorGitHub}` : torpe, tono: "neutro" };
   if (!e.repo.guardianInstalado) return { frase: "Sin Guardián", detalle: torpe, tono: "neutro" };
   if (!e.repo.ramaContenido) return { frase: "Guardián a medias", detalle: "Falta la rama «contenido», donde guarda el cliente", tono: "aviso" };

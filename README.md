@@ -21,11 +21,11 @@ npm run app          # abre http://localhost:4321
 
 | Pantalla | Qué enseña |
 |---|---|
-| **Mis webs** | Cada web con su estado en una frase: «Guardián activo», «Último cambio frenado: …», «Sin Guardián». |
-| **Ficha de una web** | Resumen, **Informe** (los fallos del Cliente Torpe en palabras normales y las reglas propuestas), **Historial** (cada cambio del cliente que revisó el Guardián en GitHub Actions: publicado o frenado y por qué, con el correo que le llegó) e **Instalar el Guardián**. |
-| **Añadir web** | Pegas el repositorio (o una carpeta del ordenador): copia la web en `webs-de-prueba/`, instala lo que necesita y pasa `npm run preparar`, con el progreso en directo. |
-| **Probar un cambio** | Eliges un campo del panel, escribes un valor y ves qué diría el Guardián. Todo en una copia. |
-| **Cifras** | Los números de todas las webs juntos (para el capítulo de resultados). |
+| **Webs** | Cada web con su estado y los fallos posibles, hoy y con reglas. Abajo, cómo funciona en tres pasos. |
+| **Ficha de una web** | Resumen, **Fallos y reglas** (los fallos del Cliente Torpe en palabras normales y las reglas propuestas), **Historial** (cada cambio del cliente que revisó el Guardián en GitHub Actions: publicado o frenado y por qué, con el correo que le llegó) e **Instalar el Guardián**. |
+| **Añadir web** | Botón en Webs. Pegas el repositorio (o una carpeta del ordenador): copia la web en `webs-de-prueba/`, instala lo que necesita y pasa `npm run preparar`, con el progreso en directo. |
+| **Probar** | Eliges un campo del panel, escribes un valor y ves qué diría el Guardián. Todo en una copia. |
+| **Resultados** | Los números de todas las webs juntos (para el capítulo de resultados). |
 
 - **GitHub, solo lectura.** Para ver el estado y el historial hace falta un token con permiso de lectura
   (Actions y contenido) de los repositorios de las webs: `GITHUB_TOKEN=... npm run app` (en Windows,

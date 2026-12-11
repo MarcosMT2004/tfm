@@ -1,4 +1,52 @@
-// Lo único que corre en el navegador: el progreso en directo de una tarea y los botones de enviar.
+// Lo único que corre en el navegador: el progreso en directo de una tarea, los botones y las animaciones.
+// Se carga en la cabecera, antes de pintar, para que el logo y el paso entre pantallas empiecen a tiempo.
+const QUIETO = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// La entrada del logo se ve una vez por sesión, no en cada pantalla.
+if (!sessionStorage.getItem("entrada")) {
+  sessionStorage.setItem("entrada", "1");
+  document.documentElement.classList.add("entrada");
+  setTimeout(() => document.documentElement.classList.remove("entrada"), 1300);
+}
+
+// Al ir de la lista a la ficha de una web (o volver), su nombre viaja hasta el título.
+const nombreEnLista = (url) => document.querySelector(`.web[href="${new URL(url).pathname}"] .web-nombre`);
+function marcarNombre(url) {
+  const n = url && nombreEnLista(url);
+  if (!n) return;
+  n.style.viewTransitionName = "titulo-web";
+  setTimeout(() => (n.style.viewTransitionName = ""), 800);
+}
+addEventListener("pageswap", (e) => e.viewTransition && marcarNombre(e.activation?.entry?.url));
+addEventListener("pagereveal", (e) => e.viewTransition && marcarNombre(window.navigation?.activation?.from?.url));
+
+// Onda al pulsar, desde el punto exacto.
+addEventListener("pointerdown", (e) => {
+  const el = e.target.closest?.(".boton, .web, .opcion");
+  if (!el || QUIETO || e.button !== 0) return;
+  const r = el.getBoundingClientRect();
+  const radio = Math.hypot(r.width, r.height);
+  const o = document.createElement("i");
+  o.className = "onda";
+  o.style.cssText = `width:${radio * 2}px;height:${radio * 2}px;left:${e.clientX - r.left - radio}px;top:${e.clientY - r.top - radio}px`;
+  el.append(o);
+  setTimeout(() => o.remove(), 650);
+});
+
+// El punto del logo mira hacia el ratón, sin salirse del arco.
+if (!QUIETO)
+  addEventListener("pointermove", (e) => {
+    const svg = document.querySelector(".marca svg");
+    if (!svg) return;
+    const r = svg.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy) || 1;
+    const fuerza = Math.min(1, d / 60);
+    svg.style.setProperty("--x", Math.round((dx / d) * 65 * fuerza));
+    svg.style.setProperty("--y", Math.round((dy / d) * (dy > 0 ? 240 : 60) * fuerza));
+  }, { passive: true });
+
 document.addEventListener("DOMContentLoaded", () => {
   const consola = document.querySelector("[data-tarea]");
   if (consola) {
@@ -29,12 +77,53 @@ document.addEventListener("DOMContentLoaded", () => {
   const campo = document.querySelector("select#campo");
   const valor = document.querySelector("textarea#valor");
   if (campo && valor) campo.addEventListener("change", () => (valor.value = campo.selectedOptions[0]?.dataset.valor ?? ""));
-  for (const f of document.querySelectorAll("form[data-espera]"))
-    f.addEventListener("submit", () => {
+  // las cifras grandes suben hasta su número
+  if (!QUIETO)
+    for (const b of document.querySelectorAll(".cifra b")) {
+      const fin = Number(b.textContent);
+      if (!/^\d+$/.test(b.textContent) || fin < 2) continue;
+      const t0 = performance.now();
+      const paso = (t) => {
+        const k = Math.min(1, Math.max(0, (t - t0) / 800));
+        b.textContent = Math.round(fin * (1 - (1 - k) ** 3));
+        if (k < 1) requestAnimationFrame(paso);
+      };
+      b.textContent = 0;
+      requestAnimationFrame(paso);
+      setTimeout(() => (b.textContent = fin), 1200); // por si la pestaña está oculta y no hay fotogramas
+    }
+  // al enviar un formulario, el botón enseña que está trabajando y no se puede pulsar dos veces
+  for (const f of document.querySelectorAll("form"))
+    f.addEventListener("submit", (e) => {
       const b = f.querySelector("button[type=submit]");
+      if (b?.ariaBusy === "true") return e.preventDefault();
       if (b) {
-        b.disabled = true;
-        b.textContent = f.dataset.espera;
+        b.ariaBusy = "true";
+        document.documentElement.classList.add("trabajando");
+        if (f.dataset.espera) b.setAttribute("aria-label", f.dataset.espera);
       }
+      if (f.getAttribute("action") === "/actualizar") sessionStorage.setItem("actualizado", "1");
     });
+  if (sessionStorage.getItem("actualizado")) {
+    sessionStorage.removeItem("actualizado");
+    if (!document.querySelector(".error")) aviso("Actualizado");
+  }
 });
+
+// al volver con «atrás», el navegador puede enseñar la página tal como quedó: se quitan los botones trabajando
+addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  document.documentElement.classList.remove("trabajando");
+  document.querySelectorAll("[aria-busy]").forEach((b) => b.removeAttribute("aria-busy"));
+});
+
+/** Mensaje corto abajo que se va solo. */
+function aviso(texto) {
+  const d = document.createElement("div");
+  d.className = "toast";
+  d.setAttribute("role", "status");
+  document.body.append(d);
+  d.textContent = texto;
+  setTimeout(() => (d.dataset.fuera = ""), 2400);
+  setTimeout(() => d.remove(), 2700);
+}

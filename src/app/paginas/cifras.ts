@@ -35,25 +35,24 @@ export async function cifras(): Promise<string> {
   const corto = (n: string) => n.replace(/^Mairie d'/, "").replace(/ \(.*\)$/, "");
   const topeAzar = Math.max(1, ...comparacionesDe(conInforme).map((c) => c.torpe.pares));
   return pagina({
-    titulo: "Cifras",
+    titulo: "Resultados",
     seccion: "cifras",
     cuerpo: html`
       <div class="banda">
-        <div class="encabezado"><div>
-          <h1>${hoy ? `Las reglas propuestas quitan ${evita} de cada 100 fallos` : "Cifras"}</h1>
-          <p class="subtitulo">Cambios que el panel deja guardar hoy y que rompen algo en la web, antes y después de poner las reglas que propone el buscador. Son los números del capítulo de resultados del TFM.</p>
+        <div class="encabezado" style="margin-bottom:32px"><div>
+          <h1>${hoy ? `Las reglas evitan ${evita} de cada 100 fallos` : "Resultados"}</h1>
+          <p class="subtitulo">Fallos que un cliente puede provocar desde su panel: hoy y con las reglas propuestas.</p>
         </div></div>
         ${
           medidas.length
-            ? html`<div class="figura-banda">
-          <div>
+            ? html`<div>
             <div class="pesas" role="img" aria-label="Fallos por web antes y después de las reglas propuestas">
               ${medidas.map(
                 (e) => html`<div class="pesa">
                   <span class="pesa-nombre">${corto(e.web.nombre)}</span>
                   <div class="pesa-pista" title="${e.web.nombre}: ${e.resumen!.rompenRealistas} fallos hoy, ${e.conReglas!.rompenRealistas} con las reglas">
-                    <span class="pesa-tramo" style="left:${x(e.conReglas!.rompenRealistas)};width:${x(e.resumen!.rompenRealistas - e.conReglas!.rompenRealistas)}"></span>
-                    <span class="pesa-luego" style="left:${x(e.conReglas!.rompenRealistas)}"></span>
+                    <span class="pesa-tramo" style="--de:${x(e.resumen!.rompenRealistas)};left:${x(e.conReglas!.rompenRealistas)};width:${x(e.resumen!.rompenRealistas - e.conReglas!.rompenRealistas)}"></span>
+                    <span class="pesa-luego" style="--de:${x(e.resumen!.rompenRealistas)};left:${x(e.conReglas!.rompenRealistas)}"></span>
                     <span class="pesa-hoy" style="left:${x(e.resumen!.rompenRealistas)}"></span>
                   </div>
                   <span class="pesa-cifras"><span class="de">${e.resumen!.rompenRealistas}</span> → <span class="a">${e.conReglas!.rompenRealistas}</span></span>
@@ -61,22 +60,20 @@ export async function cifras(): Promise<string> {
               )}
             </div>
             <div class="eje" aria-hidden="true"><span></span><div class="eje-marcas">${marcas.map((m) => html`<span style="left:${x(m)}">${m}</span>`)}</div><span></span></div>
-            <div class="leyenda"><span><i style="background:var(--coral)"></i>Con el panel de hoy</span><span><i style="background:var(--verde-claro)"></i>Con las reglas propuestas</span></div>
-          </div>
-          <div class="cifras cifras-2">
-            <div class="cifra cifra-acento"><b>${hoy}</b><span>fallos con el panel de hoy</span></div>
-            <div class="cifra"><b>${luego}</b><span>con las reglas propuestas</span></div>
-            <div class="cifra"><b>${suma((e) => e.resumen!.probados)}</b><span>cambios raros probados</span></div>
-            <div class="cifra"><b>${suma((e) => e.reglas)}</b><span>reglas propuestas</span></div>
+            <div class="leyenda"><span><i class="l-hoy"></i>Hoy</span><span><i class="l-luego"></i>Con las reglas propuestas</span></div>
+          <div class="cifras">
+            <div class="cifra"><b>${hoy}</b><span>fallos posibles hoy</span></div>
+            <div class="cifra"><b>${luego}</b><span>con las ${medidas.reduce((n, e) => n + e.reglas, 0)} reglas propuestas</span></div>
+            <div class="cifra"><b>${suma((e) => e.resumen!.probados)}</b><span>cambios probados</span></div>
           </div>
         </div>`
             : ""
         }
       </div>
 
-      <h2>Cliente Torpe y reglas, por web</h2>
+      <details class="plegado" style="margin-top:0"><summary>Tabla completa por web</summary>
       <div class="envoltura-tabla"><table class="tabla">
-        <thead><tr><th>Web</th><th class="num solo-pc">Campos</th><th class="num">Probados</th><th class="num solo-pc">Realistas</th><th class="num">Rompen algo (realistas)</th><th class="num solo-pc">Fallos distintos</th><th class="num">Reglas</th><th class="num">Con el panel nuevo</th><th class="num solo-pc">Tiempo</th></tr></thead>
+        <thead><tr><th>Web</th><th class="num solo-pc">Campos</th><th class="num">Probados</th><th class="num solo-pc">Realistas</th><th class="num">Rompen algo</th><th class="num solo-pc">Fallos distintos</th><th class="num">Reglas</th><th class="num">Con reglas</th><th class="num solo-pc">Tiempo</th></tr></thead>
         <tbody>${conInforme.map((e) => {
           const r = e.resumen!;
           const baja = e.conReglas ? Math.round((1 - e.conReglas.rompenRealistas / Math.max(1, r.rompenRealistas)) * 100) : undefined;
@@ -85,12 +82,12 @@ export async function cifras(): Promise<string> {
         <tr class="fila-total"><td>Total</td><td class="num solo-pc">${suma((e) => e.resumen!.campos)}</td><td class="num">${suma((e) => e.resumen!.probados)}</td><td class="num solo-pc">${suma((e) => e.resumen!.realistas)}</td><td class="num"><strong>${suma((e) => e.resumen!.rompenRealistas)}</strong></td><td class="num solo-pc">${suma(causasRealistas)}</td><td class="num">${suma((e) => e.reglas)}</td><td class="num"><strong>${suma((e) => e.conReglas?.rompenRealistas ?? e.resumen!.rompenRealistas)}</strong></td><td class="num solo-pc">${Math.round(suma((e) => e.resumen!.minutos))} min</td></tr>
         </tbody>
       </table></div>
-      <p class="nota">«Realistas»: cambios que el panel de hoy deja guardar. «Con el panel propuesto»: el Cliente Torpe repetido con las reglas puestas; lo que queda es trabajo del Guardián.</p>
+      <p class="nota">«Realistas»: cambios que el panel de hoy deja guardar. «Con reglas»: el Cliente Torpe repetido con las reglas puestas; lo que queda es trabajo del Guardián.</p></details>
 
       ${
         comparaciones.length
-          ? html`<h2>Cliente Torpe frente a cambios al azar</h2>
-      <p class="nota">Mismo número de pruebas, mismo detector. La única diferencia es cómo se eligen los cambios: el Cliente Torpe según el tipo de cada campo; al azar, un campo cualquiera con un valor cualquiera (media de varias semillas). Se cuentan solo cambios que el panel deja guardar.</p>
+          ? html`<h2>Encuentra más fallos que probando al azar</h2>
+      <p class="nota">El Cliente Torpe es la herramienta que hace las pruebas: elige cada cambio según el tipo de campo. Con el mismo número de pruebas al azar se encuentran menos fallos distintos.</p>
       <div class="barras">${comparaciones.map(
         (c) => html`<div class="barra-grupo">
           <h3>${c.web}: fallos distintos en ${c.pruebas} pruebas</h3>
@@ -98,32 +95,31 @@ export async function cifras(): Promise<string> {
           <div class="barra barra-azar"><span>Al azar</span><div class="barra-pista"><div class="barra-relleno" style="width:${(c.azar.pares / topeAzar) * 100}%"></div></div><span class="barra-valor">${num(c.azar.pares)}</span></div>
         </div>`,
       )}</div>
-      <h3>Todos los números</h3>
+      <details><summary>Tabla completa de la comparación</summary>
       <div class="envoltura-tabla"><table class="tabla">
         <thead><tr><th>Web</th><th class="num">Pruebas</th><th class="num">Rompen algo<br>Torpe · azar</th><th class="num">Fallos distintos<br>Torpe · azar</th><th class="num">Graves<br>Torpe · azar</th><th class="num solo-pc">Causas distintas<br>Torpe · azar</th><th class="num solo-pc">Solo el azar</th></tr></thead>
         <tbody>${comparaciones.map((c) => html`<tr><td>${c.web}</td><td class="num">${c.pruebas}</td><td class="num">${c.torpe.rompenRealistas} · ${num(c.azar.rompenRealistas)}</td><td class="num"><strong>${c.torpe.pares}</strong> · ${num(c.azar.pares)}</td><td class="num">${c.torpe.graves} · ${num(c.azar.graves)}</td><td class="num solo-pc">${c.torpe.causas} · ${num(c.azar.causas)}</td><td class="num solo-pc">${c.soloAzar.length}</td></tr>`)}</tbody>
       </table></div>
-      ${comparaciones.some((c) => !c.exacto) ? html`<p class="nota">Algún resultado es anterior al 11-12-2026 y no separa los campos realistas: esos números no son exactos hasta repetir las pruebas.</p>` : ""}`
+      ${comparaciones.some((c) => !c.exacto) ? html`<p class="nota">Algún resultado es anterior al 11-12-2026 y no separa los campos realistas: esos números no son exactos hasta repetir las pruebas.</p>` : ""}</details>`
           : ""
       }
 
-      <h2>Guardián en GitHub Actions</h2>
+      <h2>El Guardián en marcha</h2>
       <div class="cifras">
-        <div class="cifra"><b>${conGuardian.length}</b><span>repositorios con el Guardián</span></div>
-        <div class="cifra"><b>${pasos.length}</b><span>cambios del cliente revisados</span></div>
-        <div class="cifra"><b>${publicados} / ${frenados}</b><span>publicados / frenados</span></div>
-        <div class="cifra"><b>${mediana ? `${num(mediana / 60)} min` : "—"}</b><span>tiempo típico por cambio (mediana)</span></div>
+        <div class="cifra"><b>${pasos.length}</b><span>cambios revisados, en ${conGuardian.length} webs</span></div>
+        <div class="cifra"><b>${frenados}</b><span>frenados; ${publicados} publicados</span></div>
+        <div class="cifra"><b>${mediana ? `${num(mediana / 60)} min` : "—"}</b><span>por cambio, normalmente (mediana)</span></div>
       </div>
-      ${conGuardian.length ? "" : html`<p class="nota">Sin token de GitHub no se pueden contar.</p>`}
+      ${conGuardian.length ? "" : html`<p class="nota">Sin conexión con GitHub no se pueden contar. <a href="/token">Conectar</a>.</p>`}
 
       ${
         filas.length
-          ? html`<h2>Casos simulados del Guardián</h2>
-      <p class="nota">${aciertos} de ${filas.length} casos dicen lo esperado (<code>npx tsx src/guardian/simular.ts</code>).</p>
+          ? html`<h2>El Guardián acierta en ${aciertos} de ${filas.length} casos de prueba</h2>
+      <details><summary>Ver los casos</summary>
       <div class="envoltura-tabla"><table class="tabla">
         <thead><tr><th>Qué hace el cliente</th><th>Debería</th><th>Dice</th><th>¿Bien?</th><th class="num">Tiempo</th></tr></thead>
         <tbody>${filas.map((f) => html`<tr><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td><td>${f[4] === "✅" ? chip("Sí", "bien") : chip("No", "mal")}</td><td class="num">${f[5]}</td></tr>`)}</tbody>
-      </table></div>`
+      </table></div></details>`
           : ""
       }`,
   });

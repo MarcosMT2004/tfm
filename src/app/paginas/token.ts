@@ -13,12 +13,12 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }): string
     titulo: "Token de GitHub",
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
-        <h1>Token de GitHub</h1>
-        <p class="subtitulo">Con él, la app puede leer el historial del Guardián y el estado de tus repositorios. Solo lee: no puede cambiar nada.</p>
+        <h1>Conexión con GitHub</h1>
+        <p class="subtitulo">Sirve para ver los cambios de tus clientes. La app solo lee, no puede cambiar nada.</p>
       </div></div></div>
       ${mensaje?.bien ? html`<p class="aviso-caja">${mensaje.bien} <a href="/">Ir a Mis webs</a></p>` : ""}
       ${mensaje?.error ? html`<p class="error">${mensaje.error}</p>` : ""}
-      <div class="rejilla-2" style="gap:40px;align-items:start">
+      <div class="rejilla-2">
         <div>
           <h2 style="margin-top:0">1. Crea el token en GitHub</h2>
           <ol class="lista-pasos">

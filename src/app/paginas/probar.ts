@@ -44,7 +44,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
         <h1>Probar un cambio</h1>
-        <p class="subtitulo">Haz un cambio como si fueras el cliente y mira qué diría el Guardián antes de publicarlo. Se prueba en una copia: ni GitHub ni la web publicada se enteran.</p>
+        <p class="subtitulo">Haz un cambio como si fueras el cliente y mira qué diría el Guardián. Se prueba en una copia.</p>
       </div></div></div>
       ${error ? html`<p class="error">${error}</p>` : ""}
       ${aprendidoAhora !== undefined ? html`<p class="aviso-caja">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. La próxima vez que pases el Cliente Torpe con «--aprendido», probará ese valor en todos los campos del mismo tipo de todas las webs."}</p>` : ""}
@@ -65,7 +65,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
         ${
           w && campos.length
             ? html`
-        <form class="formulario" method="post" action="/probar" data-espera="Revisando…" style="margin-top:18px">
+        <form class="formulario" method="post" action="/probar" data-espera="Revisando…">
           <input type="hidden" name="web" value="${w.id}">
           <div class="campo">
             <label for="campo">Campo del panel</label>

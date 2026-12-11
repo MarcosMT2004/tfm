@@ -1,6 +1,4 @@
-import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 // Piezas comunes de las pantallas: la plantilla de la página, escapar texto, fechas y un Markdown mínimo.
 // Las pantallas se generan en el servidor como texto HTML: no hace falta ningún framework.
 
@@ -117,20 +115,21 @@ export function markdown(md: string): Html {
 
 export interface Pagina {
   titulo: string;
-  seccion?: "webs" | "anadir" | "cifras" | "probar";
+  seccion?: "webs" | "cifras" | "probar";
   cuerpo: Html;
 }
 
-// [sección, dirección, nombre, nombre corto para el móvil]
-const MENU: [Pagina["seccion"], string, string, string][] = [
-  ["webs", "/", "Mis webs", "Webs"],
-  ["anadir", "/anadir", "Añadir web", "Añadir"],
-  ["probar", "/probar", "Probar un cambio", "Probar"],
-  ["cifras", "/cifras", "Cifras", "Cifras"],
+// [sección, dirección, nombre]
+const MENU: [Pagina["seccion"], string, string][] = [
+  ["webs", "/", "Webs"],
+  ["probar", "/probar", "Probar"],
+  ["cifras", "/cifras", "Resultados"],
 ];
 
-// Icono hecho con Higgsfield (si está en estatico/icono.svg); si no, el escudo dibujado aquí.
-const ICONO = existsSync(join(dirname(fileURLToPath(import.meta.url)), "estatico", "icono.svg"));
+// El logo va dentro de la página (no como <img>) para poder mover su punto; sin su <style>, que afectaría a todo.
+const LOGO = readFileSync(new URL("./estatico/icono.svg", import.meta.url), "utf-8")
+  .replace(/<style>.*?<\/style>/s, "")
+  .replace("<svg ", '<svg width="30" height="30" aria-hidden="true" ');
 
 export function pagina(p: Pagina): string {
   return `<!doctype html>
@@ -139,25 +138,26 @@ export function pagina(p: Pagina): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.titulo)} · Guardián</title>
-${ICONO ? `<link rel="icon" href="/estatico/icono.svg" type="image/svg+xml">` : `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 1 2 3.5v4C2 11 4.6 14 8 15c3.4-1 6-4 6-7.5v-4z" fill="#00463C"/></svg>')}">`}
-<meta name="theme-color" content="#00463c">
-<link rel="preload" href="/estatico/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/estatico/fuentes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/estatico/icono.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="/estatico/fuentes/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estatico/estilos.css">
-<script src="/estatico/app.js" defer></script>
+<link rel="expect" href="#pie" blocking="render">
+<script src="/estatico/app.js"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Ir al contenido</a>
 <header class="cabecera">
   <div class="contenedor cabecera-dentro">
-    <a class="marca" href="/">${ICONO ? `<img src="/estatico/icono.svg" width="28" height="28" alt="">` : `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1 2 3.5v4C2 11 4.6 14 8 15c3.4-1 6-4 6-7.5v-4z" fill="currentColor"/></svg>`}<span>Guardián</span></a>
-    <nav class="menu">${MENU.map(([s, href, t, c]) => `<a href="${href}"${s === p.seccion ? ' aria-current="page"' : ""}><span class="largo">${t}</span><span class="corto">${c}</span></a>`).join("")}</nav>
+    <a class="marca" href="/">${LOGO.trim()}Guardián</a>
+    <nav class="menu" aria-label="Principal">${MENU.map(([s, href, t]) => `<a href="${href}"${s === p.seccion ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
   </div>
 </header>
 <main class="contenedor" id="contenido">
 ${p.cuerpo}
 </main>
-<footer class="pie"><div class="contenedor"><span>Cliente Torpe + Guardián</span><span>Solo lee GitHub: la app no publica ni cambia nada en tus webs. <a href="/token">Token de GitHub</a></span></div></footer>
+<footer class="pie" id="pie"><div class="contenedor"><span>Esta app solo mira: no cambia nada en tus webs.</span><a href="/token">Conexión con GitHub</a></div></footer>
 </body>
 </html>`;
 }

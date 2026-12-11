@@ -172,6 +172,15 @@ export function crearServidor() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const puerto = Number(process.env.PUERTO ?? 4321);
-  crearServidor().listen(puerto, "127.0.0.1", () => console.log(`Guardián · app en http://localhost:${puerto}`));
+  // Si ya hay otra copia de la app abierta, se usa el puerto siguiente en vez de fallar.
+  const primero = Number(process.env.PUERTO ?? 4321);
+  let puerto = primero;
+  const servidor = crearServidor();
+  servidor.on("error", (e: NodeJS.ErrnoException) => {
+    if (e.code !== "EADDRINUSE" || puerto >= primero + 10) throw e;
+    console.log(`El puerto ${puerto} ya está ocupado (seguramente, otra copia de la app abierta). Pruebo con el ${puerto + 1}.`);
+    servidor.listen(++puerto, "127.0.0.1");
+  });
+  servidor.on("listening", () => console.log(`Guardián · app en http://localhost:${puerto}`));
+  servidor.listen(puerto, "127.0.0.1");
 }

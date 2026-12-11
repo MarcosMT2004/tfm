@@ -14,18 +14,18 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
   const recientes = todas().slice(0, 6);
   return pagina({
     titulo: "Añadir web",
-    seccion: "anadir",
+    seccion: "webs",
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
         <h1>Añadir web</h1>
-        <p class="subtitulo">La app hace una copia de la web en este ordenador, prueba en ella cientos de cambios raros con el Cliente Torpe, propone reglas para el panel y deja listos los archivos para instalar el Guardián. La web publicada no se toca.</p>
+        <p class="subtitulo">Se prueba en una copia, en este ordenador. La web publicada no se toca.</p>
       </div></div></div>
       <form class="formulario" method="post" action="/anadir" data-espera="Empezando…">
         ${error ? html`<p class="error">${error}</p>` : ""}
         <div class="campo">
           <label for="origen">Repositorio de GitHub o carpeta del ordenador</label>
-          <input type="text" id="origen" name="origen" required placeholder="MarcosMT2004/mi-web  ·  https://github.com/…  ·  C:\\Users\\…\\mi-web" value="${valores.origen ?? ""}" autocomplete="off" spellcheck="false">
-          <div class="ayuda">La web tiene que tener su panel de Pages CMS (<code>.pages.yml</code>).${token() ? "" : " Sin token de GitHub solo se pueden copiar repositorios públicos."}</div>
+          <input type="text" id="origen" name="origen" required placeholder="usuario/mi-web" value="${valores.origen ?? ""}" autocomplete="off" spellcheck="false">
+          <div class="ayuda">La web tiene que usar el panel Pages CMS.${token() ? "" : " Sin token de GitHub solo se pueden copiar repositorios públicos."}</div>
         </div>
         <div class="campo">
           <label for="nombre">Nombre</label>
@@ -35,8 +35,8 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
         <div class="campo">
           <label>Qué hacer</label>
           <div class="opciones">
-            <label class="opcion"><input type="radio" name="modo" value="completo" ${valores.modo !== "rapido" ? "checked" : ""}><div><strong>Revisión completa</strong><span>Cliente Torpe, reglas del panel y archivos del Guardián. Entre 5 y 20 minutos.</span></div></label>
-            <label class="opcion"><input type="radio" name="modo" value="rapido" ${valores.modo === "rapido" ? "checked" : ""}><div><strong>Solo preparar el Guardián</strong><span>Averigua cómo se genera la web y deja los archivos para instalarlo, sin pruebas. Menos de un minuto.</span></div></label>
+            <label class="opcion"><input type="radio" name="modo" value="completo" ${valores.modo !== "rapido" ? "checked" : ""}><div><strong>Revisión completa</strong><span>Busca fallos, propone reglas y prepara el Guardián. Entre 5 y 20 minutos.</span></div></label>
+            <label class="opcion"><input type="radio" name="modo" value="rapido" ${valores.modo === "rapido" ? "checked" : ""}><div><strong>Solo preparar el Guardián</strong><span>Sin pruebas. Menos de un minuto.</span></div></label>
           </div>
         </div>
         <div class="campo">
@@ -123,7 +123,7 @@ export function paginaTarea(id: string): string | undefined {
   const esPrueba = !!t.aviso;
   return pagina({
     titulo: t.titulo,
-    seccion: esPrueba ? "probar" : "anadir",
+    seccion: esPrueba ? "probar" : "webs",
     cuerpo: html`
       <div class="banda"><div class="migas">${esPrueba ? html`<a href="/probar">Probar un cambio</a>` : html`<a href="/anadir">Añadir web</a>`} / ${t.titulo}</div>
       <div class="encabezado"><div>
@@ -131,7 +131,7 @@ export function paginaTarea(id: string): string | undefined {
         <p class="subtitulo" data-estado-tarea>${t.estado === "en-curso" ? `En curso desde ${fecha(t.inicio)}. Puedes cerrar esta página: sigue en segundo plano.` : t.estado === "bien" ? `Terminada en ${duracion(Math.round(((t.fin ?? 0) - t.inicio) / 1000))}.` : "Se ha parado por un error. Mira el final del registro."}</p>
       </div>
       ${t.estado === "bien" && !t.aviso ? html`<a class="boton boton-principal" href="/web/${t.webId}">Ver la web</a>` : ""}
-      ${t.aviso ? html`<div style="display:flex;gap:8px;flex-wrap:wrap">${frenado(t) ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a></div>` : ""}
+      ${t.aviso ? html`<div class="acciones">${frenado(t) ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a></div>` : ""}
       </div></div>
       ${t.estado !== "en-curso" && leerAviso(t.aviso) ? html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>` : ""}
       <ol class="pasos" ${t.pasos.length === 1 ? html`hidden` : ""}>${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>
