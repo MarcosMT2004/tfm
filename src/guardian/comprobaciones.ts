@@ -70,7 +70,13 @@ function aBytes(t: string | number): number {
  */
 function archivoDeRuta(valor: string, carpeta: string, medios: Medio[], preferido?: string): string | undefined {
   if (/^(https?:)?\/\//.test(valor) || valor.startsWith("data:")) return undefined; // foto de fuera: no es nuestra
-  const v = decodeURI(valor.split(/[?#]/)[0]);
+  // un «%» suelto en la ruta (texto pegado) no se puede decodificar: se mira tal cual
+  let v = valor.split(/[?#]/)[0];
+  try {
+    v = decodeURI(v);
+  } catch {
+    /* se queda tal cual */
+  }
   const orden = [...medios.filter((m) => (m as any).name === preferido), ...medios];
   const candidatos: string[] = [];
   for (const m of orden) {

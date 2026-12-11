@@ -130,7 +130,13 @@ const TIPOS: Record<string, string> = { ".html": "text/html; charset=utf-8", ".c
 /** Servidor local que imita a Cloudflare: /pintura sirve pintura.html. */
 export function servir(carpeta: string): Promise<{ server: Server; url: string }> {
   const server = createServer((req, res) => {
-    let p = join(carpeta, decodeURIComponent((req.url ?? "/").split("?")[0]));
+    let ruta = (req.url ?? "/").split("?")[0];
+    try {
+      ruta = decodeURIComponent(ruta);
+    } catch {
+      /* «%» suelto: se busca tal cual (y no existirá) */
+    }
+    let p = join(carpeta, ruta);
     if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
     if (!existsSync(p) && existsSync(p + ".html")) p += ".html";
     if (!existsSync(p)) {
