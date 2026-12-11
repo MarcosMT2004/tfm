@@ -52,15 +52,20 @@ const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
 export function panelLoDeja(c: Campo, v: any): boolean {
   const d = c.def;
   if ((d as any).readonly) return false; // un campo de solo lectura no se puede cambiar desde el panel
-  const tieneObligatorios = (d.fields ?? []).some((f) => f.required);
-  // un bloque o un elemento de lista vacío no se puede guardar si dentro hay campos obligatorios
-  if (d.type === "object" && v !== BORRAR && Array.isArray(v) && v.some((x) => x && typeof x === "object" && !Object.keys(x).length) && tieneObligatorios) return false;
-  if (d.type === "object" && !d.list && v === BORRAR && tieneObligatorios) return false;
+  // Pages CMS 3.2.1 (leído en su código, 2026-12-11): al guardar quita «», null, listas vacías y bloques
+  // vacíos (sanitizeStructuredContent). Vaciar algo es, por tanto, quitarlo del archivo (BORRAR).
+  if (v === "" || v === null || (Array.isArray(v) && v.length === 0)) return false;
+  // no deja guardar un elemento vacío en una lista, tenga o no campos obligatorios dentro
+  const vacio = (x: any) => x === undefined || x === null || x === "" || (typeof x === "object" && !Array.isArray(x) && Object.values(x).every(vacio));
+  if (d.list && Array.isArray(v) && v.some(vacio)) return false;
   // casillas y fechas se eligen con un control del panel: no se puede escribir texto libre
   if (d.type === "boolean" && v !== BORRAR && typeof v !== "boolean") return false;
   if (d.type === "date" && typeof v === "string" && !/^\d{4}-\d{2}-\d{2}/.test(v)) return false;
-  const vacio = v === BORRAR || v === null || v === "" || (Array.isArray(v) && v.length === 0);
-  if (vacio) return !d.required && !(typeof d.list === "object" && (d.list.min ?? 0) > 0);
+  // quitar el valor: no si es obligatorio (en un bloque, «required» en el propio bloque; los obligatorios de
+  // dentro solo cuentan si el bloque tiene algo) ni si la lista exige un mínimo
+  if (v === BORRAR) return !d.required && !(typeof d.list === "object" && (d.list.min ?? 0) > 0);
+  // un campo de texto guarda siempre texto (nunca un número)
+  if (["string", "text", "rich-text"].includes(d.type) && !d.list && typeof v !== "string") return false;
   if (typeof v === "string" && ["string", "text", "rich-text"].includes(d.type)) {
     if (d.options?.maxlength && v.length > d.options.maxlength) return false;
     if (d.options?.minlength && v.trim().length < d.options.minlength) return false;

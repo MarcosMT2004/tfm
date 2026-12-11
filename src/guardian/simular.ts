@@ -6,7 +6,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { cambiarDatos } from "../cliente-torpe/mutaciones.js";
+import { BORRAR, cambiarDatos } from "../cliente-torpe/mutaciones.js";
 import { prepararFotosRaras } from "../cliente-torpe/imagenes.js";
 
 interface Caso {
@@ -33,6 +33,15 @@ const CASOS: Caso[] = [
     editar: (c, f) => {
       copyFileSync(join(f, "no-es-imagen.jpg"), join(c, "src/assets/images/nouvelle.jpg"));
       cambiarDatos(c, ENVIRONS, "yaml-frontmatter", ["cover", "image"], () => "nouvelle.jpg");
+    },
+  },
+  {
+    // lo que deja Pages CMS al guardar la página legal con otro título: solo los campos del panel, sin «kind»
+    id: "ajat-legal-pierde-kind", ...AJAT, que: "cambia el título del aviso legal (Pages CMS borra el dato oculto «kind»)", espera: "avisa",
+    editar: (c) => {
+      const legal = "src/content/pages/mentions-legales.md";
+      cambiarDatos(c, legal, "yaml-frontmatter", ["title"], (t) => `${t} (actualizado)`);
+      for (const k of ["kind", "draft"]) cambiarDatos(c, legal, "yaml-frontmatter", [k], () => BORRAR);
     },
   },
   { id: "victor-correo-codigo", ...VICTOR, que: "pega en el correo un texto con código", espera: "bloquea", editar: (c) => cambiarDatos(c, "datos/inicio.json", "json", ["email"], () => `hola@x.com<img src=x onerror="alert(1)">`) },

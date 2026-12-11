@@ -1,14 +1,14 @@
 # Cliente Torpe · Photography portfolio (mason2048, MIT) · photography-portfolio-template
 
-- Fecha: 2026-12-11 13:54 (UTC)
+- Fecha: 2026-12-11 14:15 (UTC)
 - Campos del panel probados: 43
-- Cambios raros probados: 317 (230 realistas con Pages CMS)
-- Cambios que rompen algo: **64** (32 realistas)
+- Cambios raros probados: 317 (195 realistas con Pages CMS)
+- Cambios que rompen algo: **64** (27 realistas)
 - Cambios que paran la publicación entera: **17**
 - Fallos distintos (firmas): **31** → frenado: 5, no-publica: 6, se-sale: 20
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **31**
 - Tiempo: 6.8 min
-- De ellos, con cambios que el panel deja guardar (realistas): **10**
+- De ellos, con cambios que el panel deja guardar (realistas): **8**
 
 ## Fallos por causa, solo realistas
 
@@ -18,11 +18,9 @@
 | string · palabra-sin-espacios → se-sale | 4 | `coast-and-night.title · palabra-sin-espacios` | se-sale: projects/* en movil (dd) |
 | image · sube-no-es-imagen → no-publica | 4 | `coast-and-night.cover · sube-no-es-imagen` | no-publica: Error: Input buffer contains unsupported image format (en src/index.njk) |
 | text · correo-largo → se-sale | 4 | `coast-and-night.summary · correo-largo` | se-sale: projects/* en movil (dd) |
-| text · numero → no-publica | 4 | `coast-and-night.coverAlt · numero` | no-publica: TypeError: data.substring is not a function (en src/index.njk) |
 | image · foto-borrada → frenado | 2 | `coast-and-night.cover · foto-borrada` | frenado: 内容检查失败：1 个错误，3 个提醒。 |
 | image · sube-pesada → frenado | 2 | `coast-and-night.cover · sube-pesada` | frenado: 内容检查失败：1 个错误，3 个提醒。 |
 | image · foto-borrada → no-publica | 2 | `site.heroImage · foto-borrada` | no-publica: Error: ENOENT: no such file or directory, stat «…» (en src/index.njk) |
-| string · numero → frenado | 1 | `coast-and-night.slug · numero` | frenado: 内容检查失败：1 个错误，3 个提醒。 |
 | string · codigo-html → se-sale | 1 | `coast-and-night.title · codigo-html` | se-sale: projects/* en movil (dd) |
 
 ## Fallos por causa (todos)

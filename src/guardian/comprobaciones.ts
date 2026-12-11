@@ -12,6 +12,7 @@ import { CampoPanel } from "../cliente-torpe/panel.js";
 import { bajar, esquemaDeEntrada, esquemasAstro } from "../cliente-torpe/esquema.js";
 import { Medio } from "../cliente-torpe/panel.js";
 import { Cambio, corto, Diferencias } from "./cambios.js";
+import { clavesSinCampo } from "../cliente-torpe/ocultos.js";
 
 export interface Aviso {
   grave: boolean; // grave = la web no se puede publicar así
@@ -182,6 +183,33 @@ export function comprobacionesRapidas(dif: Diferencias, despues: string, conEsqu
       for (const p of c.ruta) if (typeof p === "string") s = bajar(s, p).hijo;
       if (s?.type === "integer")
         avisos.push({ grave: true, donde: c.etiqueta, que: `tiene que ser un número entero y pone ${corto(c.despues)}`, hacer: "quita los decimales" });
+    }
+  }
+  return avisos;
+}
+
+/**
+ * Datos que el panel no muestra y que se han perdido al guardar. Pages CMS reescribe el archivo solo con
+ * los campos del panel (salvo con «settings.content.merge: true»), así que un dato oculto como «kind: legal»
+ * desaparece sin que el cliente lo haya tocado. La web suele generarse igual, pero puede verse distinta
+ * (en Ajat, la página legal pierde el bloque de contacto). No se frena: el cliente no puede arreglarlo
+ * desde el panel. Se avisa para que Marcos ajuste el panel (ver cliente-torpe/ocultos.ts).
+ */
+export function datosOcultosBorrados(antes: string, despues: string, dif: Diferencias, archivoPanel = ".pages.yml"): Aviso[] {
+  const avisos: Aviso[] = [];
+  for (const f of dif.archivos) {
+    if (!existsSync(join(antes, f.archivo))) continue; // entrada nueva: no había nada que perder
+    const datosA = leerDatos(join(antes, f.archivo), f.formato);
+    const datosB = leerDatos(join(despues, f.archivo), f.formato);
+    const quedan = new Set(clavesSinCampo(datosB, f.campos));
+    for (const clave of clavesSinCampo(datosA, f.campos).filter((k) => !quedan.has(k))) {
+      const valor = clave.includes(".") ? undefined : datosA[clave];
+      avisos.push({
+        grave: false,
+        donde: f.etiqueta,
+        que: `al guardar se ha borrado «${clave}»${valor !== undefined ? ` (valía ${corto(valor)})` : ""}, un dato que el panel no muestra; la página puede verse distinta`,
+        hacer: "no tienes que hacer nada: avisa a Marcos para que el panel lo conserve",
+      });
     }
   }
   return avisos;

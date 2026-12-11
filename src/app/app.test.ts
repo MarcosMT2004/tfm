@@ -103,6 +103,7 @@ test("explicar: frases en palabras normales", () => {
   assert.equal(leve.grave, false);
   assert.match(leve.frase, /«X» o «Y» \(y 1 campo parecido\)/);
   assert.equal(reglaLegible({ campo: "", clave: "list.min", valor: 1, porque: "", origen: "" }), "Al menos 1 elemento");
+  assert.equal(reglaLegible({ campo: "(todo el panel)", clave: "merge", valor: true, porque: "", origen: "" }), "Conservar al guardar los datos que el panel no muestra");
 });
 
 test("resumenDeMarkdown: lee un informe real del Cliente Torpe", () => {

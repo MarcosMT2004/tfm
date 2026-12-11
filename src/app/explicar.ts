@@ -211,6 +211,8 @@ export function reglaLegible(r: Regla): string {
       return `Archivos de como mucho ${r.valor}`;
     case "pattern":
       return "Con un formato fijo";
+    case "merge":
+      return "Conservar al guardar los datos que el panel no muestra";
     default:
       return `${r.clave}: ${JSON.stringify(r.valor)}`;
   }

@@ -3,6 +3,8 @@
 //
 //   npx tsx src/cliente-torpe/reglas.ts --web webs/federacion-kit.json --copia webs-de-prueba/federacion-kit [--trabajadores 4]
 //
+// Antes de nada, mira si hay datos que el panel no describe (ocultos.ts): Pages CMS los borraría al
+// guardar, así que se propone «settings.content.merge: true».
 // Usa tres fuentes:
 //   1. Lo que la web ya exige en su código (esquemas de Astro): reglas exactas, sin probar nada.
 //   1b. Lo que exige su comprobador propio, si tiene (comprobador.ts): se lee del código y cada regla
@@ -24,15 +26,16 @@ import { leerDatos } from "./datos.js";
 import { bajar, esquemaDeEntrada, esquemasAstro } from "./esquema.js";
 import { Resultado } from "./informe.js";
 import { reglasDelComprobador } from "./comprobador.js";
+import { datosSinCampo, guardaTodo } from "./ocultos.js";
 
 export interface Regla {
   campo: string;
   defRuta: Campo["defRuta"];
-  clave: "required" | "readonly" | "pattern" | "minlength" | "maxlength" | "min" | "max" | "maxsize" | "list.min" | "list.max";
+  clave: "required" | "readonly" | "pattern" | "minlength" | "maxlength" | "min" | "max" | "maxsize" | "list.min" | "list.max" | "merge";
   valor: any;
   mensaje?: string;
   porque: string;
-  origen: "esquema de la web" | "comprobador de la web" | "prueba";
+  origen: "esquema de la web" | "comprobador de la web" | "datos de la web" | "prueba";
 }
 
 export interface NoSePuede {
@@ -72,7 +75,7 @@ function reglasDelEsquema(carpeta: string, campos: Campo[]): { reglas: Regla[]; 
     const poner = (clave: Regla["clave"], valor: any, porque: string, mensaje?: string) =>
       reglas.push({ campo, defRuta: c.defRuta, clave, valor, mensaje, porque, origen: "esquema de la web" });
     const tipo = Array.isArray(s.type) ? s.type.find((t: string) => t !== "null") : s.type;
-    if (obligatorio && !d.required && d.type !== "object") poner("required", true, "la web lo exige y, si falta, no se publica");
+    if (obligatorio && !d.required) poner("required", true, "la web lo exige y, si falta, no se publica");
     if (tipo === "string" && !d.list) {
       const actual = typeof d.pattern === "string" ? d.pattern : d.pattern?.regex;
       if (s.pattern && s.pattern !== actual) poner("pattern", s.pattern, "la web exige este formato", "Formato no válido: mira el ejemplo de la etiqueta");
@@ -95,6 +98,18 @@ function reglasDelEsquema(carpeta: string, campos: Campo[]): { reglas: Regla[]; 
     }
   }
   return { reglas, notas };
+}
+
+// ---------- 0. Datos que el panel no muestra (Pages CMS los borra al guardar) ----------
+function reglasDeDatosOcultos(carpeta: string, archivoPanel: string): { reglas: Regla[]; notas: NoSePuede[] } {
+  if (guardaTodo(carpeta, archivoPanel)) return { reglas: [], notas: [] };
+  const ocultos = datosSinCampo(carpeta, archivoPanel);
+  if (!ocultos.length) return { reglas: [], notas: [] };
+  const lista = ocultos.map((o) => `${o.seccion} › ${o.clave}`);
+  return {
+    reglas: [{ campo: "(todo el panel)", defRuta: { entrada: -1, nombres: [] }, clave: "merge", valor: true, porque: `al guardar, Pages CMS borra lo que el panel no describe: ${lista.slice(0, 6).join(", ")}${lista.length > 6 ? "…" : ""}`, origen: "datos de la web" }],
+    notas: ocultos.map((o) => ({ campo: `${o.seccion} › ${o.clave}`, que: `está en ${o.archivos.length} ${o.archivos.length === 1 ? "archivo" : "archivos"} y no en el panel: Pages CMS lo borra al guardar`, arreglo: "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)" })),
+  };
 }
 
 // ---------- 2. Reglas a partir de las pruebas ----------
@@ -153,8 +168,9 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
       switch (r.cambio) {
         case "vaciar":
         case "nulo":
-          if (d.type !== "object" && !d.list) poner("required", true, `si se deja vacío, ${que(r)}`);
-          else if (d.type === "object" && !d.list) nota(`si se vacía el bloque entero, ${que(r)}`, "marcar como obligatorios sus campos de dentro");
+          // en un bloque, «required» va en el propio bloque: los obligatorios de dentro no impiden vaciarlo
+          // (Pages CMS 3.2.1: «required: true on an object means it can't be empty»)
+          if (!d.list) poner("required", true, d.type === "object" ? `si se vacía el bloque entero, ${que(r)}` : `si se deja vacío, ${que(r)}`);
           break;
         case "solo-espacios":
           poner("pattern", "^(?!\\s*$)[\\s\\S]+$", `si se escriben solo espacios, ${que(r)}`, "No puede quedar en blanco");
@@ -262,6 +278,11 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
 export function aplicarReglas(textoPanel: string, reglas: Regla[]): string {
   const doc = YAML.parseDocument(textoPanel);
   for (const r of reglas) {
+    // no es de un campo: que Pages CMS conserve al guardar lo que el panel no describe (ver ocultos.ts)
+    if (r.clave === "merge") {
+      doc.setIn(["settings", "content", "merge"], true);
+      continue;
+    }
     let nodo: any = (doc.get("content") as any)?.items?.[r.defRuta.entrada];
     for (const nombre of r.defRuta.nombres) nodo = (nodo?.get("fields") as any)?.items?.find((f: any) => f.get("name") === nombre);
     if (!nodo) continue;
@@ -298,7 +319,7 @@ function informe(nombre: string, reglas: Regla[], notas: NoSePuede[]): string {
   l.push(`- Cosas que el panel no puede impedir: **${notas.length}** (para el Guardián o para el código de la web)`, "");
   l.push("## Reglas", "", "| Campo | Regla | Por qué | De dónde sale |", "|---|---|---|---|");
   const texto = (r: Regla) =>
-    r.clave === "required" ? "obligatorio" : r.clave === "readonly" ? "solo lectura" : r.clave === "pattern" ? `formato: ${r.mensaje} (\`${r.valor}\`)` : r.clave === "maxlength" ? `máximo ${r.valor} letras` : r.clave === "minlength" ? `mínimo ${r.valor} letras` : r.clave === "min" ? `número mínimo ${r.valor}` : r.clave === "max" ? `número máximo ${r.valor}` : r.clave === "maxsize" ? `foto de ${r.valor} como mucho` : r.clave === "list.min" ? `al menos ${r.valor} ${r.valor === 1 ? "elemento" : "elementos"}` : `como mucho ${r.valor} elementos`;
+    r.clave === "merge" ? "conservar al guardar lo que el panel no muestra (`settings.content.merge`)" : r.clave === "required" ? "obligatorio" : r.clave === "readonly" ? "solo lectura" : r.clave === "pattern" ? `formato: ${r.mensaje} (\`${r.valor}\`)` : r.clave === "maxlength" ? `máximo ${r.valor} letras` : r.clave === "minlength" ? `mínimo ${r.valor} letras` : r.clave === "min" ? `número mínimo ${r.valor}` : r.clave === "max" ? `número máximo ${r.valor}` : r.clave === "maxsize" ? `foto de ${r.valor} como mucho` : r.clave === "list.min" ? `al menos ${r.valor} ${r.valor === 1 ? "elemento" : "elementos"}` : `como mucho ${r.valor} elementos`;
   for (const r of reglas) l.push(`| \`${r.campo}\` | ${texto(r).replace(/\|/g, "\\|")} | ${r.porque} | ${r.origen} |`);
   l.push("", "## Lo que el panel no puede impedir", "", "| Campo | Qué pasa | Arreglo |", "|---|---|---|");
   const vistas = new Set<string>();
@@ -332,8 +353,9 @@ async function main() {
   const pruebas = await reglasDeLasPruebas(banco, campos, resultados, yaHay);
   await banco.cerrar();
 
-  const reglas = [...esquema.reglas, ...comprobador.reglas, ...pruebas.reglas];
-  const notas = [...esquema.notas, ...comprobador.notas, ...pruebas.notas];
+  const ocultos = reglasDeDatosOcultos(copia, cfg.panel);
+  const reglas = [...ocultos.reglas, ...esquema.reglas, ...comprobador.reglas, ...pruebas.reglas];
+  const notas = [...ocultos.notas, ...esquema.notas, ...comprobador.notas, ...pruebas.notas];
   const carpeta = resolve("resultados", nombre, "reglas");
   mkdirSync(carpeta, { recursive: true });
   writeFileSync(join(carpeta, "pages.propuesto.yml"), aplicarReglas(readFileSync(join(copia, cfg.panel), "utf-8"), reglas));

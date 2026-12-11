@@ -2,13 +2,13 @@
   "version": 1,
   "web": "Photography portfolio (mason2048, MIT)",
   "copia": "photography-portfolio-template-con-reglas",
-  "fecha": "2026-12-11T14:03:04.120Z",
+  "fecha": "2026-12-11T14:24:35.760Z",
   "campos": 43,
   "probados": 317,
-  "realistas": 200,
+  "realistas": 165,
   "rompen": 64,
-  "rompenRealistas": 13,
-  "minutos": 6.5,
+  "rompenRealistas": 8,
+  "minutos": 6.6,
   "causas": [
     {
       "tipoCampo": "image",
@@ -28,27 +28,7 @@
         "site.aboutImage"
       ],
       "ejemplo": "coast-and-night.cover · sube-no-es-imagen",
-      "detalle": "[11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy-img/src/image"
-    },
-    {
-      "tipoCampo": "text",
-      "cambio": "numero",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "coast-and-night.coverAlt",
-        "coast-and-night.photos[0].alt",
-        "site.heroAlt",
-        "site.aboutImageAlt"
-      ],
-      "camposRealistas": [
-        "coast-and-night.coverAlt",
-        "coast-and-night.photos[0].alt",
-        "site.heroAlt",
-        "site.aboutImageAlt"
-      ],
-      "ejemplo": "coast-and-night.coverAlt · numero",
-      "detalle": "[11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_mo"
+      "detalle": "[11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/image"
     },
     {
       "tipoCampo": "image",
@@ -81,20 +61,6 @@
       ],
       "ejemplo": "site.heroImage · foto-borrada",
       "detalle": "[11ty]     at ShortcodeFunction.run (file:///home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/@11ty/eleventy/src/Engines/Nunjucks.js:237:28) [11ty]     at Template.root [as rootRenderFunc] (eval at _compile (/home/user/tfm/resultados/tmp/photography-portf"
-    },
-    {
-      "tipoCampo": "string",
-      "cambio": "numero",
-      "rotura": "frenado",
-      "realista": true,
-      "campos": [
-        "coast-and-night.slug"
-      ],
-      "camposRealistas": [
-        "coast-and-night.slug"
-      ],
-      "ejemplo": "coast-and-night.slug · numero",
-      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：1 个错误，3 个提醒。"
     },
     {
       "tipoCampo": "string",
@@ -163,6 +129,21 @@
     },
     {
       "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "coast-and-night.coverAlt",
+        "coast-and-night.photos[0].alt",
+        "site.heroAlt",
+        "site.aboutImageAlt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.coverAlt · numero",
+      "detalle": "[11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_mo"
+    },
+    {
+      "tipoCampo": "text",
       "cambio": "vaciar",
       "rotura": "frenado",
       "realista": false,
@@ -226,7 +207,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "site.heroImage · vaciar",
-      "detalle": "[11ty]     at ShortcodeFunction.run (file:///home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy/src/Engines/Nunjucks.js:237:28) [11ty]     at Template.root [as rootRenderFunc] (eval at _compile (/home/user/tfm/resultados/tmp/photography-portf"
+      "detalle": "[11ty]     at ShortcodeFunction.run (file:///home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy/src/Engines/Nunjucks.js:237:28) [11ty]     at Template.root [as rootRenderFunc] (eval at _compile (/home/user/tfm/resultados/tmp/photography-portf"
     },
     {
       "tipoCampo": "text",
@@ -252,6 +233,18 @@
       "camposRealistas": [],
       "ejemplo": "coast-and-night.slug · nulo",
       "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：2 个错误，3 个提醒。"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "coast-and-night.slug"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "coast-and-night.slug · numero",
+      "detalle": "错误：coast-and-night.json: 文件名应与 slug 一致  内容检查失败：1 个错误，3 个提醒。"
     },
     {
       "tipoCampo": "string",

@@ -90,6 +90,15 @@ Propone el `.pages.yml` con las reglas que le faltan al panel (en `resultados/<w
    ejecutando solo el comprobador. Lo que no frena (un simple aviso) se descarta.
 3. **Lo que rompió el Cliente Torpe**, buscando el límite exacto con búsqueda binaria.
 
+Antes, mira si los datos tienen claves que el panel no describe (`ocultos.ts`). Pages CMS 3.x las borra al
+guardar (salvo con `settings.content.merge: true`), así que propone activar `merge`. El Guardián avisa si un
+cambio ha borrado una de ellas.
+
+**Qué puede guardar el cliente** (lo «realista»), según el código de Pages CMS 3.2.1: vaciar un campo lo
+quita del archivo (nunca guarda «», `null` ni listas vacías); un cuadro de texto guarda siempre texto; no
+deja guardar un elemento vacío en una lista; un bloque opcional se puede vaciar aunque tenga obligatorios
+dentro (para impedirlo, `required: true` en el bloque).
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.

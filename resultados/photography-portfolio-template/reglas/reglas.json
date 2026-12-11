@@ -70,20 +70,6 @@
       "origen": "prueba"
     },
     {
-      "campo": "site.aboutTextSecondary",
-      "defRuta": {
-        "entrada": 1,
-        "nombres": [
-          "aboutTextSecondary"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{50})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 49 letras seguidas",
-      "porque": "una palabra o enlace de más de 49 letras seguidas se sale de la pantalla en el móvil",
-      "origen": "prueba"
-    },
-    {
       "campo": "site.contactHeading",
       "defRuta": {
         "entrada": 1,
@@ -98,17 +84,17 @@
       "origen": "prueba"
     },
     {
-      "campo": "site.contactText",
+      "campo": "site.aboutTextSecondary",
       "defRuta": {
         "entrada": 1,
         "nombres": [
-          "contactText"
+          "aboutTextSecondary"
         ]
       },
       "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{53})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 52 letras seguidas",
-      "porque": "una palabra o enlace de más de 52 letras seguidas se sale de la pantalla en el móvil",
+      "valor": "^(?![\\s\\S]*\\S{50})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 49 letras seguidas",
+      "porque": "una palabra o enlace de más de 49 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -123,6 +109,20 @@
       "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 37 letras seguidas",
       "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.contactText",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "contactText"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{53})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 52 letras seguidas",
+      "porque": "una palabra o enlace de más de 52 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -227,11 +227,6 @@
       "arreglo": "avisarlo en la descripción del campo; el Guardián lo frena antes de publicar"
     },
     {
-      "campo": "coast-and-night.slug",
-      "que": "si el valor se guarda como número y no como texto, la web se niega a publicar",
-      "arreglo": "el generador debe pasarlo a texto (en el panel no se puede impedir)"
-    },
-    {
       "campo": "coast-and-night.cover",
       "que": "si se borra una foto que aún se usa, la web se niega a publicar",
       "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
@@ -240,11 +235,6 @@
       "campo": "coast-and-night.cover",
       "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
       "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
-    },
-    {
-      "campo": "coast-and-night.coverAlt",
-      "que": "si el valor se guarda como número y no como texto, la publicación se cae",
-      "arreglo": "el generador debe pasarlo a texto (en el panel no se puede impedir)"
     },
     {
       "campo": "coast-and-night.photos[0].image",
@@ -257,11 +247,6 @@
       "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
     },
     {
-      "campo": "coast-and-night.photos[0].alt",
-      "que": "si el valor se guarda como número y no como texto, la publicación se cae",
-      "arreglo": "el generador debe pasarlo a texto (en el panel no se puede impedir)"
-    },
-    {
       "campo": "site.heroImage",
       "que": "si se borra una foto que aún se usa, la publicación se cae",
       "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
@@ -272,11 +257,6 @@
       "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
     },
     {
-      "campo": "site.heroAlt",
-      "que": "si el valor se guarda como número y no como texto, la publicación se cae",
-      "arreglo": "el generador debe pasarlo a texto (en el panel no se puede impedir)"
-    },
-    {
       "campo": "site.aboutImage",
       "que": "si se borra una foto que aún se usa, la publicación se cae",
       "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
@@ -285,11 +265,6 @@
       "campo": "site.aboutImage",
       "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
       "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
-    },
-    {
-      "campo": "site.aboutImageAlt",
-      "que": "si el valor se guarda como número y no como texto, la publicación se cae",
-      "arreglo": "el generador debe pasarlo a texto (en el panel no se puede impedir)"
     },
     {
       "campo": "site.aboutHeading",
@@ -302,23 +277,23 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "site.aboutTextSecondary",
-      "que": "las palabras largas se salen de la pantalla (a partir de 50 letras)",
-      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
-    },
-    {
       "campo": "site.contactHeading",
       "que": "las palabras largas se salen de la pantalla (a partir de 23 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "site.contactText",
-      "que": "las palabras largas se salen de la pantalla (a partir de 53 letras)",
+      "campo": "site.aboutTextSecondary",
+      "que": "las palabras largas se salen de la pantalla (a partir de 50 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
       "campo": "coast-and-night.category",
       "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.contactText",
+      "que": "las palabras largas se salen de la pantalla (a partir de 53 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {

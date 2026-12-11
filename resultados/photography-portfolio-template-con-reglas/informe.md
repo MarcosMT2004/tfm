@@ -1,24 +1,22 @@
 # Cliente Torpe · Photography portfolio (mason2048, MIT) · photography-portfolio-template-con-reglas
 
-- Fecha: 2026-12-11 14:03 (UTC)
+- Fecha: 2026-12-11 14:24 (UTC)
 - Campos del panel probados: 43
-- Cambios raros probados: 317 (200 realistas con Pages CMS)
-- Cambios que rompen algo: **64** (13 realistas)
+- Cambios raros probados: 317 (165 realistas con Pages CMS)
+- Cambios que rompen algo: **64** (8 realistas)
 - Cambios que paran la publicación entera: **17**
 - Fallos distintos (firmas): **31** → frenado: 5, no-publica: 6, se-sale: 20
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **31**
-- Tiempo: 6.5 min
-- De ellos, con cambios que el panel deja guardar (realistas): **5**
+- Tiempo: 6.6 min
+- De ellos, con cambios que el panel deja guardar (realistas): **3**
 
 ## Fallos por causa, solo realistas
 
 | Tipo de campo · cambio → qué se rompe | Campos | Ejemplo | Firma |
 |---|---|---|---|
 | image · sube-no-es-imagen → no-publica | 4 | `coast-and-night.cover · sube-no-es-imagen` | no-publica: Error: Input buffer contains unsupported image format (en src/index.njk) |
-| text · numero → no-publica | 4 | `coast-and-night.coverAlt · numero` | no-publica: TypeError: data.substring is not a function (en src/index.njk) |
 | image · foto-borrada → frenado | 2 | `coast-and-night.cover · foto-borrada` | frenado: 内容检查失败：1 个错误，3 个提醒。 |
 | image · foto-borrada → no-publica | 2 | `site.heroImage · foto-borrada` | no-publica: Error: ENOENT: no such file or directory, stat «…» (en src/index.njk) |
-| string · numero → frenado | 1 | `coast-and-night.slug · numero` | frenado: 内容检查失败：1 个错误，3 个提醒。 |
 
 ## Fallos por causa (todos)
 
@@ -96,34 +94,34 @@
 ### no-publica: Error: ENOENT: no such file or directory, stat «…» (en src/index.njk)
 
 - Lo provocan 4 cambios, en 2 campos. Tipos de cambio: vaciar, foto-borrada.
-- Ejemplo: `site.heroImage · vaciar` (quita la foto (Pages CMS borra el campo)). Detalle: [11ty]     at ShortcodeFunction.run (file:///home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy/src/Engines/Nunjucks.js:237:28) [11ty]     at Template.root [as rootRenderFunc] (eval at _compile (/home/user/tfm/resultados/tmp/photography-portf
+- Ejemplo: `site.heroImage · vaciar` (quita la foto (Pages CMS borra el campo)). Detalle: [11ty]     at ShortcodeFunction.run (file:///home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy/src/Engines/Nunjucks.js:237:28) [11ty]     at Template.root [as rootRenderFunc] (eval at _compile (/home/user/tfm/resultados/tmp/photography-portf
 - Campos: `site.heroImage`, `site.aboutImage`
 
 ### no-publica: Error: Input buffer contains unsupported image format (en src/index.njk)
 
 - Lo provocan 3 cambios, en 3 campos. Tipos de cambio: sube-no-es-imagen.
-- Ejemplo: `coast-and-night.cover · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy-img/src/image
+- Ejemplo: `coast-and-night.cover · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/image
 - Campos: `coast-and-night.cover`, `site.heroImage`, `site.aboutImage`
 
 ### no-publica: TypeError: data.substring is not a function (en src/index.njk)
 
 - Lo provocan 3 cambios, en 3 campos. Tipos de cambio: numero.
-- Ejemplo: `coast-and-night.coverAlt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_mo
+- Ejemplo: `coast-and-night.coverAlt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_mo
 - Campos: `coast-and-night.coverAlt`, `site.heroAlt`, `site.aboutImageAlt`
 
 ### no-publica: Error: Input buffer contains unsupported image format (en src/projects/project.njk)
 
 - Lo provocan 1 cambios, en 1 campos. Tipos de cambio: sube-no-es-imagen.
-- Ejemplo: `coast-and-night.photos[0].image · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/image
+- Ejemplo: `coast-and-night.photos[0].image · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/@11ty/eleventy-img/src/image
 
 ### no-publica: TypeError: data.substring is not a function (en src/projects/project.njk)
 
 - Lo provocan 1 cambios, en 1 campos. Tipos de cambio: numero.
-- Ejemplo: `coast-and-night.photos[0].alt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_mo
+- Ejemplo: `coast-and-night.photos[0].alt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_mo
 
 ### se-sale: projects/* en movil (dd)
 
-- Lo provocan 7 cambios, en 5 campos. Tipos de cambio: palabra-sin-espacios, codigo-html, correo-largo.
+- Lo provocan 7 cambios, en 5 campos. Tipos de cambio: palabra-sin-espacios, correo-largo, codigo-html.
 - Ejemplo: `coast-and-night.title · palabra-sin-espacios` (pega un enlace largo sin espacios). Detalle: 555px fuera de la pantalla · projects/coast-and-night/index.html · «4 张»
 - Campos: `coast-and-night.title`, `coast-and-night.location`, `coast-and-night.period`, `coast-and-night.category`, `coast-and-night.summary`
 
@@ -179,23 +177,23 @@
 
 ### se-sale: index.html en movil (a.brand)
 
-- Lo provocan 2 cambios, en 1 campos. Tipos de cambio: palabra-sin-espacios, correo-largo.
-- Ejemplo: `site.name · palabra-sin-espacios` (pega un enlace largo sin espacios). Detalle: 133px fuera de la pantalla · index.html · «https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-ce»
+- Lo provocan 2 cambios, en 1 campos. Tipos de cambio: correo-largo, palabra-sin-espacios.
+- Ejemplo: `site.name · correo-largo` (pega un correo electrónico largo (no se puede partir)). Detalle: 665px fuera de la pantalla · index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»
 
 ### se-sale: 404.html en movil (a.brand)
 
-- Lo provocan 2 cambios, en 1 campos. Tipos de cambio: palabra-sin-espacios, correo-largo.
-- Ejemplo: `site.name · palabra-sin-espacios` (pega un enlace largo sin espacios). Detalle: 133px fuera de la pantalla · 404.html · «https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-ce»
+- Lo provocan 2 cambios, en 1 campos. Tipos de cambio: correo-largo, palabra-sin-espacios.
+- Ejemplo: `site.name · correo-largo` (pega un correo electrónico largo (no se puede partir)). Detalle: 665px fuera de la pantalla · 404.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»
 
 ### se-sale: projects/* en movil (a.brand)
 
-- Lo provocan 2 cambios, en 1 campos. Tipos de cambio: palabra-sin-espacios, correo-largo.
-- Ejemplo: `site.name · palabra-sin-espacios` (pega un enlace largo sin espacios). Detalle: 133px fuera de la pantalla · projects/coast-and-night/index.html · «https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-ce»
+- Lo provocan 2 cambios, en 1 campos. Tipos de cambio: correo-largo, palabra-sin-espacios.
+- Ejemplo: `site.name · correo-largo` (pega un correo electrónico largo (no se puede partir)). Detalle: 665px fuera de la pantalla · projects/coast-and-night/index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»
 
 ### se-sale: projects/index.html en movil (a.brand)
 
-- Lo provocan 2 cambios, en 1 campos. Tipos de cambio: palabra-sin-espacios, correo-largo.
-- Ejemplo: `site.name · palabra-sin-espacios` (pega un enlace largo sin espacios). Detalle: 133px fuera de la pantalla · projects/index.html · «https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-ce»
+- Lo provocan 2 cambios, en 1 campos. Tipos de cambio: correo-largo, palabra-sin-espacios.
+- Ejemplo: `site.name · correo-largo` (pega un correo electrónico largo (no se puede partir)). Detalle: 665px fuera de la pantalla · projects/index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»
 
 ### se-sale: projects/* en ordenador (dd)
 

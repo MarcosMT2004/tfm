@@ -60,13 +60,15 @@ test("azar: solo cuenta como realista lo que el control del panel puede guardar"
   const campo = (type: string, formato: "json" | "yaml" = "json", list = false) => ({ archivo: "x", formato, ruta: ["a"], def: { name: "a", type, list }, medio: { input: "img", output: "/img" }, defRuta: { entrada: 0, nombres: ["a"] } });
   assert.equal(controlLoGuarda(campo("string"), "hola"), true);
   assert.equal(controlLoGuarda(campo("string"), true), false); // un cuadro de texto no guarda sí/no
-  assert.equal(controlLoGuarda(campo("string", "json"), 12), true); // visto en JSON (Víctor)
+  // Pages CMS 3.2.1 guarda siempre texto en un cuadro de texto, también en JSON (un número que ya estuviera
+  // en los datos se respeta, pero el cliente no puede crearlo escribiendo)
+  assert.equal(controlLoGuarda(campo("string", "json"), 12), false);
   assert.equal(controlLoGuarda(campo("string", "yaml"), 12), false);
   assert.equal(controlLoGuarda(campo("number"), "doce"), false);
   assert.equal(controlLoGuarda(campo("image"), "algo.jpg"), false); // las fotos se eligen, no se escriben
   assert.equal(controlLoGuarda(campo("image"), BORRAR), true);
-  assert.equal(controlLoGuarda(campo("object", "json", true), []), true);
+  assert.equal(controlLoGuarda(campo("object", "json", true), []), false); // Pages CMS no escribe listas vacías: las quita
   assert.equal(controlLoGuarda(campo("object"), ""), false); // un bloque no se guarda como texto vacío
   assert.equal(controlLoGuarda(campo("select"), ""), false);
-  assert.equal(controlLoGuarda(campo("string"), ""), false); // el Cliente Torpe supone que vaciar borra el campo
+  assert.equal(controlLoGuarda(campo("string"), ""), false); // vaciar borra el campo (comprobado en el código de Pages CMS)
 });
