@@ -1,0 +1,79 @@
+// Pruebas del Guardián: simula cambios de cliente sobre las copias de webs-de-prueba/ y comprueba que
+// el Guardián dice lo que tiene que decir. Escribe cada aviso en resultados/guardian/<caso>.md y una
+// tabla resumen en resultados/guardian/README.md.
+//
+//   npx tsx src/guardian/simular.ts [--solo texto]
+import { spawnSync } from "node:child_process";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { cambiarDatos } from "../cliente-torpe/mutaciones.js";
+import { prepararFotosRaras } from "../cliente-torpe/imagenes.js";
+
+interface Caso {
+  id: string;
+  web: string;
+  copia: string;
+  que: string; // lo que hace el cliente, en palabras
+  espera: "publica" | "avisa" | "bloquea";
+  editar: (c: string, fotos: string) => void;
+}
+
+const AJAT = { web: "webs/ajat-mairie.json", copia: "webs-de-prueba/ajat-mairie" };
+const VICTOR = { web: "webs/victorcorts.json", copia: "webs-de-prueba/victorcorts-actual-d2e78eb" };
+const PORTFOLIO = { web: "webs/photography-portfolio.json", copia: "webs-de-prueba/photography-portfolio-template" };
+const ENVIRONS = "src/content/pages/decouvrir/environs.md";
+
+const CASOS: Caso[] = [
+  { id: "ajat-titulo", ...AJAT, que: "cambia el título de «Les environs»", espera: "publica", editar: (c) => cambiarDatos(c, ENVIRONS, "yaml-frontmatter", ["title"], () => "Les environs d'Ajat et du causse") },
+  { id: "ajat-foto-borrada", ...AJAT, que: "borra de la biblioteca una foto que se usa de portada", espera: "bloquea", editar: (c) => rmSync(join(c, "src/assets/images/causse-thenon.jpg")) },
+  { id: "ajat-decimal", ...AJAT, que: "pone 5,5 en el orden de una gestión", espera: "bloquea", editar: (c) => cambiarDatos(c, "src/content/demarches/acte-naissance.md", "yaml-frontmatter", ["order"], () => 5.5) },
+  {
+    id: "ajat-no-es-foto", ...AJAT, que: "sube un archivo que no es una foto como portada", espera: "bloquea",
+    editar: (c, f) => {
+      copyFileSync(join(f, "no-es-imagen.jpg"), join(c, "src/assets/images/nouvelle.jpg"));
+      cambiarDatos(c, ENVIRONS, "yaml-frontmatter", ["cover", "image"], () => "nouvelle.jpg");
+    },
+  },
+  { id: "victor-correo-codigo", ...VICTOR, que: "pega en el correo un texto con código", espera: "bloquea", editar: (c) => cambiarDatos(c, "datos/inicio.json", "json", ["email"], () => `hola@x.com<img src=x onerror="alert(1)">`) },
+  { id: "victor-palabra-larga", ...VICTOR, que: "pone una palabra muy larga en un título en cursiva", espera: "avisa", editar: (c) => cambiarDatos(c, "datos/inicio.json", "json", ["titulo_presentacion_cursiva"], () => "Superextraordinariamentebonito") },
+  { id: "victor-telefono", ...VICTOR, que: "cambia el teléfono", espera: "publica", editar: (c) => cambiarDatos(c, "datos/inicio.json", "json", ["telefono"], () => "600 123 456") },
+  {
+    id: "portfolio-cortada", ...PORTFOLIO, que: "sube una portada que se cortó al subirla", espera: "bloquea",
+    editar: (c, f) => {
+      copyFileSync(join(f, "cortada.png"), join(c, "assets/images/nueva.png"));
+      cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["cover"], () => "/assets/images/nueva.png");
+    },
+  },
+];
+
+async function main() {
+  const solo = process.argv.includes("--solo") ? process.argv[process.argv.indexOf("--solo") + 1] : undefined;
+  const fotos = await prepararFotosRaras(resolve("resultados/tmp/fotos-raras"));
+  mkdirSync("resultados/guardian", { recursive: true });
+  const filas: string[] = [];
+  for (const caso of CASOS.filter((x) => !solo || x.id.includes(solo))) {
+    const despues = resolve("resultados/tmp/guardian-sim", caso.id);
+    rmSync(despues, { recursive: true, force: true });
+    cpSync(caso.copia, despues, { recursive: true, verbatimSymlinks: true, filter: (s) => !s.includes("node_modules") });
+    caso.editar(despues, fotos);
+    const informe = `resultados/guardian/${caso.id}.md`;
+    const t = Date.now();
+    const r = spawnSync("npx", ["tsx", "src/guardian/main.ts", "--web", caso.web, "--antes", caso.copia, "--despues", despues, "--informe", informe], { encoding: "utf-8", maxBuffer: 50 * 1024 * 1024 });
+    const s = ((Date.now() - t) / 1000).toFixed(0);
+    let titulo = "(sin informe)";
+    try {
+      titulo = readFileSync(informe, "utf-8").split("\n")[0].replace(/^# /, "");
+    } catch {
+      console.log(r.stdout, r.stderr);
+    }
+    const dijo = r.status === 1 ? "bloquea" : titulo.startsWith("⚠️") ? "avisa" : r.status === 0 ? "publica" : `error ${r.status}`;
+    const bien = dijo === caso.espera ? "✅" : "❌";
+    console.log(`${bien} ${caso.id}: espera ${caso.espera}, dice ${dijo} (${s} s)`);
+    filas.push(`| [${caso.id}](${caso.id}.md) | ${caso.que} | ${caso.espera} | ${dijo} | ${bien} | ${s} s |`);
+    rmSync(despues, { recursive: true, force: true });
+  }
+  const cab = ["# Pruebas del Guardián", "", `Fecha: ${new Date().toISOString().slice(0, 16).replace("T", " ")} (UTC)`, "", "| Caso | Qué hace el cliente | Debería | Dice | ¿Bien? | Tiempo |", "|---|---|---|---|---|---|"];
+  if (!solo) writeFileSync("resultados/guardian/README.md", [...cab, ...filas, ""].join("\n"));
+}
+
+main();

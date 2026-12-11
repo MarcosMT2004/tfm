@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "torpe": "tsx src/cliente-torpe/main.ts",
+    "guardian": "tsx src/guardian/main.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

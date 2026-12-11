@@ -110,13 +110,13 @@ export class Banco {
    * Prueba un cambio en una copia libre: la deja como estaba, aplica el cambio, genera la web y pasa el
    * detector. Devuelve solo los problemas nuevos (los que no estaban sin tocar nada).
    */
-  async probar(aplicar: (carpeta: string) => void): Promise<Revision> {
+  async probar(aplicar: (carpeta: string) => void, todos = false): Promise<Revision> {
     const t = await this.coger();
     try {
       this.dejarComoEstaba(t.carpeta);
       aplicar(t.carpeta);
       const r = await this.revisar(t.carpeta, t.url);
-      return { ...r, problemas: r.problemas.filter((p) => !this.yaRotas.has(p.firma)) };
+      return todos ? r : { ...r, problemas: r.problemas.filter((p) => !this.yaRotas.has(p.firma)) };
     } finally {
       this.soltar(t);
     }

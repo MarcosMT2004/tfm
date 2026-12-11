@@ -1,0 +1,74 @@
+// Guardián: revisa un cambio del cliente ANTES de publicarlo y le dice, en palabras normales, si se
+// puede publicar y qué arreglar.
+//
+//   npm run guardian -- --web webs/ajat-mairie.json --antes <versión publicada> --despues <versión nueva> [--informe aviso.md]
+//
+// 1. Mira qué ha cambiado, campo a campo, con los nombres del panel (cambios.ts).
+// 2. Comprobaciones rápidas de lo que el panel no puede impedir: fotos que no existen o no son fotos,
+//    fotos borradas que se siguen usando, decimales donde la web quiere enteros (comprobaciones.ts).
+// 3. Genera la web con el cambio y pasa el mismo detector que el Cliente Torpe; solo cuenta lo que
+//    no fallaba ya en la versión publicada (banco.ts).
+// 4. Escribe el aviso (mensaje.ts). Sale con código 1 si el cambio no se debe publicar.
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { leerConfig } from "../cliente-torpe/config.js";
+import { Banco } from "../cliente-torpe/banco.js";
+import { diferencias } from "./cambios.js";
+import { comprobacionesRapidas } from "./comprobaciones.js";
+import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
+
+function arg(nombre: string, defecto?: string): string | undefined {
+  const i = process.argv.indexOf(`--${nombre}`);
+  return i > 0 ? process.argv[i + 1] : defecto;
+}
+
+async function main() {
+  const cfg = leerConfig(arg("web")!);
+  cfg.maxPaginas = Math.max(cfg.maxPaginas ?? 6, 20); // aquí hay una sola prueba: se pueden mirar más páginas
+  const antes = resolve(arg("antes")!);
+  const despues = resolve(arg("despues")!);
+  const informe = arg("informe");
+  const inicio = Date.now();
+
+  const dif = diferencias(antes, despues, cfg.panel);
+  console.log(`Guardián · ${cfg.nombre} · ${dif.cambios.length} campos cambiados, ${dif.fotosNuevas.length} fotos nuevas, ${dif.fotosBorradas.length} borradas`);
+  if (!dif.cambios.length && !dif.fotosNuevas.length && !dif.fotosBorradas.length && !dif.entradasNuevas.length && !dif.entradasBorradas.length) {
+    const texto = `# ✅ No hay cambios de contenido en ${cfg.nombre}\n`;
+    if (informe) writeFileSync(informe, texto);
+    console.log(texto);
+    return;
+  }
+  const avisos = comprobacionesRapidas(dif, despues);
+
+  // La versión publicada se genera tal cual: lo que ya fallaba ahí no es culpa de este cambio.
+  const banco = new Banco(cfg, antes, resolve("resultados/tmp/guardian"));
+  await banco.preparar();
+  const baseRota = banco.problemasBase.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo));
+  avisos.push(...comprobacionesRapidas({ ...dif, cambios: dif.cambios, fotosBorradas: [] }, despues, banco.base).filter((a) => /entero/.test(a.que)));
+  await banco.abrirTrabajos(1);
+  const r = await banco.probar((carpeta) => {
+    // se pone el contenido nuevo: archivos de datos y fotos, tal como los dejó el panel
+    for (const f of dif.archivos) {
+      mkdirSync(dirname(join(carpeta, f.archivo)), { recursive: true });
+      cpSync(join(despues, f.archivo), join(carpeta, f.archivo));
+    }
+    for (const e of dif.entradasBorradas) rmSync(join(carpeta, e), { force: true });
+    for (const m of dif.medios) if (existsSync(join(despues, m.input))) cpSync(join(despues, m.input), join(carpeta, m.input), { recursive: true });
+    for (const f of dif.fotosBorradas) rmSync(join(carpeta, f), { force: true });
+  }, baseRota);
+  await banco.cerrar();
+  // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
+  const problemas = r.problemas;
+  avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios));
+
+  const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos, problemas, log: r.log });
+  if (informe) writeFileSync(informe, m.texto);
+  console.log(m.texto);
+  console.log(`(${((Date.now() - inicio) / 1000).toFixed(0)} s)`);
+  process.exitCode = m.bloquea ? 1 : 0;
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(2);
+});

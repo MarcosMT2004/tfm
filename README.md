@@ -42,3 +42,26 @@ Qué hace:
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.
 - Las copias van en `webs-de-prueba/`, que no se sube al repositorio.
+
+## Guardián
+
+Revisa un cambio del cliente **antes de publicarlo** y le explica, en palabras normales, si se puede
+publicar y qué tiene que arreglar.
+
+```bash
+npm run guardian -- --web webs/ajat-mairie.json --antes <versión publicada> --despues <versión nueva> --informe aviso.md
+```
+
+1. Compara las dos versiones campo a campo, con los nombres que el cliente ve en el panel.
+2. Comprobaciones rápidas de lo que el panel no puede impedir: foto que no existe o se borró, archivo
+   que no es una foto, foto subida a medias, foto más pesada de lo permitido, decimales donde la web
+   exige enteros.
+3. Genera la web con el cambio y pasa el mismo detector que el Cliente Torpe. Solo cuenta lo que no
+   fallaba ya en la versión publicada.
+4. Escribe el aviso. Sale con código 1 si el cambio no se debe publicar.
+
+Pruebas con cambios simulados en las copias de `webs-de-prueba/`: `npx tsx src/guardian/simular.ts`
+(resultados en `resultados/guardian/`).
+
+Para usarlo en una web real: `plantillas/guardian.yml` (GitHub Actions). El cliente trabaja en la rama
+`contenido` desde Pages CMS, y el cambio solo pasa a `main` (y se publica) si el Guardián da el visto bueno.

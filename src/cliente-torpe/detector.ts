@@ -149,7 +149,7 @@ const MEDIR = String.raw`(() => {
           // texto o foto visible que acabe fuera de la pantalla. Lo que está dentro de un carrusel que se
           // desliza (overflow-x: auto/scroll) no cuenta, porque está fuera a propósito.
           const ancho = document.documentElement.clientWidth;
-          let culpable = "", exceso = 0;
+          let culpable = "", exceso = 0, trozo = "";
           const visible = (el) => {
             const st = getComputedStyle(el);
             return st.visibility !== "hidden" && st.display !== "none" && Number(st.opacity) > 0;
@@ -169,11 +169,12 @@ const MEDIR = String.raw`(() => {
             if (dentroDeCarrusel || oculto) continue;
             culpable = el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "");
             exceso = Math.round(b.right - ancho);
+            trozo = el.tagName === "IMG" ? "foto " + (el.getAttribute("src") || "") : (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
             break;
           }
           const texto = document.body.innerText;
           const raro = (texto.match(/\b(None|undefined|NaN)\b|\[object Object\]|(?<![\w-])null(?![\w-])/) ?? [])[0] ?? "";
-          return { sale: !!culpable, culpable, raro, ancho: exceso };
+          return { sale: !!culpable, culpable, raro, ancho: exceso, trozo };
         })()`;
 
 export async function mirarEnNavegador(browser: Browser, url: string, paginas: string[]): Promise<Problema[]> {
@@ -190,8 +191,8 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
       try {
         await page.goto(`${url}/${pagina.replace(/(^|\/)index\.html$/, "$1")}`, { waitUntil: "load", timeout: 30_000 });
         await page.waitForTimeout(400);
-        const r = (await page.evaluate(MEDIR)) as { sale: boolean; culpable: string; raro: string; ancho: number };
-        if (r.sale) problemas.push({ tipo: "se-sale", firma: `se-sale: ${tipoDePagina(pagina)} en ${nombrePantalla} (${r.culpable || "?"})`, detalle: `${r.ancho}px fuera de la pantalla` });
+        const r = (await page.evaluate(MEDIR)) as { sale: boolean; culpable: string; raro: string; ancho: number; trozo: string };
+        if (r.sale) problemas.push({ tipo: "se-sale", firma: `se-sale: ${tipoDePagina(pagina)} en ${nombrePantalla} (${r.culpable || "?"})`, detalle: `${r.ancho}px fuera de la pantalla · ${pagina} · «${r.trozo}»` });
         if (r.raro) problemas.push({ tipo: "texto-tecnico", firma: `texto-tecnico: «${r.raro}» en ${tipoDePagina(pagina)}`, detalle: r.raro });
       } catch (e: any) {
         problemas.push({ tipo: "no-carga", firma: `no-carga: ${tipoDePagina(pagina)}`, detalle: String(e.message).slice(0, 200) });
