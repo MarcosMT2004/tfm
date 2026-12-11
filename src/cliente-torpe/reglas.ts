@@ -49,8 +49,8 @@ function arg(nombre: string, defecto?: string): string | undefined {
   return i > 0 ? process.argv[i + 1] : defecto;
 }
 
-const FRASE = "Exposición colectiva en la sala municipal de cultura con obras de gran formato ";
-const LETRAS = "madridejosexposicionesobraseleccionadacertamenprovincial";
+export const FRASE = "Exposición colectiva en la sala municipal de cultura con obras de gran formato ";
+export const LETRAS = "madridejosexposicionesobraseleccionadacertamenprovincial";
 
 // ---------- 1. Reglas que ya exige la web (esquema) ----------
 function reglasDelEsquema(carpeta: string, campos: Campo[]): { reglas: Regla[]; notas: NoSePuede[] } {

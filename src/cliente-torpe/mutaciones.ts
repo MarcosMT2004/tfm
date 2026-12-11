@@ -46,7 +46,7 @@ const ENLACE = "https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra
 // diferencia de un enlace. Lo descubrió la comparación con el azar (11-12-2026): las «palabras» largas al
 // azar se salían de la pantalla en campos donde el enlace sí se partía.
 const CORREO = "informacion.asociacion.productores@federaciondeasociacionesdeproductores.org";
-const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
+export const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
 
 /** ¿Dejaría el panel guardar este valor en este campo? */
 export function panelLoDeja(c: Campo, v: any): boolean {

@@ -99,6 +99,17 @@ quita del archivo (nunca guarda «», `null` ni listas vacías); un cuadro de te
 deja guardar un elemento vacío en una lista; un bloque opcional se puede vaciar aunque tenga obligatorios
 dentro (para impedirlo, `required: true` en el bloque).
 
+## Guardián al revés (cuando cambia el código)
+
+```bash
+npx tsx src/guardian/codigo.ts --web webs/victorcorts-actual-d2e78eb.json --antes <copia con el código viejo> --despues <copia con el código nuevo> --reglas resultados/<web>/reglas/reglas.json --salida resultados/codigo/<caso>
+```
+
+Cuando Marcos cambia el CSS, las plantillas o el generador, vuelve a medir solo los límites del panel que
+dependen del diseño (letras, letras seguidas, elementos y «sin código»). Para cada uno dice si **baja**
+(el valor de hoy ya rompe la web: busca el nuevo), **sube**, **sobra** o sigue igual. También mira si el
+contenido de hoy se rompe con el código nuevo. Deja `informe.md`, `codigo.json` y `pages.actualizado.yml`.
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.

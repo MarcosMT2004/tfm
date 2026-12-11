@@ -1,0 +1,308 @@
+{
+  "web": "Víctor Corts",
+  "segundos": 201,
+  "pruebas": 132,
+  "contenidoRoto": [],
+  "revisiones": [
+    {
+      "campo": "inicio.email",
+      "tipo": "codigo",
+      "estado": "igual"
+    },
+    {
+      "campo": "pintura.series[0].id",
+      "tipo": "codigo",
+      "estado": "igual"
+    },
+    {
+      "campo": "fotografia.bloques[0].id",
+      "tipo": "codigo",
+      "estado": "igual"
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].id",
+      "tipo": "codigo",
+      "estado": "igual"
+    },
+    {
+      "campo": "inicio.titulo_presentacion_cursiva",
+      "tipo": "palabra",
+      "estado": "baja",
+      "antes": 24,
+      "ahora": 18
+    },
+    {
+      "campo": "inicio.trayectoria[0].texto",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 33,
+      "ahora": 33
+    },
+    {
+      "campo": "inicio.sala_titulo_cursiva",
+      "tipo": "palabra",
+      "estado": "baja",
+      "antes": 24,
+      "ahora": 18
+    },
+    {
+      "campo": "inicio.conoceme_etiqueta",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 54,
+      "ahora": 54
+    },
+    {
+      "campo": "pintura.series[0].texto",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 42,
+      "ahora": 42
+    },
+    {
+      "campo": "pintura.actualidad_intro",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 42,
+      "ahora": 42
+    },
+    {
+      "campo": "inicio.instagram",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 48,
+      "ahora": 48
+    },
+    {
+      "campo": "inicio.email",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 48,
+      "ahora": 48
+    },
+    {
+      "campo": "inicio.lugar",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 48,
+      "ahora": 48
+    },
+    {
+      "campo": "fotografia.bloques[0].texto",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 42,
+      "ahora": 42
+    },
+    {
+      "campo": "fotografia.actualidad_intro",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 42,
+      "ahora": 42
+    },
+    {
+      "campo": "carteleria.sueltos_texto",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 42,
+      "ahora": 42
+    },
+    {
+      "campo": "carteleria.actualidad_intro",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 42,
+      "ahora": 42
+    },
+    {
+      "campo": "inicio.subtitulo_portada",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 35,
+      "ahora": 35
+    },
+    {
+      "campo": "pintura.intro",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 43,
+      "ahora": 43
+    },
+    {
+      "campo": "pintura.series[0].obras[0].titulo",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 55,
+      "ahora": 55
+    },
+    {
+      "campo": "pintura.series[0].obras[0].ficha",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 56,
+      "ahora": 56
+    },
+    {
+      "campo": "pintura.actualidad_titulo_cursiva",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 19,
+      "ahora": 19
+    },
+    {
+      "campo": "pintura.actualidad[0].lugar",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 38,
+      "ahora": 38
+    },
+    {
+      "campo": "pintura.actualidad[0].titulo",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 35,
+      "ahora": 35
+    },
+    {
+      "campo": "fotografia.intro",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 43,
+      "ahora": 43
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].tipo",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 58,
+      "ahora": 58
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].datos",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 58,
+      "ahora": 58
+    },
+    {
+      "campo": "fotografia.actualidad_titulo_cursiva",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 19,
+      "ahora": 19
+    },
+    {
+      "campo": "fotografia.actualidad[0].titulo",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 35,
+      "ahora": 35
+    },
+    {
+      "campo": "inicio.cierre_boton",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 44,
+      "ahora": 44
+    },
+    {
+      "campo": "inicio.cierre_titulo_cursiva",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 20,
+      "ahora": 20
+    },
+    {
+      "campo": "carteleria.intro",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 43,
+      "ahora": 43
+    },
+    {
+      "campo": "carteleria.sueltos_etiqueta",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 49,
+      "ahora": 49
+    },
+    {
+      "campo": "carteleria.sueltos_titulo_cursiva",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 19,
+      "ahora": 19
+    },
+    {
+      "campo": "inicio.pie_frase",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 56,
+      "ahora": 56
+    },
+    {
+      "campo": "carteleria.sueltos[0].titulo",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 55,
+      "ahora": 55
+    },
+    {
+      "campo": "fotografia.actualidad[0].lugar",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 38,
+      "ahora": 38
+    },
+    {
+      "campo": "pintura.series[0].titulo",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 29,
+      "ahora": 29
+    },
+    {
+      "campo": "carteleria.sueltos[0].ficha",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 56,
+      "ahora": 56
+    },
+    {
+      "campo": "carteleria.actualidad_titulo_cursiva",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 19,
+      "ahora": 19
+    },
+    {
+      "campo": "carteleria.actualidad[0].titulo",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 35,
+      "ahora": 35
+    },
+    {
+      "campo": "pintura.series[0].titulo_cursiva",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 19,
+      "ahora": 19
+    },
+    {
+      "campo": "carteleria.actualidad[0].lugar",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 38,
+      "ahora": 38
+    },
+    {
+      "campo": "fotografia.bloques[0].titulo_cursiva",
+      "tipo": "palabra",
+      "estado": "igual",
+      "antes": 19,
+      "ahora": 19
+    }
+  ]
+}
