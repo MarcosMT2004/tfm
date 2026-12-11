@@ -10,7 +10,8 @@
     "preparar": "tsx src/preparar.ts",
     "app": "tsx src/app/servidor.ts",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "estudio": "tsx src/estudio/recoger.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
