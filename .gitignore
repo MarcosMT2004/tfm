@@ -18,3 +18,6 @@ datos/tareas/
 datos/cache/
 datos/token-github.txt
 resultados/*/instalar/.guardian/
+
+# Estudio de cambios reales (ampliación 1): datos de webs de otras personas, solo en el ordenador
+datos/estudio/
