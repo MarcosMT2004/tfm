@@ -1,0 +1,696 @@
+{
+  "reglas": [
+    {
+      "campo": "acte-naissance.order",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "order"
+        ]
+      },
+      "clave": "min",
+      "valor": -9007199254740991,
+      "porque": "la web no admite menos de -9007199254740991",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "salle-des-fetes.salle.capacity",
+      "defRuta": {
+        "entrada": 4,
+        "nombres": [
+          "salle",
+          "capacity"
+        ]
+      },
+      "clave": "min",
+      "valor": 1,
+      "porque": "la web no admite menos de 1",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "environs.order",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "order"
+        ]
+      },
+      "clave": "min",
+      "valor": -9007199254740991,
+      "porque": "la web no admite menos de -9007199254740991",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "environs.cover.image",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "image"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "environs.cover.alt",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "alt"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "environs.cover.alt",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "alt"
+        ]
+      },
+      "clave": "minlength",
+      "valor": 10,
+      "porque": "la web exige al menos 10 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "environs.cover.credit.licenseUrl",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "credit",
+          "licenseUrl"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^https?://\\S+$",
+      "mensaje": "Escribe un enlace que empiece por https://",
+      "porque": "la web exige un enlace completo",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "environs.cover.credit.sourceUrl",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "credit",
+          "sourceUrl"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^https?://\\S+$",
+      "mensaje": "Escribe un enlace que empiece por https://",
+      "porque": "la web exige un enlace completo",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "piscine.title",
+      "defRuta": {
+        "entrada": 7,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "minlength",
+      "valor": 3,
+      "porque": "la web exige al menos 3 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "piscine.title",
+      "defRuta": {
+        "entrada": 7,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "maxlength",
+      "valor": 120,
+      "porque": "la web admite como mucho 120 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mentions-legales.title",
+      "defRuta": {
+        "entrada": 8,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "minlength",
+      "valor": 3,
+      "porque": "la web exige al menos 3 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mentions-legales.title",
+      "defRuta": {
+        "entrada": 8,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "maxlength",
+      "valor": 120,
+      "porque": "la web admite como mucho 120 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "confidentialite.title",
+      "defRuta": {
+        "entrada": 9,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "minlength",
+      "valor": 3,
+      "porque": "la web exige al menos 3 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "confidentialite.title",
+      "defRuta": {
+        "entrada": 9,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "maxlength",
+      "valor": 120,
+      "porque": "la web admite como mucho 120 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "accessibilite.title",
+      "defRuta": {
+        "entrada": 10,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "minlength",
+      "valor": 3,
+      "porque": "la web exige al menos 3 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "accessibilite.title",
+      "defRuta": {
+        "entrada": 10,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "maxlength",
+      "valor": 120,
+      "porque": "la web admite como mucho 120 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "visuels.accueil.image",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "accueil",
+          "image"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "visuels.mairie.image",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "mairie",
+          "image"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "visuels.salle.image",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "salle",
+          "image"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "la web lo exige y, si falta, no se publica",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.name",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "name"
+        ]
+      },
+      "clave": "minlength",
+      "valor": 3,
+      "porque": "la web exige al menos 3 letras",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.address.postalCode",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "address",
+          "postalCode"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^\\d{5}$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.phone",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "phone"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^0\\d( ?\\d{2}){4}$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.email",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "email"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.hours.mardi[0].open",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "hours",
+          "mardi",
+          "open"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.hours.mardi[0].close",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "hours",
+          "mardi",
+          "close"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.hours.jeudi[0].open",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "hours",
+          "jeudi",
+          "open"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.hours.jeudi[0].close",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "hours",
+          "jeudi",
+          "close"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.hours.vendredi[0].open",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "hours",
+          "vendredi",
+          "open"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "mairie.mairie.hours.vendredi[0].close",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "hours",
+          "vendredi",
+          "close"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "mensaje": "Formato no válido: mira el ejemplo de la etiqueta",
+      "porque": "la web exige este formato",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "liens.liens.items",
+      "defRuta": {
+        "entrada": 5,
+        "nombres": [
+          "liens",
+          "items"
+        ]
+      },
+      "clave": "list.min",
+      "valor": 1,
+      "porque": "si la lista se queda vacía, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "environs.cover.alt",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "alt"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?!\\s*$)[\\s\\S]+$",
+      "mensaje": "No puede quedar en blanco",
+      "porque": "si se escriben solo espacios, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "environs.cover.credit.author",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "credit",
+          "author"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "environs.cover.credit.licenseUrl",
+      "defRuta": {
+        "entrada": 6,
+        "nombres": [
+          "cover",
+          "credit",
+          "licenseUrl"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.accueil.credit.author",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "accueil",
+          "credit",
+          "author"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.accueil.credit.licenseUrl",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "accueil",
+          "credit",
+          "licenseUrl"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.mairie.credit.author",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "mairie",
+          "credit",
+          "author"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.mairie.credit.licenseUrl",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "mairie",
+          "credit",
+          "licenseUrl"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.salle.credit.author",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "salle",
+          "credit",
+          "author"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "visuels.salle.credit.licenseUrl",
+      "defRuta": {
+        "entrada": 12,
+        "nombres": [
+          "salle",
+          "credit",
+          "licenseUrl"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "mairie.mairie.hoursNote",
+      "defRuta": {
+        "entrada": 13,
+        "nombres": [
+          "mairie",
+          "hoursNote"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{32})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 31 letras seguidas",
+      "porque": "una palabra o enlace de más de 31 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "ouverture-du-nouveau-site.title",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{30})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 29 letras seguidas",
+      "porque": "una palabra o enlace de más de 29 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    }
+  ],
+  "notas": [
+    {
+      "campo": "acte-naissance.order",
+      "que": "la web solo admite números enteros y el panel deja poner decimales",
+      "arreglo": "que el generador redondee, o avisar en la descripción del campo; Pages CMS no tiene opción para exigir enteros"
+    },
+    {
+      "campo": "salle-des-fetes.salle.capacity",
+      "que": "la web solo admite números enteros y el panel deja poner decimales",
+      "arreglo": "que el generador redondee, o avisar en la descripción del campo; Pages CMS no tiene opción para exigir enteros"
+    },
+    {
+      "campo": "environs.order",
+      "que": "la web solo admite números enteros y el panel deja poner decimales",
+      "arreglo": "que el generador redondee, o avisar en la descripción del campo; Pages CMS no tiene opción para exigir enteros"
+    },
+    {
+      "campo": "acte-naissance.documents",
+      "que": "deja un elemento vacío: la web se niega a publicar",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "acte-naissance.order",
+      "que": "con un número con decimales, la web se niega a publicar",
+      "arreglo": "el generador debe redondearlo, o explicarlo en la descripción del campo"
+    },
+    {
+      "campo": "salle-des-fetes.salle.capacity",
+      "que": "con un número con decimales, la web se niega a publicar",
+      "arreglo": "el generador debe redondearlo, o explicarlo en la descripción del campo"
+    },
+    {
+      "campo": "environs.order",
+      "que": "con un número con decimales, la web se niega a publicar",
+      "arreglo": "el generador debe redondearlo, o explicarlo en la descripción del campo"
+    },
+    {
+      "campo": "environs.cover.image",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "environs.cover.image",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "visuels.accueil.image",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "visuels.accueil.image",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "visuels.mairie.image",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "visuels.mairie.image",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "visuels.salle.image",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "visuels.salle.image",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "mairie.mairie.hours",
+      "que": "si se vacía el bloque entero, la web se niega a publicar",
+      "arreglo": "marcar como obligatorios sus campos de dentro"
+    },
+    {
+      "campo": "mairie.mairie.hoursNote",
+      "que": "las palabras largas se salen de la pantalla (a partir de 32 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "ouverture-du-nouveau-site.title",
+      "que": "las palabras largas se salen de la pantalla (a partir de 30 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    }
+  ]
+}

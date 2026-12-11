@@ -1,0 +1,258 @@
+media:
+  input: assets/images
+  output: /assets/images
+  rename: safe
+  extensions: [jpg, jpeg, png, webp, avif]
+
+content:
+  - name: projects
+    label: 专题影集
+    type: collection
+    path: content/projects
+    format: json
+    filename:
+      template: "{slug}.json"
+      field: create
+    view:
+      fields: [title, location, period, category, published, order]
+      primary: title
+      sort: [order, title, period]
+      search: [title, location, category]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: 专题名称
+        type: string
+        required: true
+        pattern:
+          regex: ^(?=[^<>]*$)(?![\s\S]*\S{14})[\s\S]*$
+          message: No uses los signos < ni >. Ninguna palabra de más de 13 letras seguidas
+      - name: slug
+        label: 专题网址标识
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9-]+$"
+          message: 只能使用小写英文字母、数字和连字符，例如 streets-and-markets
+        description: 保存后会生成 /projects/这里填写的内容/，发布后请尽量不要修改
+      - name: location
+        label: 拍摄地点
+        type: string
+        required: true
+      - name: period
+        label: 拍摄时间
+        type: string
+        required: true
+        description: 例如 2024 或 2024–2025
+      - name: category
+        label: 专题分类
+        type: string
+        required: true
+        description: 可以自由填写，例如风景与土地、人文纪实或城市观察
+      - name: summary
+        label: 专题简介
+        type: text
+        required: true
+        description: 建议 50–120 字，说明地点、时间与这组作品关注的线索
+        options:
+          minlength: 20
+          maxlength: 240
+      - name: cover
+        label: 专题封面
+        type: image
+        required: true
+        options:
+          extensions: [jpg, jpeg, png, webp, avif]
+          rename: safe
+          maxsize: 5MB
+      - name: coverAlt
+        label: 封面画面说明
+        type: text
+        required: true
+        description: 用一句话客观描述画面，方便无障碍阅读和搜索引擎识别
+      - name: featured
+        label: 首页精选
+        type: boolean
+      - name: order
+        label: 展示顺序
+        type: number
+        required: true
+        options:
+          min: 1
+          max: 99
+      - name: published
+        label: 公开发布
+        type: boolean
+        required: true
+        description: 关闭后可继续编辑，网站构建时不会显示这组专题
+      - name: photos
+        label: 专题照片序列
+        type: object
+        required: true
+        list:
+          min: 1
+          max: 15
+          collapsible:
+            collapsed: true
+            summary: "{caption} ({index})"
+        fields:
+          - name: image
+            label: 照片
+            type: image
+            required: true
+            options:
+              extensions: [jpg, jpeg, png, webp, avif]
+              rename: safe
+              maxsize: 5MB
+          - name: alt
+            label: 画面说明
+            type: text
+            required: true
+          - name: caption
+            label: 图片注释
+            type: string
+            description: 可选，建议写地点、时间或一句简短叙述
+          - name: layout
+            label: 页面节奏
+            type: select
+            required: true
+            options:
+              values:
+                - name: full
+                  label: 全宽横幅
+                - name: wide
+                  label: 居中宽幅
+                - name: left
+                  label: 左侧留白
+                - name: right
+                  label: 右侧留白
+                - name: portrait
+                  label: 竖幅
+
+  - name: site
+    label: 网站资料
+    type: file
+    path: src/_data/site.json
+    format: json
+    fields:
+      - name: name
+        label: 品牌名称
+        type: string
+        required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{28})[\s\S]*$
+          message: Ninguna palabra de más de 27 letras seguidas
+      - name: title
+        label: 网站标题
+        type: string
+        required: true
+      - name: description
+        label: 网站简介
+        type: text
+        required: true
+      - name: url
+        label: 正式域名
+        type: string
+        description: 可留空；GitHub Actions 会自动识别 GitHub Pages 地址。自定义域名时填写完整 https 地址
+      - name: language
+        label: 页面语言
+        type: string
+        required: true
+      - name: themeColor
+        label: 浏览器主题色
+        type: string
+        required: true
+      - name: themeAccent
+        label: 页面强调色
+        type: string
+        required: true
+        description: 十六进制颜色，例如 #965039
+      - name: themeAccentDark
+        label: 页面深强调色
+        type: string
+        required: true
+        description: 十六进制颜色，例如 #713722
+      - name: author
+        label: 摄影师名称
+        type: string
+        required: true
+      - name: heroImage
+        label: 首页主图
+        type: image
+        required: true
+      - name: heroAlt
+        label: 首页主图画面说明
+        type: text
+        required: true
+      - name: heroTitleLine1
+        label: 首页标题第一行
+        type: string
+        required: true
+      - name: heroTitleLine2
+        label: 首页标题第二行
+        type: string
+        required: true
+      - name: heroTopicOne
+        label: 首页方向一
+        type: string
+        required: true
+      - name: heroTopicTwo
+        label: 首页方向二
+        type: string
+        required: true
+      - name: heroTopicThree
+        label: 首页方向三
+        type: string
+        required: true
+      - name: aboutHeading
+        label: 关于标题
+        type: string
+        required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{21})[\s\S]*$
+          message: Ninguna palabra de más de 20 letras seguidas
+      - name: aboutText
+        label: 关于正文第一段
+        type: text
+        required: true
+      - name: aboutTextSecondary
+        label: 关于正文第二段
+        type: text
+        required: true
+      - name: aboutImage
+        label: 关于区域照片
+        type: image
+        required: true
+      - name: aboutImageAlt
+        label: 关于照片画面说明
+        type: text
+        required: true
+      - name: contactHeading
+        label: 联系区域标题
+        type: string
+        required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{23})[\s\S]*$
+          message: Ninguna palabra de más de 22 letras seguidas
+      - name: contactText
+        label: 联系区域说明
+        type: text
+        required: true
+      - name: contactUrl
+        label: 联系链接
+        type: string
+        required: true
+      - name: contactLabel
+        label: 联系按钮文字
+        type: string
+        required: true
+      - name: footerTagline
+        label: 页脚说明
+        type: string
+        required: true
+      - name: copyrightStartYear
+        label: 版权起始年份
+        type: number
+        required: true

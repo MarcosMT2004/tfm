@@ -1,14 +1,14 @@
 # Cliente Torpe · Photography portfolio (mason2048, MIT) · photography-portfolio-template
 
-- Fecha: 2026-12-10 22:43 (UTC)
+- Fecha: 2026-12-10 23:54 (UTC)
 - Campos del panel probados: 43
-- Cambios raros probados: 284 (199 realistas con Pages CMS)
-- Cambios que rompen algo: **51** (21 realistas)
+- Cambios raros probados: 284 (198 realistas con Pages CMS)
+- Cambios que rompen algo: **51** (20 realistas)
 - Cambios que paran la publicación entera: **17**
 - Fallos distintos (firmas): **22** → frenado: 5, no-publica: 6, se-sale: 11
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **28**
 - Tiempo: 4.9 min
-- De ellos, con cambios que el panel deja guardar (realistas): **9**
+- De ellos, con cambios que el panel deja guardar (realistas): **8**
 
 ## Fallos por causa, solo realistas
 
@@ -22,7 +22,6 @@
 | image · foto-borrada → no-publica | 2 | `site.heroImage · foto-borrada` | no-publica: Error: ENOENT: no such file or directory, stat «…» (en src/index.njk) |
 | string · numero → frenado | 1 | `coast-and-night.slug · numero` | frenado: 内容检查失败：1 个错误，3 个提醒。 |
 | string · codigo-html → se-sale | 1 | `coast-and-night.title · codigo-html` | se-sale: projects/* en movil (dd) |
-| object · sesenta → frenado | 1 | `coast-and-night.photos · sesenta` | frenado: 内容检查失败：1 个错误，2 个提醒。 |
 
 ## Fallos por causa (todos)
 

@@ -1,14 +1,14 @@
 # Cliente Torpe · Mairie d'Ajat (k1n0b0n, MIT) · ajat-mairie
 
-- Fecha: 2026-12-10 22:37 (UTC)
+- Fecha: 2026-12-11 00:00 (UTC)
 - Campos del panel probados: 103
-- Cambios raros probados: 562 (312 realistas con Pages CMS)
-- Cambios que rompen algo: **270** (48 realistas)
+- Cambios raros probados: 562 (302 realistas con Pages CMS)
+- Cambios que rompen algo: **270** (45 realistas)
 - Cambios que paran la publicación entera: **9**
 - Fallos distintos (firmas): **6** → frenado: 1, no-publica: 3, se-sale: 2
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **28**
 - Tiempo: 9.7 min
-- De ellos, con cambios que el panel deja guardar (realistas): **18**
+- De ellos, con cambios que el panel deja guardar (realistas): **17**
 
 ## Fallos por causa, solo realistas
 
@@ -22,7 +22,6 @@
 | number · decimal → frenado | 3 | `acte-naissance.order · decimal` | frenado: … |
 | string · solo-espacios → frenado | 3 | `environs.cover.credit.licenseUrl · solo-espacios` | frenado: … |
 | string · codigo-html → frenado | 3 | `environs.cover.credit.licenseUrl · codigo-html` | frenado: … |
-| object · sesenta → frenado | 3 | `mairie.mairie.hours.mardi · sesenta` | frenado: … |
 | string · palabra-sin-espacios → se-sale | 1 | `ouverture-du-nouveau-site.title · palabra-sin-espacios` | se-sale: index.html en movil (p.a-la-une-resume) |
 | string[] · valor-raro → frenado | 1 | `acte-naissance.documents · valor-raro` | frenado: … |
 | number · negativo → frenado | 1 | `salle-des-fetes.salle.capacity · negativo` | frenado: … |
