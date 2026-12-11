@@ -4,9 +4,11 @@
 //   - fotos guardadas de lado (el móvil apunta el giro en vez de girar los píxeles)
 //   - fotos enormes, recién sacadas de la cámara, que hacen la web lenta
 // Se leen solo las cabeceras del archivo, a mano y sin librerías: es lo que el tribunal puede seguir.
-import { closeSync, openSync, readSync, statSync } from "node:fs";
+import { closeSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Aviso } from "./comprobaciones.js";
+import type { Cambio } from "./cambios.js";
+import { LIMITE_RECORTE, parteOculta } from "../cliente-torpe/recorte.js";
 
 export interface DatosFoto {
   formato: "jpg" | "png" | "heic" | "otro";
@@ -93,6 +95,53 @@ export function avisosDeFotos(fotosNuevas: string[], carpeta: string): Aviso[] {
       avisos.push({ grave: false, donde, que: `está guardada ${f.giro >= 5 ? "de lado" : "girada"} y solo un dato interno dice cómo ponerla derecha; si la web lo quita al reducirla, se verá torcida`, hacer: "mírala en la vista previa; si sale torcida, gírala en el móvil, guárdala y súbela otra vez" });
     if (Math.max(f.ancho, f.alto) > LADO_MAX || f.bytes > PESO_MAX)
       avisos.push({ grave: false, donde, que: `es enorme (${f.ancho} × ${f.alto} píxeles, ${(f.bytes / 1048576).toFixed(1)} MB) y hará la web lenta`, hacer: "redúcela a unos 2000 píxeles de ancho antes de subirla" });
+  }
+  return avisos;
+}
+
+const ES_FOTO = /\.(jpe?g|png|webp|gif|avif)$/i;
+
+/** Todas las fotos de la carpeta de la web, por nombre de archivo (sin node_modules ni carpetas ocultas). */
+function fotosPorNombre(carpeta: string): Map<string, string> {
+  const m = new Map<string, string>();
+  const ver = (d: string) => {
+    for (const n of readdirSync(d, { withFileTypes: true })) {
+      if (n.name === "node_modules" || n.name.startsWith(".")) continue;
+      if (n.isDirectory()) ver(join(d, n.name));
+      else if (ES_FOTO.test(n.name) && !m.has(n.name)) m.set(n.name, join(d, n.name));
+    }
+  };
+  ver(carpeta);
+  return m;
+}
+
+/**
+ * Ronda 3, idea 5: una foto que sustituye a otra con una forma muy distinta (una vertical del móvil
+ * donde había una apaisada). El hueco de la web tiene la forma de la foto de antes, así que la nueva
+ * se recortará (en el navegador, con object-fit, o al generarse la web, como hace Ajat) o se deformará.
+ * Se calcula cuánto se perdería con recorte.ts, tomando la foto de antes como si fuera el hueco.
+ */
+export function avisosDeForma(cambios: Cambio[], antes: string, despues: string): Aviso[] {
+  const avisos: Aviso[] = [];
+  const cambiosDeFoto = cambios.filter((c) => typeof c.antes === "string" && typeof c.despues === "string" && ES_FOTO.test(c.antes) && ES_FOTO.test(c.despues) && c.antes !== c.despues);
+  if (!cambiosDeFoto.length) return avisos;
+  const fotosAntes = fotosPorNombre(antes);
+  const fotosDespues = fotosPorNombre(despues);
+  for (const c of cambiosDeFoto) {
+    const a = fotosAntes.get(c.antes.split("/").pop()!);
+    const d = fotosDespues.get(c.despues.split("/").pop()!);
+    if (!a || !d) continue; // la que falta ya la avisa comprobaciones.ts
+    const vieja = leerFoto(a), nueva = leerFoto(d);
+    if (!vieja.ancho || !nueva.ancho) continue;
+    const oculto = parteOculta({ nw: nueva.ancho, nh: nueva.alto, w: vieja.ancho, h: vieja.alto, ajuste: "cover" });
+    if (oculto <= LIMITE_RECORTE) continue;
+    const forma = (f: DatosFoto) => (f.ancho > f.alto * 1.1 ? "apaisada" : f.alto > f.ancho * 1.1 ? "vertical" : "cuadrada");
+    avisos.push({
+      grave: false,
+      donde: c.etiqueta,
+      que: `la foto nueva es ${forma(nueva)} y la que había era ${forma(vieja)}: en ese hueco se cortará cerca del ${Math.round(oculto * 100)} % de la foto (o se verá deformada)`,
+      hacer: `usa una foto ${forma(vieja)} como la anterior, o recórtala con esa forma antes de subirla`,
+    });
   }
   return avisos;
 }

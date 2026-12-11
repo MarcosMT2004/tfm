@@ -2,7 +2,7 @@
 // el Guardián dice lo que tiene que decir. Escribe cada aviso en resultados/guardian/<caso>.md y una
 // tabla resumen en resultados/guardian/README.md.
 //
-//   npx tsx src/guardian/simular.ts [--solo texto]
+//   npx tsx src/guardian/simular.ts [--solo texto] [--sin texto]
 import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -57,6 +57,21 @@ const CASOS: Caso[] = [
       cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["cover"], () => "/assets/images/nueva.png");
     },
   },
+  {
+    // ronda 3, idea 5: la web no se rompe, pero la foto vertical del móvil se ve recortada en un hueco apaisado
+    id: "portfolio-foto-vertical", ...PORTFOLIO, que: "sube como portada una foto vertical hecha con el móvil", espera: "avisa",
+    editar: (c, f) => {
+      copyFileSync(join(f, "vertical.png"), join(c, "assets/images/vertical.png"));
+      cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["cover"], () => "/assets/images/vertical.png");
+    },
+  },
+  {
+    id: "ajat-foto-vertical", ...AJAT, que: "sube como portada una foto vertical hecha con el móvil", espera: "avisa",
+    editar: (c, f) => {
+      copyFileSync(join(f, "vertical.png"), join(c, "src/assets/images/vertical.png"));
+      cambiarDatos(c, ENVIRONS, "yaml-frontmatter", ["cover", "image"], () => "vertical.png");
+    },
+  },
   { id: "portfolio-orden-repetido", ...PORTFOLIO, que: "pone a un proyecto el mismo orden que tiene otro", espera: "bloquea", editar: (c) => cambiarDatos(c, "content/projects/mountains-and-valleys.json", "json", ["order"], () => JSON.parse(readFileSync(join(c, "content/projects/coast-and-night.json"), "utf-8")).order) },
   { id: "portfolio-slug-cambiado", ...PORTFOLIO, que: "cambia la dirección (slug) de un proyecto ya creado", espera: "bloquea", editar: (c) => cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["slug"], () => "costa-de-noche") },
   {
@@ -90,6 +105,8 @@ const CASOS: Caso[] = [
   // tercera ronda, idea 3: caracteres invisibles pegados de Word o WhatsApp
   { id: "victor-titulo-pegado-de-word", ...VICTOR, que: "pega desde Word el título de la presentación (espacios que no dejan partir la línea)", espera: "avisa", editar: (c) => cambiarDatos(c, "datos/inicio.json", "json", ["titulo_presentacion"], () => PEGADO_DE_WORD) },
   { id: "victor-titulo-invisible", ...VICTOR, que: "deja el título de la presentación con solo caracteres invisibles", espera: "avisa", editar: (c) => cambiarDatos(c, "datos/inicio.json", "json", ["titulo_presentacion"], () => SOLO_INVISIBLE) },
+  // tercera ronda, idea 6: borrado sin querer (selecciona todo el texto de la noticia y escribe encima)
+  { id: "federacion-noticia-borrada-sin-querer", ...FEDERACION, que: "selecciona todo el texto de una noticia y escribe encima una frase", espera: "avisa", editar: (c) => cambiarDatos(c, "src/content/noticias/feria-de-productos-amazonicos.md", "yaml-frontmatter", ["body"], () => "Nos vemos en la feria.\n") },
   { id: "federacion-nuevo-producto", ...FEDERACION, que: "añade un producto nuevo bien rellenado", espera: "publica", editar: (c) => writeFileSync(join(c, "src/content/productos/miel-de-monte.md"), "---\nnombre: Miel de monte\ncategoria: otros\norganizacion: rio-claro\npresentaciones:\n  - Tarro de 500 g\ndisponibilidad: disponible\ntemporada: Todo el año\nfoto: /media/prod-aceite-de-castana.svg\n---\nMiel cruda de flores del monte.\n") },
   // web sin generar (Tierra Llana)
   { id: "tierra-precio", ...TIERRA, que: "cambia el precio de la camiseta en mano", espera: "publica", editar: (c) => cambiarDatos(c, "datos/camisetas.json", "json", ["en_mano"], () => "18 €") },
@@ -110,7 +127,9 @@ async function main() {
   const fotos = await prepararFotosRaras(resolve("resultados/tmp/fotos-raras"));
   mkdirSync("resultados/guardian", { recursive: true });
   const filas: string[] = [];
-  for (const caso of CASOS.filter((x) => !solo || x.id.includes(solo))) {
+  // --sin texto: deja fuera esos casos (por ejemplo, si falta la copia de una web)
+  const sin = process.argv.includes("--sin") ? process.argv[process.argv.indexOf("--sin") + 1] : undefined;
+  for (const caso of CASOS.filter((x) => (!solo || x.id.includes(solo)) && (!sin || !x.id.includes(sin)))) {
     const despues = resolve("resultados/tmp/guardian-sim", caso.id);
     rmSync(despues, { recursive: true, force: true });
     cpSync(caso.copia, despues, { recursive: true, verbatimSymlinks: true, filter: (s) => !s.includes("node_modules") });
@@ -132,7 +151,7 @@ async function main() {
     rmSync(despues, { recursive: true, force: true });
   }
   const cab = ["# Pruebas del Guardián", "", `Fecha: ${new Date().toISOString().slice(0, 16).replace("T", " ")} (UTC)`, "", "| Caso | Qué hace el cliente | Debería | Dice | ¿Bien? | Tiempo |", "|---|---|---|---|---|---|"];
-  if (!solo) writeFileSync("resultados/guardian/README.md", [...cab, ...filas, ""].join("\n"));
+  if (!solo && !sin) writeFileSync("resultados/guardian/README.md", [...cab, ...filas, ""].join("\n"));
 }
 
 main();

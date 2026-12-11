@@ -205,7 +205,7 @@ function mutacionesDe(c: Campo): Mutacion[] {
 
 /** Tamaño aproximado de cada foto rara, en bytes. */
 const TAMANO_FOTO: Record<FotoRara, number> = {
-  "no-es-imagen.jpg": 40, "cortada.png": 600_000, "pesada.png": 27_000_000, "gigante.png": 24_000, "transparente.png": 2_000, "alargada.png": 2_000,
+  "no-es-imagen.jpg": 40, "cortada.png": 600_000, "pesada.png": 27_000_000, "gigante.png": 24_000, "transparente.png": 2_000, "alargada.png": 2_000, "vertical.png": 10_000,
 };
 function aBytes(t: string): number {
   const m = t.trim().match(/^([\d.]+)\s*(B|KB|MB|GB)?$/i);

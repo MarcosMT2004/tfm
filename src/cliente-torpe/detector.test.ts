@@ -36,3 +36,23 @@ test("mirarEnNavegador: una foto que pone el JavaScript al abrirse (y carga tard
     server.close();
   }
 });
+
+test("mirarEnNavegador: una foto vertical metida en una caja apaisada con «cover» se ve recortada", async () => {
+  const d = mkdtempSync(join(tmpdir(), "web-recorte-"));
+  // una foto de 90×160 (como la de un móvil) hecha con SVG, para no depender de archivos
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="160"><rect width="90" height="160" fill="red"/></svg>`;
+  writeFileSync(join(d, "vertical.svg"), svg);
+  writeFileSync(join(d, "index.html"), `<p>Hola</p><img src="vertical.svg" style="width:320px;height:180px;object-fit:cover">`);
+  const { server, url } = await servir(d);
+  const browser = await chromium.launch();
+  try {
+    const ps = await mirarEnNavegador(browser, url, ["index.html"]);
+    const r = ps.find((p) => p.tipo === "foto-recortada");
+    assert.ok(r, JSON.stringify(ps));
+    assert.match(r!.detalle, /vertical\.svg/);
+    assert.match(r!.detalle, /68 %/);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});

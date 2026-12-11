@@ -17,7 +17,7 @@ import { Banco } from "../cliente-torpe/banco.js";
 import { corto, diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
-import { avisosDeFotos } from "./fotos.js";
+import { avisosDeFotos, avisosDeForma } from "./fotos.js";
 import { avisosDePersonales } from "./personales.js";
 import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par } from "./redirecciones.js";
 import { paginasHtml } from "../cliente-torpe/metamorficas.js";
@@ -25,6 +25,9 @@ import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenid
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDeVisibilidad } from "./visible.js";
 import { avisosDeInvisibles } from "./invisibles.js";
+import { avisosDeBorrados } from "./borrados.js";
+import { avisosDeIdiomas } from "./idiomas.js";
+import { capturasAntesDespues, elegirPagina } from "./capturas.js";
 import { avisosDeTerceros, htmlDeLaWeb } from "./terceros.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
@@ -40,6 +43,7 @@ async function main() {
   const antes = resolve(arg("antes")!);
   const despues = resolve(arg("despues")!);
   const informe = arg("informe");
+  const capturas = arg("capturas"); // carpeta donde dejar antes.png y despues.png (móvil) para el aviso
   const json = arg("json"); // resultado para la app (Historial): qué cambió, si se publica y por qué
   const guardarJson = (r: Resultado) => json && writeFileSync(json, JSON.stringify(r, null, 2));
   const inicio = Date.now();
@@ -60,11 +64,18 @@ async function main() {
   avisos.push(...datosOcultosBorrados(antes, despues, dif, cfg.panel));
   // fotos subidas: ubicación GPS, HEIC del iPhone, fotos de lado y enormes
   avisos.push(...avisosDeFotos(dif.fotosNuevas, despues));
+  // una foto con otra forma que la que sustituye: se recortará o se deformará (ronda 3, idea 5)
+  avisos.push(...avisosDeForma(dif.cambios, antes, despues));
   // datos personales nuevos en los textos (DNI, cuenta, teléfono, correo que no estaban ya en la web)
   const publicado = dif.archivos.map((f) => (existsSync(join(antes, f.archivo)) ? readFileSync(join(antes, f.archivo), "utf-8") : "")).join("\n");
   avisos.push(...avisosDePersonales(dif.cambios, publicado));
   // caracteres invisibles pegados de Word o WhatsApp (el texto no se parte, o el campo sale vacío)
   avisos.push(...avisosDeInvisibles(dif.cambios));
+  // textos que pierden más de la mitad, o vídeos, fotos y enlaces que desaparecen (¿borrado sin querer?)
+  avisos.push(...avisosDeBorrados(dif.cambios));
+  // un dato (hora, precio, teléfono) cambiado en un idioma que sigue viejo en las otras versiones
+  const formatoDe = new Map(dif.archivos.map((a) => [a.archivo, a.formato]));
+  avisos.push(...avisosDeIdiomas(dif.cambios, [...formatoDe.keys()], (f) => leerDatos(join(despues, f), formatoDe.get(f)!)));
   // valores muy distintos de los que ya hay en el mismo campo (aprendido del contenido publicado)
   avisos.push(...avisosDelContenido(antes, despues, dif, cfg.panel));
 
@@ -76,7 +87,8 @@ async function main() {
   await banco.abrirTrabajos(1);
   let pares: Par[] = [];
   let textoDespues = ""; // texto visible de la web con el cambio (para «¿se ve el cambio?»)
-  let htmlDespues: string[] = []; // HTML de la web con el cambio (para los terceros que entran)
+  let htmlDespues: string[] = [];
+  const copiaDespues = resolve("resultados/tmp/guardian-capturas-web"); // HTML de la web con el cambio (para los terceros que entran)
   const r = await banco.probar((carpeta) => {
     // se pone el contenido nuevo: archivos de datos y fotos, tal como los dejó el panel
     for (const f of dif.archivos) {
@@ -91,6 +103,11 @@ async function main() {
     if (dif.entradasNuevas.length || dif.entradasBorradas.length || dif.cambios.length) pares = emparejar(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(join(carpeta, cfg.salida)));
     textoDespues = [...paginasHtml(join(carpeta, cfg.salida)).values()].join(" ");
     htmlDespues = htmlDeLaWeb(join(carpeta, cfg.salida));
+    // copia de la web generada con el cambio, para las capturas (la carpeta de trabajo se repone después)
+    if (capturas) {
+      rmSync(copiaDespues, { recursive: true, force: true });
+      cpSync(join(carpeta, cfg.salida), copiaDespues, { recursive: true, filter: (f) => !/node_modules|\.git(\/|$)/.test(f) });
+    }
   });
   await banco.cerrar();
   // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
@@ -121,6 +138,17 @@ async function main() {
   avisos.push(...avisosDeRedirecciones(pares, !!cfg.redirecciones));
 
   const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos: sinRarosRepetidos(avisos), problemas, log: r.log });
+  // capturas del móvil antes y después de la página donde se ve el cambio (van adjuntas en el correo)
+  if (capturas && existsSync(copiaDespues)) {
+    try {
+      const pagina = elegirPagina(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(copiaDespues), dif.cambios);
+      const deTexto = dif.cambios.find((c) => typeof c.despues === "string" || typeof c.antes === "string") ?? {};
+      await capturasAntesDespues(join(banco.base, cfg.salida), copiaDespues, pagina, capturas, deTexto);
+      m.texto += `\n📱 Van adjuntas dos capturas del móvil de la página «/${pagina.replace(/index\.html$/, "")}»: **antes.png** (como está ahora la web) y **despues.png** (con tu cambio).\n`;
+    } catch (e) {
+      console.log(`(no se pudieron hacer las capturas: ${(e as Error).message})`);
+    }
+  }
   if (informe) writeFileSync(informe, m.texto);
   guardarJson({
     version: 1,

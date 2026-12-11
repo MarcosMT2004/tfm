@@ -46,6 +46,7 @@ const QUE_PASA: Record<string, string> = {
   "ejecuta-codigo": "la página ejecuta ese texto como si fuera código (un fallo de seguridad)",
   "recurso-roto": "una página enlaza una foto o un archivo que no existe",
   "se-sale": "algo se sale de la pantalla",
+  "foto-recortada": "una foto sale tan recortada que se pierde buena parte",
   "texto-tecnico": "en la página aparece «undefined» o «None»",
   "error-js": "la página da un error interno y algo puede dejar de funcionar",
   "no-carga": "una página no llega a abrirse",

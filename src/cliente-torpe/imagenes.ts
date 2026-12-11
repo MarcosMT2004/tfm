@@ -56,6 +56,7 @@ export const FOTOS_RARAS = {
   "gigante.png": "una foto de 14.000 × 14.000 píxeles",
   "transparente.png": "un PNG con fondo transparente",
   "alargada.png": "una foto muy estrecha y alta (60 × 3000)",
+  "vertical.png": "una foto vertical de móvil (900 × 1600) donde la web espera una apaisada",
 } as const;
 export type FotoRara = keyof typeof FOTOS_RARAS;
 
@@ -67,6 +68,8 @@ export async function prepararFotosRaras(carpeta: string): Promise<string> {
   if (!existsSync(r("transparente.png")))
     writeFileSync(r("transparente.png"), pngPequeno(400, 300, 6, (y) => Buffer.alloc(400 * 4, y < 150 ? 0 : 200)));
   if (!existsSync(r("alargada.png"))) writeFileSync(r("alargada.png"), pngPequeno(60, 3000, 2, () => Buffer.alloc(60 * 3, 120)));
+  // degradado de arriba abajo: si se recorta, en la captura se nota que falta la parte de arriba y la de abajo
+  if (!existsSync(r("vertical.png"))) writeFileSync(r("vertical.png"), pngPequeno(900, 1600, 2, (y) => Buffer.alloc(900 * 3, Math.floor((y / 1600) * 255))));
   if (!existsSync(r("cortada.png"))) {
     const entera = pngPequeno(800, 600, 2, () => randomBytes(800 * 3));
     writeFileSync(r("cortada.png"), entera.subarray(0, Math.floor(entera.length * 0.4)));

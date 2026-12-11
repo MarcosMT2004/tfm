@@ -37,6 +37,10 @@ permissions:
 env:
   FLUJO_PUBLICAR: "" # p. ej. publicar.yml
   PIP_PAQUETES: "" # paquetes de Python que necesita la web para generarse, p. ej. pillow
+  # Pages CMS guarda cada archivo en un cambio aparte (sube la foto, luego la entrada que la usa…). Se
+  # esperan unos minutos y solo se revisa el último cambio de la «sesión»: así no se frena ni se avisa al
+  # cliente por un paso a medias que el siguiente ya arregla. 0 = revisar cada cambio al momento.
+  ESPERA_MINUTOS: "3"
 
 concurrency:
   group: guardian
@@ -64,8 +68,32 @@ jobs:
           fi
           git push origin contenido
 
-  revisar:
+  # Espera a que el cliente acabe de guardar. Si mientras tanto ha guardado otra cosa, esta ejecución no
+  # revisa nada: lo hará la siguiente, que compara «contenido» con «main» y por tanto ve la sesión entera.
+  # (Con «concurrency», GitHub deja en cola solo la ejecución más nueva.)
+  esperar:
     if: github.ref_name == 'contenido'
+    runs-on: ubuntu-latest
+    outputs:
+      ultimo: ${{ steps.mirar.outputs.ultimo }}
+    steps:
+      - name: Esperar a que el cliente acabe de guardar
+        id: mirar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then sleep $(( ${ESPERA_MINUTOS:-0} * 60 )); fi
+          ahora=$(gh api "repos/${{ github.repository }}/git/ref/heads/contenido" --jq .object.sha)
+          if [ "$ahora" = "$GITHUB_SHA" ]; then
+            echo "ultimo=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "ultimo=no" >> "$GITHUB_OUTPUT"
+            echo "El cliente ha guardado algo más nuevo: lo revisa la siguiente ejecución, con todos los cambios juntos." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  revisar:
+    needs: esperar
+    if: github.ref_name == 'contenido' && needs.esperar.outputs.ultimo == 'si'
     runs-on: ubuntu-latest
     env:
       CORREO_SERVIDOR: ${{ secrets.CORREO_SERVIDOR }}
@@ -116,7 +144,7 @@ jobs:
         id: guardian
         run: |
           cd tfm
-          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json
+          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json --capturas ../capturas
         continue-on-error: true
 
       - name: Aviso en el resumen
@@ -132,6 +160,7 @@ jobs:
           path: |
             aviso.md
             resultado.json
+            capturas/*.png
           if-no-files-found: ignore
           retention-days: 90
 
@@ -170,6 +199,7 @@ jobs:
           subject: Tu último cambio en la web no se ha publicado
           html_body: file://aviso.md
           convert_markdown: true
+          attachments: capturas/*.png # antes y después, en el móvil
 
       - name: Marcar como fallido si no se publica
         if: steps.guardian.outcome == 'failure'

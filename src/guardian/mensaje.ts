@@ -92,6 +92,14 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
         else avisos.push({ grave: false, donde: general, general: true, que: `${que} ${pantalla}`, hacer: "acorta las palabras muy largas (enlaces, palabras sin espacios) o pon espacios" });
         break;
       }
+      case "foto-recortada": {
+        // misma foto en móvil y ordenador: un solo aviso
+        const [foto, cuanto] = p.detalle.split(" · ");
+        const que = `la foto ${foto.split("/").pop()} sale muy recortada: ${cuanto.replace("se corta", "no se ve")}`;
+        if (!avisos.some((a) => a.que === que))
+          avisos.push({ grave: false, donde: general, general: true, que, hacer: "usa una foto con la misma forma que el hueco (normalmente apaisada) o recórtala antes de subirla" });
+        break;
+      }
       case "texto-tecnico":
         avisos.push({ grave: false, donde: general, general: true, que: `en la página aparece la palabra «${p.detalle}», que suele salir cuando un campo se queda vacío`, hacer: "rellena los campos que hayas dejado vacíos" });
         break;

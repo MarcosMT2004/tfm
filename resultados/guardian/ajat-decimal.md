@@ -16,10 +16,10 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 > ajat-mairie@0.1.0 build
 > astro build
 
-19:16:16 [vite] Re-optimizing dependencies because vite config has changed
-19:16:17 [content] Syncing content
-19:16:17 [WARN] [glob-loader] The base directory "/home/user/tfm/resultados/tmp/guardian/trabajo-0/src/content/associations/" does not exist.
-19:16:17 [WARN] [glob-loader] No files found matching "**/*.md" in directory "src/content/comptes-rendus"
+22:14:11 [vite] Re-optimizing dependencies because vite config has changed
+22:14:12 [content] Syncing content
+22:14:12 [WARN] [glob-loader] The base directory "/home/user/tfm/resultados/tmp/guardian/trabajo-0/src/content/associations/" does not exist.
+22:14:12 [WARN] [glob-loader] No files found matching "**/*.md" in directory "src/content/comptes-rendus"
 [InvalidContentEntryDataError] demarches → acte-naissance data does not match collection schema.
 
   order**: **order: Expected type `"int"`, received `"number"`

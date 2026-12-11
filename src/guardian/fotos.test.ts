@@ -2,10 +2,10 @@
 // Las fotos se fabrican aquí byte a byte (solo la cabecera, que es lo que se lee), sin librerías.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { avisosDeFotos, leerFoto } from "./fotos.js";
+import { avisosDeFotos, avisosDeForma, leerFoto } from "./fotos.js";
 import { conExif } from "../cliente-torpe/imagenes.js";
 
 /** Una entrada de la tabla EXIF (12 bytes, orden «II»): etiqueta, tipo, cuántos y valor. */
@@ -95,4 +95,37 @@ test("Fotos: «conExif» pone a una foto la ubicación y el giro como lo haría 
 
 test("Fotos: una HEIC de verdad (hecha con un programa de fotos, no a mano) se reconoce", () => {
   assert.equal(leerFoto("src/guardian/fotos-de-prueba/iphone.heic").formato, "heic");
+});
+
+// ronda 3, idea 5: la foto nueva con otra forma que la que sustituye (la web la recorta al generarse, como Ajat)
+function pngDeMentira(ruta: string, ancho: number, alto: number) {
+  const b = Buffer.alloc(33);
+  Buffer.from("89504e470d0a1a0a0000000d49484452", "hex").copy(b, 0);
+  b.writeUInt32BE(ancho, 16);
+  b.writeUInt32BE(alto, 20);
+  writeFileSync(ruta, b);
+}
+
+test("cambiar una portada apaisada por una vertical avisa de cuánto se perderá", () => {
+  const antes = mkdtempSync(join(tmpdir(), "forma-antes-"));
+  const despues = mkdtempSync(join(tmpdir(), "forma-despues-"));
+  for (const d of [antes, despues]) mkdirSync(join(d, "img"));
+  pngDeMentira(join(antes, "img/portada.png"), 1600, 900);
+  pngDeMentira(join(despues, "img/portada.png"), 1600, 900);
+  pngDeMentira(join(despues, "img/movil.png"), 900, 1600);
+  const cambio = { archivo: "datos.json", formato: "json", ruta: ["foto"], etiqueta: "Inicio › Foto", antes: "portada.png", despues: "/img/movil.png" } as any;
+  const a = avisosDeForma([cambio], antes, despues);
+  assert.equal(a.length, 1);
+  assert.equal(a[0].grave, false);
+  assert.equal(a[0].donde, "Inicio › Foto");
+  assert.match(a[0].que, /68 %/);
+});
+
+test("cambiar una portada por otra con la misma forma no avisa", () => {
+  const antes = mkdtempSync(join(tmpdir(), "forma-antes-"));
+  const despues = mkdtempSync(join(tmpdir(), "forma-despues-"));
+  pngDeMentira(join(antes, "a.png"), 1600, 900);
+  pngDeMentira(join(despues, "b.png"), 1200, 700);
+  const cambio = { archivo: "datos.json", formato: "json", ruta: ["foto"], etiqueta: "Inicio › Foto", antes: "a.png", despues: "b.png" } as any;
+  assert.equal(avisosDeForma([cambio], antes, despues).length, 0);
 });

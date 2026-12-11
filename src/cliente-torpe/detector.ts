@@ -15,11 +15,15 @@ import { existsSync, readFileSync, readdirSync, statSync, createReadStream } fro
 import { extname, join, posix, relative } from "node:path";
 import { Browser } from "playwright";
 import { ConfigWeb } from "./config.js";
+import { FotoMedida, fotosRecortadas } from "./recorte.js";
+import { LOCALIZAR } from "./localizar.js";
 
 export interface Problema {
   tipo: string;
   firma: string; // lo que identifica el fallo: dos problemas con la misma firma son el mismo fallo
   detalle: string;
+  /** Solo en «se-sale»: la regla del CSS que lo provoca y el arreglo de una línea (localizar.ts). Para Marcos. */
+  arreglo?: string;
 }
 
 export const PANTALLAS = { movil: { width: 390, height: 844 }, ordenador: { width: 1366, height: 900 } };
@@ -171,7 +175,19 @@ const MEDIR = String.raw`(() => {
           for (const el of Array.from(document.body.querySelectorAll("*")).reverse()) {
             const conTexto = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim());
             if (!conTexto && el.tagName !== "IMG") continue;
-            const b = el.getBoundingClientRect();
+            const caja = el.getBoundingClientRect();
+            // el texto puede salirse de su caja (una caja de bloque mide lo que la pantalla aunque el texto
+            // siga de largo, con nowrap o una palabra sin espacios): se mide el propio texto, no la caja
+            let b = caja;
+            if (conTexto) {
+              const r = document.createRange();
+              for (const n of el.childNodes) {
+                if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+                r.selectNodeContents(n);
+                const t = r.getBoundingClientRect();
+                if (t.right > b.right) b = { left: Math.min(b.left, t.left), right: t.right, width: caja.width, height: caja.height };
+              }
+            }
             if (b.width === 0 || b.height === 0 || b.right <= ancho + 1) continue;
             if (b.left >= ancho) continue; // entero fuera: es un menú o una diapositiva escondida, no un desborde
             let anc = el, dentroDeCarrusel = false, oculto = !visible(el);
@@ -180,7 +196,14 @@ const MEDIR = String.raw`(() => {
               if (["auto", "scroll"].includes(st.overflowX)) { dentroDeCarrusel = true; break; }
               if (!visible(anc)) oculto = true;
             }
+            // texto cortado a propósito dentro de su caja («…», overflow: hidden): no se sale de la pantalla
+            // (html y body no cuentan: si cortan ellos, es justo el desborde que se busca)
+            if (b !== caja) for (let a = el; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+              const st = getComputedStyle(a);
+              if (["hidden", "clip"].includes(st.overflowX) && a.getBoundingClientRect().right <= ancho + 1) { oculto = true; break; }
+            }
             if (dentroDeCarrusel || oculto) continue;
+            el.setAttribute("data-torpe-culpable", ""); // para localizar.ts
             culpable = el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "");
             exceso = Math.round(b.right - ancho);
             trozo = el.tagName === "IMG" ? "foto " + (el.getAttribute("src") || "") : (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
@@ -188,7 +211,10 @@ const MEDIR = String.raw`(() => {
           }
           const texto = document.body.innerText;
           const raro = (texto.match(/\b(None|undefined|NaN)\b|\[object Object\]|(?<![\w-])null(?![\w-])/) ?? [])[0] ?? "";
-          return { sale: !!culpable, culpable, raro, ancho: exceso, trozo };
+          // fotos visibles ya cargadas: tamaño real, tamaño de la caja y cómo se ajustan (lo cuenta recorte.ts)
+          const fotos = Array.from(document.images).filter((i) => i.complete && i.naturalWidth && i.offsetWidth && visible(i))
+            .map((i) => ({ src: i.getAttribute("src") || "", nw: i.naturalWidth, nh: i.naturalHeight, w: i.offsetWidth, h: i.offsetHeight, ajuste: getComputedStyle(i).objectFit }));
+          return { sale: !!culpable, culpable, raro, ancho: exceso, trozo, fotos };
         })()`;
 
 export async function mirarEnNavegador(browser: Browser, url: string, paginas: string[]): Promise<Problema[]> {
@@ -216,8 +242,13 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
         await page.waitForTimeout(400);
         // las fotos que cargan tarde («lazy», solo al bajar) se piden ya, para ver si existen
         if (await page.evaluate(`(() => { const l = [...document.querySelectorAll('img[loading="lazy"]')]; l.forEach((i) => (i.loading = "eager")); return l.length; })()`)) await page.waitForTimeout(400);
-        const r = (await page.evaluate(MEDIR)) as { sale: boolean; culpable: string; raro: string; ancho: number; trozo: string };
-        if (r.sale) problemas.push({ tipo: "se-sale", firma: `se-sale: ${tipoDePagina(pagina)} en ${nombrePantalla} (${r.culpable || "?"})`, detalle: `${r.ancho}px fuera de la pantalla · ${pagina} · «${r.trozo}»` });
+        const r = (await page.evaluate(MEDIR)) as { sale: boolean; culpable: string; raro: string; ancho: number; trozo: string; fotos: FotoMedida[] };
+        for (const f of fotosRecortadas(r.fotos))
+          problemas.push({ tipo: "foto-recortada", firma: `foto-recortada: ${tipoDePagina(pagina)} en ${nombrePantalla} (${f.src})`, detalle: `${f.src} · se corta el ${f.oculto} % de la foto · ${pagina}` });
+        if (r.sale) {
+          const arreglo = String(await page.evaluate(LOCALIZAR).catch(() => "")) || undefined;
+          problemas.push({ tipo: "se-sale", firma: `se-sale: ${tipoDePagina(pagina)} en ${nombrePantalla} (${r.culpable || "?"})`, detalle: `${r.ancho}px fuera de la pantalla · ${pagina} · «${r.trozo}»`, arreglo });
+        }
         if (r.raro) problemas.push({ tipo: "texto-tecnico", firma: `texto-tecnico: «${r.raro}» en ${tipoDePagina(pagina)}`, detalle: r.raro });
       } catch (e: any) {
         problemas.push({ tipo: "no-carga", firma: `no-carga: ${tipoDePagina(pagina)}`, detalle: String(e.message).slice(0, 200) });

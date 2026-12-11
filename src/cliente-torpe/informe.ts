@@ -27,10 +27,10 @@ interface Datos {
 export function escribirInforme(carpeta: string, d: Datos) {
   writeFileSync(join(carpeta, "resultados.json"), JSON.stringify(d, null, 2));
   const rompen = d.resultados.filter((r) => r.problemas.length);
-  const porFirma = new Map<string, { tipo: string; casos: Resultado[]; detalle: string }>();
+  const porFirma = new Map<string, { tipo: string; casos: Resultado[]; detalle: string; arreglo?: string }>();
   for (const r of rompen)
     for (const p of r.problemas) {
-      const f = porFirma.get(p.firma) ?? { tipo: p.tipo, casos: [], detalle: p.detalle };
+      const f = porFirma.get(p.firma) ?? { tipo: p.tipo, casos: [], detalle: p.detalle, arreglo: p.arreglo };
       f.casos.push(r);
       porFirma.set(p.firma, f);
     }
@@ -85,6 +85,7 @@ export function escribirInforme(carpeta: string, d: Datos) {
     l.push(`### ${firma}`, "");
     l.push(`- Lo provocan ${f.casos.length} cambios, en ${campos.length} campos. Tipos de cambio: ${cambios.join(", ")}.`);
     l.push(`- Ejemplo: \`${f.casos[0].id}\` (${f.casos[0].explicacion}). Detalle: ${f.detalle}`);
+    if (f.arreglo) l.push(`- En el CSS: ${f.arreglo}.`);
     if (campos.length > 1) l.push(`- Campos: ${campos.slice(0, 12).map((c) => `\`${c}\``).join(", ")}${campos.length > 12 ? "…" : ""}`);
     l.push("");
   }
