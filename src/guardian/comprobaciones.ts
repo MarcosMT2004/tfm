@@ -4,8 +4,11 @@
 //   - una foto más pesada de lo que la web acepta
 //   - un número con decimales donde la web exige un número entero (si la web lo declara en su esquema)
 // Cada aviso dice qué campo es y qué hacer, en palabras normales.
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
+import YAML from "yaml";
+import { leerDatos } from "../cliente-torpe/datos.js";
+import { CampoPanel } from "../cliente-torpe/panel.js";
 import { bajar, esquemaDeEntrada, esquemasAstro } from "../cliente-torpe/esquema.js";
 import { Medio } from "../cliente-torpe/panel.js";
 import { Cambio, corto, Diferencias } from "./cambios.js";
@@ -102,8 +105,50 @@ function comprobarFoto(c: Cambio, valor: string, carpeta: string, medios: Medio[
     avisos.push({ grave: true, donde: c.etiqueta, que: `«${nombre}» pesa ${(statSync(ruta).size / 1048576).toFixed(1)} MB y la web acepta como mucho ${max}`, hacer: "reduce la foto (por ejemplo, a 2000 píxeles de ancho) y súbela otra vez" });
 }
 
-export function comprobacionesRapidas(dif: Diferencias, despues: string, conEsquema?: string): Aviso[] {
+/** Recorre los datos con las definiciones del panel y llama a «cb» en cada campo «reference». */
+function referencias(datos: any, defs: CampoPanel[], etiqueta: string, cb: (d: CampoPanel, v: any, etiqueta: string) => void) {
+  if (!datos || typeof datos !== "object") return;
+  for (const d of defs) {
+    const v = datos[d.name];
+    const e = `${etiqueta} › ${d.label ?? d.name}`;
+    if (d.type === "reference") cb(d, v, e);
+    else if (d.type === "object" && d.fields) {
+      if (Array.isArray(v)) v.forEach((x, i) => referencias(x, d.fields!, `${e} (nº ${i + 1})`, cb));
+      else referencias(v, d.fields, e, cb);
+    }
+  }
+}
+
+/** Referencias que apuntan a una entrada que no existe (por ejemplo, un producto de una asociación borrada). */
+function referenciasRotas(dif: Diferencias, despues: string, archivoPanel: string): Aviso[] {
   const avisos: Aviso[] = [];
+  const panel = YAML.parse(readFileSync(join(despues, archivoPanel), "utf-8"));
+  const colecciones = new Map<string, string>();
+  for (const e of panel.content ?? []) if (e.type === "collection") colecciones.set(e.name, String(e.path).replace(/^\/+|\/+$/g, ""));
+  const nombres = (dir: string) => (existsSync(join(despues, dir)) ? readdirSync(join(despues, dir)).map((f) => f.replace(/\.\w+$/, "")) : []);
+  const borradas = new Set(dif.entradasBorradas.map((e) => e.split("/").pop()!.replace(/\.\w+$/, "")));
+  const cambiados = new Set(dif.cambios.map((c) => c.archivo));
+  for (const f of dif.archivos) {
+    const datos = leerDatos(join(despues, f.archivo), f.formato);
+    referencias(datos, f.campos, f.etiqueta, (d, v, etiqueta) => {
+      const dir = colecciones.get((d as any).options?.collection);
+      if (!dir) return;
+      const existen = new Set(nombres(dir));
+      for (const x of (Array.isArray(v) ? v : [v]).filter((x) => typeof x === "string" && x)) {
+        const clave = x.split("/").pop()!.replace(/\.\w+$/, "");
+        if (existen.has(clave)) continue;
+        // solo se avisa si tiene que ver con este cambio: se borró lo que apunta, o se cambió el campo
+        if (!borradas.has(clave) && !cambiados.has(f.archivo)) continue;
+        avisos.push({ grave: true, donde: etiqueta, que: borradas.has(clave) ? `apunta a «${clave}», que se ha borrado` : `apunta a «${clave}», que no existe`, hacer: "elige otra en ese campo, o recupera la que se borró" });
+      }
+    });
+  }
+  return avisos;
+}
+
+export function comprobacionesRapidas(dif: Diferencias, despues: string, conEsquema?: string, archivoPanel = ".pages.yml"): Aviso[] {
+  const avisos: Aviso[] = [];
+  if (!conEsquema) avisos.push(...referenciasRotas(dif, despues, archivoPanel));
   // 1. Fotos y archivos elegidos en los campos que han cambiado
   for (const c of dif.cambios) {
     if (!c.def || !["image", "file"].includes(c.def.type)) continue;

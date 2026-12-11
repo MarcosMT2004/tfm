@@ -21,6 +21,7 @@ interface Caso {
 const AJAT = { web: "webs/ajat-mairie.json", copia: "webs-de-prueba/ajat-mairie" };
 const VICTOR = { web: "webs/victorcorts.json", copia: "webs-de-prueba/victorcorts-actual-d2e78eb" };
 const PORTFOLIO = { web: "webs/photography-portfolio.json", copia: "webs-de-prueba/photography-portfolio-template" };
+const FEDERACION = { web: "webs/federacion-kit.json", copia: "webs-de-prueba/federacion-kit" };
 const ENVIRONS = "src/content/pages/decouvrir/environs.md";
 
 const CASOS: Caso[] = [
@@ -44,6 +45,8 @@ const CASOS: Caso[] = [
       cambiarDatos(c, "content/projects/coast-and-night.json", "json", ["cover"], () => "/assets/images/nueva.png");
     },
   },
+  { id: "federacion-borra-asociacion", ...FEDERACION, que: "borra una asociación que todavía tiene productos", espera: "bloquea", editar: (c) => rmSync(join(c, "src/content/organizaciones/castanal-del-norte.md")) },
+  { id: "federacion-nuevo-producto", ...FEDERACION, que: "añade un producto nuevo bien rellenado", espera: "publica", editar: (c) => writeFileSync(join(c, "src/content/productos/miel-de-monte.md"), "---\nnombre: Miel de monte\ncategoria: otros\norganizacion: rio-claro\npresentaciones:\n  - Tarro de 500 g\ndisponibilidad: disponible\ntemporada: Todo el año\nfoto: /media/prod-aceite-de-castana.svg\n---\nMiel cruda de flores del monte.\n") },
 ];
 
 async function main() {

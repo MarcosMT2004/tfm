@@ -38,7 +38,7 @@ async function main() {
     console.log(texto);
     return;
   }
-  const avisos = comprobacionesRapidas(dif, despues);
+  const avisos = comprobacionesRapidas(dif, despues, undefined, cfg.panel);
 
   // La versión publicada se genera tal cual: lo que ya fallaba ahí no es culpa de este cambio.
   const banco = new Banco(cfg, antes, resolve("resultados/tmp/guardian"));
