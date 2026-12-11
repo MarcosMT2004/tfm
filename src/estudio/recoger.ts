@@ -42,6 +42,14 @@ export function esperaPorLimite(l: { restantes: number; reinicio: number }, ahor
   return Math.max(0, l.reinicio * 1000 - ahora + 1000);
 }
 
+/** Tramos de 7 días a partir de `fecha`. GitHub da la lista de cambios de más nuevo a más viejo,
+ *  así que para ver los que vinieron justo después de un fallo hay que pedirlos por tramos. */
+export function ventanasDespues(fecha: string, n: number): { desde: string; hasta: string }[] {
+  const semana = 7 * 24 * 3600 * 1000;
+  const t = Date.parse(fecha);
+  return Array.from({ length: n }, (_, i) => ({ desde: new Date(t + i * semana).toISOString(), hasta: new Date(t + (i + 1) * semana).toISOString() }));
+}
+
 const dormir = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Pide a GitHub con reintentos. Devuelve null si el recurso no existe o no se puede leer. */
@@ -173,12 +181,25 @@ async function main() {
     }
     // Paso 4: tras cada fallo, los cambios que vinieron después (de quien sea) hasta que se vuelve a publicar.
     for (const f of propios.filter((r) => r.estado === "fallo")) {
-      const siguientes: any[] = (await apiGuardada(`/repos/${repo}/commits?since=${encodeURIComponent(f.fecha)}&per_page=30`)) ?? [];
-      for (const s of siguientes.reverse()) {
-        if (s.sha === f.sha || propios.some((r) => r.sha === s.sha) || registros.some((r) => r.sha === s.sha)) continue;
-        const p = await publicacion(repo, s.sha);
-        registros.push({ repo, sha: s.sha, fecha: s.commit.committer.date, panel: !!leerMensaje(s.commit.message), estado: p.estado, plataformas: p.plataformas });
-        if (p.estado === "publicado") break;
+      let arreglado = false;
+      for (const v of ventanasDespues(f.fecha, 4)) {
+        const tramo: any[] = (await apiGuardada(`/repos/${repo}/commits?since=${encodeURIComponent(v.desde)}&until=${encodeURIComponent(v.hasta)}&per_page=100`)) ?? [];
+        for (const s of tramo.reverse()) {
+          if (s.sha === f.sha || Date.parse(s.commit.committer.date) <= Date.parse(f.fecha)) continue;
+          const ya = propios.find((r) => r.sha === s.sha) ?? registros.find((r) => r.sha === s.sha);
+          if (ya) {
+            if (ya.estado === "publicado") arreglado = true;
+            if (arreglado) break;
+            continue;
+          }
+          const p = await publicacion(repo, s.sha);
+          registros.push({ repo, sha: s.sha, fecha: s.commit.committer.date, panel: !!leerMensaje(s.commit.message), extra: true, estado: p.estado, plataformas: p.plataformas });
+          if (p.estado === "publicado") {
+            arreglado = true;
+            break;
+          }
+        }
+        if (arreglado) break;
       }
     }
     registros.push(...propios);

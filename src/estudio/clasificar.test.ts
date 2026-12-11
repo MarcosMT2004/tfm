@@ -114,3 +114,25 @@ test("búsqueda por días: un rango por día, para repartir la muestra por todo 
   assert.deepEqual(dias("2026-02"), Array.from({ length: 28 }, (_, i) => `2026-02-${String(i + 1).padStart(2, "0")}`));
   assert.equal(dias("2024-02").length, 29);
 });
+
+test("resumen: los cambios que solo se añaden para ver cómo se arregló un fallo no cuentan en la muestra", () => {
+  const regs: Registro[] = [
+    { ...base, sha: "1", fecha: "2026-01-01T10:00:00Z", panel: true, estado: "fallo" },
+    { repo: "x/y", sha: "2", fecha: "2026-01-01T11:00:00Z", panel: true, extra: true, estado: "fallo", plataformas: [] },
+    { repo: "x/y", sha: "3", fecha: "2026-01-01T12:00:00Z", panel: false, extra: true, estado: "publicado", plataformas: [] },
+  ];
+  const r = resumir(regs);
+  assert.equal(r.cambiosPanel, 1);
+  assert.equal(r.conDato, 1);
+  assert.equal(r.fallos, 1);
+  assert.equal(r.arreglos.medianaMinutos, 120);
+});
+
+import { ventanasDespues } from "./recoger.js";
+
+test("después de un fallo: ventanas de 7 días hacia delante (GitHub da primero los cambios más nuevos)", () => {
+  assert.deepEqual(ventanasDespues("2026-01-01T10:00:00Z", 2), [
+    { desde: "2026-01-01T10:00:00.000Z", hasta: "2026-01-08T10:00:00.000Z" },
+    { desde: "2026-01-08T10:00:00.000Z", hasta: "2026-01-15T10:00:00.000Z" },
+  ]);
+});

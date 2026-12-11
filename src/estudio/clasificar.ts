@@ -111,6 +111,7 @@ export interface Registro {
   sha: string;
   fecha: string;
   panel: boolean; // true si lo hizo el panel (cliente); false si fue otra persona (programador)
+  extra?: boolean; // true: no es de la muestra, solo se añade para ver cómo se arregló un fallo
   accion?: Accion;
   estado: Publicacion;
   plataformas: string[];
@@ -143,7 +144,7 @@ function mediana(xs: number[]): number | null {
 export function resumir(regs: Registro[]) {
   const porWeb = new Map<string, Registro[]>();
   for (const r of regs) porWeb.set(r.repo, [...(porWeb.get(r.repo) ?? []), r]);
-  const panel = regs.filter((r) => r.panel);
+  const panel = regs.filter((r) => r.panel && !r.extra);
   const conDato = panel.filter((r) => r.estado === "publicado" || r.estado === "fallo");
   const fallos = conDato.filter((r) => r.estado === "fallo");
 
@@ -162,7 +163,7 @@ export function resumir(regs: Registro[]) {
     lista.sort((a, b) => Date.parse(a.fecha) - Date.parse(b.fecha));
     let hubo = false;
     for (let i = 0; i < lista.length; i++) {
-      const empieza = lista[i].panel && lista[i].estado === "fallo" && (i === 0 || lista[i - 1].estado !== "fallo");
+      const empieza = lista[i].panel && !lista[i].extra && lista[i].estado === "fallo" && (i === 0 || lista[i - 1].estado !== "fallo");
       if (!empieza) continue;
       hubo = true;
       arreglos.rachas++;
