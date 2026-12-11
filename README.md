@@ -156,6 +156,19 @@ Los textos del elemento probado llevan una marca (`Mq0a`) para contar exacto.
 
 `npx tsx src/cliente-torpe/metamorficas.ts --web webs/victorcorts.json --copia webs-de-prueba/victorcorts-actual-d2e78eb [--max 20] [--json …]`. Resultados en `resultados/metamorficas/`.
 
+## Guía del panel para el cliente (ideas, segunda ronda, 1)
+
+`src/cliente-torpe/mapa.ts` pone una marca a cada campo del panel («Il muro Mk12»; en las fotos, una copia `mapa-mk12.jpg`). Después genera la web y busca las marcas en el navegador. Así sale el mapa «qué campo sale dónde» y una guía en HTML, con una captura por campo, la zona marcada, qué es el campo y su límite.
+
+`npx tsx src/cliente-torpe/mapa.ts --web webs/victorcorts.json --copia webs-de-prueba/victorcorts-actual-d2e78eb` → `resultados/manual/<web>/` (la guía `index.html` y las capturas no se suben; `mapa.json` sí).
+
+## Redirecciones al cambiar el nombre de una página (ideas, segunda ronda, 3)
+
+El Guardián compara las páginas generadas antes y después del cambio:
+
+- **Una página desaparece y sale otra con casi el mismo texto:** es un cambio de nombre. El Guardián añade la redirección en el archivo `redirecciones` de la configuración (`_redirects` para Netlify o Cloudflare; `public/` para GitHub Pages, donde deja una página que lleva a la nueva). El flujo la sube junto al cambio.
+- **Una página desaparece sin otra parecida:** se avisa.
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.

@@ -4,6 +4,32 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 
 - **Découvrir Ajat «environs» › Photo de la page (facultative) › Photo:** «nouvelle.jpg» no es una foto (o está dañada), aunque el nombre lo parezca. **Qué hacer:** sube la foto otra vez en JPG o PNG; si viene del móvil, ábrela y guárdala de nuevo antes.
 
+Además:
+
+- **Página «/accessibilite/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/actualites/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/actualites/ouverture-du-nouveau-site/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/associations/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/comptes-rendus/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/confidentialite/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/decouvrir/environs/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/decouvrir/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/decouvrir/patrimoine/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/decouvrir/village/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/demarches/acte-naissance/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/demarches/carte-identite/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/demarches/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/demarches/listes-electorales/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/demarches/passeport/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/demarches/recensement-citoyen/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/la-mairie/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/liens-utiles/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/mentions-legales/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/piscine/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/plan-du-site/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/salle-des-fetes/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+
 ## Lo que has cambiado
 
 - Découvrir Ajat «environs» › Photo de la page (facultative) › Photo: «causse-thenon.jpg» → «nouvelle.jpg»
@@ -17,19 +43,19 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 > ajat-mairie@0.1.0 build
 > astro build
 
-16:20:49 [vite] Re-optimizing dependencies because vite config has changed
-16:20:49 [content] Syncing content
-16:20:49 [WARN] [glob-loader] The base directory "/home/user/tfm/resultados/tmp/guardian/trabajo-0/src/content/associations/" does not exist.
-16:20:49 [WARN] [glob-loader] No files found matching "**/*.md" in directory "src/content/comptes-rendus"
-16:20:50 [content] Synced content
-16:20:50 [types] Generated 731ms
-16:20:50 [build] output: "static"
-16:20:50 [build] mode: "static"
-16:20:50 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
-16:20:50 [build] Collecting build info...
-16:20:50 [build] ✓ Completed in 800ms.
-16:20:50 [build] Building static entrypoints...
-16:20:50 [ERROR] [vite] ✗ Build failed in 144ms
+17:11:56 [vite] Re-optimizing dependencies because vite config has changed
+17:11:57 [content] Syncing content
+17:11:57 [WARN] [glob-loader] The base directory "/home/user/tfm/resultados/tmp/guardian/trabajo-0/src/content/associations/" does not exist.
+17:11:57 [WARN] [glob-loader] No files found matching "**/*.md" in directory "src/content/comptes-rendus"
+17:11:57 [content] Synced content
+17:11:57 [types] Generated 952ms
+17:11:57 [build] output: "static"
+17:11:57 [build] mode: "static"
+17:11:57 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
+17:11:57 [build] Collecting build info...
+17:11:57 [build] ✓ Completed in 999ms.
+17:11:57 [build] Building static entrypoints...
+17:11:57 [ERROR] [vite] ✗ Build failed in 221ms
 [NoImageMetadata] Could not process image metadata for `/home/user/tfm/resultados/tmp/guardian/trabajo-0/src/assets/images/nouvelle.jpg`.
   Hint:
     This is often caused by a corrupted or malformed image. Re-exporting the image from your image editor may fix this issue.

@@ -12,7 +12,9 @@
 #     ejecución; si están puestos los datos de correo, también se le manda al cliente.
 #
 # Necesita en la web del cliente:
-#   - .guardian.json: la configuración de la web (como las de webs/*.json del repositorio tfm).
+#   - .guardian.json: la configuración de la web (como las de webs/*.json del repositorio tfm). Con
+#     «redirecciones» («_redirects» o «public/»), si el cliente cambia el nombre de una página, el Guardián
+#     añade la redirección de la dirección vieja y este flujo la sube junto al cambio.
 #   - La herramienta: o una copia en .guardian/herramienta (la deja «npm run preparar»; no necesita nada más),
 #     o el secreto TFM_TOKEN, un token de GitHub con lectura sobre MarcosMT2004/tfm (es privado).
 #   - Si la web se publica con otro flujo de GitHub Actions «on: push: main», ponlo en FLUJO_PUBLICAR: los
@@ -138,8 +140,15 @@ jobs:
           cd despues
           git config user.name "Guardián"
           git config user.email "guardian@users.noreply.github.com"
+          # si el Guardián ha añadido redirecciones (una página cambió de nombre), se guardan en «contenido»
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Guardián: redirección de las páginas que han cambiado de dirección"
+            git push origin HEAD:contenido
+          fi
+          NUEVO=$(git rev-parse HEAD)
           git checkout -B main origin/main
-          git merge --no-edit origin/contenido
+          git merge --no-edit "$NUEVO"
           git push origin main
           if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi
         env:

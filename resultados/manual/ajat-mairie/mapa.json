@@ -1,0 +1,1111 @@
+{
+  "web": "Mairie d'Ajat (k1n0b0n, MIT)",
+  "campos": 103,
+  "marcados": 66,
+  "seVen": 40,
+  "escondidos": 16,
+  "noSeVen": [
+    "acte-naissance.officialUrl",
+    "acte-naissance.documents",
+    "salle-des-fetes.salle.description",
+    "salle-des-fetes.salle.conditions",
+    "liens.liens.items[0].url",
+    "environs.cover.alt",
+    "environs.cover.credit.licenseUrl",
+    "environs.cover.credit.sourceUrl",
+    "visuels.accueil.alt",
+    "visuels.accueil.credit.licenseUrl",
+    "visuels.accueil.credit.sourceUrl",
+    "visuels.mairie.alt",
+    "visuels.mairie.credit.licenseUrl",
+    "visuels.mairie.credit.sourceUrl",
+    "visuels.salle.alt",
+    "visuels.salle.credit.licenseUrl",
+    "visuels.salle.credit.sourceUrl",
+    "mairie.mairie.address.postalCode",
+    "mairie.mairie.phone",
+    "mairie.mairie.email",
+    "mairie.mairie.hours.mardi[0].open",
+    "mairie.mairie.hours.mardi[0].close",
+    "mairie.mairie.hours.jeudi[0].open",
+    "mairie.mairie.hours.jeudi[0].close",
+    "mairie.mairie.hours.vendredi[0].open",
+    "mairie.mairie.hours.vendredi[0].close"
+  ],
+  "generaciones": 30,
+  "sinGenerar": 10,
+  "minutos": 6.4,
+  "mapa": [
+    {
+      "n": 0,
+      "campo": "ouverture-du-nouveau-site.title",
+      "seccion": "Actualités",
+      "etiqueta": "Titre",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "actualites/index.html",
+        "actualites/ouverture-du-nouveau-site/index.html",
+        "index.html"
+      ],
+      "captura": "campo-0.png"
+    },
+    {
+      "n": 1,
+      "campo": "ouverture-du-nouveau-site.summary",
+      "seccion": "Actualités",
+      "etiqueta": "Résumé (une ou deux phrases)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "actualites/index.html",
+        "index.html"
+      ],
+      "captura": "campo-1.png"
+    },
+    {
+      "n": 2,
+      "campo": "ouverture-du-nouveau-site.publishDate",
+      "seccion": "Actualités",
+      "etiqueta": "Date de publication",
+      "tipo": "date",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 3,
+      "campo": "ouverture-du-nouveau-site.draft",
+      "seccion": "Actualités",
+      "etiqueta": "Brouillon (ne pas publier)",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 4,
+      "campo": "ouverture-du-nouveau-site.cover",
+      "seccion": "Actualités",
+      "etiqueta": "Image de couverture (facultative)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 5,
+      "campo": "ouverture-du-nouveau-site.body",
+      "seccion": "Actualités",
+      "etiqueta": "Texte",
+      "tipo": "rich-text",
+      "marcado": true,
+      "paginas": [
+        "actualites/ouverture-du-nouveau-site/index.html"
+      ],
+      "captura": "campo-5.png"
+    },
+    {
+      "n": 6,
+      "campo": "acte-naissance.title",
+      "seccion": "Démarches",
+      "etiqueta": "Titre de la démarche",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "demarches/acte-naissance/index.html",
+        "demarches/index.html",
+        "plan-du-site/index.html"
+      ],
+      "captura": "campo-6.png"
+    },
+    {
+      "n": 7,
+      "campo": "acte-naissance.summary",
+      "seccion": "Démarches",
+      "etiqueta": "Résumé (une phrase)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "demarches/acte-naissance/index.html",
+        "demarches/index.html"
+      ],
+      "captura": "campo-7.png"
+    },
+    {
+      "n": 8,
+      "campo": "acte-naissance.officialUrl",
+      "seccion": "Démarches",
+      "etiqueta": "Adresse de la fiche officielle (commence par https://)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 9,
+      "campo": "acte-naissance.documents",
+      "seccion": "Démarches",
+      "etiqueta": "Pièces utiles (facultatif)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 10,
+      "campo": "acte-naissance.order",
+      "seccion": "Démarches",
+      "etiqueta": "Ordre d'affichage (1 = en premier)",
+      "tipo": "number",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 11,
+      "campo": "acte-naissance.draft",
+      "seccion": "Démarches",
+      "etiqueta": "Brouillon (ne pas publier)",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 12,
+      "campo": "acte-naissance.body",
+      "seccion": "Démarches",
+      "etiqueta": "Explications",
+      "tipo": "rich-text",
+      "marcado": true,
+      "paginas": [
+        "demarches/acte-naissance/index.html"
+      ],
+      "captura": "campo-12.png"
+    },
+    {
+      "n": 13,
+      "campo": "salle-des-fetes.salle",
+      "seccion": "Salle des fêtes",
+      "etiqueta": "Salle des fêtes",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 14,
+      "campo": "salle-des-fetes.salle.description",
+      "seccion": "Salle des fêtes",
+      "etiqueta": "Salle des fêtes › Présentation",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 15,
+      "campo": "salle-des-fetes.salle.capacity",
+      "seccion": "Salle des fêtes",
+      "etiqueta": "Salle des fêtes › Capacité (nombre de personnes)",
+      "tipo": "number",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 16,
+      "campo": "salle-des-fetes.salle.conditions",
+      "seccion": "Salle des fêtes",
+      "etiqueta": "Salle des fêtes › Conditions de location",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 17,
+      "campo": "salle-des-fetes.salle.rates",
+      "seccion": "Salle des fêtes",
+      "etiqueta": "Salle des fêtes › Tarifs",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 18,
+      "campo": "liens.liens",
+      "seccion": "Liens utiles",
+      "etiqueta": "Liens",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 19,
+      "campo": "liens.liens.items",
+      "seccion": "Liens utiles",
+      "etiqueta": "Liens › Liens",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 20,
+      "campo": "liens.liens.items[0].label",
+      "seccion": "Liens utiles",
+      "etiqueta": "Liens › Liens › Texte du lien",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "liens-utiles/index.html"
+      ],
+      "captura": "campo-20.png"
+    },
+    {
+      "n": 21,
+      "campo": "liens.liens.items[0].url",
+      "seccion": "Liens utiles",
+      "etiqueta": "Liens › Liens › Adresse (commence par https://)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 22,
+      "campo": "liens.liens.items[0].theme",
+      "seccion": "Liens utiles",
+      "etiqueta": "Liens › Liens › Thème (par exemple « Démarches »)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "liens-utiles/index.html"
+      ],
+      "captura": "campo-22.png"
+    },
+    {
+      "n": 23,
+      "campo": "environs.title",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Titre",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "decouvrir/environs/index.html",
+        "decouvrir/index.html",
+        "plan-du-site/index.html"
+      ],
+      "captura": "campo-23.png"
+    },
+    {
+      "n": 24,
+      "campo": "environs.description",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Résumé (une phrase)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "decouvrir/environs/index.html",
+        "decouvrir/index.html"
+      ],
+      "captura": "campo-24.png"
+    },
+    {
+      "n": 25,
+      "campo": "environs.order",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Ordre d'affichage (1 = en premier)",
+      "tipo": "number",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 26,
+      "campo": "environs.cover",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 27,
+      "campo": "environs.cover.image",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative) › Photo",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "decouvrir/environs/index.html"
+      ],
+      "captura": "campo-27.png"
+    },
+    {
+      "n": 28,
+      "campo": "environs.cover.alt",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative) › Description de la photo",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 29,
+      "campo": "environs.cover.credit",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative) › Crédit de la photo (facultatif pour une photo de la mairie)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 30,
+      "campo": "environs.cover.credit.author",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative) › Crédit de la photo (facultatif pour une photo de la mairie) › Auteur",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "decouvrir/environs/index.html"
+      ],
+      "captura": "campo-30.png"
+    },
+    {
+      "n": 31,
+      "campo": "environs.cover.credit.license",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative) › Crédit de la photo (facultatif pour une photo de la mairie) › Licence (par exemple « CC BY-SA 4.0 »)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "decouvrir/environs/index.html"
+      ],
+      "captura": "campo-31.png"
+    },
+    {
+      "n": 32,
+      "campo": "environs.cover.credit.licenseUrl",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative) › Crédit de la photo (facultatif pour une photo de la mairie) › Adresse de la licence (commence par https://)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 33,
+      "campo": "environs.cover.credit.sourceUrl",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative) › Crédit de la photo (facultatif pour une photo de la mairie) › Adresse de la page d'origine de la photo",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 34,
+      "campo": "environs.cover.credit.modified",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Photo de la page (facultative) › Crédit de la photo (facultatif pour une photo de la mairie) › La photo a été recadrée ou compressée",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 35,
+      "campo": "environs.draft",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Brouillon (ne pas publier)",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 36,
+      "campo": "environs.body",
+      "seccion": "Découvrir Ajat",
+      "etiqueta": "Texte",
+      "tipo": "rich-text",
+      "marcado": true,
+      "paginas": [
+        "decouvrir/environs/index.html"
+      ],
+      "captura": "campo-36.png"
+    },
+    {
+      "n": 37,
+      "campo": "piscine.title",
+      "seccion": "Piscine municipale",
+      "etiqueta": "Titre",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "piscine/index.html"
+      ],
+      "captura": "campo-37.png"
+    },
+    {
+      "n": 38,
+      "campo": "piscine.description",
+      "seccion": "Piscine municipale",
+      "etiqueta": "Résumé (une phrase)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "piscine/index.html"
+      ],
+      "captura": "campo-38.png"
+    },
+    {
+      "n": 39,
+      "campo": "piscine.draft",
+      "seccion": "Piscine municipale",
+      "etiqueta": "Brouillon (ne pas publier)",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 40,
+      "campo": "piscine.body",
+      "seccion": "Piscine municipale",
+      "etiqueta": "Texte (saison, jours, horaires, tarifs)",
+      "tipo": "rich-text",
+      "marcado": true,
+      "paginas": [
+        "piscine/index.html"
+      ],
+      "captura": "campo-40.png"
+    },
+    {
+      "n": 41,
+      "campo": "mentions-legales.title",
+      "seccion": "Mentions légales",
+      "etiqueta": "Titre",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "mentions-legales/index.html"
+      ],
+      "captura": "campo-41.png"
+    },
+    {
+      "n": 42,
+      "campo": "mentions-legales.description",
+      "seccion": "Mentions légales",
+      "etiqueta": "Résumé (une phrase)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "mentions-legales/index.html"
+      ],
+      "captura": "campo-42.png"
+    },
+    {
+      "n": 43,
+      "campo": "mentions-legales.body",
+      "seccion": "Mentions légales",
+      "etiqueta": "Texte",
+      "tipo": "rich-text",
+      "marcado": true,
+      "paginas": [
+        "mentions-legales/index.html"
+      ],
+      "captura": "campo-43.png"
+    },
+    {
+      "n": 44,
+      "campo": "confidentialite.title",
+      "seccion": "Politique de confidentialité",
+      "etiqueta": "Titre",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "confidentialite/index.html"
+      ],
+      "captura": "campo-44.png"
+    },
+    {
+      "n": 45,
+      "campo": "confidentialite.description",
+      "seccion": "Politique de confidentialité",
+      "etiqueta": "Résumé (une phrase)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "confidentialite/index.html"
+      ],
+      "captura": "campo-45.png"
+    },
+    {
+      "n": 46,
+      "campo": "confidentialite.body",
+      "seccion": "Politique de confidentialité",
+      "etiqueta": "Texte",
+      "tipo": "rich-text",
+      "marcado": true,
+      "paginas": [
+        "confidentialite/index.html"
+      ],
+      "captura": "campo-46.png"
+    },
+    {
+      "n": 47,
+      "campo": "accessibilite.title",
+      "seccion": "Déclaration d'accessibilité",
+      "etiqueta": "Titre",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "accessibilite/index.html"
+      ],
+      "captura": "campo-47.png"
+    },
+    {
+      "n": 48,
+      "campo": "accessibilite.description",
+      "seccion": "Déclaration d'accessibilité",
+      "etiqueta": "Résumé (une phrase)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "accessibilite/index.html"
+      ],
+      "captura": "campo-48.png"
+    },
+    {
+      "n": 49,
+      "campo": "accessibilite.body",
+      "seccion": "Déclaration d'accessibilité",
+      "etiqueta": "Texte",
+      "tipo": "rich-text",
+      "marcado": true,
+      "paginas": [
+        "accessibilite/index.html"
+      ],
+      "captura": "campo-49.png"
+    },
+    {
+      "n": 50,
+      "campo": "accueil.accueil",
+      "seccion": "Texte de l'accueil",
+      "etiqueta": "Accueil",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 51,
+      "campo": "accueil.accueil.village",
+      "seccion": "Texte de l'accueil",
+      "etiqueta": "Accueil › Le village en deux ou trois phrases",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-51.png"
+    },
+    {
+      "n": 52,
+      "campo": "visuels.accueil",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 53,
+      "campo": "visuels.accueil.image",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil › Photo",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-53.png"
+    },
+    {
+      "n": 54,
+      "campo": "visuels.accueil.alt",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil › Description de la photo",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 55,
+      "campo": "visuels.accueil.credit",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil › Crédit de la photo (facultatif pour une photo de la mairie)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 56,
+      "campo": "visuels.accueil.credit.author",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil › Crédit de la photo (facultatif pour une photo de la mairie) › Auteur",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-56.png"
+    },
+    {
+      "n": 57,
+      "campo": "visuels.accueil.credit.license",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil › Crédit de la photo (facultatif pour une photo de la mairie) › Licence (par exemple « CC BY-SA 4.0 »)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-57.png"
+    },
+    {
+      "n": 58,
+      "campo": "visuels.accueil.credit.licenseUrl",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil › Crédit de la photo (facultatif pour une photo de la mairie) › Adresse de la licence (commence par https://)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 59,
+      "campo": "visuels.accueil.credit.sourceUrl",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil › Crédit de la photo (facultatif pour une photo de la mairie) › Adresse de la page d'origine de la photo",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 60,
+      "campo": "visuels.accueil.credit.modified",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page d'accueil › Crédit de la photo (facultatif pour une photo de la mairie) › La photo a été recadrée ou compressée",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 61,
+      "campo": "visuels.mairie",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie »",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 62,
+      "campo": "visuels.mairie.image",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie » › Photo",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "la-mairie/index.html"
+      ],
+      "captura": "campo-62.png"
+    },
+    {
+      "n": 63,
+      "campo": "visuels.mairie.alt",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie » › Description de la photo",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 64,
+      "campo": "visuels.mairie.credit",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie » › Crédit de la photo (facultatif pour une photo de la mairie)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 65,
+      "campo": "visuels.mairie.credit.author",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie » › Crédit de la photo (facultatif pour une photo de la mairie) › Auteur",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "la-mairie/index.html"
+      ],
+      "captura": "campo-65.png"
+    },
+    {
+      "n": 66,
+      "campo": "visuels.mairie.credit.license",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie » › Crédit de la photo (facultatif pour une photo de la mairie) › Licence (par exemple « CC BY-SA 4.0 »)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "la-mairie/index.html"
+      ],
+      "captura": "campo-66.png"
+    },
+    {
+      "n": 67,
+      "campo": "visuels.mairie.credit.licenseUrl",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie » › Crédit de la photo (facultatif pour une photo de la mairie) › Adresse de la licence (commence par https://)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 68,
+      "campo": "visuels.mairie.credit.sourceUrl",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie » › Crédit de la photo (facultatif pour une photo de la mairie) › Adresse de la page d'origine de la photo",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 69,
+      "campo": "visuels.mairie.credit.modified",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « La mairie » › Crédit de la photo (facultatif pour une photo de la mairie) › La photo a été recadrée ou compressée",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 70,
+      "campo": "visuels.salle",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes »",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 71,
+      "campo": "visuels.salle.image",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes » › Photo",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "salle-des-fetes/index.html"
+      ],
+      "captura": "campo-71.png"
+    },
+    {
+      "n": 72,
+      "campo": "visuels.salle.alt",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes » › Description de la photo",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 73,
+      "campo": "visuels.salle.credit",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes » › Crédit de la photo (facultatif pour une photo de la mairie)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 74,
+      "campo": "visuels.salle.credit.author",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes » › Crédit de la photo (facultatif pour une photo de la mairie) › Auteur",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "salle-des-fetes/index.html"
+      ],
+      "captura": "campo-74.png"
+    },
+    {
+      "n": 75,
+      "campo": "visuels.salle.credit.license",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes » › Crédit de la photo (facultatif pour une photo de la mairie) › Licence (par exemple « CC BY-SA 4.0 »)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "salle-des-fetes/index.html"
+      ],
+      "captura": "campo-75.png"
+    },
+    {
+      "n": 76,
+      "campo": "visuels.salle.credit.licenseUrl",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes » › Crédit de la photo (facultatif pour une photo de la mairie) › Adresse de la licence (commence par https://)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 77,
+      "campo": "visuels.salle.credit.sourceUrl",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes » › Crédit de la photo (facultatif pour une photo de la mairie) › Adresse de la page d'origine de la photo",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 78,
+      "campo": "visuels.salle.credit.modified",
+      "seccion": "Photos du site",
+      "etiqueta": "Photo de la page « Salle des fêtes » › Crédit de la photo (facultatif pour une photo de la mairie) › La photo a été recadrée ou compressée",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 79,
+      "campo": "mairie.mairie",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 80,
+      "campo": "mairie.mairie.name",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Nom",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "accessibilite/index.html",
+        "confidentialite/index.html",
+        "la-mairie/index.html",
+        "mentions-legales/index.html",
+        "salle-des-fetes/index.html"
+      ],
+      "captura": "campo-80.png"
+    },
+    {
+      "n": 81,
+      "campo": "mairie.mairie.address",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Adresse",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 82,
+      "campo": "mairie.mairie.address.street",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Adresse › Rue ou lieu-dit",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "accessibilite/index.html",
+        "confidentialite/index.html",
+        "index.html",
+        "la-mairie/index.html",
+        "mentions-legales/index.html",
+        "salle-des-fetes/index.html"
+      ],
+      "captura": "campo-82.png"
+    },
+    {
+      "n": 83,
+      "campo": "mairie.mairie.address.postalCode",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Adresse › Code postal",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 84,
+      "campo": "mairie.mairie.address.city",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Adresse › Commune",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "accessibilite/index.html",
+        "confidentialite/index.html",
+        "index.html",
+        "la-mairie/index.html",
+        "mentions-legales/index.html",
+        "salle-des-fetes/index.html"
+      ],
+      "captura": "campo-84.png"
+    },
+    {
+      "n": 85,
+      "campo": "mairie.mairie.phone",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Téléphone",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 86,
+      "campo": "mairie.mairie.email",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Courriel",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 87,
+      "campo": "mairie.mairie.hours",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 88,
+      "campo": "mairie.mairie.hours.lundi",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Lundi",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 89,
+      "campo": "mairie.mairie.hours.mardi",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Mardi",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 90,
+      "campo": "mairie.mairie.hours.mardi[0].open",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Mardi › Ouverture (HH:MM)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 91,
+      "campo": "mairie.mairie.hours.mardi[0].close",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Mardi › Fermeture (HH:MM)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 92,
+      "campo": "mairie.mairie.hours.mercredi",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Mercredi",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 93,
+      "campo": "mairie.mairie.hours.jeudi",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Jeudi",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 94,
+      "campo": "mairie.mairie.hours.jeudi[0].open",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Jeudi › Ouverture (HH:MM)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 95,
+      "campo": "mairie.mairie.hours.jeudi[0].close",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Jeudi › Fermeture (HH:MM)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 96,
+      "campo": "mairie.mairie.hours.vendredi",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Vendredi",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 97,
+      "campo": "mairie.mairie.hours.vendredi[0].open",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Vendredi › Ouverture (HH:MM)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 98,
+      "campo": "mairie.mairie.hours.vendredi[0].close",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Vendredi › Fermeture (HH:MM)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 99,
+      "campo": "mairie.mairie.hours.samedi",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Samedi",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 100,
+      "campo": "mairie.mairie.hours.dimanche",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Horaires d'ouverture › Dimanche",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 101,
+      "campo": "mairie.mairie.closures",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Fermetures exceptionnelles",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 102,
+      "campo": "mairie.mairie.hoursNote",
+      "seccion": "Horaires et contact de la mairie",
+      "etiqueta": "Mairie › Remarque sur les horaires (facultative)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "la-mairie/index.html"
+      ],
+      "captura": "campo-102.png"
+    }
+  ]
+}

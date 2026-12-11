@@ -6,6 +6,41 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 - **Productos «castana-pelada» › Asociación productora:** apunta a «castanal-del-norte», que se ha borrado. **Qué hacer:** elige otra en ese campo, o recupera la que se borró.
 - **Productos «harina-de-castana» › Asociación productora:** apunta a «castanal-del-norte», que se ha borrado. **Qué hacer:** elige otra en ese campo, o recupera la que se borró.
 
+Además:
+
+- **Página «/admin/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/aceite-de-castana/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/cacao-silvestre-en-grano/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/castana-pelada/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/harina-de-castana/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/harina-de-platano/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/miel-de-melipona/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/nibs-de-cacao/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/pasta-de-cacao/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/pulpa-de-achachairu/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/pulpa-de-asai/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/pulpa-de-copoazu/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/catalogo/pulpa-de-majo/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/contacto/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/directorio/cacaoteros-del-bosque/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/directorio/castanal-del-norte/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/directorio/copoazu-unido/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/directorio/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/directorio/mujeres-del-asai/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/directorio/raices-del-majo/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/directorio/rio-claro/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/galeria/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/la-federacion/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/mapa/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/mi-lista/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/noticias/busqueda-de-compradores-de-cacao/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/noticias/feria-de-productos-amazonicos/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/noticias/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/noticias/inicio-de-la-cosecha-de-asai/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/noticias/taller-de-inocuidad/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+
 ## Lo que has cambiado
 
 - Borrado: src/content/organizaciones/castanal-del-norte.md
@@ -18,19 +53,19 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 > fepa-demo-kit@0.1.0 build
 > astro build
 
-16:28:02 [vite] Re-optimizing dependencies because vite config has changed
-16:28:03 [content] Syncing content
-16:28:03 [content] Synced content
-16:28:03 [types] Generated 930ms
-16:28:03 [build] output: "static"
-16:28:03 [build] mode: "static"
-16:28:03 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
-16:28:03 [build] Collecting build info...
-16:28:03 [build] ✓ Completed in 1000ms.
-16:28:03 [build] Building static entrypoints...
-16:28:03 [vite] ✓ built in 268ms
-16:28:03 [vite] ✓ built in 116ms
-16:28:03 [build] Rearranging server assets...
+17:21:07 [vite] Re-optimizing dependencies because vite config has changed
+17:21:08 [content] Syncing content
+17:21:08 [content] Synced content
+17:21:08 [types] Generated 811ms
+17:21:08 [build] output: "static"
+17:21:08 [build] mode: "static"
+17:21:08 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
+17:21:08 [build] Collecting build info...
+17:21:08 [build] ✓ Completed in 907ms.
+17:21:08 [build] Building static entrypoints...
+17:21:08 [vite] ✓ built in 268ms
+17:21:08 [vite] ✓ built in 132ms
+17:21:08 [build] Rearranging server assets...
 
  generating static routes 
 Producto "aceite-de-castana": la organización "castanal-del-norte" no existe en src/content/organizaciones/.

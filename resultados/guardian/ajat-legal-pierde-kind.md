@@ -2,6 +2,7 @@
 
 - **Mentions légales:** al guardar se ha borrado «kind» (valía «legal»), un dato que el panel no muestra; la página puede verse distinta. **Qué hacer:** no tienes que hacer nada: avisa a Marcos para que el panel lo conserve.
 - **Mentions légales:** al guardar se ha borrado «draft» (valía «false»), un dato que el panel no muestra; la página puede verse distinta. **Qué hacer:** no tienes que hacer nada: avisa a Marcos para que el panel lo conserve.
+- **Página «/mentions-legales/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
 
 ## Lo que has cambiado
 

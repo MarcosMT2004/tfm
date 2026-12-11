@@ -71,7 +71,8 @@ export function violaIntercambiar(antes: Map<string, string>, despues: Map<strin
 
 // ---------- Programa: probar las relaciones en una copia de la web ----------
 
-function paginasHtml(dir: string, base = dir, salida = new Map<string, string>()): Map<string, string> {
+/** Texto visible de cada página HTML de la web generada (también lo usa el Guardián). */
+export function paginasHtml(dir: string, base = dir, salida = new Map<string, string>()): Map<string, string> {
   if (!existsSync(dir)) return salida;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const r = join(dir, e.name);

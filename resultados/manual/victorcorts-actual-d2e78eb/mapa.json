@@ -1,0 +1,1483 @@
+{
+  "web": "Víctor Corts",
+  "campos": 136,
+  "marcados": 111,
+  "seVen": 62,
+  "escondidos": 45,
+  "noSeVen": [
+    "inicio.sala[0].alt",
+    "inicio.foto_presentacion_alt",
+    "inicio.subtitulo_portada",
+    "inicio.sala_titulo",
+    "inicio.sala_titulo_cursiva",
+    "inicio.cierre_titulo",
+    "inicio.cierre_titulo_cursiva",
+    "inicio.cierre_boton",
+    "inicio.pie_frase",
+    "inicio.seo_titulo",
+    "inicio.seo_descripcion",
+    "pintura.portada_alt",
+    "pintura.carrusel[0].titulo",
+    "pintura.carrusel[0].ficha",
+    "pintura.carrusel[0].alt",
+    "pintura.series[0].id",
+    "pintura.series[0].obras[0].alt",
+    "pintura.actualidad_titulo_cursiva",
+    "pintura.seo_titulo",
+    "pintura.seo_descripcion",
+    "pintura.actualidad[0].enlace",
+    "fotografia.portada_alt",
+    "fotografia.carrusel[0].titulo",
+    "fotografia.carrusel[0].ficha",
+    "fotografia.carrusel[0].alt",
+    "fotografia.bloques[0].id",
+    "fotografia.bloques[0].proyectos[0].id",
+    "fotografia.bloques[0].proyectos[0].enlace",
+    "fotografia.bloques[0].proyectos[0].libro",
+    "fotografia.bloques[0].proyectos[0].paginas_alt",
+    "fotografia.bloques[0].proyectos[0].fotos[0].titulo",
+    "fotografia.bloques[0].proyectos[0].fotos[0].ficha",
+    "fotografia.bloques[0].proyectos[0].fotos[0].alt",
+    "fotografia.actualidad_titulo_cursiva",
+    "fotografia.seo_titulo",
+    "fotografia.seo_descripcion",
+    "fotografia.actualidad[0].enlace",
+    "carteleria.portada_alt",
+    "carteleria.carrusel[0].titulo",
+    "carteleria.carrusel[0].ficha",
+    "carteleria.carrusel[0].alt",
+    "carteleria.sueltos_titulo_cursiva",
+    "carteleria.sueltos[0].ficha",
+    "carteleria.sueltos[0].alt",
+    "carteleria.actualidad_titulo_cursiva",
+    "carteleria.seo_titulo",
+    "carteleria.seo_descripcion",
+    "carteleria.actualidad[0].enlace",
+    "legal.actualizado"
+  ],
+  "generaciones": 5,
+  "sinGenerar": 0,
+  "minutos": 2.8,
+  "mapa": [
+    {
+      "n": 0,
+      "campo": "inicio.frase",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Frase de la sala de la portada (bajo «Obra en sala»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-0.png"
+    },
+    {
+      "n": 1,
+      "campo": "inicio.sala",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Obras que se ven en la portada (sala)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 2,
+      "campo": "inicio.sala[0].imagen",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Obras que se ven en la portada (sala) › Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-2.png"
+    },
+    {
+      "n": 3,
+      "campo": "inicio.sala[0].tipo",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Obras que se ven en la portada (sala) › Apartado al que pertenece",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 4,
+      "campo": "inicio.sala[0].tamano",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Obras que se ven en la portada (sala) › Tamaño en la sala",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 5,
+      "campo": "inicio.sala[0].titulo",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Obras que se ven en la portada (sala) › Título (por ejemplo «Il muro»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-5.png"
+    },
+    {
+      "n": 6,
+      "campo": "inicio.sala[0].ficha",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Obras que se ven en la portada (sala) › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»; sale al ampliar la foto)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-6.png"
+    },
+    {
+      "n": 7,
+      "campo": "inicio.sala[0].alt",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Obras que se ven en la portada (sala) › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 8,
+      "campo": "inicio.foto_presentacion",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Foto de «Conóceme»",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-8.png"
+    },
+    {
+      "n": 9,
+      "campo": "inicio.foto_presentacion_alt",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Qué se ve en esa foto (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 10,
+      "campo": "inicio.titulo_presentacion",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Título de «Conóceme» (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-10.png"
+    },
+    {
+      "n": 11,
+      "campo": "inicio.titulo_presentacion_cursiva",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Título de «Conóceme» (parte en cursiva roja)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-11.png"
+    },
+    {
+      "n": 12,
+      "campo": "inicio.presentacion",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Texto de «Conóceme» (deja una línea en blanco entre párrafos)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-12.png"
+    },
+    {
+      "n": 13,
+      "campo": "inicio.trayectoria",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Trayectoria (lista bajo el texto)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 14,
+      "campo": "inicio.trayectoria[0].fecha",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Trayectoria (lista bajo el texto) › Fecha",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-14.png"
+    },
+    {
+      "n": 15,
+      "campo": "inicio.trayectoria[0].texto",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Trayectoria (lista bajo el texto) › Qué",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-15.png"
+    },
+    {
+      "n": 16,
+      "campo": "inicio.email",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Correo de contacto",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "aviso-legal.html",
+        "carteleria.html",
+        "fotografia.html",
+        "index.html",
+        "pintura.html"
+      ],
+      "captura": "campo-16.png"
+    },
+    {
+      "n": 17,
+      "campo": "inicio.telefono",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Teléfono (solo las cifras, por ejemplo 600000000)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "aviso-legal.html",
+        "carteleria.html",
+        "fotografia.html",
+        "index.html",
+        "pintura.html"
+      ],
+      "captura": "campo-17.png"
+    },
+    {
+      "n": 18,
+      "campo": "inicio.instagram",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Usuario de Instagram (sin @)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "aviso-legal.html",
+        "carteleria.html",
+        "fotografia.html",
+        "index.html",
+        "pintura.html"
+      ],
+      "captura": "campo-18.png"
+    },
+    {
+      "n": 19,
+      "campo": "inicio.lugar",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Lugar (por ejemplo «Madridejos, Toledo»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "aviso-legal.html",
+        "carteleria.html",
+        "fotografia.html",
+        "index.html",
+        "pintura.html"
+      ],
+      "captura": "campo-19.png"
+    },
+    {
+      "n": 20,
+      "campo": "inicio.subtitulo_portada",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Línea bajo el nombre, en el vuelo de la portada",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 21,
+      "campo": "inicio.sala_etiqueta",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Etiqueta pequeña de la sala",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ]
+    },
+    {
+      "n": 22,
+      "campo": "inicio.sala_titulo",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Título de la sala (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 23,
+      "campo": "inicio.sala_titulo_cursiva",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Título de la sala (parte en cursiva)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 24,
+      "campo": "inicio.conoceme_etiqueta",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Etiqueta pequeña de «Conóceme»",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ]
+    },
+    {
+      "n": 25,
+      "campo": "inicio.cierre_titulo",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Título del cierre de contacto (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 26,
+      "campo": "inicio.cierre_titulo_cursiva",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Título del cierre de contacto (parte en cursiva)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 27,
+      "campo": "inicio.cierre_boton",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Texto del botón de escribir",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 28,
+      "campo": "inicio.pie_frase",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Frase del pie de página",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 29,
+      "campo": "inicio.seo_titulo",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Título en Google y en la pestaña del navegador",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 30,
+      "campo": "inicio.seo_descripcion",
+      "seccion": "Portada y Conóceme",
+      "etiqueta": "Descripción en Google",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 31,
+      "campo": "pintura.intro",
+      "seccion": "Pintura",
+      "etiqueta": "Frase de arriba de Pintura",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-31.png"
+    },
+    {
+      "n": 32,
+      "campo": "pintura.portada_imagen",
+      "seccion": "Pintura",
+      "etiqueta": "Foto de portada de Pintura (la grande de arriba)",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-32.png"
+    },
+    {
+      "n": 33,
+      "campo": "pintura.portada_alt",
+      "seccion": "Pintura",
+      "etiqueta": "Qué se ve en esa foto (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 34,
+      "campo": "pintura.portada_encuadre",
+      "seccion": "Pintura",
+      "etiqueta": "Cómo se ve la foto de portada",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 35,
+      "campo": "pintura.carrusel",
+      "seccion": "Pintura",
+      "etiqueta": "Carrusel de arriba (obras mezcladas)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 36,
+      "campo": "pintura.carrusel[0].imagen",
+      "seccion": "Pintura",
+      "etiqueta": "Carrusel de arriba (obras mezcladas) › Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-36.png"
+    },
+    {
+      "n": 37,
+      "campo": "pintura.carrusel[0].titulo",
+      "seccion": "Pintura",
+      "etiqueta": "Carrusel de arriba (obras mezcladas) › Título (por ejemplo «Il muro»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 38,
+      "campo": "pintura.carrusel[0].ficha",
+      "seccion": "Pintura",
+      "etiqueta": "Carrusel de arriba (obras mezcladas) › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 39,
+      "campo": "pintura.carrusel[0].alt",
+      "seccion": "Pintura",
+      "etiqueta": "Carrusel de arriba (obras mezcladas) › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 40,
+      "campo": "pintura.series",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 41,
+      "campo": "pintura.series[0].id",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Ancla en la página (no tocar; si se deja vacío se crea sola)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 42,
+      "campo": "pintura.series[0].titulo",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Título (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-42.png"
+    },
+    {
+      "n": 43,
+      "campo": "pintura.series[0].titulo_cursiva",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Título (parte en cursiva roja)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-43.png"
+    },
+    {
+      "n": 44,
+      "campo": "pintura.series[0].formato",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Cómo se ve",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 45,
+      "campo": "pintura.series[0].texto",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Texto (opcional; línea en blanco entre párrafos)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-45.png"
+    },
+    {
+      "n": 46,
+      "campo": "pintura.series[0].obras",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Obras",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 47,
+      "campo": "pintura.series[0].obras[0].imagen",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Obras › Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-47.png"
+    },
+    {
+      "n": 48,
+      "campo": "pintura.series[0].obras[0].titulo",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Obras › Título (por ejemplo «Il muro»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-48.png"
+    },
+    {
+      "n": 49,
+      "campo": "pintura.series[0].obras[0].ficha",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Obras › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-49.png"
+    },
+    {
+      "n": 50,
+      "campo": "pintura.series[0].obras[0].alt",
+      "seccion": "Pintura",
+      "etiqueta": "Series (Cuando el río suena, Aer, Retratos…) › Obras › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 51,
+      "campo": "pintura.actualidad_titulo",
+      "seccion": "Pintura",
+      "etiqueta": "Título de «Actualidad» (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ]
+    },
+    {
+      "n": 52,
+      "campo": "pintura.actualidad_titulo_cursiva",
+      "seccion": "Pintura",
+      "etiqueta": "Título de «Actualidad» (parte en cursiva)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 53,
+      "campo": "pintura.seo_titulo",
+      "seccion": "Pintura",
+      "etiqueta": "Título en Google y en la pestaña del navegador",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 54,
+      "campo": "pintura.seo_descripcion",
+      "seccion": "Pintura",
+      "etiqueta": "Descripción en Google",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 55,
+      "campo": "pintura.actualidad_intro",
+      "seccion": "Pintura",
+      "etiqueta": "Frase de «Actualidad»",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-55.png"
+    },
+    {
+      "n": 56,
+      "campo": "pintura.actualidad",
+      "seccion": "Pintura",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 57,
+      "campo": "pintura.actualidad[0].fecha",
+      "seccion": "Pintura",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Año (por ejemplo «2026» o «Ahora»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-57.png"
+    },
+    {
+      "n": 58,
+      "campo": "pintura.actualidad[0].tipo",
+      "seccion": "Pintura",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Tipo",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 59,
+      "campo": "pintura.actualidad[0].titulo",
+      "seccion": "Pintura",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Qué fue",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-59.png"
+    },
+    {
+      "n": 60,
+      "campo": "pintura.actualidad[0].lugar",
+      "seccion": "Pintura",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Dónde (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "pintura.html"
+      ],
+      "captura": "campo-60.png"
+    },
+    {
+      "n": 61,
+      "campo": "pintura.actualidad[0].enlace",
+      "seccion": "Pintura",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Lleva a… (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 62,
+      "campo": "fotografia.intro",
+      "seccion": "Fotografía",
+      "etiqueta": "Frase de arriba de Fotografía",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-62.png"
+    },
+    {
+      "n": 63,
+      "campo": "fotografia.portada_imagen",
+      "seccion": "Fotografía",
+      "etiqueta": "Foto de portada de Fotografía (la grande de arriba)",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-63.png"
+    },
+    {
+      "n": 64,
+      "campo": "fotografia.portada_alt",
+      "seccion": "Fotografía",
+      "etiqueta": "Qué se ve en esa foto (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 65,
+      "campo": "fotografia.portada_encuadre",
+      "seccion": "Fotografía",
+      "etiqueta": "Cómo se ve la foto de portada",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 66,
+      "campo": "fotografia.carrusel",
+      "seccion": "Fotografía",
+      "etiqueta": "Carrusel de arriba (fotos mezcladas)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 67,
+      "campo": "fotografia.carrusel[0].imagen",
+      "seccion": "Fotografía",
+      "etiqueta": "Carrusel de arriba (fotos mezcladas) › Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-67.png"
+    },
+    {
+      "n": 68,
+      "campo": "fotografia.carrusel[0].titulo",
+      "seccion": "Fotografía",
+      "etiqueta": "Carrusel de arriba (fotos mezcladas) › Título (por ejemplo «Il muro»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 69,
+      "campo": "fotografia.carrusel[0].ficha",
+      "seccion": "Fotografía",
+      "etiqueta": "Carrusel de arriba (fotos mezcladas) › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 70,
+      "campo": "fotografia.carrusel[0].alt",
+      "seccion": "Fotografía",
+      "etiqueta": "Carrusel de arriba (fotos mezcladas) › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 71,
+      "campo": "fotografia.bloques",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 72,
+      "campo": "fotografia.bloques[0].id",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Ancla en la página (no tocar; si se deja vacío se crea sola)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 73,
+      "campo": "fotografia.bloques[0].titulo",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Título (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-73.png"
+    },
+    {
+      "n": 74,
+      "campo": "fotografia.bloques[0].titulo_cursiva",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Título (parte en cursiva roja)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-74.png"
+    },
+    {
+      "n": 75,
+      "campo": "fotografia.bloques[0].texto",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Frase del apartado",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-75.png"
+    },
+    {
+      "n": 76,
+      "campo": "fotografia.bloques[0].proyectos",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 77,
+      "campo": "fotografia.bloques[0].proyectos[0].id",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Ancla en la página (no tocar; si se deja vacío se crea sola)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 78,
+      "campo": "fotografia.bloques[0].proyectos[0].titulo",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Título del proyecto",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-78.png"
+    },
+    {
+      "n": 79,
+      "campo": "fotografia.bloques[0].proyectos[0].tipo",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Tipo (por ejemplo «Fotolibro» o «Proyecto»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-79.png"
+    },
+    {
+      "n": 80,
+      "campo": "fotografia.bloques[0].proyectos[0].texto",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Texto (opcional; línea en blanco entre párrafos; si cada línea va en su renglón, como un poema, se respetan los saltos)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-80.png"
+    },
+    {
+      "n": 81,
+      "campo": "fotografia.bloques[0].proyectos[0].datos",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Datos (opcional; separados por « · », por ejemplo «2025 · Nikon D7100»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-81.png"
+    },
+    {
+      "n": 82,
+      "campo": "fotografia.bloques[0].proyectos[0].enlace",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Enlace a otra web (opcional; si se pone, al pulsar el proyecto se va a esa web)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 83,
+      "campo": "fotografia.bloques[0].proyectos[0].libro",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Fotolibro (no tocar; carpeta de sus páginas en img/_web/libros, la crea Marcos desde el PDF)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 84,
+      "campo": "fotografia.bloques[0].proyectos[0].paginas_dobles",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Fotos a doble página del fotolibro (opcional; el número de su página izquierda, par). En el móvil se ven enteras, con las dos páginas juntas",
+      "tipo": "number",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 85,
+      "campo": "fotografia.bloques[0].proyectos[0].paginas_alt",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Qué se ve en cada página del fotolibro (opcional; una por página, en orden)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 86,
+      "campo": "fotografia.bloques[0].proyectos[0].fotos",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Fotos",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 87,
+      "campo": "fotografia.bloques[0].proyectos[0].fotos[0].imagen",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Fotos › Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-87.png"
+    },
+    {
+      "n": 88,
+      "campo": "fotografia.bloques[0].proyectos[0].fotos[0].titulo",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Fotos › Título (por ejemplo «Il muro»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 89,
+      "campo": "fotografia.bloques[0].proyectos[0].fotos[0].ficha",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Fotos › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 90,
+      "campo": "fotografia.bloques[0].proyectos[0].fotos[0].alt",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Fotos › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 91,
+      "campo": "fotografia.bloques[0].proyectos[0].fotos[0].ancho",
+      "seccion": "Fotografía",
+      "etiqueta": "Apartados (Digital, Analógica) › Proyectos › Fotos › Tamaño en la página",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 92,
+      "campo": "fotografia.actualidad_titulo",
+      "seccion": "Fotografía",
+      "etiqueta": "Título de «Actualidad» (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ]
+    },
+    {
+      "n": 93,
+      "campo": "fotografia.actualidad_titulo_cursiva",
+      "seccion": "Fotografía",
+      "etiqueta": "Título de «Actualidad» (parte en cursiva)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 94,
+      "campo": "fotografia.seo_titulo",
+      "seccion": "Fotografía",
+      "etiqueta": "Título en Google y en la pestaña del navegador",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 95,
+      "campo": "fotografia.seo_descripcion",
+      "seccion": "Fotografía",
+      "etiqueta": "Descripción en Google",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 96,
+      "campo": "fotografia.actualidad_intro",
+      "seccion": "Fotografía",
+      "etiqueta": "Frase de «Actualidad»",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-96.png"
+    },
+    {
+      "n": 97,
+      "campo": "fotografia.actualidad",
+      "seccion": "Fotografía",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 98,
+      "campo": "fotografia.actualidad[0].fecha",
+      "seccion": "Fotografía",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Año (por ejemplo «2026» o «Ahora»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-98.png"
+    },
+    {
+      "n": 99,
+      "campo": "fotografia.actualidad[0].tipo",
+      "seccion": "Fotografía",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Tipo",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 100,
+      "campo": "fotografia.actualidad[0].titulo",
+      "seccion": "Fotografía",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Qué fue",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-100.png"
+    },
+    {
+      "n": 101,
+      "campo": "fotografia.actualidad[0].lugar",
+      "seccion": "Fotografía",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Dónde (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "fotografia.html"
+      ],
+      "captura": "campo-101.png"
+    },
+    {
+      "n": 102,
+      "campo": "fotografia.actualidad[0].enlace",
+      "seccion": "Fotografía",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Lleva a… (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 103,
+      "campo": "carteleria.intro",
+      "seccion": "Cartelería",
+      "etiqueta": "Frase de arriba de Cartelería",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-103.png"
+    },
+    {
+      "n": 104,
+      "campo": "carteleria.portada_imagen",
+      "seccion": "Cartelería",
+      "etiqueta": "Foto de portada de Cartelería (la grande de arriba)",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-104.png"
+    },
+    {
+      "n": 105,
+      "campo": "carteleria.portada_alt",
+      "seccion": "Cartelería",
+      "etiqueta": "Qué se ve en esa foto (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 106,
+      "campo": "carteleria.portada_encuadre",
+      "seccion": "Cartelería",
+      "etiqueta": "Cómo se ve la foto de portada",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 107,
+      "campo": "carteleria.carrusel",
+      "seccion": "Cartelería",
+      "etiqueta": "Carrusel de arriba",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 108,
+      "campo": "carteleria.carrusel[0].imagen",
+      "seccion": "Cartelería",
+      "etiqueta": "Carrusel de arriba › Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-108.png"
+    },
+    {
+      "n": 109,
+      "campo": "carteleria.carrusel[0].titulo",
+      "seccion": "Cartelería",
+      "etiqueta": "Carrusel de arriba › Título (por ejemplo «Il muro»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 110,
+      "campo": "carteleria.carrusel[0].ficha",
+      "seccion": "Cartelería",
+      "etiqueta": "Carrusel de arriba › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 111,
+      "campo": "carteleria.carrusel[0].alt",
+      "seccion": "Cartelería",
+      "etiqueta": "Carrusel de arriba › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 112,
+      "campo": "carteleria.sueltos_etiqueta",
+      "seccion": "Cartelería",
+      "etiqueta": "Etiqueta pequeña de «Carteles sueltos»",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-112.png"
+    },
+    {
+      "n": 113,
+      "campo": "carteleria.sueltos_titulo",
+      "seccion": "Cartelería",
+      "etiqueta": "Título de «Carteles sueltos» (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ]
+    },
+    {
+      "n": 114,
+      "campo": "carteleria.sueltos_titulo_cursiva",
+      "seccion": "Cartelería",
+      "etiqueta": "Título de «Carteles sueltos» (parte en cursiva)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 115,
+      "campo": "carteleria.sueltos_texto",
+      "seccion": "Cartelería",
+      "etiqueta": "Frase de «Carteles sueltos»",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-115.png"
+    },
+    {
+      "n": 116,
+      "campo": "carteleria.sueltos",
+      "seccion": "Cartelería",
+      "etiqueta": "Carteles sueltos",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 117,
+      "campo": "carteleria.sueltos[0].imagen",
+      "seccion": "Cartelería",
+      "etiqueta": "Carteles sueltos › Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-117.png"
+    },
+    {
+      "n": 118,
+      "campo": "carteleria.sueltos[0].titulo",
+      "seccion": "Cartelería",
+      "etiqueta": "Carteles sueltos › Título (por ejemplo «Il muro»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-118.png"
+    },
+    {
+      "n": 119,
+      "campo": "carteleria.sueltos[0].ficha",
+      "seccion": "Cartelería",
+      "etiqueta": "Carteles sueltos › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 120,
+      "campo": "carteleria.sueltos[0].alt",
+      "seccion": "Cartelería",
+      "etiqueta": "Carteles sueltos › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 121,
+      "campo": "carteleria.actualidad_titulo",
+      "seccion": "Cartelería",
+      "etiqueta": "Título de «Actualidad» (parte normal)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ]
+    },
+    {
+      "n": 122,
+      "campo": "carteleria.actualidad_titulo_cursiva",
+      "seccion": "Cartelería",
+      "etiqueta": "Título de «Actualidad» (parte en cursiva)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 123,
+      "campo": "carteleria.seo_titulo",
+      "seccion": "Cartelería",
+      "etiqueta": "Título en Google y en la pestaña del navegador",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 124,
+      "campo": "carteleria.seo_descripcion",
+      "seccion": "Cartelería",
+      "etiqueta": "Descripción en Google",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 125,
+      "campo": "carteleria.actualidad_intro",
+      "seccion": "Cartelería",
+      "etiqueta": "Frase de «Actualidad»",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-125.png"
+    },
+    {
+      "n": 126,
+      "campo": "carteleria.actualidad",
+      "seccion": "Cartelería",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 127,
+      "campo": "carteleria.actualidad[0].fecha",
+      "seccion": "Cartelería",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Año (por ejemplo «2026» o «Ahora»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-127.png"
+    },
+    {
+      "n": 128,
+      "campo": "carteleria.actualidad[0].tipo",
+      "seccion": "Cartelería",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Tipo",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 129,
+      "campo": "carteleria.actualidad[0].titulo",
+      "seccion": "Cartelería",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Qué fue",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-129.png"
+    },
+    {
+      "n": 130,
+      "campo": "carteleria.actualidad[0].lugar",
+      "seccion": "Cartelería",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Dónde (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "carteleria.html"
+      ],
+      "captura": "campo-130.png"
+    },
+    {
+      "n": 131,
+      "campo": "carteleria.actualidad[0].enlace",
+      "seccion": "Cartelería",
+      "etiqueta": "Actualidad: premios, artículos y exposiciones › Lleva a… (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 132,
+      "campo": "legal.titular",
+      "seccion": "Aviso legal",
+      "etiqueta": "Titular de la web (nombre completo)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "aviso-legal.html"
+      ],
+      "captura": "campo-132.png"
+    },
+    {
+      "n": 133,
+      "campo": "legal.nif",
+      "seccion": "Aviso legal",
+      "etiqueta": "NIF",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "aviso-legal.html"
+      ],
+      "captura": "campo-133.png"
+    },
+    {
+      "n": 134,
+      "campo": "legal.domicilio",
+      "seccion": "Aviso legal",
+      "etiqueta": "Domicilio",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "aviso-legal.html"
+      ],
+      "captura": "campo-134.png"
+    },
+    {
+      "n": 135,
+      "campo": "legal.actualizado",
+      "seccion": "Aviso legal",
+      "etiqueta": "Fecha de última actualización (AAAA-MM-DD)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    }
+  ]
+}

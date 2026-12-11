@@ -4,7 +4,7 @@
 //
 //   npx tsx src/guardian/simular.ts [--solo texto]
 import { spawnSync } from "node:child_process";
-import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { BORRAR, cambiarDatos } from "../cliente-torpe/mutaciones.js";
 import { conExif, prepararFotosRaras } from "../cliente-torpe/imagenes.js";
@@ -71,6 +71,8 @@ const CASOS: Caso[] = [
       cambiarDatos(c, ENVIRONS, "yaml-frontmatter", ["cover", "image"], () => "IMG_0001.heic");
     },
   },
+  // idea 3: cambiar el nombre de una entrada cambia su dirección (los enlaces compartidos darían error)
+  { id: "ajat-renombra-pagina", ...AJAT, que: "cambia el nombre de la página «Les environs» a «alentours»", espera: "avisa", editar: (c) => renameSync(join(c, ENVIRONS), join(c, ENVIRONS.replace("environs", "alentours"))) },
   { id: "federacion-borra-asociacion", ...FEDERACION, que: "borra una asociación que todavía tiene productos", espera: "bloquea", editar: (c) => rmSync(join(c, "src/content/organizaciones/castanal-del-norte.md")) },
   { id: "federacion-nuevo-producto", ...FEDERACION, que: "añade un producto nuevo bien rellenado", espera: "publica", editar: (c) => writeFileSync(join(c, "src/content/productos/miel-de-monte.md"), "---\nnombre: Miel de monte\ncategoria: otros\norganizacion: rio-claro\npresentaciones:\n  - Tarro de 500 g\ndisponibilidad: disponible\ntemporada: Todo el año\nfoto: /media/prod-aceite-de-castana.svg\n---\nMiel cruda de flores del monte.\n") },
 ];

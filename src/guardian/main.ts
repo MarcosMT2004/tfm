@@ -18,6 +18,8 @@ import { corto, diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
 import { avisosDeFotos } from "./fotos.js";
+import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par } from "./redirecciones.js";
+import { paginasHtml } from "../cliente-torpe/metamorficas.js";
 import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenido.js";
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
@@ -62,6 +64,7 @@ async function main() {
   const baseRota = banco.problemasBase.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo));
   avisos.push(...comprobacionesRapidas({ ...dif, cambios: dif.cambios, fotosBorradas: [] }, despues, banco.base).filter((a) => /entero/.test(a.que)));
   await banco.abrirTrabajos(1);
+  let pares: Par[] = [];
   const r = await banco.probar((carpeta) => {
     // se pone el contenido nuevo: archivos de datos y fotos, tal como los dejó el panel
     for (const f of dif.archivos) {
@@ -71,11 +74,17 @@ async function main() {
     for (const e of dif.entradasBorradas) rmSync(join(carpeta, e), { force: true });
     for (const m of dif.medios) if (existsSync(join(despues, m.input))) cpSync(join(despues, m.input), join(carpeta, m.input), { recursive: true });
     for (const f of dif.fotosBorradas) rmSync(join(carpeta, f), { force: true });
-  }, baseRota);
+  }, baseRota, (carpeta) => {
+    // páginas que cambian de dirección o desaparecen (enlaces ya compartidos que darían error)
+    if (dif.entradasNuevas.length || dif.entradasBorradas.length || dif.cambios.length) pares = emparejar(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(join(carpeta, cfg.salida)));
+  });
   await banco.cerrar();
   // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
   const problemas = r.problemas;
   avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios));
+  // si la web tiene archivo de redirecciones, se añaden en la versión nueva (el flujo de GitHub lo sube)
+  if (cfg.redirecciones) anadirRedirecciones(despues, cfg.redirecciones, pares);
+  avisos.push(...avisosDeRedirecciones(pares, !!cfg.redirecciones));
 
   const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos: sinRarosRepetidos(avisos), problemas, log: r.log });
   if (informe) writeFileSync(informe, m.texto);

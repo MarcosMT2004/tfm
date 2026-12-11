@@ -3,8 +3,17 @@
   "construir": "{python} build/build.py",
   "panel": ".pages.yml",
   "salida": ".",
-  "paginas": ["index.html", "pintura.html", "fotografia.html", "carteleria.html", "aviso-legal.html"],
+  "paginas": [
+    "index.html",
+    "pintura.html",
+    "fotografia.html",
+    "carteleria.html",
+    "aviso-legal.html"
+  ],
   "noSePublica": ".assetsignore",
   "limiteArchivoMB": 25,
-  "restaurar": ["img"]
+  "restaurar": [
+    "img"
+  ],
+  "redirecciones": "_redirects"
 }

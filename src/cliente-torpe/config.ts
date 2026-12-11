@@ -26,6 +26,11 @@ export interface ConfigWeb {
   frenado?: string;
   /** Carpetas que el generador puede borrar y hay que recuperar antes de cada prueba (Víctor: img). */
   restaurar?: string[];
+  /**
+   * Archivo de redirecciones de la web, dentro de la carpeta de la web («_redirects» en Víctor,
+   * «public/_redirects» en Astro). Si está, el Guardián añade ahí las de las páginas que cambian de nombre.
+   */
+  redirecciones?: string;
 }
 
 function pythonDisponible(): string {

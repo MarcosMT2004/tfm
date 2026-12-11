@@ -21,3 +21,7 @@ resultados/*/instalar/.guardian/
 
 # Estudio de cambios reales (ampliación 1): datos de webs de otras personas, solo en el ordenador
 datos/estudio/
+
+# Guías del panel (idea 1): se regeneran con mapa.ts; capturas con datos de las webs, no se suben
+resultados/manual/*/*.png
+resultados/manual/*/index.html

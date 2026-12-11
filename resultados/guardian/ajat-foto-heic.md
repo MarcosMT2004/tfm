@@ -4,6 +4,14 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 
 - **Foto subida «IMG_0001.heic»:** es una foto de iPhone en formato HEIC, que Chrome y los móviles Android no enseñan. **Qué hacer:** en el iPhone, Ajustes › Cámara › Formatos › «Más compatible», o compártela como JPG, y súbela otra vez.
 
+Además:
+
+- **Página «/decouvrir/environs/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/decouvrir/patrimoine/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/decouvrir/village/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/mentions-legales/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+- **Página «/piscine/»:** ya no existe: los enlaces que se compartieron a ella darán error. **Qué hacer:** si se borró sin querer, recupérala; si no, no hace falta nada.
+
 ## Lo que has cambiado
 
 - Découvrir Ajat «environs» › Photo de la page (facultative) › Photo: «causse-thenon.jpg» → «IMG_0001.heic»
@@ -14,13 +22,13 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 - no-publica: Image de couverture introuvable : «…» (attendue dans src… ·     at renderStreaming (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:1717:29)     at async renderToString (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:1931:9)     at async handlePages (file:/
 
 ```
- (+2ms) 
-16:27:12   ├─ /robots.txt (+1ms) 
-16:27:12   ├─ /salle-des-fetes/index.html (+6ms) 
-16:27:12   ├─ /index.html (+8ms) 
-16:27:12   ├─ /accessibilite/index.html (+2ms) 
-16:27:12   ├─ /confidentialite/index.html (+1ms) 
-16:27:12   ├─ /decouvrir/environs/index.html16:27:12 [ERROR] Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
+ (+3ms) 
+17:19:18   ├─ /robots.txt (+1ms) 
+17:19:18   ├─ /salle-des-fetes/index.html (+7ms) 
+17:19:18   ├─ /index.html (+8ms) 
+17:19:18   ├─ /accessibilite/index.html (+2ms) 
+17:19:18   ├─ /confidentialite/index.html (+1ms) 
+17:19:18   ├─ /decouvrir/environs/index.html17:19:18 [ERROR] Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_BHdDgA_Q.mjs:239:21)
     at file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Illustration_TFqILtWp.mjs:20:10
     at AstroComponentInstance.Illustration [as factory] (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Base_BY7tx6CP.mjs:21:10)
@@ -31,7 +39,7 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
     at async renderPage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:2433:10)
     at async handlePages (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.BWUNJzRM.mjs:3237:16)
     at async callMiddleware (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.BWUNJzRM.mjs:4116:9)
-16:27:12 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
+17:19:18 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
 Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
   Stack trace:
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_BHdDgA_Q.mjs:239:21)
