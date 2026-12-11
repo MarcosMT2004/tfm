@@ -91,20 +91,29 @@ content:
         type: string
         required: true
         pattern:
-          regex: ^[^<>]*$
-          message: No uses los signos < ni >
+          regex: ^(?=[^<>]*$)(?![\s\S]*\S{49})[\s\S]*$
+          message: No uses los signos < ni >. Ninguna palabra de más de 48 letras seguidas
       - name: telefono
         label: "Teléfono (solo las cifras, por ejemplo 600000000)"
         type: string
       - name: instagram
         label: "Usuario de Instagram (sin @)"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{49})[\s\S]*$
+          message: Ninguna palabra de más de 48 letras seguidas
       - name: lugar
         label: "Lugar (por ejemplo «Madridejos, Toledo»)"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{49})[\s\S]*$
+          message: Ninguna palabra de más de 48 letras seguidas
       - name: subtitulo_portada
         label: "Línea bajo el nombre, en el vuelo de la portada"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{36})[\s\S]*$
+          message: Ninguna palabra de más de 35 letras seguidas
       - name: sala_etiqueta
         label: "Etiqueta pequeña de la sala"
         type: string
@@ -120,6 +129,9 @@ content:
       - name: conoceme_etiqueta
         label: "Etiqueta pequeña de «Conóceme»"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{55})[\s\S]*$
+          message: Ninguna palabra de más de 54 letras seguidas
       - name: cierre_titulo
         label: "Título del cierre de contacto (parte normal)"
         description: "Sale al final de todas las páginas."
@@ -133,9 +145,15 @@ content:
       - name: cierre_boton
         label: "Texto del botón de escribir"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{45})[\s\S]*$
+          message: Ninguna palabra de más de 44 letras seguidas
       - name: pie_frase
         label: "Frase del pie de página"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{57})[\s\S]*$
+          message: Ninguna palabra de más de 56 letras seguidas
       - name: seo_titulo
         label: "Título en Google y en la pestaña del navegador"
         description: "Unas 60 letras como mucho."
@@ -155,6 +173,9 @@ content:
         label: "Frase de arriba de Pintura"
         type: string
         required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{44})[\s\S]*$
+          message: Ninguna palabra de más de 43 letras seguidas
       - name: portada_imagen
         label: "Foto de portada de Pintura (la grande de arriba)"
         description: "Mejor horizontal. También es la foto que asoma detrás del botón de Pintura en la portada."
@@ -219,6 +240,9 @@ content:
           - name: texto
             label: "Texto (opcional; línea en blanco entre párrafos)"
             type: text
+            pattern:
+              regex: ^(?![\s\S]*\S{43})[\s\S]*$
+              message: Ninguna palabra de más de 42 letras seguidas
           - name: obras
             label: "Obras"
             type: object
@@ -232,9 +256,15 @@ content:
                 label: "Título (por ejemplo «Il muro»)"
                 type: string
                 required: true
+                pattern:
+                  regex: ^(?![\s\S]*\S{56})[\s\S]*$
+                  message: Ninguna palabra de más de 55 letras seguidas
               - name: ficha
                 label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)"
                 type: string
+                pattern:
+                  regex: ^(?![\s\S]*\S{57})[\s\S]*$
+                  message: Ninguna palabra de más de 56 letras seguidas
               - name: alt
                 label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
                 type: string
@@ -258,6 +288,9 @@ content:
       - name: actualidad_intro
         label: "Frase de «Actualidad»"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{43})[\s\S]*$
+          message: Ninguna palabra de más de 42 letras seguidas
       - name: actualidad
         label: "Actualidad: premios, artículos y exposiciones"
         type: object
@@ -283,6 +316,9 @@ content:
           - name: lugar
             label: "Dónde (opcional)"
             type: string
+            pattern:
+              regex: ^(?![\s\S]*\S{39})[\s\S]*$
+              message: Ninguna palabra de más de 38 letras seguidas
           - name: enlace
             label: "Lleva a… (opcional)"
             description: "Para que al pulsar la entrada la página baje hasta la obra: escribe la imagen de la obra (por ejemplo img/c-feria-2026.jpg) o un apartado de la página empezando por # (por ejemplo #aer). Vacío = no es un enlace."
@@ -298,6 +334,9 @@ content:
         label: "Frase de arriba de Fotografía"
         type: string
         required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{44})[\s\S]*$
+          message: Ninguna palabra de más de 43 letras seguidas
       - name: portada_imagen
         label: "Foto de portada de Fotografía (la grande de arriba)"
         description: "Mejor horizontal. También es la foto que asoma detrás del botón de Fotografía en la portada."
@@ -354,6 +393,9 @@ content:
           - name: texto
             label: "Frase del apartado"
             type: text
+            pattern:
+              regex: ^(?![\s\S]*\S{43})[\s\S]*$
+              message: Ninguna palabra de más de 42 letras seguidas
           - name: proyectos
             label: "Proyectos"
             type: object
@@ -372,12 +414,18 @@ content:
               - name: tipo
                 label: "Tipo (por ejemplo «Fotolibro» o «Proyecto»)"
                 type: string
+                pattern:
+                  regex: ^(?![\s\S]*\S{59})[\s\S]*$
+                  message: Ninguna palabra de más de 58 letras seguidas
               - name: texto
                 label: "Texto (opcional; línea en blanco entre párrafos; si cada línea va en su renglón, como un poema, se respetan los saltos)"
                 type: text
               - name: datos
                 label: "Datos (opcional; separados por « · », por ejemplo «2025 · Nikon D7100»)"
                 type: string
+                pattern:
+                  regex: ^(?![\s\S]*\S{59})[\s\S]*$
+                  message: Ninguna palabra de más de 58 letras seguidas
               - name: enlace
                 label: "Enlace a otra web (opcional; si se pone, al pulsar el proyecto se va a esa web)"
                 type: string
@@ -436,6 +484,9 @@ content:
       - name: actualidad_intro
         label: "Frase de «Actualidad»"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{43})[\s\S]*$
+          message: Ninguna palabra de más de 42 letras seguidas
       - name: actualidad
         label: "Actualidad: premios, artículos y exposiciones"
         type: object
@@ -461,6 +512,9 @@ content:
           - name: lugar
             label: "Dónde (opcional)"
             type: string
+            pattern:
+              regex: ^(?![\s\S]*\S{39})[\s\S]*$
+              message: Ninguna palabra de más de 38 letras seguidas
           - name: enlace
             label: "Lleva a… (opcional)"
             description: "Para que al pulsar la entrada la página baje hasta la obra: escribe la imagen de la obra (por ejemplo img/c-feria-2026.jpg) o un apartado de la página empezando por # (por ejemplo #aer). Vacío = no es un enlace."
@@ -476,6 +530,9 @@ content:
         label: "Frase de arriba de Cartelería"
         type: string
         required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{44})[\s\S]*$
+          message: Ninguna palabra de más de 43 letras seguidas
       - name: portada_imagen
         label: "Foto de portada de Cartelería (la grande de arriba)"
         description: "Mejor horizontal. También es la foto que asoma detrás del botón de Cartelería en la portada."
@@ -511,6 +568,9 @@ content:
       - name: sueltos_etiqueta
         label: "Etiqueta pequeña de «Carteles sueltos»"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{50})[\s\S]*$
+          message: Ninguna palabra de más de 49 letras seguidas
       - name: sueltos_titulo
         label: "Título de «Carteles sueltos» (parte normal)"
         type: string
@@ -523,6 +583,9 @@ content:
       - name: sueltos_texto
         label: "Frase de «Carteles sueltos»"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{43})[\s\S]*$
+          message: Ninguna palabra de más de 42 letras seguidas
       - name: sueltos
         label: "Carteles sueltos"
         type: object
@@ -536,9 +599,15 @@ content:
             label: "Título (por ejemplo «Il muro»)"
             type: string
             required: true
+            pattern:
+              regex: ^(?![\s\S]*\S{56})[\s\S]*$
+              message: Ninguna palabra de más de 55 letras seguidas
           - name: ficha
             label: "Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»)"
             type: string
+            pattern:
+              regex: ^(?![\s\S]*\S{57})[\s\S]*$
+              message: Ninguna palabra de más de 56 letras seguidas
           - name: alt
             label: "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)"
             type: string
@@ -562,6 +631,9 @@ content:
       - name: actualidad_intro
         label: "Frase de «Actualidad»"
         type: string
+        pattern:
+          regex: ^(?![\s\S]*\S{43})[\s\S]*$
+          message: Ninguna palabra de más de 42 letras seguidas
       - name: actualidad
         label: "Actualidad: premios, artículos y exposiciones"
         type: object
@@ -587,6 +659,9 @@ content:
           - name: lugar
             label: "Dónde (opcional)"
             type: string
+            pattern:
+              regex: ^(?![\s\S]*\S{39})[\s\S]*$
+              message: Ninguna palabra de más de 38 letras seguidas
           - name: enlace
             label: "Lleva a… (opcional)"
             description: "Para que al pulsar la entrada la página baje hasta la obra: escribe la imagen de la obra (por ejemplo img/c-feria-2026.jpg) o un apartado de la página empezando por # (por ejemplo #aer). Vacío = no es un enlace."

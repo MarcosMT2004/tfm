@@ -75,20 +75,6 @@
       "origen": "prueba"
     },
     {
-      "campo": "inicio.sala_titulo_cursiva",
-      "defRuta": {
-        "entrada": 0,
-        "nombres": [
-          "sala_titulo_cursiva"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{25})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 24 letras seguidas",
-      "porque": "una palabra o enlace de más de 24 letras seguidas se sale de la pantalla en el móvil",
-      "origen": "prueba"
-    },
-    {
       "campo": "inicio.trayectoria[0].texto",
       "defRuta": {
         "entrada": 0,
@@ -104,6 +90,222 @@
       "origen": "prueba"
     },
     {
+      "campo": "inicio.sala_titulo_cursiva",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "sala_titulo_cursiva"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{25})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 24 letras seguidas",
+      "porque": "una palabra o enlace de más de 24 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "inicio.conoceme_etiqueta",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "conoceme_etiqueta"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{55})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 54 letras seguidas",
+      "porque": "una palabra o enlace de más de 54 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "pintura.series[0].texto",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "series",
+          "texto"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "pintura.actualidad_intro",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "actualidad_intro"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "inicio.instagram",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "instagram"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{49})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 48 letras seguidas",
+      "porque": "una palabra o enlace de más de 48 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "inicio.email",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "email"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{49})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 48 letras seguidas",
+      "porque": "una palabra o enlace de más de 48 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "inicio.lugar",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "lugar"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{49})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 48 letras seguidas",
+      "porque": "una palabra o enlace de más de 48 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "fotografia.bloques[0].texto",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "bloques",
+          "texto"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "fotografia.actualidad_intro",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "actualidad_intro"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "carteleria.sueltos_texto",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "sueltos_texto"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "carteleria.actualidad_intro",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "actualidad_intro"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "inicio.subtitulo_portada",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "subtitulo_portada"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{36})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 35 letras seguidas",
+      "porque": "una palabra o enlace de más de 35 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "pintura.intro",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "intro"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{44})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 43 letras seguidas",
+      "porque": "una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "pintura.series[0].obras[0].titulo",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "series",
+          "obras",
+          "titulo"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{56})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 55 letras seguidas",
+      "porque": "una palabra o enlace de más de 55 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "pintura.series[0].obras[0].ficha",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "series",
+          "obras",
+          "ficha"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{57})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 56 letras seguidas",
+      "porque": "una palabra o enlace de más de 56 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
       "campo": "pintura.actualidad_titulo_cursiva",
       "defRuta": {
         "entrada": 1,
@@ -115,6 +317,21 @@
       "valor": "^(?![\\s\\S]*\\S{20})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 19 letras seguidas",
       "porque": "una palabra o enlace de más de 19 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "pintura.actualidad[0].lugar",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "actualidad",
+          "lugar"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{39})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 38 letras seguidas",
+      "porque": "una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -133,25 +350,57 @@
       "origen": "prueba"
     },
     {
+      "campo": "fotografia.intro",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "intro"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{44})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 43 letras seguidas",
+      "porque": "una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].tipo",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "bloques",
+          "proyectos",
+          "tipo"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{59})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 58 letras seguidas",
+      "porque": "una palabra o enlace de más de 58 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].datos",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "bloques",
+          "proyectos",
+          "datos"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{59})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 58 letras seguidas",
+      "porque": "una palabra o enlace de más de 58 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
       "campo": "fotografia.actualidad_titulo_cursiva",
       "defRuta": {
         "entrada": 2,
         "nombres": [
           "actualidad_titulo_cursiva"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{20})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 19 letras seguidas",
-      "porque": "una palabra o enlace de más de 19 letras seguidas se sale de la pantalla en el móvil",
-      "origen": "prueba"
-    },
-    {
-      "campo": "carteleria.sueltos_titulo_cursiva",
-      "defRuta": {
-        "entrada": 3,
-        "nombres": [
-          "sueltos_titulo_cursiva"
         ]
       },
       "clave": "pattern",
@@ -173,6 +422,150 @@
       "valor": "^(?![\\s\\S]*\\S{36})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 35 letras seguidas",
       "porque": "una palabra o enlace de más de 35 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "inicio.cierre_boton",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "cierre_boton"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{45})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 44 letras seguidas",
+      "porque": "una palabra o enlace de más de 44 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "inicio.cierre_titulo_cursiva",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "cierre_titulo_cursiva"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{21})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 20 letras seguidas",
+      "porque": "una palabra o enlace de más de 20 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "carteleria.intro",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "intro"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{44})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 43 letras seguidas",
+      "porque": "una palabra o enlace de más de 43 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "carteleria.sueltos_etiqueta",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "sueltos_etiqueta"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{50})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 49 letras seguidas",
+      "porque": "una palabra o enlace de más de 49 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "carteleria.sueltos_titulo_cursiva",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "sueltos_titulo_cursiva"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{20})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 19 letras seguidas",
+      "porque": "una palabra o enlace de más de 19 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "inicio.pie_frase",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "pie_frase"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{57})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 56 letras seguidas",
+      "porque": "una palabra o enlace de más de 56 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "carteleria.sueltos[0].titulo",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "sueltos",
+          "titulo"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{56})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 55 letras seguidas",
+      "porque": "una palabra o enlace de más de 55 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "fotografia.actualidad[0].lugar",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "actualidad",
+          "lugar"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{39})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 38 letras seguidas",
+      "porque": "una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "pintura.series[0].titulo",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "series",
+          "titulo"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{30})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 29 letras seguidas",
+      "porque": "una palabra o enlace de más de 29 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "carteleria.sueltos[0].ficha",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "sueltos",
+          "ficha"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{57})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 56 letras seguidas",
+      "porque": "una palabra o enlace de más de 56 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -205,35 +598,6 @@
       "origen": "prueba"
     },
     {
-      "campo": "inicio.cierre_titulo_cursiva",
-      "defRuta": {
-        "entrada": 0,
-        "nombres": [
-          "cierre_titulo_cursiva"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{21})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 20 letras seguidas",
-      "porque": "una palabra o enlace de más de 20 letras seguidas se sale de la pantalla en el móvil",
-      "origen": "prueba"
-    },
-    {
-      "campo": "pintura.series[0].titulo",
-      "defRuta": {
-        "entrada": 1,
-        "nombres": [
-          "series",
-          "titulo"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{30})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 29 letras seguidas",
-      "porque": "una palabra o enlace de más de 29 letras seguidas se sale de la pantalla en el móvil",
-      "origen": "prueba"
-    },
-    {
       "campo": "pintura.series[0].titulo_cursiva",
       "defRuta": {
         "entrada": 1,
@@ -246,6 +610,21 @@
       "valor": "^(?![\\s\\S]*\\S{20})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 19 letras seguidas",
       "porque": "una palabra o enlace de más de 19 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "carteleria.actualidad[0].lugar",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "actualidad",
+          "lugar"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{39})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 38 letras seguidas",
+      "porque": "una palabra o enlace de más de 38 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -271,13 +650,83 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
+      "campo": "inicio.trayectoria[0].texto",
+      "que": "las palabras largas se salen de la pantalla (a partir de 34 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
       "campo": "inicio.sala_titulo_cursiva",
       "que": "las palabras largas se salen de la pantalla (a partir de 25 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "inicio.trayectoria[0].texto",
-      "que": "las palabras largas se salen de la pantalla (a partir de 34 letras)",
+      "campo": "inicio.conoceme_etiqueta",
+      "que": "las palabras largas se salen de la pantalla (a partir de 55 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "pintura.series[0].texto",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "pintura.actualidad_intro",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "inicio.instagram",
+      "que": "las palabras largas se salen de la pantalla (a partir de 49 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "inicio.email",
+      "que": "las palabras largas se salen de la pantalla (a partir de 49 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "inicio.lugar",
+      "que": "las palabras largas se salen de la pantalla (a partir de 49 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "fotografia.bloques[0].texto",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "fotografia.actualidad_intro",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "carteleria.sueltos_texto",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "carteleria.actualidad_intro",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "inicio.subtitulo_portada",
+      "que": "las palabras largas se salen de la pantalla (a partir de 36 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "pintura.intro",
+      "que": "las palabras largas se salen de la pantalla (a partir de 44 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "pintura.series[0].obras[0].titulo",
+      "que": "las palabras largas se salen de la pantalla (a partir de 56 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "pintura.series[0].obras[0].ficha",
+      "que": "las palabras largas se salen de la pantalla (a partir de 57 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
@@ -286,8 +735,28 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
+      "campo": "pintura.actualidad[0].lugar",
+      "que": "las palabras largas se salen de la pantalla (a partir de 39 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
       "campo": "pintura.actualidad[0].titulo",
       "que": "las palabras largas se salen de la pantalla (a partir de 36 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "fotografia.intro",
+      "que": "las palabras largas se salen de la pantalla (a partir de 44 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].tipo",
+      "que": "las palabras largas se salen de la pantalla (a partir de 59 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "fotografia.bloques[0].proyectos[0].datos",
+      "que": "las palabras largas se salen de la pantalla (a partir de 59 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
@@ -296,13 +765,58 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
+      "campo": "fotografia.actualidad[0].titulo",
+      "que": "las palabras largas se salen de la pantalla (a partir de 36 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "inicio.cierre_boton",
+      "que": "las palabras largas se salen de la pantalla (a partir de 45 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "inicio.cierre_titulo_cursiva",
+      "que": "las palabras largas se salen de la pantalla (a partir de 21 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "carteleria.intro",
+      "que": "las palabras largas se salen de la pantalla (a partir de 44 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "carteleria.sueltos_etiqueta",
+      "que": "las palabras largas se salen de la pantalla (a partir de 50 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
       "campo": "carteleria.sueltos_titulo_cursiva",
       "que": "las palabras largas se salen de la pantalla (a partir de 20 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "fotografia.actualidad[0].titulo",
-      "que": "las palabras largas se salen de la pantalla (a partir de 36 letras)",
+      "campo": "inicio.pie_frase",
+      "que": "las palabras largas se salen de la pantalla (a partir de 57 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "carteleria.sueltos[0].titulo",
+      "que": "las palabras largas se salen de la pantalla (a partir de 56 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "fotografia.actualidad[0].lugar",
+      "que": "las palabras largas se salen de la pantalla (a partir de 39 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "pintura.series[0].titulo",
+      "que": "las palabras largas se salen de la pantalla (a partir de 30 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "carteleria.sueltos[0].ficha",
+      "que": "las palabras largas se salen de la pantalla (a partir de 57 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
@@ -316,18 +830,13 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "inicio.cierre_titulo_cursiva",
-      "que": "las palabras largas se salen de la pantalla (a partir de 21 letras)",
-      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
-    },
-    {
-      "campo": "pintura.series[0].titulo",
-      "que": "las palabras largas se salen de la pantalla (a partir de 30 letras)",
-      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
-    },
-    {
       "campo": "pintura.series[0].titulo_cursiva",
       "que": "las palabras largas se salen de la pantalla (a partir de 20 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "carteleria.actualidad[0].lugar",
+      "que": "las palabras largas se salen de la pantalla (a partir de 39 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
