@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { cambiosDelCliente, EstadoWeb, estadoWeb } from "../estado.js";
-import { explicarCausa, leerReglas, campoLegible, reglaLegible } from "../explicar.js";
+import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
 import type { Paso } from "../github.js";
 import { leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
@@ -161,7 +161,7 @@ export async function informeWeb(w: Web): Promise<string> {
         <p class="nota">Se añaden al <code>.pages.yml</code>. Así el propio panel no deja guardar lo que la web rechaza.</p>
         <div class="envoltura-tabla"><table class="tabla tabla-apilada">
           <thead><tr><th>Campo</th><th>Regla</th><th>Por qué</th><th>De dónde sale</th></tr></thead>
-          <tbody>${reglas.reglas.map((g) => html`<tr><td><strong>${campoLegible(g.campo)}</strong></td><td>${reglaLegible(g)}</td><td>${g.porque}</td><td class="nota">${g.origen}</td></tr>`)}</tbody>
+          <tbody>${agruparReglas(reglas.reglas).map(({ g, veces }) => html`<tr><td><strong>${campoLegible(g.campo)}</strong>${veces > 1 ? html` <span class="nota">(en ${veces} sitios)</span>` : ""}</td><td>${reglaLegible(g)}</td><td>${g.porque}</td><td class="nota">${g.origen}</td></tr>`)}</tbody>
         </table></div>
         ${
           reglas.notas.length
@@ -301,4 +301,16 @@ export async function instalarWeb(w: Web): Promise<string> {
       </div>`,
     `Instalar · ${w.nombre}`,
   );
+}
+
+/** El mismo campo en varias páginas con la misma regla sale una vez. */
+function agruparReglas(rs: Regla[]): { g: Regla; veces: number }[] {
+  const grupos = new Map<string, { g: Regla; veces: number }>();
+  for (const g of rs) {
+    const k = `${campoLegible(g.campo)}|${reglaLegible(g)}|${g.porque}`;
+    const v = grupos.get(k);
+    if (v) v.veces++;
+    else grupos.set(k, { g, veces: 1 });
+  }
+  return [...grupos.values()];
 }
