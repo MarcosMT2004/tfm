@@ -8,7 +8,7 @@ import { chromium, Browser } from "playwright";
 import { ConfigWeb } from "./config.js";
 import { leerPanel, Panel } from "./panel.js";
 import { escribirDatos, leerDatos } from "./datos.js";
-import { archivosDemasiadoGrandes, construir, firmaDeError, huellas, mirarEnNavegador, Problema, recursosRotos, servir, unicos } from "./detector.js";
+import { archivosDemasiadoGrandes, construir, firmaDeError, huellas, mirarEnNavegador, paginasQueMirar, Problema, recursosRotos, servir, unicos } from "./detector.js";
 
 export interface Revision {
   problemas: Problema[];
@@ -124,10 +124,7 @@ export class Banco {
   }
 
   private paginasCambiadas(carpeta: string): string[] {
-    const ahora = huellas(join(carpeta, this.cfg.salida));
-    const cambiadas = [...ahora].filter(([p, h]) => this.huellaBase.get(p) !== h).map(([p]) => p);
-    const prioridad = (p: string) => (this.cfg.paginas?.includes(p) ? 0 : 1);
-    return cambiadas.sort((a, b) => prioridad(a) - prioridad(b) || a.localeCompare(b)).slice(0, this.cfg.maxPaginas ?? 6);
+    return paginasQueMirar(this.cfg, this.huellaBase, huellas(join(carpeta, this.cfg.salida)));
   }
 
   private async revisar(carpeta: string, url: string, paginas?: string[]): Promise<Revision> {

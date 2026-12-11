@@ -1,0 +1,772 @@
+{
+  "web": "Tierra Llana",
+  "campos": 51,
+  "marcados": 43,
+  "seVen": 18,
+  "escondidos": 0,
+  "noSeVen": [
+    "noticias.titulo",
+    "noticias.foto",
+    "noticias.detalle",
+    "noticias.enlace",
+    "noticias.alt",
+    "revista.titular",
+    "revista.secciones[0].detalle",
+    "camisetas.modelos[0].alt",
+    "camisetas.modelos[0].encuadre",
+    "archivo.foto",
+    "archivo.descripcion",
+    "mapa.titulo",
+    "mapa.texto",
+    "mapa.foto",
+    "mapa.autor",
+    "mapa.alt",
+    "quienes.persona_1.alt",
+    "quienes.persona_1.instagram",
+    "quienes.persona_1.linkedin",
+    "quienes.persona_1.web",
+    "quienes.persona_2.foto",
+    "quienes.persona_2.alt",
+    "quienes.persona_2.instagram",
+    "quienes.persona_2.linkedin",
+    "quienes.persona_2.web"
+  ],
+  "generaciones": 6,
+  "sinGenerar": 0,
+  "minutos": 1.3,
+  "mapa": [
+    {
+      "n": 0,
+      "campo": "noticias.titulo",
+      "seccion": "Novedades («Lo último»)",
+      "etiqueta": "Título",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 1,
+      "campo": "noticias.foto",
+      "seccion": "Novedades («Lo último»)",
+      "etiqueta": "Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 2,
+      "campo": "noticias.detalle",
+      "seccion": "Novedades («Lo último»)",
+      "etiqueta": "Texto corto debajo (opcional; por ejemplo fecha, hora y lugar)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 3,
+      "campo": "noticias.fecha",
+      "seccion": "Novedades («Lo último»)",
+      "etiqueta": "Fecha (opcional; sin fecha sale la primera)",
+      "tipo": "date",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 4,
+      "campo": "noticias.etiqueta",
+      "seccion": "Novedades («Lo último»)",
+      "etiqueta": "Tipo (opcional; si no, «Actualidad»)",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 5,
+      "campo": "noticias.enlace",
+      "seccion": "Novedades («Lo último»)",
+      "etiqueta": "Enlace (opcional; Instagram, YouTube…)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 6,
+      "campo": "noticias.alt",
+      "seccion": "Novedades («Lo último»)",
+      "etiqueta": "Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 7,
+      "campo": "revista.numero",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Número (solo la cifra, por ejemplo 2)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-7.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 8,
+      "campo": "revista.fecha",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Fecha (por ejemplo «Marzo 2026»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-8.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 9,
+      "campo": "revista.precio",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Precio (por ejemplo «5 €»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-9.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 10,
+      "campo": "revista.portada",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Portada",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-10.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 0.7073333333333334
+      }
+    },
+    {
+      "n": 11,
+      "campo": "revista.titular",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Titular de la portada (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 12,
+      "campo": "revista.edicion",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Nota (opcional; por ejemplo «Edición especial de feria»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-12.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 13,
+      "campo": "revista.paginas",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Páginas de dentro para hojear (opcional; en orden)",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-13.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 0.7076923076923077
+      }
+    },
+    {
+      "n": 14,
+      "campo": "revista.secciones",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Secciones del número (opcional)",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 15,
+      "campo": "revista.secciones[0].nombre",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Secciones del número (opcional) › Nombre de la sección",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-15.png",
+      "estilo": {
+        "tag": "li",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 16,
+      "campo": "revista.secciones[0].detalle",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Secciones del número (opcional) › Subtítulo y página (por ejemplo «Somos campo · pág. 24»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 17,
+      "campo": "revista.donde",
+      "seccion": "Número actual de la revista",
+      "etiqueta": "Dónde comprarla (tiendas separadas por « · »)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-17.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 18,
+      "campo": "camisetas.en_mano",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Precio en mano en Madridejos (por ejemplo «15 €»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "legal.html"
+      ],
+      "captura": "campo-18.png",
+      "estilo": {
+        "tag": "b",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 19,
+      "campo": "camisetas.con_envio",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Precio con envío a España (por ejemplo «20 €»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "legal.html"
+      ],
+      "captura": "campo-19.png",
+      "estilo": {
+        "tag": "b",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 20,
+      "campo": "camisetas.modelos",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Modelos",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 21,
+      "campo": "camisetas.modelos[0].nombre",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Modelos › Nombre (por ejemplo «La roja»)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-21.png",
+      "estilo": {
+        "tag": "h3",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 22,
+      "campo": "camisetas.modelos[0].foto",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Modelos › Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-22.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "4 / 5",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 0.75
+      }
+    },
+    {
+      "n": 23,
+      "campo": "camisetas.modelos[0].descripcion",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Modelos › Descripción corta",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-23.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 24,
+      "campo": "camisetas.modelos[0].agotada",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Modelos › Agotada",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 25,
+      "campo": "camisetas.modelos[0].alt",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Modelos › Qué se ve en la foto (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 26,
+      "campo": "camisetas.modelos[0].encuadre",
+      "seccion": "Camisetas y precios",
+      "etiqueta": "Modelos › Encuadre de la foto (no tocar; si se deja vacío, centrada)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 27,
+      "campo": "archivo.foto",
+      "seccion": "Fotos del archivo",
+      "etiqueta": "Foto",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 28,
+      "campo": "archivo.descripcion",
+      "seccion": "Fotos del archivo",
+      "etiqueta": "Qué se ve en la foto (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 29,
+      "campo": "mapa.lugar",
+      "seccion": "Artículos del mapa (salen al tocar un lugar)",
+      "etiqueta": "Lugar del mapa",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 30,
+      "campo": "mapa.titulo",
+      "seccion": "Artículos del mapa (salen al tocar un lugar)",
+      "etiqueta": "Título",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 31,
+      "campo": "mapa.texto",
+      "seccion": "Artículos del mapa (salen al tocar un lugar)",
+      "etiqueta": "Texto (deja una línea en blanco entre párrafos)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 32,
+      "campo": "mapa.foto",
+      "seccion": "Artículos del mapa (salen al tocar un lugar)",
+      "etiqueta": "Foto (opcional)",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 33,
+      "campo": "mapa.autor",
+      "seccion": "Artículos del mapa (salen al tocar un lugar)",
+      "etiqueta": "Firma (opcional; quién lo escribe)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 34,
+      "campo": "mapa.alt",
+      "seccion": "Artículos del mapa (salen al tocar un lugar)",
+      "etiqueta": "Qué se ve en la foto (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 35,
+      "campo": "quienes.persona_1",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la izquierda",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 36,
+      "campo": "quienes.persona_1.nombre",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la izquierda › Nombre",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "quienes-somos.html"
+      ],
+      "captura": "campo-36.png",
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 37,
+      "campo": "quienes.persona_1.foto",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la izquierda › Foto (mejor vertical y de menos de 5 MB; en la web sale en blanco y negro; sin foto sale la jarra)",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "quienes-somos.html"
+      ],
+      "captura": "campo-37.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 0.691358024691358
+      }
+    },
+    {
+      "n": 38,
+      "campo": "quienes.persona_1.alt",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la izquierda › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 39,
+      "campo": "quienes.persona_1.texto",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la izquierda › Texto corto bajo el nombre (opcional; una o dos líneas)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "quienes-somos.html"
+      ],
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "pre-line",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 40,
+      "campo": "quienes.persona_1.instagram",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la izquierda › Instagram (opcional; usuario o dirección)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 41,
+      "campo": "quienes.persona_1.linkedin",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la izquierda › LinkedIn (opcional; la dirección del perfil)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 42,
+      "campo": "quienes.persona_1.web",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la izquierda › Web o portfolio (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 43,
+      "campo": "quienes.persona_2",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la derecha",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 44,
+      "campo": "quienes.persona_2.nombre",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la derecha › Nombre",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "quienes-somos.html"
+      ],
+      "captura": "campo-44.png",
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 45,
+      "campo": "quienes.persona_2.foto",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la derecha › Foto (mejor vertical y de menos de 5 MB; en la web sale en blanco y negro; sin foto sale la jarra)",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 46,
+      "campo": "quienes.persona_2.alt",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la derecha › Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 47,
+      "campo": "quienes.persona_2.texto",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la derecha › Texto corto bajo el nombre (opcional; una o dos líneas)",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "quienes-somos.html"
+      ],
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "pre-line",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 48,
+      "campo": "quienes.persona_2.instagram",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la derecha › Instagram (opcional; usuario o dirección)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 49,
+      "campo": "quienes.persona_2.linkedin",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la derecha › LinkedIn (opcional; la dirección del perfil)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 50,
+      "campo": "quienes.persona_2.web",
+      "seccion": "«¿Quiénes somos?»",
+      "etiqueta": "Persona de la derecha › Web o portfolio (opcional)",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    }
+  ]
+}

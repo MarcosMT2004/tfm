@@ -131,6 +131,14 @@ El Guardián mira las cabeceras de cada foto subida (`src/guardian/fotos.ts`, si
 
 `npx tsx src/guardian/fuga-gps.ts --web … --copia … --foto …` mide si la ubicación de una foto llega a la web generada.
 
+## Webs que no se generan (HTML ya hecho, como Tierra Llana)
+
+Algunas webs no tienen paso de generar: el panel guarda los datos (`datos/*.json`) y la página los lee con
+JavaScript al abrirse. `preparar` lo reconoce (`src/como-se-genera.ts`: sin `npm run build`, sin build.py y
+con `index.html`) y deja `"construir": ""`. Entonces el Cliente Torpe y el Guardián no generan nada y abren
+en el navegador las páginas principales tras cada cambio. El navegador también ve las fotos que pone el
+JavaScript y que no existen (recurso roto), aunque carguen tarde («lazy»).
+
 ## Reglas sacadas del contenido (ampliación 6)
 
 `src/cliente-torpe/contenido.ts` aprende de lo que ya hay puesto en cada campo, en todas las entradas y en todos los elementos de las listas:

@@ -18,6 +18,8 @@ function letraBuena(doc: string): boolean {
 
 export function datosPersonales(texto: string): DatoPersonal[] {
   const res: DatoPersonal[] = [];
+  // los enlaces no cuentan: sus cifras (un perfil, una foto) no son un DNI ni un teléfono
+  texto = texto.replace(/\bhttps?:\/\/\S+/gi, " ");
   for (const m of texto.matchAll(/\b([XYZ]?\d{7,8})[- ]?([A-Z])\b/gi)) {
     const doc = (m[1].length === 7 && !/^[XYZ]/i.test(m[1]) ? "0" + m[1] : m[1]) + m[2];
     if (doc.length === 9 && letraBuena(doc)) res.push({ tipo: "DNI o NIE", valor: m[0] });

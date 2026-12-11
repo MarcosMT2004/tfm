@@ -1,0 +1,15 @@
+{
+  "nombre": "Tierra Llana",
+  "construir": "",
+  "panel": ".pages.yml",
+  "salida": ".",
+  "paginas": [
+    "index.html",
+    "colabora.html",
+    "legal.html",
+    "mapa.html",
+    "quienes-somos.html"
+  ],
+  "limiteArchivoMB": 25,
+  "noSePublica": ".assetsignore"
+}

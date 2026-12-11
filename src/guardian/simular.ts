@@ -22,6 +22,8 @@ const AJAT = { web: "webs/ajat-mairie.json", copia: "webs-de-prueba/ajat-mairie"
 const VICTOR = { web: "webs/victorcorts.json", copia: "webs-de-prueba/victorcorts-actual-d2e78eb" };
 const PORTFOLIO = { web: "webs/photography-portfolio.json", copia: "webs-de-prueba/photography-portfolio-template" };
 const FEDERACION = { web: "webs/federacion-kit.json", copia: "webs-de-prueba/federacion-kit" };
+// web de HTML ya hecho: no se genera, la página lee datos/*.json al abrirse
+const TIERRA = { web: "webs/tierra-llana.json", copia: "webs-de-prueba/tierra-llana" };
 const ENVIRONS = "src/content/pages/decouvrir/environs.md";
 
 const CASOS: Caso[] = [
@@ -77,6 +79,18 @@ const CASOS: Caso[] = [
   { id: "federacion-noticia-dni", ...FEDERACION, que: "escribe en una noticia el DNI y el móvil de la ganadora de un sorteo", espera: "avisa", editar: (c) => cambiarDatos(c, "src/content/noticias/feria-de-productos-amazonicos.md", "yaml-frontmatter", ["body"], (t) => `${t}\n\nGanadora del sorteo: Ana Pérez, DNI 12345678Z, móvil 612 345 678.\n`) },
   { id: "federacion-borra-asociacion", ...FEDERACION, que: "borra una asociación que todavía tiene productos", espera: "bloquea", editar: (c) => rmSync(join(c, "src/content/organizaciones/castanal-del-norte.md")) },
   { id: "federacion-nuevo-producto", ...FEDERACION, que: "añade un producto nuevo bien rellenado", espera: "publica", editar: (c) => writeFileSync(join(c, "src/content/productos/miel-de-monte.md"), "---\nnombre: Miel de monte\ncategoria: otros\norganizacion: rio-claro\npresentaciones:\n  - Tarro de 500 g\ndisponibilidad: disponible\ntemporada: Todo el año\nfoto: /media/prod-aceite-de-castana.svg\n---\nMiel cruda de flores del monte.\n") },
+  // web sin generar (Tierra Llana)
+  { id: "tierra-precio", ...TIERRA, que: "cambia el precio de la camiseta en mano", espera: "publica", editar: (c) => cambiarDatos(c, "datos/camisetas.json", "json", ["en_mano"], () => "18 €") },
+  { id: "tierra-correo-largo", ...TIERRA, que: "pone un correo largo en el precio con envío", espera: "avisa", editar: (c) => cambiarDatos(c, "datos/camisetas.json", "json", ["con_envio"], () => "informacion.asociacion.productores@federaciondeasociaciones.org") },
+  {
+    id: "tierra-foto-pesada", ...TIERRA, que: "sube a una novedad una foto de 27 MB (el original de la cámara)", espera: "bloquea",
+    editar: (c, f) => {
+      mkdirSync(join(c, "img/subidas"), { recursive: true });
+      copyFileSync(join(f, "pesada.png"), join(c, "img/subidas/original.png"));
+      cambiarDatos(c, "datos/noticias.json", "json", [0, "foto"], () => "img/subidas/original.png");
+    },
+  },
+  { id: "tierra-foto-que-no-esta", ...TIERRA, que: "pone en una novedad una foto que no está en la web", espera: "bloquea", editar: (c) => cambiarDatos(c, "datos/noticias.json", "json", [0, "foto"], () => "img/subidas/no-esta.jpg") },
 ];
 
 async function main() {

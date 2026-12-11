@@ -1,0 +1,259 @@
+# Panel de edición (Pages CMS: app.pagescms.org). Solo lo que aparece aquí se puede editar desde el panel.
+media:
+  input: img/subidas
+  output: /img/subidas
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+
+content:
+  - name: noticias
+    label: Novedades («Lo último»)
+    type: file
+    path: datos/noticias.json
+    format: json
+    list: true
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: foto
+        label: Foto
+        type: image
+        required: true
+        options:
+          maxsize: 20MB
+      - name: detalle
+        label: Texto corto debajo (opcional; por ejemplo fecha, hora y lugar)
+        type: string
+      - name: fecha
+        label: Fecha (opcional; sin fecha sale la primera)
+        type: date
+      - name: etiqueta
+        label: Tipo (opcional; si no, «Actualidad»)
+        type: select
+        options:
+          values: [Actualidad, Artículos]
+      - name: enlace
+        label: Enlace (opcional; Instagram, YouTube…)
+        type: string
+      - name: alt
+        label: Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)
+        type: string
+
+  - name: revista
+    label: Número actual de la revista
+    type: file
+    path: datos/revista.json
+    format: json
+    fields:
+      - name: numero
+        label: Número (solo la cifra, por ejemplo 2)
+        type: string
+        required: true
+      - name: fecha
+        label: Fecha (por ejemplo «Marzo 2026»)
+        type: string
+        required: true
+      - name: precio
+        label: Precio (por ejemplo «5 €»)
+        type: string
+        required: true
+      - name: portada
+        label: Portada
+        type: image
+        required: true
+        options:
+          maxsize: 20MB
+      - name: titular
+        label: Titular de la portada (opcional)
+        type: string
+      - name: edicion
+        label: Nota (opcional; por ejemplo «Edición especial de feria»)
+        type: string
+      - name: paginas
+        label: Páginas de dentro para hojear (opcional; en orden)
+        type: image
+        list: true
+      - name: secciones
+        label: Secciones del número (opcional)
+        type: object
+        list: true
+        fields:
+          - name: nombre
+            label: Nombre de la sección
+            type: string
+          - name: detalle
+            label: Subtítulo y página (por ejemplo «Somos campo · pág. 24»)
+            type: string
+      - name: donde
+        label: Dónde comprarla (tiendas separadas por « · »)
+        type: string
+
+  - name: camisetas
+    label: Camisetas y precios
+    type: file
+    path: datos/camisetas.json
+    format: json
+    fields:
+      - name: en_mano
+        label: Precio en mano en Madridejos (por ejemplo «15 €»)
+        type: string
+        required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{42})[\s\S]*$
+          message: Ninguna palabra de más de 41 letras seguidas
+      - name: con_envio
+        label: Precio con envío a España (por ejemplo «20 €»)
+        type: string
+        required: true
+        pattern:
+          regex: ^(?![\s\S]*\S{42})[\s\S]*$
+          message: Ninguna palabra de más de 41 letras seguidas
+      - name: modelos
+        label: Modelos
+        type: object
+        list: true
+        fields:
+          - name: nombre
+            label: Nombre (por ejemplo «La roja»)
+            type: string
+            required: true
+            pattern:
+              regex: ^(?![\s\S]*\S{32})[\s\S]*$
+              message: Ninguna palabra de más de 31 letras seguidas
+          - name: foto
+            label: Foto
+            type: image
+            required: true
+            options:
+              maxsize: 20MB
+          - name: descripcion
+            label: Descripción corta
+            type: string
+            pattern:
+              regex: ^(?![\s\S]*\S{47})[\s\S]*$
+              message: Ninguna palabra de más de 46 letras seguidas
+          - name: agotada
+            label: Agotada
+            type: boolean
+          - name: alt
+            label: Qué se ve en la foto (opcional)
+            type: string
+          - name: encuadre
+            label: Encuadre de la foto (no tocar; si se deja vacío, centrada)
+            type: string
+
+  - name: archivo
+    label: Fotos del archivo
+    type: file
+    path: datos/archivo.json
+    format: json
+    list: true
+    fields:
+      - name: foto
+        label: Foto
+        type: image
+        required: true
+        options:
+          maxsize: 20MB
+      - name: descripcion
+        label: Qué se ve en la foto (opcional)
+        type: string
+
+  - name: mapa
+    label: Artículos del mapa (salen al tocar un lugar)
+    type: file
+    path: datos/mapa.json
+    format: json
+    list: true
+    fields:
+      - name: lugar
+        label: Lugar del mapa
+        type: select
+        required: true
+        options:
+          # los nombres tienen que ser idénticos a los de HITOS en mapa.html
+          values: [Molino del Tío Genaro, El Cerro, Convento de las Clarisas, La Plaza, Iglesia del Salvador, Plaza Vieja, Silos del Toledillo, El Pretil, Ermita del Cristo, Plaza de Toros Vieja, Las Sierras]
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: texto
+        label: Texto (deja una línea en blanco entre párrafos)
+        type: text
+        required: true
+      - name: foto
+        label: Foto (opcional)
+        type: image
+        options:
+          maxsize: 20MB
+      - name: autor
+        label: Firma (opcional; quién lo escribe)
+        type: string
+      - name: alt
+        label: Qué se ve en la foto (opcional)
+        type: string
+
+  - name: quienes
+    label: "«¿Quiénes somos?»"
+    type: file
+    path: datos/quienes.json
+    format: json
+    fields:
+      - name: persona_1
+        label: Persona de la izquierda
+        type: object
+        fields:
+          - name: nombre
+            label: Nombre
+            type: string
+            required: true
+          - name: foto
+            label: Foto (mejor vertical y de menos de 5 MB; en la web sale en blanco y negro; sin foto sale la jarra)
+            type: image
+            options:
+              maxsize: 20MB
+          - name: alt
+            label: Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)
+            type: string
+          - name: texto
+            label: Texto corto bajo el nombre (opcional; una o dos líneas)
+            type: text
+          - name: instagram
+            label: Instagram (opcional; usuario o dirección)
+            type: string
+          - name: linkedin
+            label: LinkedIn (opcional; la dirección del perfil)
+            type: string
+          - name: web
+            label: Web o portfolio (opcional)
+            type: string
+      - name: persona_2
+        label: Persona de la derecha
+        type: object
+        fields:
+          - name: nombre
+            label: Nombre
+            type: string
+            required: true
+          - name: foto
+            label: Foto (mejor vertical y de menos de 5 MB; en la web sale en blanco y negro; sin foto sale la jarra)
+            type: image
+            options:
+              maxsize: 20MB
+          - name: alt
+            label: Qué se ve en la foto (opcional; ayuda a Google y a personas ciegas)
+            type: string
+          - name: texto
+            label: Texto corto bajo el nombre (opcional; una o dos líneas)
+            type: text
+          - name: instagram
+            label: Instagram (opcional; usuario o dirección)
+            type: string
+          - name: linkedin
+            label: LinkedIn (opcional; la dirección del perfil)
+            type: string
+          - name: web
+            label: Web o portfolio (opcional)
+            type: string

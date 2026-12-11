@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "web": "Tierra Llana",
+  "copia": "tierra-llana-propuesto",
+  "fecha": "2026-12-11T19:35:11.431Z",
+  "campos": 51,
+  "probados": 361,
+  "realistas": 247,
+  "rompen": 16,
+  "rompenRealistas": 4,
+  "minutos": 9.7,
+  "causas": [
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "recurso-roto",
+      "realista": true,
+      "campos": [
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "ejemplo": "revista.portada · foto-borrada",
+      "detalle": "index.html → img/subidas/foto-que-ya-no-existe.jpg"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-pesada",
+      "rotura": "despliegue",
+      "realista": false,
+      "campos": [
+        "noticias.foto",
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "archivo.foto",
+        "mapa.foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "noticias.foto · sube-pesada",
+      "detalle": "img/subidas/torpe-pesada.png (25.8 MB)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": false,
+      "campos": [
+        "camisetas.en_mano",
+        "camisetas.con_envio",
+        "camisetas.modelos[0].nombre",
+        "camisetas.modelos[0].descripcion"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "camisetas.en_mano · correo-largo",
+      "detalle": "274px fuera de la pantalla · index.html · «Condiciones de compra»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": false,
+      "campos": [
+        "camisetas.modelos[0].nombre"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "camisetas.modelos[0].nombre · palabra-sin-espacios",
+      "detalle": "51px fuera de la pantalla · index.html · «Logotipo rojo delante, la hoz y la espiga detrás.»"
+    }
+  ]
+}

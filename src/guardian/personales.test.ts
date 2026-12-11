@@ -32,3 +32,7 @@ test("avisosDePersonales: en un campo hecho para eso (correo, teléfono, NIF de 
   ];
   assert.deepEqual(avisosDePersonales(cambios, ""), []);
 });
+
+test("datosPersonales: las cifras dentro de un enlace (un perfil de LinkedIn) no son un teléfono", () => {
+  assert.deepEqual(datosPersonales("https://www.linkedin.com/in/ana-perez-612345678"), []);
+});

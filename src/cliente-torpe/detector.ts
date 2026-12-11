@@ -27,6 +27,8 @@ export const PANTALLAS = { movil: { width: 390, height: 844 }, ordenador: { widt
 // ---------- 1. Generar la web ----------
 export function construir(carpeta: string, orden: string): Promise<{ ok: boolean; salida: string; ms: number }> {
   const t = Date.now();
+  // web de HTML ya hecho (lee lo del panel al abrirse): no hay nada que generar
+  if (!orden.trim()) return Promise.resolve({ ok: true, salida: "", ms: 0 });
   return new Promise((resolve) => {
     exec(orden, { cwd: carpeta, timeout: 300_000, maxBuffer: 50 * 1024 * 1024 }, (err, stdout, stderr) =>
       resolve({ ok: !err, salida: stdout + stderr, ms: Date.now() - t }),
@@ -196,6 +198,15 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
     for (const pagina of paginas) {
       const page = await ctx.newPage();
       page.on("pageerror", (e) => problemas.push({ tipo: "error-js", firma: `error-js: ${tipoDePagina(pagina)}: ${e.message.split("\n")[0].slice(0, 90)}`, detalle: e.message.slice(0, 300) }));
+      // lo que la página pide al abrirse (fotos o datos que pone el JavaScript, como en Tierra Llana) y no existe:
+      // en las webs que se generan esto ya lo ve recursosRotos() en el HTML; aquí sale aunque no esté en el HTML
+      page.on("response", (res) => {
+        const tipo = res.request().resourceType();
+        if (res.status() === 404 && res.url().startsWith(url) && ["image", "media", "script", "stylesheet", "font", "fetch", "xhr"].includes(tipo)) {
+          const ruta = decodeURIComponent(res.url().slice(url.length + 1).split("?")[0]);
+          problemas.push({ tipo: "recurso-roto", firma: `recurso-roto: ${tipoDePagina(pagina)} enlaza un archivo que no existe`, detalle: `${pagina} → ${ruta}` });
+        }
+      });
       page.on("dialog", async (d) => {
         problemas.push({ tipo: "ejecuta-codigo", firma: "ejecuta-codigo: un texto del panel se ejecuta como código en la página", detalle: `aviso «${d.message()}»` });
         await d.dismiss().catch(() => {});
@@ -203,6 +214,8 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
       try {
         await page.goto(`${url}/${pagina.replace(/(^|\/)index\.html$/, "$1")}`, { waitUntil: "load", timeout: 30_000 });
         await page.waitForTimeout(400);
+        // las fotos que cargan tarde («lazy», solo al bajar) se piden ya, para ver si existen
+        if (await page.evaluate(`(() => { const l = [...document.querySelectorAll('img[loading="lazy"]')]; l.forEach((i) => (i.loading = "eager")); return l.length; })()`)) await page.waitForTimeout(400);
         const r = (await page.evaluate(MEDIR)) as { sale: boolean; culpable: string; raro: string; ancho: number; trozo: string };
         if (r.sale) problemas.push({ tipo: "se-sale", firma: `se-sale: ${tipoDePagina(pagina)} en ${nombrePantalla} (${r.culpable || "?"})`, detalle: `${r.ancho}px fuera de la pantalla · ${pagina} · «${r.trozo}»` });
         if (r.raro) problemas.push({ tipo: "texto-tecnico", firma: `texto-tecnico: «${r.raro}» en ${tipoDePagina(pagina)}`, detalle: r.raro });
@@ -246,4 +259,17 @@ export function huellas(carpetaSalida: string): Map<string, string> {
   };
   recorrer(carpetaSalida);
   return h;
+}
+
+/**
+ * Qué páginas abrir en el navegador tras un cambio. Si la web se genera, las que han cambiado (las del
+ * panel de «paginas» primero). Si no se genera (HTML ya hecho que lee los datos al abrirse, como Tierra
+ * Llana), el HTML no cambia nunca: se miran sus páginas principales, que son las que leen los datos.
+ */
+export function paginasQueMirar(cfg: { construir: string; paginas?: string[]; maxPaginas?: number }, base: Map<string, string>, ahora: Map<string, string>): string[] {
+  const max = cfg.maxPaginas ?? 6;
+  if (!cfg.construir.trim()) return (cfg.paginas ?? ["index.html"]).slice(0, max);
+  const cambiadas = [...ahora].filter(([p, h]) => base.get(p) !== h).map(([p]) => p);
+  const prioridad = (p: string) => (cfg.paginas?.includes(p) ? 0 : 1);
+  return cambiadas.sort((a, b) => prioridad(a) - prioridad(b) || a.localeCompare(b)).slice(0, max);
 }

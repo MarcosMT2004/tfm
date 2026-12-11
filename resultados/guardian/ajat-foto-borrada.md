@@ -14,12 +14,12 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 
 ```
  (+3ms) 
-17:57:50   ├─ /robots.txt (+2ms) 
-17:57:50   ├─ /salle-des-fetes/index.html (+14ms) 
-17:57:50   ├─ /index.html (+5ms) 
-17:57:50   ├─ /accessibilite/index.html (+6ms) 
-17:57:50   ├─ /confidentialite/index.html (+2ms) 
-17:57:50   ├─ /decouvrir/environs/index.html17:57:50 [ERROR] Error: Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
+19:15:26   ├─ /robots.txt (+2ms) 
+19:15:26   ├─ /salle-des-fetes/index.html (+7ms) 
+19:15:26   ├─ /index.html (+5ms) 
+19:15:26   ├─ /accessibilite/index.html (+5ms) 
+19:15:26   ├─ /confidentialite/index.html (+2ms) 
+19:15:26   ├─ /decouvrir/environs/index.html19:15:26 [ERROR] Error: Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_DTulzPam.mjs:229:21)
     at file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Illustration_CSh-JbUj.mjs:20:10
     at AstroComponentInstance.Illustration [as factory] (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Base_ix9SUzig.mjs:21:10)
@@ -28,16 +28,16 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
     at renderStreamToString (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:1771:8)
     at async renderToString (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:1931:9)
     at async renderPage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:2433:10)
-    at async handlePages (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.0ACoGXch.mjs:3237:16)
-    at async callMiddleware (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.0ACoGXch.mjs:4116:9)
-17:57:50 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
+    at async handlePages (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.CDJf0LCO.mjs:3237:16)
+    at async callMiddleware (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.CDJf0LCO.mjs:4116:9)
+19:15:26 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
 Image de couverture introuvable : « causse-thenon.jpg » (attendue dans src/assets/images/).
   Stack trace:
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_DTulzPam.mjs:229:21)
     at AstroComponentInstance.Illustration [as factory] (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Base_ix9SUzig.mjs:21:10)
     at renderStreaming (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:1717:29)
     at async renderToString (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:1931:9)
-    at async handlePages (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.0ACoGXch.mjs:3237:16)
+    at async handlePages (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.CDJf0LCO.mjs:3237:16)
 ```
 
 </details>

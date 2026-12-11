@@ -1,0 +1,198 @@
+{
+  "reglas": [
+    {
+      "campo": "noticias.foto",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "foto"
+        ]
+      },
+      "clave": "maxsize",
+      "valor": "20MB",
+      "porque": "con una foto de 27 MB, la web no se puede subir al alojamiento",
+      "origen": "prueba"
+    },
+    {
+      "campo": "revista.portada",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "portada"
+        ]
+      },
+      "clave": "maxsize",
+      "valor": "20MB",
+      "porque": "con una foto de 27 MB, la web no se puede subir al alojamiento",
+      "origen": "prueba"
+    },
+    {
+      "campo": "camisetas.modelos[0].foto",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "modelos",
+          "foto"
+        ]
+      },
+      "clave": "maxsize",
+      "valor": "20MB",
+      "porque": "con una foto de 27 MB, la web no se puede subir al alojamiento",
+      "origen": "prueba"
+    },
+    {
+      "campo": "archivo.foto",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "foto"
+        ]
+      },
+      "clave": "maxsize",
+      "valor": "20MB",
+      "porque": "con una foto de 27 MB, la web no se puede subir al alojamiento",
+      "origen": "prueba"
+    },
+    {
+      "campo": "mapa.foto",
+      "defRuta": {
+        "entrada": 4,
+        "nombres": [
+          "foto"
+        ]
+      },
+      "clave": "maxsize",
+      "valor": "20MB",
+      "porque": "con una foto de 27 MB, la web no se puede subir al alojamiento",
+      "origen": "prueba"
+    },
+    {
+      "campo": "quienes.persona_1.foto",
+      "defRuta": {
+        "entrada": 5,
+        "nombres": [
+          "persona_1",
+          "foto"
+        ]
+      },
+      "clave": "maxsize",
+      "valor": "20MB",
+      "porque": "con una foto de 27 MB, la web no se puede subir al alojamiento",
+      "origen": "prueba"
+    },
+    {
+      "campo": "quienes.persona_2.foto",
+      "defRuta": {
+        "entrada": 5,
+        "nombres": [
+          "persona_2",
+          "foto"
+        ]
+      },
+      "clave": "maxsize",
+      "valor": "20MB",
+      "porque": "con una foto de 27 MB, la web no se puede subir al alojamiento",
+      "origen": "prueba"
+    },
+    {
+      "campo": "camisetas.en_mano",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "en_mano"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{42})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 41 letras seguidas",
+      "porque": "una palabra o enlace de más de 41 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "camisetas.con_envio",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "con_envio"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{42})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 41 letras seguidas",
+      "porque": "una palabra o enlace de más de 41 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "camisetas.modelos[0].descripcion",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "modelos",
+          "descripcion"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{47})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 46 letras seguidas",
+      "porque": "una palabra o enlace de más de 46 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "camisetas.modelos[0].nombre",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "modelos",
+          "nombre"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{32})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 31 letras seguidas",
+      "porque": "una palabra o enlace de más de 31 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    }
+  ],
+  "notas": [
+    {
+      "campo": "revista.portada",
+      "que": "si se borra una foto que aún se usa, se publica con una foto o un archivo roto",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "camisetas.modelos[0].foto",
+      "que": "si se borra una foto que aún se usa, se publica con una foto o un archivo roto",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "quienes.persona_1.foto",
+      "que": "si se borra una foto que aún se usa, se publica con una foto o un archivo roto",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "quienes.persona_2.foto",
+      "que": "si se borra una foto que aún se usa, se publica con una foto o un archivo roto",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "camisetas.en_mano",
+      "que": "las palabras largas se salen de la pantalla (a partir de 42 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "camisetas.con_envio",
+      "que": "las palabras largas se salen de la pantalla (a partir de 42 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "camisetas.modelos[0].descripcion",
+      "que": "las palabras largas se salen de la pantalla (a partir de 47 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "camisetas.modelos[0].nombre",
+      "que": "las palabras largas se salen de la pantalla (a partir de 32 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    }
+  ]
+}

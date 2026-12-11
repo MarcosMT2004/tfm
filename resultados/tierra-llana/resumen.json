@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "web": "Tierra Llana",
+  "copia": "tierra-llana",
+  "fecha": "2026-12-11T19:24:18.281Z",
+  "campos": 51,
+  "probados": 361,
+  "realistas": 263,
+  "rompen": 16,
+  "rompenRealistas": 16,
+  "minutos": 10.4,
+  "causas": [
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-pesada",
+      "rotura": "despliegue",
+      "realista": true,
+      "campos": [
+        "noticias.foto",
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "archivo.foto",
+        "mapa.foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [
+        "noticias.foto",
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "archivo.foto",
+        "mapa.foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "ejemplo": "noticias.foto · sube-pesada",
+      "detalle": "img/subidas/torpe-pesada.png (25.8 MB)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "recurso-roto",
+      "realista": true,
+      "campos": [
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "ejemplo": "revista.portada · foto-borrada",
+      "detalle": "index.html → img/subidas/foto-que-ya-no-existe.jpg"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "camisetas.en_mano",
+        "camisetas.con_envio",
+        "camisetas.modelos[0].nombre",
+        "camisetas.modelos[0].descripcion"
+      ],
+      "camposRealistas": [
+        "camisetas.en_mano",
+        "camisetas.con_envio",
+        "camisetas.modelos[0].nombre",
+        "camisetas.modelos[0].descripcion"
+      ],
+      "ejemplo": "camisetas.en_mano · correo-largo",
+      "detalle": "274px fuera de la pantalla · index.html · «Condiciones de compra»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "camisetas.modelos[0].nombre"
+      ],
+      "camposRealistas": [
+        "camisetas.modelos[0].nombre"
+      ],
+      "ejemplo": "camisetas.modelos[0].nombre · palabra-sin-espacios",
+      "detalle": "51px fuera de la pantalla · index.html · «Logotipo rojo delante, la hoz y la espiga detrás.»"
+    }
+  ]
+}

@@ -80,13 +80,15 @@ function comparar(a: any, b: any, defs: CampoPanel[] | undefined, def: CampoPane
   if ((Array.isArray(a) || Array.isArray(b)) && (def?.list || def?.type === "object" || Array.isArray(b))) {
     const xa = Array.isArray(a) ? a : [];
     const xb = Array.isArray(b) ? b : [];
-    if (!def?.fields) {
+    // un archivo que es una lista entera («list: true» en el panel): sus campos son los del archivo
+    const campos = def ? def.fields : defs;
+    if (!campos) {
       // lista de textos, fotos…: se informa como un solo cambio
       salida.push({ ...base, ruta, etiqueta, def, antes: a, despues: b });
       return;
     }
     for (let i = 0; i < Math.max(xa.length, xb.length); i++)
-      comparar(xa[i], xb[i], def.fields, undefined, [...ruta, i], `${etiqueta} (nº ${i + 1})`, base, salida);
+      comparar(xa[i], xb[i], campos, undefined, [...ruta, i], `${etiqueta} (nº ${i + 1})`, base, salida);
     return;
   }
   // bloque con campos dentro

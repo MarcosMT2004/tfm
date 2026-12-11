@@ -10,6 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { basename, join, resolve } from "node:path";
 import { ConfigWeb } from "./cliente-torpe/config.js";
 import { leerPanel } from "./cliente-torpe/panel.js";
+import { comoSeGenera } from "./como-se-genera.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -36,21 +37,11 @@ function ficheros(dir: string): Set<string> {
 /** Averigua cómo se genera la web, probándolo en una copia aparte. */
 function averiguar(copia: string, nombre: string): { cfg: ConfigWeb; notas: string[] } {
   const notas: string[] = [];
-  const pkg = existsSync(join(copia, "package.json")) ? JSON.parse(readFileSync(join(copia, "package.json"), "utf-8")) : undefined;
-  const scripts: Record<string, string> = pkg?.scripts ?? {};
-  let construir: string;
-  if (scripts.build) {
-    // si la web tiene comprobaciones propias antes de generar, se usan también (como en su publicación)
-    const previas = Object.keys(scripts).filter((s) => /^(check|validate|lint)[:-]?(content|data|contenido)/i.test(s));
-    construir = [...previas.map((s) => `npm run ${s}`), "npm run build"].join(" && ");
-    if (previas.length) notas.push(`Antes de generar se pasan sus comprobaciones propias: ${previas.join(", ")}.`);
-  } else {
-    const py = ["build/build.py", "build.py", "generar.py", "scripts/build.py"].find((f) => existsSync(join(copia, f)));
-    if (!py) throw new Error("No sé cómo se genera esta web (ni «npm run build» ni un build.py). Escribe la configuración a mano.");
-    construir = `{python} ${py}`;
-  }
+  const como = comoSeGenera(copia);
+  const construir = como.construir;
+  notas.push(como.nota);
   const panel = existsSync(join(copia, ".pages.yml")) ? ".pages.yml" : undefined;
-  if (!panel) throw new Error("La web no tiene .pages.yml (panel de Pages CMS).");
+  if (!panel) throw new Error("La web no tiene .pages.yml, el archivo del panel de Pages CMS.\nQué hacer: el Guardián solo sirve para webs que el cliente edita con Pages CMS. Si la web lo usa, comprueba que .pages.yml está en la carpeta principal del repositorio y en la rama que has elegido.");
   const cloudflare = ["wrangler.toml", "wrangler.json", "wrangler.jsonc", ".assetsignore", "_headers"].some((f) => existsSync(join(copia, f)));
   const limiteArchivoMB = cloudflare ? 25 : 100;
   notas.push(cloudflare ? "Parece publicada en Cloudflare: límite de 25 MB por archivo." : "Límite de 100 MB por archivo (GitHub Pages y la mayoría de sitios).");
@@ -64,12 +55,12 @@ function averiguar(copia: string, nombre: string): { cfg: ConfigWeb; notas: stri
   const t = Date.now();
   const orden = construir.replaceAll("{python}", spawnSync("python3", ["--version"]).status === 0 ? "python3" : "python");
   try {
-    execSync(orden, { cwd: prueba, stdio: "pipe", timeout: 600_000 });
+    if (orden) execSync(orden, { cwd: prueba, stdio: "pipe", timeout: 600_000 });
   } catch (e: any) {
-    throw new Error(`La web no se genera ni sin tocar nada («${orden}»):\n${String(e.stdout ?? "") + String(e.stderr ?? "")}`.slice(0, 2000));
+    throw new Error(`La web no se genera ni sin tocar nada («${orden}»). Qué hacer: prueba esa orden en tu ordenador dentro de la web y arregla el error que salga antes de preparar.\n${String(e.stdout ?? "") + String(e.stderr ?? "")}`.slice(0, 2000));
   }
   const salida = SALIDAS.find((s) => existsSync(join(prueba, s, "index.html")) && (s === "." || statSync(join(prueba, s, "index.html")).mtimeMs >= t)) ?? ".";
-  notas.push(`Se genera con «${construir}» en ${((Date.now() - t) / 1000).toFixed(0)} s y deja la web en «${salida}».`);
+  if (construir) notas.push(`Se genera con «${construir}» en ${((Date.now() - t) / 1000).toFixed(0)} s y deja la web en «${salida}».`);
   const restaurar = medios.filter((m) => [...(antesMedios.get(m) ?? [])].some((f) => !existsSync(f)));
   if (restaurar.length) notas.push(`Al generarse borra fotos que no usa de ${restaurar.join(", ")}: se reponen entre pruebas.`);
   const paginas = existsSync(join(prueba, salida))
