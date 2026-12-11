@@ -12,3 +12,7 @@ webs-de-prueba/
 # Salida de las pruebas
 resultados/tmp/
 resultados/**/resultados.json
+
+# App del Guardián: registros de tareas y copia local de lo leído en GitHub
+datos/tareas/
+datos/cache/

@@ -1,0 +1,126 @@
+// Pantalla «Añadir web»: se pega el repositorio (o una carpeta del ordenador) y la app hace una copia en
+// webs-de-prueba/, instala lo que necesita la web y pasa «npm run preparar» (Cliente Torpe + reglas +
+// archivos del Guardián), enseñando el progreso en directo. Nunca toca la web original.
+import { cpSync, existsSync, rmSync, statSync } from "node:fs";
+import { basename, resolve } from "node:path";
+import { token } from "../github.js";
+import { guardarWeb, idDesde, leerWebs, repoDesde, TipoWeb } from "../registro.js";
+import { enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
+import { chip, duracion, fecha, html, markdown, pagina, punto } from "../vista.js";
+import { leerAviso } from "./probar.js";
+
+export function formularioAnadir(error?: string, valores: Record<string, string> = {}): string {
+  const recientes = todas().slice(0, 6);
+  return pagina({
+    titulo: "Añadir web",
+    seccion: "anadir",
+    cuerpo: html`
+      <div class="encabezado"><div>
+        <h1>Añadir web</h1>
+        <p class="subtitulo">La app hace una copia de la web en este ordenador, prueba en ella cientos de cambios raros con el Cliente Torpe, propone reglas para el panel y deja listos los archivos para instalar el Guardián. La web publicada no se toca.</p>
+      </div></div>
+      <form class="formulario" method="post" action="/anadir" data-espera="Empezando…">
+        ${error ? html`<p class="error">${error}</p>` : ""}
+        <div class="campo">
+          <label for="origen">Repositorio de GitHub o carpeta del ordenador</label>
+          <input type="text" id="origen" name="origen" required placeholder="MarcosMT2004/mi-web  ·  https://github.com/…  ·  C:\\Users\\…\\mi-web" value="${valores.origen ?? ""}" autocomplete="off" spellcheck="false">
+          <div class="ayuda">La web tiene que tener su panel de Pages CMS (<code>.pages.yml</code>).${token() ? "" : " Sin token de GitHub solo se pueden copiar repositorios públicos."}</div>
+        </div>
+        <div class="campo">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" name="nombre" placeholder="Web de Ana" value="${valores.nombre ?? ""}">
+          <div class="ayuda">Como la quieres ver en la lista. Si lo dejas vacío, se usa el del repositorio.</div>
+        </div>
+        <div class="campo">
+          <label>Qué hacer</label>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="modo" value="completo" ${valores.modo !== "rapido" ? "checked" : ""}><div><strong>Revisión completa</strong><span>Cliente Torpe, reglas del panel y archivos del Guardián. Entre 5 y 20 minutos.</span></div></label>
+            <label class="opcion"><input type="radio" name="modo" value="rapido" ${valores.modo === "rapido" ? "checked" : ""}><div><strong>Solo preparar el Guardián</strong><span>Averigua cómo se genera la web y deja los archivos para instalarlo, sin pruebas. Menos de un minuto.</span></div></label>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" name="tipo">
+            <option value="cliente" ${valores.tipo === "cliente" || !valores.tipo ? "selected" : ""}>Web de un cliente</option>
+            <option value="prueba" ${valores.tipo === "prueba" ? "selected" : ""}>Prueba</option>
+            <option value="ajena" ${valores.tipo === "ajena" ? "selected" : ""}>Web ajena (experimento del TFM)</option>
+          </select>
+        </div>
+        <div><button class="boton boton-principal" type="submit">Copiar y revisar</button></div>
+      </form>
+      ${
+        recientes.length
+          ? html`<h2>Revisiones de esta sesión</h2>
+        <ul class="historial">${recientes.map((t) => html`<li class="cambio"><div class="cambio-cabeza">${estadoChip(t)}<a class="cambio-titulo" href="/tarea/${t.id}">${t.titulo}</a><span class="cambio-fecha">${fecha(t.inicio)}</span></div></li>`)}</ul>`
+          : ""
+      }`,
+  });
+}
+
+function estadoChip(t: Tarea) {
+  return t.estado === "bien" ? chip("Terminada", "bien") : t.estado === "mal" ? chip("Con error", "mal") : chip("En curso", "acento");
+}
+
+/** Comprueba lo pedido y lanza la tarea. Devuelve la tarea o un error para enseñarlo en el formulario. */
+export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: string } {
+  const origen = (v.origen ?? "").trim();
+  if (!origen) return { error: "Falta el repositorio o la carpeta." };
+  const local = existsSync(origen) && statSync(origen).isDirectory() ? resolve(origen) : undefined;
+  const repo = local ? undefined : repoDesde(origen);
+  if (!local && !repo) return { error: "No reconozco eso como repositorio de GitHub («dueño/nombre» o su enlace) ni como carpeta de este ordenador." };
+  if (local && !existsSync(resolve(local, ".pages.yml"))) return { error: "Esa carpeta no tiene .pages.yml: la app necesita el panel de Pages CMS para saber qué puede tocar el cliente." };
+  const nombre = (v.nombre ?? "").trim() || (repo ? repo.split("/")[1] : basename(local!));
+  const webs = leerWebs();
+  // si la web ya estaba (mismo repositorio), se repasa con el mismo identificador
+  const yaEsta = webs.find((w) => repo && w.repo?.toLowerCase() === repo.toLowerCase());
+  const id = yaEsta?.id ?? idDesde(nombre, webs.map((w) => w.id));
+  if (enCurso(id)) return { error: "Esa web ya se está revisando. Espera a que termine." };
+  const copia = `webs-de-prueba/${id}`;
+  const tipo = (["cliente", "prueba", "ajena"].includes(v.tipo) ? v.tipo : "cliente") as TipoWeb;
+  const rapido = v.modo === "rapido";
+
+  // Copia limpia cada vez: así se prueba la versión de hoy
+  rmSync(copia, { recursive: true, force: true });
+  const pasos: Paso[] = [];
+  if (repo) {
+    pasos.push({ titulo: "Copiar la web", orden: process.execPath, args: [resolve("src/app/clonar.mjs"), repo, copia] });
+  } else {
+    cpSync(local!, copia, { recursive: true, filter: (f) => !/[\\/](node_modules|\.git)([\\/]|$)/.test(f) });
+  }
+  pasos.push({ titulo: "Instalar lo que necesita la web", orden: process.execPath, args: [resolve("src/app/instalar-dependencias.mjs"), copia] });
+  pasos.push({ titulo: rapido ? "Preparar el Guardián" : "Cliente Torpe, reglas y Guardián", orden: process.execPath, args: [resolve("node_modules/tsx/dist/cli.mjs"), "src/preparar.ts", "--copia", copia, "--nombre", nombre, ...(rapido ? ["--rapido"] : [])] });
+
+  const tarea = lanzar({
+    titulo: `${rapido ? "Preparar" : "Revisar"} ${nombre}`,
+    webId: id,
+    pasos,
+    alAcabar: () => {
+      const config = existsSync(`webs/${id}.preparado.json`) && yaEsta?.config !== `webs/${id}.json` ? `webs/${id}.preparado.json` : `webs/${id}.json`;
+      guardarWeb({ id, nombre, tipo, repo, copia, config, resultados: `resultados/${id}`, anadida: yaEsta?.anadida ?? new Date().toISOString(), ...(yaEsta ? {} : { nota: local ? `Copiada de ${local}` : undefined }) });
+    },
+  });
+  return { tarea };
+}
+
+export function paginaTarea(id: string): string | undefined {
+  const t = tarea(id);
+  if (!t) return undefined;
+  const estadoPaso = (i: number) => (t.estado === "bien" || i < t.pasoActual ? "hecho" : i === t.pasoActual && t.estado === "en-curso" ? "ahora" : t.estado === "mal" && i === t.pasoActual ? "mal" : "pendiente");
+  const tono = (i: number) => ({ hecho: "bien", ahora: "acento", mal: "mal", pendiente: "neutro" })[estadoPaso(i)] as "bien";
+  return pagina({
+    titulo: t.titulo,
+    seccion: "anadir",
+    cuerpo: html`
+      <div class="migas"><a href="/anadir">Añadir web</a> / ${t.titulo}</div>
+      <div class="encabezado"><div>
+        <h1>${t.titulo}</h1>
+        <p class="subtitulo" data-estado-tarea>${t.estado === "en-curso" ? `En curso desde ${fecha(t.inicio)}. Puedes cerrar esta página: sigue en segundo plano.` : t.estado === "bien" ? `Terminada en ${duracion(Math.round(((t.fin ?? 0) - t.inicio) / 1000))}.` : "Se ha parado por un error. Mira el final del registro."}</p>
+      </div>
+      ${t.estado === "bien" && !t.aviso ? html`<a class="boton boton-principal" href="/web/${t.webId}">Ver la web</a>` : ""}
+      ${t.aviso ? html`<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a>` : ""}
+      </div>
+      ${t.estado !== "en-curso" && leerAviso(t.aviso) ? html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>` : ""}
+      <ol class="pasos">${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>
+      <div class="consola" ${t.estado === "en-curso" ? html`data-tarea="${t.id}"` : ""}>${t.lineas.map((l) => (l.startsWith("== ") ? html`<div class="titulo-paso">${l}</div>` : html`<div>${l}</div>`))}</div>`,
+  });
+}

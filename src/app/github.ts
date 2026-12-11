@@ -1,0 +1,157 @@
+// Lectura de GitHub (solo lectura: la app nunca escribe en las webs de los clientes).
+// Usa la API REST con un token: GITHUB_TOKEN o GH_TOKEN, o el de la herramienta «gh» si está instalada.
+// Sin token solo se pueden leer repositorios públicos, y GitHub limita a 60 consultas por hora.
+//
+// Lo que ya no puede cambiar (una ejecución terminada, su aviso) se guarda en datos/cache/ para no
+// pedirlo otra vez; lo demás se guarda 1 minuto en memoria.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { avisoAResultado, avisoDelRegistro } from "./aviso.js";
+import { leerZip } from "./zip.js";
+import type { Resultado } from "../guardian/resultado.js";
+
+const API = "https://api.github.com";
+let tokenGuardado: string | null | undefined;
+
+export function token(): string | null {
+  if (tokenGuardado !== undefined) return tokenGuardado;
+  tokenGuardado = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || null;
+  if (!tokenGuardado) {
+    try {
+      tokenGuardado = execFileSync("gh", ["auth", "token"], { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
+    } catch {
+      tokenGuardado = null;
+    }
+  }
+  return tokenGuardado;
+}
+
+export class ErrorGitHub extends Error {
+  constructor(public estado: number, mensaje: string) {
+    super(mensaje);
+  }
+}
+
+const memoria = new Map<string, { hasta: number; valor: unknown }>();
+
+async function pedir(ruta: string, como: "json" | "binario" | "texto" = "json"): Promise<any> {
+  const t = token();
+  const r = await fetch(ruta.startsWith("http") ? ruta : API + ruta, {
+    headers: { Accept: como === "json" ? "application/vnd.github+json" : "*/*", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    redirect: "follow",
+  });
+  if (!r.ok) throw new ErrorGitHub(r.status, `GitHub respondió ${r.status} a ${ruta}`);
+  if (como === "binario") return Buffer.from(await r.arrayBuffer());
+  if (como === "texto") return r.text();
+  return r.json();
+}
+
+/** Igual que pedir(), pero guarda la respuesta en memoria un rato. */
+async function pedirConCache(ruta: string, segundos = 60): Promise<any> {
+  const c = memoria.get(ruta);
+  if (c && c.hasta > Date.now()) return c.valor;
+  const valor = await pedir(ruta);
+  memoria.set(ruta, { hasta: Date.now() + segundos * 1000, valor });
+  return valor;
+}
+
+export function vaciarCache() {
+  memoria.clear();
+}
+
+async function existe(ruta: string): Promise<boolean> {
+  try {
+    await pedirConCache(ruta, 300);
+    return true;
+  } catch (e) {
+    if (e instanceof ErrorGitHub && e.estado === 404) return false;
+    throw e;
+  }
+}
+
+export interface EstadoRepo {
+  repo: string;
+  url: string;
+  privado: boolean;
+  ramaPrincipal: string;
+  guardianInstalado: boolean;
+  ramaContenido: boolean;
+}
+
+export async function estadoRepo(repo: string): Promise<EstadoRepo> {
+  const r = await pedirConCache(`/repos/${repo}`, 300);
+  const [guardianInstalado, ramaContenido] = await Promise.all([existe(`/repos/${repo}/contents/.github/workflows/guardian.yml?ref=main`), existe(`/repos/${repo}/branches/contenido`)]);
+  return { repo, url: r.html_url, privado: r.private, ramaPrincipal: r.default_branch, guardianInstalado, ramaContenido };
+}
+
+/** Un cambio que pasó por el Guardián, tal como lo enseña el historial. */
+export interface Paso {
+  id: number;
+  url: string;
+  fecha: string;
+  rama: string;
+  titulo: string; // mensaje del commit («Update datos/fotografia.json (via Pages CMS)»)
+  autor: string;
+  estado: "en-curso" | "publicado" | "publicado-con-avisos" | "frenado" | "sin-cambios" | "sincronizado" | "error";
+  resultado?: Resultado;
+  segundos?: number;
+}
+
+/** Las últimas ejecuciones del Guardián en un repositorio. Las terminadas se completan con su aviso. */
+export async function historial(repo: string, cuantas = 25): Promise<Paso[]> {
+  const datos = await pedirConCache(`/repos/${repo}/actions/workflows/guardian.yml/runs?per_page=${cuantas}`, 30);
+  return Promise.all((datos.workflow_runs as any[]).map((run) => paso(repo, run)));
+}
+
+const CACHE = "datos/cache";
+
+async function paso(repo: string, run: any): Promise<Paso> {
+  const base: Paso = {
+    id: run.id,
+    url: run.html_url,
+    fecha: run.run_started_at ?? run.created_at,
+    rama: run.head_branch,
+    titulo: run.display_title ?? run.head_commit?.message?.split("\n")[0] ?? "",
+    autor: run.head_commit?.author?.name ?? run.actor?.login ?? "",
+    estado: "en-curso",
+    segundos: run.updated_at && run.run_started_at ? Math.round((Date.parse(run.updated_at) - Date.parse(run.run_started_at)) / 1000) : undefined,
+  };
+  if (run.status !== "completed") return base;
+  if (run.head_branch !== "contenido") return { ...base, estado: run.conclusion === "success" ? "sincronizado" : "error" };
+
+  const archivo = join(CACHE, repo.replace("/", "__"), `${run.id}.json`);
+  if (existsSync(archivo)) return { ...base, ...JSON.parse(readFileSync(archivo, "utf-8")) };
+
+  let resultado: Resultado | undefined;
+  try {
+    resultado = await resultadoDelArtefacto(repo, run.id);
+    if (!resultado) resultado = await resultadoDelRegistro(repo, run.id);
+  } catch {
+    /* sin aviso: se queda solo con lo que dice GitHub */
+  }
+  const estado: Paso["estado"] = resultado?.veredicto ?? (run.conclusion === "success" ? "publicado" : "error");
+  const extra = { estado, resultado };
+  mkdirSync(join(CACHE, repo.replace("/", "__")), { recursive: true });
+  writeFileSync(archivo, JSON.stringify(extra));
+  return { ...base, ...extra };
+}
+
+async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {
+  const a = await pedir(`/repos/${repo}/actions/runs/${id}/artifacts`);
+  const art = (a.artifacts as any[]).find((x) => x.name === "guardian" && !x.expired);
+  if (!art) return undefined;
+  const zip = leerZip(await pedir(`/repos/${repo}/actions/artifacts/${art.id}/zip`, "binario"));
+  const json = zip.get("resultado.json");
+  if (json) return JSON.parse(json.toString("utf-8"));
+  const md = zip.get("aviso.md");
+  return md ? avisoAResultado(md.toString("utf-8")) : undefined;
+}
+
+async function resultadoDelRegistro(repo: string, id: number): Promise<Resultado | undefined> {
+  const j = await pedir(`/repos/${repo}/actions/runs/${id}/jobs`);
+  const trabajo = (j.jobs as any[]).find((x) => x.name === "revisar");
+  if (!trabajo) return undefined;
+  const aviso = avisoDelRegistro(await pedir(`/repos/${repo}/actions/jobs/${trabajo.id}/logs`, "texto"));
+  return aviso ? avisoAResultado(aviso) : undefined;
+}

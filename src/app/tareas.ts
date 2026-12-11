@@ -1,0 +1,119 @@
+// Tareas largas en segundo plano (preparar una web tarda minutos). Cada tarea es una lista de pasos;
+// cada paso es una orden que se lanza como proceso aparte. Lo que escribe se guarda línea a línea, y la
+// pantalla lo va enseñando en directo (Server-Sent Events: el navegador deja una conexión abierta y
+// el servidor le manda cada línea nueva).
+import { spawn } from "node:child_process";
+import { EventEmitter } from "node:events";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { token } from "./github.js";
+
+export interface Paso {
+  titulo: string;
+  orden: string;
+  args: string[];
+  cwd?: string;
+  /** Códigos de salida que no son un error (el Guardián sale con 1 cuando frena un cambio). */
+  codigosBien?: number[];
+}
+
+export type EstadoTarea = "esperando" | "en-curso" | "bien" | "mal";
+
+export interface Tarea {
+  id: string;
+  titulo: string;
+  webId: string;
+  pasos: Paso[];
+  pasoActual: number;
+  estado: EstadoTarea;
+  lineas: string[];
+  inicio: number;
+  fin?: number;
+  /** Se llama al acabar bien (p. ej. para apuntar la web en el registro). */
+  alAcabar?: () => void;
+  /** Aviso del Guardián para enseñarlo al acabar (pantalla «Probar un cambio»). */
+  aviso?: string;
+}
+
+const tareas = new Map<string, Tarea>();
+export const avisos = new EventEmitter(); // «linea:<id>» y «fin:<id>»
+avisos.setMaxListeners(100);
+
+export function tarea(id: string) {
+  return tareas.get(id);
+}
+
+export function todas(): Tarea[] {
+  return [...tareas.values()].sort((a, b) => b.inicio - a.inicio);
+}
+
+/** La tarea en curso de una web, si la hay (no se lanzan dos a la vez sobre la misma copia). */
+export function enCurso(webId: string) {
+  return todas().find((t) => t.webId === webId && t.estado === "en-curso");
+}
+
+function escribir(t: Tarea, linea: string) {
+  t.lineas.push(linea);
+  if (t.lineas.length > 5000) t.lineas.splice(0, t.lineas.length - 5000);
+  try {
+    appendFileSync(join("datos/tareas", `${t.id}.log`), linea + "\n");
+  } catch {
+    /* el registro en disco es solo una copia */
+  }
+  avisos.emit(`linea:${t.id}`, linea);
+}
+
+export function lanzar(datos: Omit<Tarea, "id" | "pasoActual" | "estado" | "lineas" | "inicio">): Tarea {
+  mkdirSync("datos/tareas", { recursive: true });
+  const id = `${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}-${datos.webId}`;
+  const t: Tarea = { ...datos, id, pasoActual: 0, estado: "en-curso", lineas: [], inicio: Date.now() };
+  tareas.set(id, t);
+  void correr(t);
+  return t;
+}
+
+async function correr(t: Tarea) {
+  for (let i = 0; i < t.pasos.length; i++) {
+    t.pasoActual = i;
+    const p = t.pasos[i];
+    escribir(t, `== ${p.titulo}`);
+    const codigo = await new Promise<number>((ok) => {
+      const hijo = spawn(p.orden, p.args, { cwd: p.cwd, shell: process.platform === "win32", env: { ...process.env, FORCE_COLOR: "0", GUARDIAN_TOKEN: token() ?? "" } });
+      let resto = "";
+      const leer = (b: Buffer) => {
+        const texto = resto + b.toString("utf-8").replace(/\x1b\[[0-9;]*m/g, "");
+        const lineas = texto.split(/\r?\n/);
+        resto = lineas.pop() ?? "";
+        for (const l of lineas) escribir(t, l);
+      };
+      hijo.stdout.on("data", leer);
+      hijo.stderr.on("data", leer);
+      hijo.on("error", (e) => {
+        escribir(t, `No se pudo lanzar «${p.orden}»: ${e.message}`);
+        ok(127);
+      });
+      hijo.on("close", (c) => {
+        if (resto) escribir(t, resto);
+        ok(c ?? 1);
+      });
+    });
+    if (codigo !== 0 && !(p.codigosBien ?? []).includes(codigo)) {
+      escribir(t, `✗ «${p.titulo}» ha fallado (código ${codigo}).`);
+      return terminar(t, "mal");
+    }
+  }
+  try {
+    t.alAcabar?.();
+  } catch (e: any) {
+    escribir(t, `✗ ${e.message}`);
+    return terminar(t, "mal");
+  }
+  terminar(t, "bien");
+}
+
+function terminar(t: Tarea, estado: EstadoTarea) {
+  t.estado = estado;
+  t.fin = Date.now();
+  escribir(t, estado === "bien" ? "✓ Terminado." : "Se ha parado.");
+  avisos.emit(`fin:${t.id}`, estado);
+}

@@ -1,0 +1,120 @@
+// Pantalla «Probar un cambio»: elegir un campo del panel, escribir un valor y ver qué diría el Guardián,
+// sin tocar GitHub ni la web publicada. El cambio se hace en una copia aparte de la copia de prueba.
+// Sirve para enseñarlo en la defensa del TFM y para que Marcos compruebe un caso antes de entregar.
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { leerConfig } from "../../cliente-torpe/config.js";
+import { leerDatos } from "../../cliente-torpe/datos.js";
+import { cambiarDatos } from "../../cliente-torpe/mutaciones.js";
+import { Campo, leerPanel, rutaTexto } from "../../cliente-torpe/panel.js";
+import { buscarWeb, leerWebs, Web } from "../registro.js";
+import { lanzar, Tarea, todas } from "../tareas.js";
+import { html, pagina } from "../vista.js";
+
+const TIPOS_SENCILLOS = new Set(["string", "text", "rich-text", "code", "number", "date", "select", "boolean", "image", "file"]);
+
+const sePuedeProbar = (w: Web) => !!(w.copia && w.config && existsSync(join(w.copia, ".pages.yml")) && existsSync(w.config));
+
+/** Los campos sencillos del panel (un valor, no listas ni bloques), con su valor de hoy. */
+export function camposSencillos(w: Web): { campo: Campo; id: string; nombre: string; valor: string }[] {
+  const cfg = leerConfig(w.config!);
+  const panel = leerPanel(w.copia!, cfg.panel);
+  const vistos = new Set<string>();
+  return panel.campos
+    .filter((c) => TIPOS_SENCILLOS.has(c.def.type) && !c.def.list)
+    .map((c) => {
+      let v: any = leerDatos(join(w.copia!, c.archivo), c.formato);
+      for (const p of c.ruta) v = v?.[p];
+      const id = rutaTexto(c);
+      return { campo: c, id, nombre: `${c.def.label ?? c.def.name} · ${id}`, valor: v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v) };
+    })
+    .filter((x) => !vistos.has(x.id) && vistos.add(x.id));
+}
+
+export function formularioProbar(webId?: string, error?: string, valores: Record<string, string> = {}): string {
+  const webs = leerWebs().filter(sePuedeProbar);
+  const w = webId ? buscarWeb(webId) : undefined;
+  const campos = w && sePuedeProbar(w) ? camposSencillos(w) : [];
+  const elegido = campos.find((c) => c.id === valores.campo) ?? campos[0];
+  return pagina({
+    titulo: "Probar un cambio",
+    seccion: "probar",
+    cuerpo: html`
+      <div class="encabezado"><div>
+        <h1>Probar un cambio</h1>
+        <p class="subtitulo">Haz un cambio como si fueras el cliente y mira qué diría el Guardián antes de publicarlo. Se prueba en una copia: ni GitHub ni la web publicada se enteran.</p>
+      </div></div>
+      ${error ? html`<p class="error">${error}</p>` : ""}
+      ${
+        !webs.length
+          ? html`<p class="vacio">Ninguna web tiene copia de prueba en este ordenador. Añade una desde <a href="/anadir">Añadir web</a>.</p>`
+          : html`
+        <form class="formulario" method="get" action="/probar">
+          <div class="campo">
+            <label for="web">Web</label>
+            <select id="web" name="web" onchange="this.form.submit()">
+              <option value="">Elige una web…</option>
+              ${webs.map((x) => html`<option value="${x.id}" ${x.id === w?.id ? "selected" : ""}>${x.nombre}</option>`)}
+            </select>
+          </div>
+          <noscript><button class="boton" type="submit">Elegir</button></noscript>
+        </form>
+        ${
+          w && campos.length
+            ? html`
+        <form class="formulario" method="post" action="/probar" data-espera="Revisando…" style="margin-top:18px">
+          <input type="hidden" name="web" value="${w.id}">
+          <div class="campo">
+            <label for="campo">Campo del panel</label>
+            <select id="campo" name="campo">${campos.map((c) => html`<option value="${c.id}" ${c.id === elegido?.id ? "selected" : ""}>${c.nombre}</option>`)}</select>
+            <div class="ayuda">${campos.length} campos de un solo valor. Las listas y bloques se prueban con el Cliente Torpe.</div>
+          </div>
+          <div class="campo">
+            <label for="valor">Valor nuevo</label>
+            <textarea id="valor" name="valor" spellcheck="false" placeholder="Escribe lo que pondría el cliente">${valores.valor ?? elegido?.valor ?? ""}</textarea>
+            <div class="ayuda">Ideas: déjalo vacío, pon decimales en un número, pega <code>&lt;b&gt;hola&lt;/b&gt;</code>, o en una foto escribe una que no existe.</div>
+          </div>
+          <div><button class="boton boton-principal" type="submit">Revisar con el Guardián</button></div>
+        </form>`
+            : w
+              ? html`<p class="vacio">Esta web no tiene copia de prueba en este ordenador.</p>`
+              : ""
+        }`
+      }`,
+  });
+}
+
+export function probar(v: Record<string, string>): { tarea?: Tarea; error?: string } {
+  const w = v.web ? buscarWeb(v.web) : undefined;
+  if (!w || !sePuedeProbar(w)) return { error: "Elige una web con copia de prueba." };
+  const c = camposSencillos(w).find((x) => x.id === v.campo);
+  if (!c) return { error: "Ese campo no está en el panel." };
+  // el Guardián trabaja siempre en resultados/tmp/guardian: una prueba cada vez
+  if (todas().some((t) => t.webId.startsWith("probar-") && t.estado === "en-curso")) return { error: "Ya hay una prueba en curso. Espera a que termine (menos de un minuto)." };
+  const valor = v.valor ?? "";
+  // el valor se guarda como lo haría Pages CMS: número en los campos número, sí/no en las casillas
+  let nuevo: unknown = valor;
+  if (c.campo.def.type === "number" && valor.trim() !== "" && !isNaN(Number(valor.replace(",", ".")))) nuevo = Number(valor.replace(",", "."));
+  if (c.campo.def.type === "boolean") nuevo = /^(true|sí|si|1)$/i.test(valor.trim());
+  if (valor === "" ) nuevo = undefined;
+
+  const carpeta = resolve("resultados/tmp/probar", w.id);
+  const despues = join(carpeta, "despues");
+  rmSync(carpeta, { recursive: true, force: true });
+  mkdirSync(carpeta, { recursive: true });
+  cpSync(w.copia!, despues, { recursive: true, filter: (f) => !/[\\/](node_modules|\.git)([\\/]|$)/.test(f) });
+  cambiarDatos(despues, c.campo.archivo, c.campo.formato, c.campo.ruta, () => nuevo);
+  const aviso = join(carpeta, "aviso.md");
+  return {
+    tarea: lanzar({
+      titulo: `Probar en ${w.nombre}: ${c.campo.def.label ?? c.campo.def.name}`,
+      webId: `probar-${w.id}`,
+      pasos: [{ titulo: "Guardián", orden: process.execPath, args: [resolve("node_modules/tsx/dist/cli.mjs"), "src/guardian/main.ts", "--web", w.config!, "--antes", w.copia!, "--despues", despues, "--informe", aviso, "--json", join(carpeta, "resultado.json")], codigosBien: [1] }],
+      aviso,
+    }),
+  };
+}
+
+export function leerAviso(ruta?: string): string | undefined {
+  return ruta && existsSync(ruta) ? readFileSync(ruta, "utf-8") : undefined;
+}

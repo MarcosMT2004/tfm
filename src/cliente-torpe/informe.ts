@@ -97,6 +97,47 @@ export function escribirInforme(carpeta: string, d: Datos) {
     l.push(`- \`${campo}\`: ${[...reglas].join("; ")}`);
   }
   writeFileSync(join(carpeta, "informe.md"), l.join("\n") + "\n");
+  writeFileSync(join(carpeta, "resumen.json"), JSON.stringify(resumen(d, rompen), null, 2));
+}
+
+/** Resumen corto para la app del Guardián (se sube al repositorio; resultados.json no, porque pesa). */
+export interface Resumen {
+  version: 1;
+  web: string;
+  copia: string;
+  fecha: string;
+  campos: number;
+  probados: number;
+  realistas: number;
+  rompen: number;
+  rompenRealistas: number;
+  minutos: number;
+  causas: { tipoCampo: string; cambio: string; rotura: string; realista: boolean; campos: string[]; ejemplo: string; detalle: string }[];
+}
+
+function resumen(d: Datos, rompen: Resultado[]): Resumen {
+  const causas = new Map<string, Resumen["causas"][number]>();
+  for (const r of rompen)
+    for (const p of r.problemas) {
+      const k = `${r.tipoCampo}|${r.cambio}|${p.tipo}`;
+      const c = causas.get(k) ?? { tipoCampo: r.tipoCampo, cambio: r.cambio, rotura: p.tipo, realista: false, campos: [], ejemplo: r.id, detalle: p.detalle };
+      if (!c.campos.includes(r.campo)) c.campos.push(r.campo);
+      if (r.realista && !c.realista) Object.assign(c, { realista: true, ejemplo: r.id, detalle: p.detalle });
+      causas.set(k, c);
+    }
+  return {
+    version: 1,
+    web: d.web,
+    copia: d.copia,
+    fecha: new Date().toISOString(),
+    campos: d.campos,
+    probados: d.resultados.length,
+    realistas: d.resultados.filter((r) => r.realista).length,
+    rompen: rompen.length,
+    rompenRealistas: rompen.filter((r) => r.realista).length,
+    minutos: Math.round(d.minutos * 10) / 10,
+    causas: [...causas.values()].sort((a, b) => Number(b.realista) - Number(a.realista) || b.campos.length - a.campos.length),
+  };
 }
 
 function regla(r: Resultado): string {

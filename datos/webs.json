@@ -1,0 +1,52 @@
+{
+  "webs": [
+    {
+      "id": "victorcorts",
+      "nombre": "Víctor Corts",
+      "tipo": "cliente",
+      "repo": "MarcosMT2004/WebVictorCorts",
+      "config": "webs/victorcorts-actual-d2e78eb.json",
+      "resultados": "resultados/victorcorts-actual-d2e78eb",
+      "nota": "Web real de un cliente. Guardián activo desde el 11-12-2026.",
+      "copia": "webs-de-prueba/victorcorts-actual-d2e78eb"
+    },
+    {
+      "id": "guardian-prueba",
+      "nombre": "Repositorio de prueba del Guardián",
+      "tipo": "prueba",
+      "repo": "MarcosMT2004/guardian-prueba",
+      "config": "webs/victorcorts-actual-d2e78eb.json",
+      "nota": "Copia de la web de Víctor para probar el Guardián en GitHub Actions sin publicar nada."
+    },
+    {
+      "id": "ajat-mairie",
+      "nombre": "Mairie d'Ajat",
+      "tipo": "ajena",
+      "repo": "k1n0b0n/ajat-mairie",
+      "config": "webs/ajat-mairie.json",
+      "resultados": "resultados/ajat-mairie",
+      "nota": "Web ajena (licencia MIT) para el experimento del TFM. Astro.",
+      "copia": "webs-de-prueba/ajat-mairie"
+    },
+    {
+      "id": "federacion-kit",
+      "nombre": "Kit web para federaciones",
+      "tipo": "ajena",
+      "repo": "rivera-ernesto/federacion-kit",
+      "config": "webs/federacion-kit.json",
+      "resultados": "resultados/federacion-kit",
+      "nota": "Web ajena (licencia MIT) para el experimento del TFM. Astro.",
+      "copia": "webs-de-prueba/federacion-kit"
+    },
+    {
+      "id": "portfolio",
+      "nombre": "Portfolio de fotografía",
+      "tipo": "ajena",
+      "repo": "mason2048/photography-portfolio-template",
+      "config": "webs/photography-portfolio.json",
+      "resultados": "resultados/photography-portfolio-template",
+      "nota": "Web ajena para el experimento del TFM. Astro, con comprobaciones propias.",
+      "copia": "webs-de-prueba/photography-portfolio-template"
+    }
+  ]
+}

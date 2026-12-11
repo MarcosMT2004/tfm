@@ -1,0 +1,63 @@
+// Las webs que lleva la app, en datos/webs.json. Un archivo sencillo en vez de una base de datos: cabe
+// en el repositorio, se lee a simple vista y, cuando haya clientes, se cambia por una base de datos
+// sin tocar las pantallas (solo estas funciones).
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+export type TipoWeb = "cliente" | "prueba" | "ajena";
+
+export interface Web {
+  id: string;
+  nombre: string;
+  tipo: TipoWeb;
+  /** «dueño/nombre» en GitHub. */
+  repo?: string;
+  /** Configuración del Cliente Torpe y del Guardián (webs/*.json). */
+  config?: string;
+  /** Carpeta con informe.md, resumen.json y reglas/ (la deja el Cliente Torpe o «preparar»). */
+  resultados?: string;
+  /** Copia local en webs-de-prueba/ (para pruebas). */
+  copia?: string;
+  nota?: string;
+  anadida?: string;
+}
+
+const ARCHIVO = "datos/webs.json";
+
+export function leerWebs(archivo = ARCHIVO): Web[] {
+  if (!existsSync(archivo)) return [];
+  return JSON.parse(readFileSync(archivo, "utf-8")).webs;
+}
+
+export function buscarWeb(id: string, archivo = ARCHIVO): Web | undefined {
+  return leerWebs(archivo).find((w) => w.id === id);
+}
+
+export function guardarWeb(web: Web, archivo = ARCHIVO) {
+  const webs = leerWebs(archivo);
+  const i = webs.findIndex((w) => w.id === web.id);
+  if (i >= 0) webs[i] = { ...webs[i], ...web };
+  else webs.push(web);
+  writeFileSync(archivo, JSON.stringify({ webs }, null, 2) + "\n");
+}
+
+/** Un identificador corto y legible a partir del nombre: «Web de Ana» → «web-de-ana». */
+export function idDesde(texto: string, ocupados: string[] = []): string {
+  const base =
+    texto
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 40) || "web";
+  let id = base;
+  for (let n = 2; ocupados.includes(id); n++) id = `${base}-${n}`;
+  return id;
+}
+
+/** Acepta «dueño/nombre», «https://github.com/dueño/nombre(.git)» o «git@github.com:dueño/nombre.git». */
+export function repoDesde(texto: string): string | undefined {
+  const t = texto.trim();
+  const m = t.match(/^(?:https?:\/\/github\.com\/|git@github\.com:)?([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?\/?$/);
+  return m ? `${m[1]}/${m[2]}` : undefined;
+}

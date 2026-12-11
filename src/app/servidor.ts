@@ -1,0 +1,142 @@
+// App del Guardián: un panel web para manejar el Cliente Torpe y el Guardián sin terminal.
+//
+//   npm run app            → http://localhost:4321
+//   PUERTO=5000 npm run app
+//
+// Servidor con node:http, sin frameworks: cada ruta es una función que devuelve el HTML de la página.
+// Solo escucha en el propio ordenador (127.0.0.1): todavía no hay usuarios ni contraseñas.
+import { createServer, IncomingMessage, ServerResponse } from "node:http";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { vaciarCache } from "./github.js";
+import { buscarWeb } from "./registro.js";
+import { avisos, tarea } from "./tareas.js";
+import { html, pagina } from "./vista.js";
+import { correoWeb, historialWeb, informeWeb, instalarWeb, misWebs, resumenWeb } from "./paginas/webs.js";
+import { anadir, formularioAnadir, paginaTarea } from "./paginas/anadir.js";
+import { cifras } from "./paginas/cifras.js";
+import { formularioProbar, probar } from "./paginas/probar.js";
+
+const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
+const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8" };
+
+type Respuesta = { estado?: number; html?: string; redirigir?: string };
+type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
+
+const conWeb = (f: (w: NonNullable<ReturnType<typeof buscarWeb>>, m: RegExpMatchArray, url: URL) => Promise<string | undefined> | string | undefined) => async (m: RegExpMatchArray, _req: IncomingMessage, url: URL) => {
+  const w = buscarWeb(m[1]);
+  if (!w) return undefined;
+  const h = await f(w, m, url);
+  return h ? { html: h } : undefined;
+};
+
+const RUTAS: Ruta[] = [
+  [/^\/$/, "GET", async () => ({ html: await misWebs() })],
+  [/^\/web\/([\w-]+)$/, "GET", conWeb((w) => resumenWeb(w))],
+  [/^\/web\/([\w-]+)\/informe$/, "GET", conWeb((w) => (w.resultados ? informeWeb(w) : undefined))],
+  [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined))],
+  [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],
+  [/^\/web\/([\w-]+)\/instalar$/, "GET", conWeb((w) => (w.resultados ? instalarWeb(w) : undefined))],
+  [/^\/anadir$/, "GET", () => ({ html: formularioAnadir() })],
+  [
+    /^\/anadir$/,
+    "POST",
+    async (_m, req) => {
+      const v = await formulario(req);
+      const r = anadir(v);
+      return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: formularioAnadir(r.error, v) };
+    },
+  ],
+  [/^\/tarea\/([\w-]+)$/, "GET", (m) => {
+    const h = paginaTarea(m[1]);
+    return h ? { html: h } : undefined;
+  }],
+  [/^\/probar$/, "GET", (_m, _r, url) => ({ html: formularioProbar(url.searchParams.get("web") ?? undefined) })],
+  [
+    /^\/probar$/,
+    "POST",
+    async (_m, req) => {
+      const v = await formulario(req);
+      const r = probar(v);
+      return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: formularioProbar(v.web, r.error, v) };
+    },
+  ],
+  [/^\/cifras$/, "GET", async () => ({ html: await cifras() })],
+  [/^\/actualizar$/, "POST", (_m, req) => {
+    vaciarCache();
+    return { redirigir: req.headers.referer && new URL(req.headers.referer).host === req.headers.host ? new URL(req.headers.referer).pathname : "/" };
+  }],
+];
+
+/** Lee un formulario enviado (application/x-www-form-urlencoded), con un límite de tamaño. */
+function formulario(req: IncomingMessage): Promise<Record<string, string>> {
+  return new Promise((ok, mal) => {
+    let cuerpo = "";
+    req.on("data", (c) => {
+      cuerpo += c;
+      if (cuerpo.length > 100_000) {
+        mal(new Error("Formulario demasiado grande"));
+        req.destroy();
+      }
+    });
+    req.on("end", () => ok(Object.fromEntries(new URLSearchParams(cuerpo))));
+  });
+}
+
+/** Progreso en directo de una tarea (Server-Sent Events). */
+function directo(id: string, res: ServerResponse) {
+  const t = tarea(id);
+  if (!t) return void res.writeHead(404).end();
+  res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache", Connection: "keep-alive" });
+  const enviar = (evento: string, dato: string) => res.write(`event: ${evento}\ndata: ${dato.replace(/\n/g, " ")}\n\n`);
+  if (t.estado !== "en-curso") return void (enviar("fin", t.estado), res.end());
+  const linea = (l: string) => enviar("linea", l);
+  const fin = (e: string) => {
+    enviar("fin", e);
+    res.end();
+  };
+  avisos.on(`linea:${id}`, linea);
+  avisos.once(`fin:${id}`, fin);
+  res.on("close", () => {
+    avisos.off(`linea:${id}`, linea);
+    avisos.off(`fin:${id}`, fin);
+  });
+}
+
+function noEncontrado(): string {
+  return pagina({ titulo: "No encontrado", cuerpo: html`<h1>No está</h1><p class="subtitulo">Esta página no existe. <a href="/">Volver a Mis webs</a>.</p>` });
+}
+
+export function crearServidor() {
+  return createServer(async (req, res) => {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    try {
+      const est = url.pathname.match(/^\/estatico\/([\w-]+\.(css|js))$/);
+      if (est) {
+        res.writeHead(200, { "Content-Type": TIPOS[est[2]], "Cache-Control": "no-cache" });
+        return void res.end(readFileSync(join(ESTATICO, est[1])));
+      }
+      const sse = url.pathname.match(/^\/tarea\/([\w-]+)\/directo$/);
+      if (sse) return directo(sse[1], res);
+      for (const [re, metodo, f] of RUTAS) {
+        const m = url.pathname.match(re);
+        if (!m || req.method !== metodo) continue;
+        const r = await f(m, req, url);
+        if (!r) break;
+        if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
+        res.writeHead(r.estado ?? 200, { "Content-Type": "text/html; charset=utf-8" });
+        return void res.end(r.html);
+      }
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(noEncontrado());
+    } catch (e: any) {
+      console.error(e);
+      res.writeHead(500, { "Content-Type": "text/html; charset=utf-8" }).end(pagina({ titulo: "Error", cuerpo: html`<h1>Algo ha fallado</h1><pre>${e?.stack ?? String(e)}</pre>` }));
+    }
+  });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const puerto = Number(process.env.PUERTO ?? 4321);
+  crearServidor().listen(puerto, "127.0.0.1", () => console.log(`Guardián · app en http://localhost:${puerto}`));
+}
