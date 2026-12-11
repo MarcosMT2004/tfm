@@ -114,3 +114,24 @@ comprobaciones propias, si borra fotos al generarse), pasa el Cliente Torpe y el
 y deja en `resultados/<carpeta>/instalar/` lo que hay que copiar en la web: `.guardian.json`, el flujo
 del Guardián y el `.pages.yml` con las reglas propuestas, con un `LEEME.md` de pasos. Con `--rapido`
 solo prepara la configuración y la plantilla, sin pruebas.
+
+## Aprender de lo que frena el Guardián
+
+Cuando el Guardián frena un cambio, guarda en `resultado.json` el valor exacto que puso el cliente. Ese
+valor se apunta en `datos/aprendido.json` (botón «Aprender este caso» de la app, o
+`npx tsx src/cliente-torpe/aprendido.ts resultado.json`), y el Cliente Torpe lo prueba en todos los campos
+del mismo tipo de todas las webs con `--aprendido`.
+
+## Comparación con cambios al azar
+
+Para responder «¿encuentra más que probar al azar?»:
+
+```bash
+npx tsx src/cliente-torpe/azar.ts --web webs/federacion-kit.json --copia webs-de-prueba/federacion-kit --semilla 1
+npx tsx src/cliente-torpe/comparar.ts resultados/federacion-kit
+```
+
+Mismo número de pruebas que el Cliente Torpe, mismo banco y mismo detector; cada prueba pone un valor
+cualquiera en un campo cualquiera. Se cuentan como realistas solo los valores que el control del panel
+puede guardar (las mismas reglas que el Cliente Torpe). Los números salen también en la pantalla
+«Cifras» de la app.
