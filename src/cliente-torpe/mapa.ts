@@ -13,6 +13,7 @@ import { leerConfig } from "./config.js";
 import { construir, servir } from "./detector.js";
 import { cambiarDatos } from "./mutaciones.js";
 import { Campo, CampoPanel, leerPanel, rutaTexto } from "./panel.js";
+import type { Estilo } from "./css.js";
 
 // ---------- Partes sin navegador (con pruebas) ----------
 
@@ -150,7 +151,18 @@ const BUSCAR = String.raw`(() => {
   return pares.filter(([, el]) => seVe(el)).map(([marca, el]) => {
     const r = el.getBoundingClientRect();
     window.__mapa.els.push(el);
-    return { marca, i: window.__mapa.els.length - 1, caja: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } };
+    // el estilo que decide si aguanta contenido raro (lo usa css.ts)
+    const st = getComputedStyle(el);
+    const padre = el.parentElement ? getComputedStyle(el.parentElement).display : "";
+    // ¿el alto y el ancho los manda el CSS? Se prueba a dejarlos en «auto» y se mira si cambian
+    let altoFijo = false, anchoFijo = false;
+    if (el.tagName === "IMG") {
+      const b = el.getBoundingClientRect(), h = el.style.height, w = el.style.width;
+      el.style.height = "auto"; altoFijo = Math.abs(el.getBoundingClientRect().height - b.height) > 2; el.style.height = h;
+      el.style.width = "auto"; anchoFijo = Math.abs(el.getBoundingClientRect().width - b.width) > 2; el.style.width = w;
+    }
+    const estilo = { tag: el.tagName.toLowerCase(), overflowWrap: st.overflowWrap, wordBreak: st.wordBreak, whiteSpace: st.whiteSpace, textOverflow: st.textOverflow, enFlex: /flex|grid/.test(padre) || /flex|grid/.test(st.display), objectFit: st.objectFit, aspectRatio: st.aspectRatio, altoFijo, anchoFijo, ratioFoto: el.naturalHeight ? el.naturalWidth / el.naturalHeight : undefined };
+    return { marca, i: window.__mapa.els.length - 1, estilo, caja: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } };
   });
 })()`;
 
@@ -199,6 +211,7 @@ async function main() {
   // 2. Por apartados del panel: se marcan juntos; si la web no se genera, uno a uno
   const encontrados = new Map<number, { pagina: string; caja: any }[]>();
   const enHtml = new Set<number>();
+  const estilos = new Map<number, Estilo>(); // el primer sitio donde se ve cada campo
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: "reduce" });
   rmSync(salidaManual, { recursive: true, force: true }); // sin capturas viejas de otra pasada
@@ -225,7 +238,8 @@ async function main() {
           await page.waitForLoadState("networkidle").catch(() => {});
           // las animaciones de entrada se dan por terminadas (si no, algunos títulos salen en blanco)
           await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }" });
-          const res: { marca: number; i: number; caja: any }[] = await page.evaluate(BUSCAR);
+          const res: { marca: number; i: number; caja: any; estilo: Estilo }[] = await page.evaluate(BUSCAR);
+          for (const r of res) if (!estilos.has(r.marca)) estilos.set(r.marca, r.estilo);
           for (const r of res) {
             if (!encontrados.has(r.marca)) encontrados.set(r.marca, []);
             if (!encontrados.get(r.marca)!.some((e) => e.pagina === p)) encontrados.get(r.marca)!.push({ pagina: p, caja: r.caja });
@@ -274,7 +288,7 @@ async function main() {
   // 3. Mapa y manual
   const mapa = campos.map((c, n) => {
     const { seccion, etiqueta } = etiquetaDe(panelYaml, c);
-    return { n, campo: rutaTexto(c), seccion, etiqueta, tipo: c.def.type, marcado: marcables.some((m) => m.n === n), paginas: (encontrados.get(n) ?? []).map((e) => e.pagina), captura: capturas.get(n)?.captura };
+    return { n, campo: rutaTexto(c), seccion, etiqueta, tipo: c.def.type, marcado: marcables.some((m) => m.n === n), paginas: (encontrados.get(n) ?? []).map((e) => e.pagina), captura: capturas.get(n)?.captura, estilo: estilos.get(n) };
   });
   const secciones: { seccion: string; campos: FichaCampo[] }[] = [];
   for (const m of mapa) {

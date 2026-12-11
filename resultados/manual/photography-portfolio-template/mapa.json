@@ -1,0 +1,802 @@
+{
+  "web": "Photography portfolio (mason2048, MIT)",
+  "campos": 43,
+  "marcados": 37,
+  "seVen": 24,
+  "escondidos": 12,
+  "noSeVen": [
+    "coast-and-night.slug",
+    "coast-and-night.coverAlt",
+    "coast-and-night.photos[0].alt",
+    "site.title",
+    "site.description",
+    "site.url",
+    "site.language",
+    "site.themeColor",
+    "site.themeAccent",
+    "site.themeAccentDark",
+    "site.heroAlt",
+    "site.aboutImageAlt",
+    "site.contactUrl"
+  ],
+  "generaciones": 13,
+  "sinGenerar": 1,
+  "minutos": 14.8,
+  "mapa": [
+    {
+      "n": 0,
+      "campo": "coast-and-night.title",
+      "seccion": "专题影集",
+      "etiqueta": "专题名称",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "projects/coast-and-night/index.html",
+        "projects/index.html",
+        "projects/streets-and-markets/index.html"
+      ],
+      "captura": "campo-0.png",
+      "estilo": {
+        "tag": "h3",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 1,
+      "campo": "coast-and-night.slug",
+      "seccion": "专题影集",
+      "etiqueta": "专题网址标识",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 2,
+      "campo": "coast-and-night.location",
+      "seccion": "专题影集",
+      "etiqueta": "拍摄地点",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "projects/coast-and-night/index.html",
+        "projects/index.html"
+      ],
+      "captura": "campo-2.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 3,
+      "campo": "coast-and-night.period",
+      "seccion": "专题影集",
+      "etiqueta": "拍摄时间",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "projects/coast-and-night/index.html",
+        "projects/index.html"
+      ],
+      "captura": "campo-3.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 4,
+      "campo": "coast-and-night.category",
+      "seccion": "专题影集",
+      "etiqueta": "专题分类",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "projects/coast-and-night/index.html",
+        "projects/index.html"
+      ],
+      "captura": "campo-4.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 5,
+      "campo": "coast-and-night.summary",
+      "seccion": "专题影集",
+      "etiqueta": "专题简介",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "projects/coast-and-night/index.html",
+        "projects/index.html"
+      ],
+      "captura": "campo-5.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 6,
+      "campo": "coast-and-night.cover",
+      "seccion": "专题影集",
+      "etiqueta": "专题封面",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "projects/coast-and-night/index.html",
+        "projects/index.html"
+      ],
+      "captura": "campo-6.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "auto 1440 / 960",
+        "altoFijo": true,
+        "anchoFijo": true,
+        "ratioFoto": 1.501098901098901
+      }
+    },
+    {
+      "n": 7,
+      "campo": "coast-and-night.coverAlt",
+      "seccion": "专题影集",
+      "etiqueta": "封面画面说明",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 8,
+      "campo": "coast-and-night.featured",
+      "seccion": "专题影集",
+      "etiqueta": "首页精选",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 9,
+      "campo": "coast-and-night.order",
+      "seccion": "专题影集",
+      "etiqueta": "展示顺序",
+      "tipo": "number",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 10,
+      "campo": "coast-and-night.published",
+      "seccion": "专题影集",
+      "etiqueta": "公开发布",
+      "tipo": "boolean",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 11,
+      "campo": "coast-and-night.photos",
+      "seccion": "专题影集",
+      "etiqueta": "专题照片序列",
+      "tipo": "object",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 12,
+      "campo": "coast-and-night.photos[0].image",
+      "seccion": "专题影集",
+      "etiqueta": "专题照片序列 › 照片",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "projects/coast-and-night/index.html"
+      ],
+      "captura": "campo-12.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "contain",
+        "aspectRatio": "auto 1440 / 960",
+        "altoFijo": false,
+        "anchoFijo": true,
+        "ratioFoto": 1.5013404825737264
+      }
+    },
+    {
+      "n": 13,
+      "campo": "coast-and-night.photos[0].alt",
+      "seccion": "专题影集",
+      "etiqueta": "专题照片序列 › 画面说明",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 14,
+      "campo": "coast-and-night.photos[0].caption",
+      "seccion": "专题影集",
+      "etiqueta": "专题照片序列 › 图片注释",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "projects/coast-and-night/index.html"
+      ],
+      "captura": "campo-14.png",
+      "estilo": {
+        "tag": "figcaption",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 15,
+      "campo": "coast-and-night.photos[0].layout",
+      "seccion": "专题影集",
+      "etiqueta": "专题照片序列 › 页面节奏",
+      "tipo": "select",
+      "marcado": false,
+      "paginas": []
+    },
+    {
+      "n": 16,
+      "campo": "site.name",
+      "seccion": "网站资料",
+      "etiqueta": "品牌名称",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "projects/coast-and-night/index.html",
+        "projects/index.html",
+        "projects/mountains-and-valleys/index.html",
+        "projects/streets-and-markets/index.html"
+      ],
+      "captura": "campo-16.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 17,
+      "campo": "site.title",
+      "seccion": "网站资料",
+      "etiqueta": "网站标题",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 18,
+      "campo": "site.description",
+      "seccion": "网站资料",
+      "etiqueta": "网站简介",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 19,
+      "campo": "site.url",
+      "seccion": "网站资料",
+      "etiqueta": "正式域名",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 20,
+      "campo": "site.language",
+      "seccion": "网站资料",
+      "etiqueta": "页面语言",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 21,
+      "campo": "site.themeColor",
+      "seccion": "网站资料",
+      "etiqueta": "浏览器主题色",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 22,
+      "campo": "site.themeAccent",
+      "seccion": "网站资料",
+      "etiqueta": "页面强调色",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 23,
+      "campo": "site.themeAccentDark",
+      "seccion": "网站资料",
+      "etiqueta": "页面深强调色",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 24,
+      "campo": "site.author",
+      "seccion": "网站资料",
+      "etiqueta": "摄影师名称",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "projects/coast-and-night/index.html",
+        "projects/index.html",
+        "projects/mountains-and-valleys/index.html",
+        "projects/streets-and-markets/index.html"
+      ],
+      "captura": "campo-24.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 25,
+      "campo": "site.heroImage",
+      "seccion": "网站资料",
+      "etiqueta": "首页主图",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-25.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "auto 2200 / 1466",
+        "altoFijo": true,
+        "anchoFijo": true,
+        "ratioFoto": 1.501098901098901
+      }
+    },
+    {
+      "n": 26,
+      "campo": "site.heroAlt",
+      "seccion": "网站资料",
+      "etiqueta": "首页主图画面说明",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 27,
+      "campo": "site.heroTitleLine1",
+      "seccion": "网站资料",
+      "etiqueta": "首页标题第一行",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-27.png",
+      "estilo": {
+        "tag": "h1",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 28,
+      "campo": "site.heroTitleLine2",
+      "seccion": "网站资料",
+      "etiqueta": "首页标题第二行",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-28.png",
+      "estilo": {
+        "tag": "h1",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 29,
+      "campo": "site.heroTopicOne",
+      "seccion": "网站资料",
+      "etiqueta": "首页方向一",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-29.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 30,
+      "campo": "site.heroTopicTwo",
+      "seccion": "网站资料",
+      "etiqueta": "首页方向二",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-30.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 31,
+      "campo": "site.heroTopicThree",
+      "seccion": "网站资料",
+      "etiqueta": "首页方向三",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-31.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 32,
+      "campo": "site.aboutHeading",
+      "seccion": "网站资料",
+      "etiqueta": "关于标题",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-32.png",
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 33,
+      "campo": "site.aboutText",
+      "seccion": "网站资料",
+      "etiqueta": "关于正文第一段",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-33.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 34,
+      "campo": "site.aboutTextSecondary",
+      "seccion": "网站资料",
+      "etiqueta": "关于正文第二段",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-34.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 35,
+      "campo": "site.aboutImage",
+      "seccion": "网站资料",
+      "etiqueta": "关于区域照片",
+      "tipo": "image",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-35.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "auto 1440 / 1152",
+        "altoFijo": true,
+        "anchoFijo": true,
+        "ratioFoto": 1.25
+      }
+    },
+    {
+      "n": 36,
+      "campo": "site.aboutImageAlt",
+      "seccion": "网站资料",
+      "etiqueta": "关于照片画面说明",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 37,
+      "campo": "site.contactHeading",
+      "seccion": "网站资料",
+      "etiqueta": "联系区域标题",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-37.png",
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 38,
+      "campo": "site.contactText",
+      "seccion": "网站资料",
+      "etiqueta": "联系区域说明",
+      "tipo": "text",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-38.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 39,
+      "campo": "site.contactUrl",
+      "seccion": "网站资料",
+      "etiqueta": "联系链接",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": []
+    },
+    {
+      "n": 40,
+      "campo": "site.contactLabel",
+      "seccion": "网站资料",
+      "etiqueta": "联系按钮文字",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html"
+      ],
+      "captura": "campo-40.png",
+      "estilo": {
+        "tag": "strong",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 41,
+      "campo": "site.footerTagline",
+      "seccion": "网站资料",
+      "etiqueta": "页脚说明",
+      "tipo": "string",
+      "marcado": true,
+      "paginas": [
+        "index.html",
+        "projects/coast-and-night/index.html",
+        "projects/index.html",
+        "projects/mountains-and-valleys/index.html",
+        "projects/streets-and-markets/index.html"
+      ],
+      "captura": "campo-41.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
+    },
+    {
+      "n": 42,
+      "campo": "site.copyrightStartYear",
+      "seccion": "网站资料",
+      "etiqueta": "版权起始年份",
+      "tipo": "number",
+      "marcado": false,
+      "paginas": []
+    }
+  ]
+}

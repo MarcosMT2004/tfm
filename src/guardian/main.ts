@@ -10,7 +10,7 @@
 // 3. Genera la web con el cambio y pasa el mismo detector que el Cliente Torpe; solo cuenta lo que
 //    no fallaba ya en la versión publicada (banco.ts).
 // 4. Escribe el aviso (mensaje.ts). Sale con código 1 si el cambio no se debe publicar.
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { leerConfig } from "../cliente-torpe/config.js";
 import { Banco } from "../cliente-torpe/banco.js";
@@ -18,6 +18,7 @@ import { corto, diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
 import { avisosDeFotos } from "./fotos.js";
+import { avisosDePersonales } from "./personales.js";
 import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par } from "./redirecciones.js";
 import { paginasHtml } from "../cliente-torpe/metamorficas.js";
 import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenido.js";
@@ -55,6 +56,9 @@ async function main() {
   avisos.push(...datosOcultosBorrados(antes, despues, dif, cfg.panel));
   // fotos subidas: ubicación GPS, HEIC del iPhone, fotos de lado y enormes
   avisos.push(...avisosDeFotos(dif.fotosNuevas, despues));
+  // datos personales nuevos en los textos (DNI, cuenta, teléfono, correo que no estaban ya en la web)
+  const publicado = dif.archivos.map((f) => (existsSync(join(antes, f.archivo)) ? readFileSync(join(antes, f.archivo), "utf-8") : "")).join("\n");
+  avisos.push(...avisosDePersonales(dif.cambios, publicado));
   // valores muy distintos de los que ya hay en el mismo campo (aprendido del contenido publicado)
   avisos.push(...avisosDelContenido(antes, despues, dif, cfg.panel));
 

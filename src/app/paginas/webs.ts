@@ -1,4 +1,5 @@
 // Pantalla «Mis webs» y la ficha de cada web (resumen, informe, historial, instalar).
+import { informeMensual } from "../mensual.js";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { cambiosDelCliente, EstadoWeb, estadoWeb } from "../estado.js";
@@ -238,7 +239,7 @@ export async function historialWeb(w: Web, filtro?: string): Promise<string> {
     "historial",
     html`
       <p class="subtitulo" style="margin-bottom:24px">${cambios.length} cambios revisados: ${cambios.filter((p) => p.estado.startsWith("publicado")).length} publicados y ${cambios.filter((p) => p.estado === "frenado").length} frenados.</p>
-      <nav class="filtros" aria-label="Filtrar">${enlace(undefined, "Todo")}${enlace("cliente", "Solo del cliente")}${enlace("frenados", "Frenados")}<form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form></nav>
+      <nav class="filtros" aria-label="Filtrar">${enlace(undefined, "Todo")}${enlace("cliente", "Solo del cliente")}${enlace("frenados", "Frenados")}<a href="/web/${w.id}/mensual">Informe del mes</a><form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form></nav>
       ${e.errorGitHub ? html`<p class="error">${e.errorGitHub}</p>` : ""}
       ${pasos.length ? html`<ul class="historial">${pasos.map((p) => filaPaso(w, p))}</ul>` : html`<p class="vacio">Todavía no hay nada en el historial.</p>`}`,
     `Historial · ${w.nombre}`,
@@ -318,4 +319,21 @@ function agruparReglas(rs: Regla[]): { g: Regla; veces: number }[] {
     else grupos.set(k, { g, veces: 1 });
   }
   return [...grupos.values()];
+}
+
+/** Idea 5: el informe del mes para el cliente (y el botón de deshacer, que abre el flujo «deshacer» en GitHub). */
+export async function mensualWeb(w: Web, mes?: string): Promise<string> {
+  const e = await estadoWeb(w);
+  const este = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : new Date().toISOString().slice(0, 7);
+  const deshacer = w.repo && e.repo?.guardianInstalado ? `https://github.com/${w.repo}/actions/workflows/deshacer.yml` : undefined;
+  return ficha(
+    e,
+    "historial",
+    html`
+      <p class="subtitulo" style="margin-bottom:20px">El resumen del mes que se le puede mandar al cliente. Sale del historial del Guardián.</p>
+      <div class="correo"><div class="correo-cuerpo">${markdown(informeMensual(w.nombre, este, e.pasos))}</div></div>
+      ${deshacer ? html`<p style="margin-top:16px"><a class="boton" href="${deshacer}">Deshacer el último cambio del cliente</a> <span class="subtitulo">Abre en GitHub el flujo «Deshacer» (pulsa «Run workflow»). El Guardián revisa la web otra vez.</span></p>` : ""}
+      <p style="margin-top:16px"><a href="/web/${w.id}/historial">← Volver al historial</a></p>`,
+    `Informe del mes · ${w.nombre}`,
+  );
 }

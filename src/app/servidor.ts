@@ -15,7 +15,7 @@ import { buscarWeb } from "./registro.js";
 import { estadoWeb } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { html, pagina } from "./vista.js";
-import { correoWeb, historialWeb, informeWeb, instalarWeb, misWebs, resumenWeb } from "./paginas/webs.js";
+import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -40,6 +40,7 @@ const RUTAS: Ruta[] = [
   [/^\/web\/([\w-]+)\/informe$/, "GET", conWeb((w) => (w.resultados ? informeWeb(w) : undefined))],
   [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined))],
   [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],
+  [/^\/web\/([\w-]+)\/mensual$/, "GET", conWeb((w, _m, url) => mensualWeb(w, url.searchParams.get("mes") ?? undefined))],
   [
     /^\/web\/([\w-]+)\/aprender\/(\d+)$/,
     "POST",

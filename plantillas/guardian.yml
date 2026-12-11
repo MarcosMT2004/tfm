@@ -28,6 +28,7 @@ name: Guardián
 on:
   push:
     branches: [contenido, main]
+  workflow_dispatch: # lo lanza el flujo «Deshacer» (plantillas/deshacer.yml)
 
 permissions:
   contents: write

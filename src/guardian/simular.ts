@@ -73,6 +73,8 @@ const CASOS: Caso[] = [
   },
   // idea 3: cambiar el nombre de una entrada cambia su dirección (los enlaces compartidos darían error)
   { id: "ajat-renombra-pagina", ...AJAT, que: "cambia el nombre de la página «Les environs» a «alentours»", espera: "avisa", editar: (c) => renameSync(join(c, ENVIRONS), join(c, ENVIRONS.replace("environs", "alentours"))) },
+  // idea 6: datos personales de otra persona en una noticia
+  { id: "federacion-noticia-dni", ...FEDERACION, que: "escribe en una noticia el DNI y el móvil de la ganadora de un sorteo", espera: "avisa", editar: (c) => cambiarDatos(c, "src/content/noticias/feria-de-productos-amazonicos.md", "yaml-frontmatter", ["body"], (t) => `${t}\n\nGanadora del sorteo: Ana Pérez, DNI 12345678Z, móvil 612 345 678.\n`) },
   { id: "federacion-borra-asociacion", ...FEDERACION, que: "borra una asociación que todavía tiene productos", espera: "bloquea", editar: (c) => rmSync(join(c, "src/content/organizaciones/castanal-del-norte.md")) },
   { id: "federacion-nuevo-producto", ...FEDERACION, que: "añade un producto nuevo bien rellenado", espera: "publica", editar: (c) => writeFileSync(join(c, "src/content/productos/miel-de-monte.md"), "---\nnombre: Miel de monte\ncategoria: otros\norganizacion: rio-claro\npresentaciones:\n  - Tarro de 500 g\ndisponibilidad: disponible\ntemporada: Todo el año\nfoto: /media/prod-aceite-de-castana.svg\n---\nMiel cruda de flores del monte.\n") },
 ];

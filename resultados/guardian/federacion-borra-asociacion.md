@@ -53,19 +53,19 @@ Además:
 > fepa-demo-kit@0.1.0 build
 > astro build
 
-17:21:07 [vite] Re-optimizing dependencies because vite config has changed
-17:21:08 [content] Syncing content
-17:21:08 [content] Synced content
-17:21:08 [types] Generated 811ms
-17:21:08 [build] output: "static"
-17:21:08 [build] mode: "static"
-17:21:08 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
-17:21:08 [build] Collecting build info...
-17:21:08 [build] ✓ Completed in 907ms.
-17:21:08 [build] Building static entrypoints...
-17:21:08 [vite] ✓ built in 268ms
-17:21:08 [vite] ✓ built in 132ms
-17:21:08 [build] Rearranging server assets...
+18:12:39 [vite] Re-optimizing dependencies because vite config has changed
+18:12:40 [content] Syncing content
+18:12:40 [content] Synced content
+18:12:40 [types] Generated 833ms
+18:12:40 [build] output: "static"
+18:12:40 [build] mode: "static"
+18:12:40 [build] directory: /home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/
+18:12:40 [build] Collecting build info...
+18:12:40 [build] ✓ Completed in 903ms.
+18:12:40 [build] Building static entrypoints...
+18:12:40 [vite] ✓ built in 321ms
+18:12:40 [vite] ✓ built in 120ms
+18:12:40 [build] Rearranging server assets...
 
  generating static routes 
 Producto "aceite-de-castana": la organización "castanal-del-norte" no existe en src/content/organizaciones/.

@@ -69,7 +69,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-0.png"
+      "captura": "campo-0.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 1,
@@ -90,7 +102,20 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-2.png"
+      "captura": "campo-2.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "1800 / 1200",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 1.5017182130584192
+      }
     },
     {
       "n": 3,
@@ -120,7 +145,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-5.png"
+      "captura": "campo-5.png",
+      "estilo": {
+        "tag": "b",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 6,
@@ -132,7 +169,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-6.png"
+      "captura": "campo-6.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 7,
@@ -153,7 +202,20 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-8.png"
+      "captura": "campo-8.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 392 / 567",
+        "altoFijo": false,
+        "anchoFijo": true,
+        "ratioFoto": 0.691358024691358
+      }
     },
     {
       "n": 9,
@@ -174,7 +236,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-10.png"
+      "captura": "campo-10.png",
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 11,
@@ -186,7 +260,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-11.png"
+      "captura": "campo-11.png",
+      "estilo": {
+        "tag": "em",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 12,
@@ -198,7 +284,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-12.png"
+      "captura": "campo-12.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 13,
@@ -219,7 +317,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-14.png"
+      "captura": "campo-14.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 15,
@@ -231,7 +341,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-15.png"
+      "captura": "campo-15.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 16,
@@ -247,7 +369,19 @@
         "index.html",
         "pintura.html"
       ],
-      "captura": "campo-16.png"
+      "captura": "campo-16.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 17,
@@ -263,7 +397,19 @@
         "index.html",
         "pintura.html"
       ],
-      "captura": "campo-17.png"
+      "captura": "campo-17.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 18,
@@ -279,7 +425,19 @@
         "index.html",
         "pintura.html"
       ],
-      "captura": "campo-18.png"
+      "captura": "campo-18.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 19,
@@ -295,7 +453,19 @@
         "index.html",
         "pintura.html"
       ],
-      "captura": "campo-19.png"
+      "captura": "campo-19.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 20,
@@ -315,7 +485,19 @@
       "marcado": true,
       "paginas": [
         "index.html"
-      ]
+      ],
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 22,
@@ -344,7 +526,19 @@
       "marcado": true,
       "paginas": [
         "index.html"
-      ]
+      ],
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 25,
@@ -410,7 +604,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-31.png"
+      "captura": "campo-31.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 32,
@@ -422,7 +628,20 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-32.png"
+      "captura": "campo-32.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "auto 1800 / 1114",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 1.6153846153846154
+      }
     },
     {
       "n": 33,
@@ -461,7 +680,20 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-36.png"
+      "captura": "campo-36.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 1418 / 1800",
+        "altoFijo": true,
+        "anchoFijo": false,
+        "ratioFoto": 0.7886836027713626
+      }
     },
     {
       "n": 37,
@@ -518,7 +750,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-42.png"
+      "captura": "campo-42.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 43,
@@ -530,7 +774,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-43.png"
+      "captura": "campo-43.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 44,
@@ -551,7 +807,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-45.png"
+      "captura": "campo-45.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 46,
@@ -572,7 +840,20 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-47.png"
+      "captura": "campo-47.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 1800 / 1789",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 1.0044642857142858
+      }
     },
     {
       "n": 48,
@@ -584,7 +865,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-48.png"
+      "captura": "campo-48.png",
+      "estilo": {
+        "tag": "b",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 49,
@@ -596,7 +889,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-49.png"
+      "captura": "campo-49.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 50,
@@ -616,7 +921,19 @@
       "marcado": true,
       "paginas": [
         "pintura.html"
-      ]
+      ],
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 52,
@@ -655,7 +972,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-55.png"
+      "captura": "campo-55.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 56,
@@ -676,7 +1005,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-57.png"
+      "captura": "campo-57.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 58,
@@ -697,7 +1038,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-59.png"
+      "captura": "campo-59.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 60,
@@ -709,7 +1062,19 @@
       "paginas": [
         "pintura.html"
       ],
-      "captura": "campo-60.png"
+      "captura": "campo-60.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 61,
@@ -730,7 +1095,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-62.png"
+      "captura": "campo-62.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 63,
@@ -742,7 +1119,20 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-63.png"
+      "captura": "campo-63.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "auto 1769 / 1167",
+        "altoFijo": true,
+        "anchoFijo": true,
+        "ratioFoto": 1.516093229744728
+      }
     },
     {
       "n": 64,
@@ -781,7 +1171,20 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-67.png"
+      "captura": "campo-67.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 1800 / 1200",
+        "altoFijo": true,
+        "anchoFijo": false,
+        "ratioFoto": 1.498901098901099
+      }
     },
     {
       "n": 68,
@@ -838,7 +1241,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-73.png"
+      "captura": "campo-73.png",
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 74,
@@ -850,7 +1265,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-74.png"
+      "captura": "campo-74.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 75,
@@ -862,7 +1289,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-75.png"
+      "captura": "campo-75.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 76,
@@ -892,7 +1331,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-78.png"
+      "captura": "campo-78.png",
+      "estilo": {
+        "tag": "h3",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 79,
@@ -904,7 +1355,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-79.png"
+      "captura": "campo-79.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 80,
@@ -916,7 +1379,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-80.png"
+      "captura": "campo-80.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 81,
@@ -928,7 +1403,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-81.png"
+      "captura": "campo-81.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 82,
@@ -985,7 +1472,20 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-87.png"
+      "captura": "campo-87.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 1201 / 1800",
+        "altoFijo": false,
+        "anchoFijo": true,
+        "ratioFoto": 0.6669626998223801
+      }
     },
     {
       "n": 88,
@@ -1032,7 +1532,19 @@
       "marcado": true,
       "paginas": [
         "fotografia.html"
-      ]
+      ],
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 93,
@@ -1071,7 +1583,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-96.png"
+      "captura": "campo-96.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 97,
@@ -1092,7 +1616,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-98.png"
+      "captura": "campo-98.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 99,
@@ -1113,7 +1649,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-100.png"
+      "captura": "campo-100.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 101,
@@ -1125,7 +1673,19 @@
       "paginas": [
         "fotografia.html"
       ],
-      "captura": "campo-101.png"
+      "captura": "campo-101.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 102,
@@ -1146,7 +1706,19 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-103.png"
+      "captura": "campo-103.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 104,
@@ -1158,7 +1730,20 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-104.png"
+      "captura": "campo-104.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "auto 1800 / 761",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 2.365684575389948
+      }
     },
     {
       "n": 105,
@@ -1197,7 +1782,20 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-108.png"
+      "captura": "campo-108.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 1286 / 1800",
+        "altoFijo": true,
+        "anchoFijo": false,
+        "ratioFoto": 0.7151832460732984
+      }
     },
     {
       "n": 109,
@@ -1236,7 +1834,19 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-112.png"
+      "captura": "campo-112.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 113,
@@ -1247,7 +1857,19 @@
       "marcado": true,
       "paginas": [
         "carteleria.html"
-      ]
+      ],
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 114,
@@ -1268,7 +1890,19 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-115.png"
+      "captura": "campo-115.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 116,
@@ -1289,7 +1923,20 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-117.png"
+      "captura": "campo-117.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 1286 / 1800",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 0.7146596858638743
+      }
     },
     {
       "n": 118,
@@ -1301,7 +1948,19 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-118.png"
+      "captura": "campo-118.png",
+      "estilo": {
+        "tag": "b",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 119,
@@ -1330,7 +1989,19 @@
       "marcado": true,
       "paginas": [
         "carteleria.html"
-      ]
+      ],
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 122,
@@ -1369,7 +2040,19 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-125.png"
+      "captura": "campo-125.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 126,
@@ -1390,7 +2073,19 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-127.png"
+      "captura": "campo-127.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 128,
@@ -1411,7 +2106,19 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-129.png"
+      "captura": "campo-129.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 130,
@@ -1423,7 +2130,19 @@
       "paginas": [
         "carteleria.html"
       ],
-      "captura": "campo-130.png"
+      "captura": "campo-130.png",
+      "estilo": {
+        "tag": "span",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 131,
@@ -1444,7 +2163,19 @@
       "paginas": [
         "aviso-legal.html"
       ],
-      "captura": "campo-132.png"
+      "captura": "campo-132.png",
+      "estilo": {
+        "tag": "dd",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 133,
@@ -1456,7 +2187,19 @@
       "paginas": [
         "aviso-legal.html"
       ],
-      "captura": "campo-133.png"
+      "captura": "campo-133.png",
+      "estilo": {
+        "tag": "dd",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 134,
@@ -1468,7 +2211,19 @@
       "paginas": [
         "aviso-legal.html"
       ],
-      "captura": "campo-134.png"
+      "captura": "campo-134.png",
+      "estilo": {
+        "tag": "dd",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 135,

@@ -1,0 +1,13 @@
+{
+  "web": "Víctor Corts",
+  "textosMirados": 51,
+  "avisaYSeSale": 29,
+  "avisaYNoSeSale": 17,
+  "callaYSeSale": 1,
+  "callaYNoSeSale": 4,
+  "seEscapan": [
+    "inicio.email"
+  ],
+  "fotos": 11,
+  "fotosEnRiesgo": []
+}

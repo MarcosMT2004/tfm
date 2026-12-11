@@ -1,0 +1,34 @@
+# Deshacer el último cambio del cliente: copia este archivo en la web como .github/workflows/deshacer.yml.
+# Se lanza a mano (en GitHub: Actions › Deshacer › Run workflow, o con el botón de la app del Guardián).
+# Deshace en la rama «contenido» el último cambio guardado desde el panel (sin borrar la historia: añade
+# un cambio que lo revierte) y vuelve a pasar el Guardián, que publica la web como estaba.
+name: Deshacer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  deshacer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: contenido
+          fetch-depth: 50
+      - name: Deshacer el último cambio del cliente
+        run: |
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          # el último cambio que no es del Guardián ni una mezcla con «main»
+          ULTIMO=$(git log --no-merges --format='%H %an' | grep -v ' Guardián$' | head -1 | cut -d' ' -f1)
+          echo "Se deshace: $(git log -1 --format='%h %s (%an, %ad)' $ULTIMO)" >> "$GITHUB_STEP_SUMMARY"
+          git revert --no-edit "$ULTIMO"
+          git push origin HEAD:contenido
+      - name: Volver a pasar el Guardián
+        run: gh workflow run guardian.yml --ref contenido
+        env:
+          GH_TOKEN: ${{ github.token }}

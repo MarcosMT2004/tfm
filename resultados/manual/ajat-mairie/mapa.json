@@ -34,7 +34,7 @@
   ],
   "generaciones": 30,
   "sinGenerar": 10,
-  "minutos": 6.4,
+  "minutos": 6.1,
   "mapa": [
     {
       "n": 0,
@@ -48,7 +48,19 @@
         "actualites/ouverture-du-nouveau-site/index.html",
         "index.html"
       ],
-      "captura": "campo-0.png"
+      "captura": "campo-0.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 1,
@@ -61,7 +73,19 @@
         "actualites/index.html",
         "index.html"
       ],
-      "captura": "campo-1.png"
+      "captura": "campo-1.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": true,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 2,
@@ -100,7 +124,19 @@
       "paginas": [
         "actualites/ouverture-du-nouveau-site/index.html"
       ],
-      "captura": "campo-5.png"
+      "captura": "campo-5.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 6,
@@ -114,7 +150,19 @@
         "demarches/index.html",
         "plan-du-site/index.html"
       ],
-      "captura": "campo-6.png"
+      "captura": "campo-6.png",
+      "estilo": {
+        "tag": "h1",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 7,
@@ -127,7 +175,19 @@
         "demarches/acte-naissance/index.html",
         "demarches/index.html"
       ],
-      "captura": "campo-7.png"
+      "captura": "campo-7.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 8,
@@ -175,7 +235,19 @@
       "paginas": [
         "demarches/acte-naissance/index.html"
       ],
-      "captura": "campo-12.png"
+      "captura": "campo-12.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 13,
@@ -250,7 +322,19 @@
       "paginas": [
         "liens-utiles/index.html"
       ],
-      "captura": "campo-20.png"
+      "captura": "campo-20.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 21,
@@ -271,7 +355,19 @@
       "paginas": [
         "liens-utiles/index.html"
       ],
-      "captura": "campo-22.png"
+      "captura": "campo-22.png",
+      "estilo": {
+        "tag": "h2",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 23,
@@ -285,7 +381,19 @@
         "decouvrir/index.html",
         "plan-du-site/index.html"
       ],
-      "captura": "campo-23.png"
+      "captura": "campo-23.png",
+      "estilo": {
+        "tag": "h1",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 24,
@@ -298,7 +406,19 @@
         "decouvrir/environs/index.html",
         "decouvrir/index.html"
       ],
-      "captura": "campo-24.png"
+      "captura": "campo-24.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 25,
@@ -328,7 +448,20 @@
       "paginas": [
         "decouvrir/environs/index.html"
       ],
-      "captura": "campo-27.png"
+      "captura": "campo-27.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 720 / 540",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 1.3333333333333333
+      }
     },
     {
       "n": 28,
@@ -358,7 +491,19 @@
       "paginas": [
         "decouvrir/environs/index.html"
       ],
-      "captura": "campo-30.png"
+      "captura": "campo-30.png",
+      "estilo": {
+        "tag": "figcaption",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 31,
@@ -370,7 +515,19 @@
       "paginas": [
         "decouvrir/environs/index.html"
       ],
-      "captura": "campo-31.png"
+      "captura": "campo-31.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 32,
@@ -418,7 +575,19 @@
       "paginas": [
         "decouvrir/environs/index.html"
       ],
-      "captura": "campo-36.png"
+      "captura": "campo-36.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 37,
@@ -430,7 +599,19 @@
       "paginas": [
         "piscine/index.html"
       ],
-      "captura": "campo-37.png"
+      "captura": "campo-37.png",
+      "estilo": {
+        "tag": "h1",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 38,
@@ -442,7 +623,19 @@
       "paginas": [
         "piscine/index.html"
       ],
-      "captura": "campo-38.png"
+      "captura": "campo-38.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 39,
@@ -463,7 +656,19 @@
       "paginas": [
         "piscine/index.html"
       ],
-      "captura": "campo-40.png"
+      "captura": "campo-40.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 41,
@@ -475,7 +680,19 @@
       "paginas": [
         "mentions-legales/index.html"
       ],
-      "captura": "campo-41.png"
+      "captura": "campo-41.png",
+      "estilo": {
+        "tag": "h1",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 42,
@@ -487,7 +704,19 @@
       "paginas": [
         "mentions-legales/index.html"
       ],
-      "captura": "campo-42.png"
+      "captura": "campo-42.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 43,
@@ -499,7 +728,19 @@
       "paginas": [
         "mentions-legales/index.html"
       ],
-      "captura": "campo-43.png"
+      "captura": "campo-43.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 44,
@@ -511,7 +752,19 @@
       "paginas": [
         "confidentialite/index.html"
       ],
-      "captura": "campo-44.png"
+      "captura": "campo-44.png",
+      "estilo": {
+        "tag": "h1",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 45,
@@ -523,7 +776,19 @@
       "paginas": [
         "confidentialite/index.html"
       ],
-      "captura": "campo-45.png"
+      "captura": "campo-45.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 46,
@@ -535,7 +800,19 @@
       "paginas": [
         "confidentialite/index.html"
       ],
-      "captura": "campo-46.png"
+      "captura": "campo-46.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 47,
@@ -547,7 +824,19 @@
       "paginas": [
         "accessibilite/index.html"
       ],
-      "captura": "campo-47.png"
+      "captura": "campo-47.png",
+      "estilo": {
+        "tag": "h1",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 48,
@@ -559,7 +848,19 @@
       "paginas": [
         "accessibilite/index.html"
       ],
-      "captura": "campo-48.png"
+      "captura": "campo-48.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 49,
@@ -571,7 +872,19 @@
       "paginas": [
         "accessibilite/index.html"
       ],
-      "captura": "campo-49.png"
+      "captura": "campo-49.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 50,
@@ -592,7 +905,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-51.png"
+      "captura": "campo-51.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 52,
@@ -613,7 +938,20 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-53.png"
+      "captura": "campo-53.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "cover",
+        "aspectRatio": "3 / 1",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 3.002197802197802
+      }
     },
     {
       "n": 54,
@@ -643,7 +981,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-56.png"
+      "captura": "campo-56.png",
+      "estilo": {
+        "tag": "figcaption",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 57,
@@ -655,7 +1005,19 @@
       "paginas": [
         "index.html"
       ],
-      "captura": "campo-57.png"
+      "captura": "campo-57.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 58,
@@ -703,7 +1065,20 @@
       "paginas": [
         "la-mairie/index.html"
       ],
-      "captura": "campo-62.png"
+      "captura": "campo-62.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 720 / 540",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 1.3333333333333333
+      }
     },
     {
       "n": 63,
@@ -733,7 +1108,19 @@
       "paginas": [
         "la-mairie/index.html"
       ],
-      "captura": "campo-65.png"
+      "captura": "campo-65.png",
+      "estilo": {
+        "tag": "figcaption",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 66,
@@ -745,7 +1132,19 @@
       "paginas": [
         "la-mairie/index.html"
       ],
-      "captura": "campo-66.png"
+      "captura": "campo-66.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 67,
@@ -793,7 +1192,20 @@
       "paginas": [
         "salle-des-fetes/index.html"
       ],
-      "captura": "campo-71.png"
+      "captura": "campo-71.png",
+      "estilo": {
+        "tag": "img",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto 720 / 540",
+        "altoFijo": false,
+        "anchoFijo": false,
+        "ratioFoto": 1.3333333333333333
+      }
     },
     {
       "n": 72,
@@ -823,7 +1235,19 @@
       "paginas": [
         "salle-des-fetes/index.html"
       ],
-      "captura": "campo-74.png"
+      "captura": "campo-74.png",
+      "estilo": {
+        "tag": "figcaption",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 75,
@@ -835,7 +1259,19 @@
       "paginas": [
         "salle-des-fetes/index.html"
       ],
-      "captura": "campo-75.png"
+      "captura": "campo-75.png",
+      "estilo": {
+        "tag": "a",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 76,
@@ -887,7 +1323,19 @@
         "mentions-legales/index.html",
         "salle-des-fetes/index.html"
       ],
-      "captura": "campo-80.png"
+      "captura": "campo-80.png",
+      "estilo": {
+        "tag": "address",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 81,
@@ -913,7 +1361,19 @@
         "mentions-legales/index.html",
         "salle-des-fetes/index.html"
       ],
-      "captura": "campo-82.png"
+      "captura": "campo-82.png",
+      "estilo": {
+        "tag": "address",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 83,
@@ -939,7 +1399,19 @@
         "mentions-legales/index.html",
         "salle-des-fetes/index.html"
       ],
-      "captura": "campo-84.png"
+      "captura": "campo-84.png",
+      "estilo": {
+        "tag": "address",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     },
     {
       "n": 85,
@@ -1105,7 +1577,19 @@
         "index.html",
         "la-mairie/index.html"
       ],
-      "captura": "campo-102.png"
+      "captura": "campo-102.png",
+      "estilo": {
+        "tag": "p",
+        "overflowWrap": "normal",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "enFlex": false,
+        "objectFit": "fill",
+        "aspectRatio": "auto",
+        "altoFijo": false,
+        "anchoFijo": false
+      }
     }
   ]
 }

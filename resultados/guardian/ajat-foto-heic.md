@@ -23,12 +23,12 @@ Además:
 
 ```
  (+3ms) 
-17:19:18   ├─ /robots.txt (+1ms) 
-17:19:18   ├─ /salle-des-fetes/index.html (+7ms) 
-17:19:18   ├─ /index.html (+8ms) 
-17:19:18   ├─ /accessibilite/index.html (+2ms) 
-17:19:18   ├─ /confidentialite/index.html (+1ms) 
-17:19:18   ├─ /decouvrir/environs/index.html17:19:18 [ERROR] Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
+18:10:09   ├─ /robots.txt (+2ms) 
+18:10:09   ├─ /salle-des-fetes/index.html (+7ms) 
+18:10:09   ├─ /index.html (+8ms) 
+18:10:09   ├─ /accessibilite/index.html (+2ms) 
+18:10:09   ├─ /confidentialite/index.html (+1ms) 
+18:10:09   ├─ /decouvrir/environs/index.html18:10:09 [ERROR] Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_BHdDgA_Q.mjs:239:21)
     at file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Illustration_TFqILtWp.mjs:20:10
     at AstroComponentInstance.Illustration [as factory] (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/Base_BY7tx6CP.mjs:21:10)
@@ -39,7 +39,7 @@ Además:
     at async renderPage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/server_DLUQjwEg.mjs:2433:10)
     at async handlePages (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.BWUNJzRM.mjs:3237:16)
     at async callMiddleware (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/prerender-entry.BWUNJzRM.mjs:4116:9)
-17:19:18 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
+18:10:09 [ERROR] [build] Caught error rendering /decouvrir/environs/: Error: Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
 Image de couverture introuvable : « IMG_0001.heic » (attendue dans src/assets/images/).
   Stack trace:
     at resoudreImage (file:///home/user/tfm/resultados/tmp/guardian/trabajo-0/dist/.prerender/chunks/images_BHdDgA_Q.mjs:239:21)

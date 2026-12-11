@@ -169,6 +169,13 @@ El Guardián compara las páginas generadas antes y después del cambio:
 - **Una página desaparece y sale otra con casi el mismo texto:** es un cambio de nombre. El Guardián añade la redirección en el archivo `redirecciones` de la configuración (`_redirects` para Netlify o Cloudflare; `public/` para GitHub Pages, donde deja una página que lleva a la nueva). El flujo la sube junto al cambio.
 - **Una página desaparece sin otra parecida:** se avisa.
 
+## CSS a prueba de clientes, fragilidad, informe del mes y datos personales (ideas, segunda ronda, 2, 4, 5 y 6)
+
+- **CSS** (`src/cliente-torpe/css.ts`): lee el estilo que recoge `mapa.ts` de cada campo (solo de lo que toca el cliente) y avisa de tres cosas, cada una con su arreglo de una línea: palabras largas que no se parten, textos que no saltan de línea y fotos con forma fija que se deforman. Con `--torpe`/`--resumen` lo compara con lo que encontró el Cliente Torpe.
+- **Fragilidad** (`src/cliente-torpe/fragilidad.ts`): de cada 100 campos del panel, cuántos se pueden romper con un cambio que el panel deja guardar. Sale en la app.
+- **Informe del mes** (`src/app/mensual.ts`, `/web/<id>/mensual` en la app) y flujo `plantillas/deshacer.yml` para deshacer el último cambio del cliente.
+- **Datos personales** (`src/guardian/personales.ts`): el Guardián avisa, sin frenar, de DNI o NIE, IBAN, teléfonos y correos nuevos en los textos (salvo en los campos de contacto).
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.
