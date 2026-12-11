@@ -1,5 +1,5 @@
 // Ampliación 1: recoge de GitHub cambios hechos desde Pages CMS en webs públicas y mira si se publicaron.
-// Solo LEE repositorios públicos. Uso: npm run estudio -- [--desde 2026-01] [--hasta 2026-12] [--webs 150] [--cambios 40]
+// Solo LEE repositorios públicos. Uso: npm run estudio -- [--desde 2026-01] [--hasta 2026-12] [--webs 150] [--cambios 40] [--por-dia]
 //
 // Todo lo que se pide a GitHub se guarda en datos/estudio/ (no se sube: son datos de webs de otras
 // personas), así que si se corta se puede volver a lanzar y sigue donde iba. Al final escribe solo
@@ -27,6 +27,13 @@ export function meses(desde: string, hasta: string): string[] {
     if (m > 12) (m = 1), a++;
   }
   return out;
+}
+
+/** "2026-02" → cada día del mes ("2026-02-01", …). Para la búsqueda por días. */
+export function dias(mes: string): string[] {
+  const [a, m] = mes.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  return Array.from({ length: ultimo }, (_, i) => `${mes}-${String(i + 1).padStart(2, "0")}`);
 }
 
 /** Milisegundos que hay que esperar para no gastar las consultas de la hora. `reinicio` en segundos. */
@@ -89,10 +96,10 @@ interface Encontrado {
 }
 
 /** Paso 1: busca los cambios «(via Pages CMS)» mes a mes. */
-async function buscar(rangos: string[]): Promise<Encontrado[]> {
+async function buscar(rangos: string[], paginas = 10): Promise<Encontrado[]> {
   const todos = new Map<string, Encontrado>();
   for (const rango of rangos) {
-    for (let pagina = 1; pagina <= 10; pagina++) {
+    for (let pagina = 1; pagina <= paginas; pagina++) {
       const q = encodeURIComponent(`"(via Pages CMS)" committer-date:${rango}`);
       const r = await apiGuardada(`/search/commits?q=${q}&sort=committer-date&order=desc&per_page=100&page=${pagina}`);
       await dormir(2500); // la búsqueda admite 30 por minuto, y frena antes si se va deprisa
@@ -136,9 +143,13 @@ async function main() {
   const maxCambios = Number(argumento("cambios", "40"));
   if (!token()) console.log("Aviso: sin token de GitHub solo hay 60 consultas por hora. Pon uno en la app (pantalla Token).");
 
-  const encontrados = await buscar(meses(desde, hasta));
+  // Con --por-dia se toman los 100 cambios más recientes de cada día: la muestra se reparte por todo
+  // el año en vez de quedarse con los últimos días de cada mes (un mes puede tener más de 20.000).
+  const porDia = process.argv.includes("--por-dia");
+  const rangos = porDia ? meses(desde, hasta).flatMap((r) => dias(r.slice(0, 7))) : meses(desde, hasta);
+  const encontrados = await buscar(rangos, porDia ? 1 : 10);
   mkdirSync(DIR, { recursive: true });
-  writeFileSync(join(DIR, "encontrados.json"), JSON.stringify(encontrados, null, 1));
+  writeFileSync(join(DIR, `encontrados${porDia ? "-por-dia" : ""}.json`), JSON.stringify(encontrados, null, 1));
 
   // Se dejan fuera el propio Pages CMS y las webs con menos de 3 cambios (pruebas de un día).
   const porWeb = new Map<string, Encontrado[]>();
@@ -175,10 +186,10 @@ async function main() {
   }
 
   // Los registros completos se quedan en el ordenador; fuera solo salen cifras sin nombres.
-  writeFileSync(join(DIR, "registros.json"), JSON.stringify(registros, null, 1));
-  const resumen = { fecha: new Date().toISOString(), periodo: `${desde}..${hasta}`, cambiosEncontrados: encontrados.length, websEncontradas: porWeb.size, limites: { maxWebs, maxCambios }, ...resumir(registros) };
+  writeFileSync(join(DIR, `registros${porDia ? "-por-dia" : ""}.json`), JSON.stringify(registros, null, 1));
+  const resumen = { fecha: new Date().toISOString(), periodo: `${desde}..${hasta}`, muestra: porDia ? "100 más recientes de cada día" : "1000 más recientes de cada mes", cambiosEncontrados: encontrados.length, websEncontradas: porWeb.size, limites: { maxWebs, maxCambios }, ...resumir(registros) };
   mkdirSync(SALIDA, { recursive: true });
-  writeFileSync(join(SALIDA, "resumen.json"), JSON.stringify(resumen, null, 2));
+  writeFileSync(join(SALIDA, `resumen${porDia ? "-por-dia" : ""}.json`), JSON.stringify(resumen, null, 2));
   console.log(JSON.stringify(resumen, null, 2));
 }
 

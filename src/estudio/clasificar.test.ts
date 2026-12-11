@@ -97,7 +97,7 @@ test("resumen: cuenta webs, cambios, fallos sobre los que tienen dato y formatos
   assert.equal(r.arreglos.medianaMinutos, 60);
 });
 
-import { meses, esperaPorLimite } from "./recoger.js";
+import { meses, dias, esperaPorLimite } from "./recoger.js";
 
 test("búsqueda: parte el periodo en meses (cada búsqueda de GitHub da como mucho 1000)", () => {
   assert.deepEqual(meses("2026-10", "2026-12"), ["2026-10-01..2026-10-31", "2026-11-01..2026-11-30", "2026-12-01..2026-12-31"]);
@@ -108,4 +108,9 @@ test("límite de GitHub: espera hasta el reinicio si quedan pocas consultas, y n
   const ahora = 1_000_000;
   assert.equal(esperaPorLimite({ restantes: 500, reinicio: 2000 }, ahora), 0);
   assert.equal(esperaPorLimite({ restantes: 3, reinicio: 1100 }, ahora), 101_000);
+});
+
+test("búsqueda por días: un rango por día, para repartir la muestra por todo el año", () => {
+  assert.deepEqual(dias("2026-02"), Array.from({ length: 28 }, (_, i) => `2026-02-${String(i + 1).padStart(2, "0")}`));
+  assert.equal(dias("2024-02").length, 29);
 });
