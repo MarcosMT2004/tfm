@@ -42,6 +42,10 @@ export function cambiarDatos(carpeta: string, archivo: string, formato: Formato,
 
 const FRASE = "Exposición colectiva en la sala municipal de cultura con obras de gran formato ";
 const ENLACE = "https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-certamen-provincial";
+// Un correo largo pegado en un texto: el navegador no puede partirlo (no tiene guiones ni barras), a
+// diferencia de un enlace. Lo descubrió la comparación con el azar (11-12-2026): las «palabras» largas al
+// azar se salían de la pantalla en campos donde el enlace sí se partía.
+const CORREO = "informacion.asociacion.productores@federaciondeasociacionesdeproductores.org";
 const HTML = '<img src=x onerror="alert(1)"><b>Título</b> & "comillas"';
 
 /** ¿Dejaría el panel guardar este valor en este campo? */
@@ -89,6 +93,7 @@ function textos(c: Campo): Plan[] {
     ["solo-espacios", "escribe solo espacios", () => "   "],
     ["larguisimo", max ? `escribe el máximo que deja el panel (${max} letras)` : "pega un texto de 400 letras", () => largo],
     ["palabra-sin-espacios", "pega un enlace largo sin espacios", () => ENLACE],
+    ["correo-largo", "pega un correo electrónico largo (no se puede partir)", () => CORREO],
     ["codigo-html", "pega texto con código HTML", () => HTML],
   ];
 }

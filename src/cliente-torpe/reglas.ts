@@ -170,8 +170,11 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
           })());
           break;
         }
-        case "palabra-sin-espacios": {
+        case "palabra-sin-espacios":
+        case "correo-largo": {
           if (!r.problemas.some((p) => p.tipo === "se-sale")) break; // si para la publicación, lo cubren el formato o «readonly»
+          // el enlace y el correo largo llevan a la misma regla: se busca el límite una sola vez por campo
+          if (rs.some((x) => x !== r && ["palabra-sin-espacios", "correo-largo"].includes(x.cambio) && x.problemas.some((p) => p.tipo === "se-sale")) && r.cambio === "correo-largo") break;
           tareas.push((async () => {
             const n = await buscarLimite((k) => rompe(`Muestra ${LETRAS.repeat(3).slice(0, k)}`)(), 4, 99);
             if (n !== undefined) {

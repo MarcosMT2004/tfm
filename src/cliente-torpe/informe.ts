@@ -150,6 +150,7 @@ function regla(r: Resultado): string {
     numero: "guardar siempre como texto",
     larguisimo: "poner un máximo de letras",
     "palabra-sin-espacios": "cortar palabras largas o poner máximo de letras",
+    "correo-largo": "cortar palabras largas o poner máximo de letras",
     "codigo-html": "no aceptar código HTML",
     "quitar-lista": "al menos 1 elemento",
     "lista-vacia": "al menos 1 elemento",
