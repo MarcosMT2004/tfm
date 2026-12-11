@@ -45,7 +45,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 | Carga | Todas | Pasados 0,3 s, una raya recorre lo alto y lo anterior se atenúa. En los botones, un aro |
 
 ## Logo
-Un arco (la puerta que vigila el Guardián) con un punto (el cambio que pasa). Hecho con Higgsfield (Recraft V4.1) y limpiado a mano en `estatico/icono.svg`. Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja. **No se cambia.**
+Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja.
 
 ## Menú
 Webs, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú.
@@ -58,9 +58,9 @@ Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pant
 - **Desplegables:** se abren deslizándose y la flecha gira.
 - **Abrir una web:** su nombre viaja desde la lista hasta el título de la ficha.
 - **Cifras:** suben hasta su número. **Barras:** crecen al abrir.
-- **Logo (el Guardián vigila):** el punto sigue al ratón. Al pulsarlo parpadea; mientras la app trabaja, va y viene; al abrir la app, el arco sube y cae el punto (una vez por sesión).
+- **Logo (está vivo, a petición de Marcos):** el cuerpo respira despacio entre las formas 6 y 8 (9 s); la pupila sigue al ratón, parpadea cada 3-8 s y, si no hay ratón, mira a su alrededor. Al pulsarlo parpadea; mientras la app trabaja, va y viene; al abrir la app, el arco sube y cae la pupila (una vez por sesión).
 - **Actualizar:** aviso corto «Actualizado» abajo.
-Sin librerías. Nada que se mueva solo en bucle (salvo mientras algo está en curso) ni aparezca al bajar la página.
+Sin librerías. Nada que se mueva solo en bucle (salvo el logo y mientras algo está en curso) ni aparezca al bajar la página. Con «reducir movimiento», el logo se queda quieto con la forma mezclada.
 
 ## Comprobar siempre
 320, 390, 860 y 1280 px, en claro y oscuro; sin desborde lateral; botones y entradas de 44 px; foco visible con teclado; contraste de 4,5 en textos; «reducir movimiento» respetado.

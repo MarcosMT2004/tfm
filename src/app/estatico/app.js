@@ -49,19 +49,39 @@ addEventListener("pointerdown", (e) => {
   setTimeout(() => o.remove(), 650);
 });
 
-// El punto del logo mira hacia el ratón, sin salirse del arco.
-if (!QUIETO)
+// El logo está vivo: la pupila mira hacia el ratón sin salirse del arco, parpadea de vez en cuando y,
+// si no se mueve nada, mira a su alrededor. Los números son unidades del dibujo (icono.svg mide 618).
+const mirar = (dx, dy) => {
+  const svg = document.querySelector(".marca svg");
+  if (!svg) return;
+  svg.style.setProperty("--x", Math.round(dx * (dx < 0 ? 45 : 18)));
+  svg.style.setProperty("--y", Math.round(dy * (dy > 0 ? 55 : 25)));
+};
+if (!QUIETO) {
+  let quieto;
   addEventListener("pointermove", (e) => {
-    const svg = document.querySelector(".marca svg");
-    if (!svg) return;
-    const r = svg.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2);
-    const dy = e.clientY - (r.top + r.height / 2);
-    const d = Math.hypot(dx, dy) || 1;
-    const fuerza = Math.min(1, d / 60);
-    svg.style.setProperty("--x", Math.round((dx / d) * 65 * fuerza));
-    svg.style.setProperty("--y", Math.round((dy / d) * (dy > 0 ? 240 : 60) * fuerza));
+    const r = document.querySelector(".marca svg")?.getBoundingClientRect();
+    if (!r) return;
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy) || 1, fuerza = Math.min(1, d / 60);
+    mirar((dx / d) * fuerza, (dy / d) * fuerza);
+    clearTimeout(quieto);
+    quieto = setTimeout(curiosear, 4000);
   }, { passive: true });
+  // sin ratón (o en el móvil), de vez en cuando echa un vistazo a un sitio cualquiera y vuelve
+  const curiosear = () => {
+    mirar(Math.random() * 2 - 1, Math.random() * 2 - 1);
+    setTimeout(() => mirar(0, 0), 1400);
+    quieto = setTimeout(curiosear, 5000 + Math.random() * 5000);
+  };
+  quieto = setTimeout(curiosear, 4000);
+  const parpadear = () => {
+    document.documentElement.classList.add("parpadeo");
+    setTimeout(() => document.documentElement.classList.remove("parpadeo"), 140);
+    setTimeout(parpadear, 3000 + Math.random() * 5000);
+  };
+  setTimeout(parpadear, 2500);
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const consola = document.querySelector("[data-tarea]");

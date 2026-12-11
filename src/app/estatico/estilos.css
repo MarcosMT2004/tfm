@@ -64,21 +64,31 @@ body { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 1
 .lateral { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 20px; padding: 16px 12px 20px; overflow-y: auto; }
 .marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 17px; padding: 0 10px; letter-spacing: -0.015em; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .marca svg { display: block; overflow: visible; }
-.marca path { fill: currentColor; transform-box: fill-box; transform-origin: center; }
+.marca .c { fill: currentColor; transform-box: fill-box; transform-origin: center; }
+/* Vivo: el cuerpo respira despacio entre las dos formas de las que salió (propuestas 6 y 8) */
+.marca .cuerpo { animation: respirar 9s ease-in-out infinite; }
+@keyframes respirar {
+  0%, 100% { d: path("M313 92C331 91 350 94 368 98C385 103 401 111 416 120C431 130 445 143 456 157C467 171 475 187 482 204C488 220 491 238 495 256C499 273 501 290 506 307C510 324 516 340 523 356C531 372 542 386 550 402C557 418 568 435 569 450C570 466 564 484 555 496C545 508 529 518 513 523C497 528 476 530 459 528C441 526 419 522 408 511C398 500 395 478 396 461C396 445 408 428 413 411C418 394 424 377 427 359C429 342 431 322 430 303C428 285 425 267 418 251C410 235 399 218 384 209C370 199 350 194 333 195C316 196 298 204 283 213C268 222 254 237 243 251C232 265 224 281 217 298C210 314 206 331 204 349C201 367 200 386 201 404C202 422 208 440 207 457C206 475 203 495 192 507C182 519 161 526 144 528C127 531 107 528 91 522C74 517 57 508 46 495C34 482 26 463 24 447C23 430 29 411 36 395C44 380 59 367 70 354C81 340 94 327 105 312C115 298 123 283 132 268C141 253 148 237 156 221C164 205 171 189 181 174C191 159 202 144 215 132C229 121 245 111 261 104C277 98 295 93 313 92Z"); }
+  30% { d: path("M305 74C322 73 341 75 358 78C375 82 391 87 406 95C421 103 436 114 448 126C461 138 472 153 479 168C487 183 492 200 494 216C496 233 494 252 493 269C493 287 489 306 491 323C493 339 499 356 507 371C516 386 533 397 540 412C547 427 552 447 548 463C544 478 531 494 517 503C504 512 484 517 468 516C452 516 430 511 419 501C409 490 406 469 405 453C405 437 412 420 416 403C420 386 425 370 427 352C429 335 431 316 430 299C429 282 427 263 419 249C412 234 399 218 385 209C371 201 351 197 335 198C319 199 301 206 287 215C272 223 259 238 249 251C239 265 232 281 226 297C220 313 217 330 214 347C211 364 210 381 208 399C206 417 208 436 204 452C200 469 194 488 183 498C171 509 151 514 135 514C118 515 100 509 85 501C71 492 56 480 47 466C37 452 31 435 28 419C26 402 28 383 33 367C38 351 47 335 57 322C68 309 83 298 97 287C110 275 125 265 137 252C149 239 159 224 167 210C176 195 180 178 188 163C196 148 203 132 214 119C225 107 241 96 256 88C271 81 288 76 305 74Z"); }
+  70% { d: path("M321 110C340 109 360 113 377 119C394 125 411 134 426 145C440 157 453 173 463 189C473 205 478 222 484 240C490 257 490 277 496 295C502 312 508 329 518 345C528 361 543 374 555 389C568 404 585 417 592 434C599 450 603 472 598 488C593 504 577 521 562 530C547 539 527 541 508 543C489 544 468 543 449 540C431 537 408 534 397 522C387 510 384 486 386 469C388 452 403 437 410 420C417 402 423 385 426 367C429 348 431 327 429 308C427 289 424 270 416 254C408 237 398 219 383 208C369 198 348 191 331 192C313 193 295 202 279 212C264 221 249 236 237 251C225 265 216 282 208 299C201 315 195 333 193 352C191 370 191 391 194 410C197 428 209 445 210 462C211 480 211 503 202 516C192 530 171 538 153 543C136 547 114 547 96 544C78 541 57 536 44 524C32 513 21 492 20 475C19 458 29 438 39 423C50 408 70 399 83 385C95 371 105 355 113 338C120 321 122 302 127 284C132 267 137 249 145 232C153 215 162 199 174 184C186 170 201 156 216 145C232 135 248 127 266 121C283 115 302 110 321 110Z"); }
+}
+/* Y parpadea de vez en cuando (app.js pone la clase un momento) */
+.marca .pupila { transition: transform .25s ease-out; }
+.parpadeo .marca .pupila { transform: translate(calc(var(--x, 0) * 1px), calc(var(--y, 0) * 1px)) scaleY(.1); transition-duration: .07s; }
 .marca svg { transition: transform .5s var(--muelle); transform-origin: 50% 100%; }
-/* El punto vigila: sigue al ratón dentro del arco (app.js pone --x y --y, en unidades del dibujo) */
-.marca path:last-child { transform: translate(calc(var(--x, 0) * 1px), calc(var(--y, 0) * 1px)); transition: transform .25s ease-out; }
+/* La pupila vigila: sigue al ratón dentro del arco (app.js pone --x y --y, en unidades del dibujo) */
+.marca .pupila { transform: translate(calc(var(--x, 0) * 1px), calc(var(--y, 0) * 1px)); }
 /* Al pulsarlo, se encoge y parpadea */
 .marca:active svg { transform: scale(1.06, .84); transition-duration: .08s; }
-.marca:active path:last-child { transform: scaleY(.15); transition-duration: .08s; }
+.marca:active .pupila { transform: scaleY(.15); transition-duration: .08s; }
 /* La primera vez que se abre: el arco sube y cae el punto */
-.entrada .marca path:first-of-type { animation: levantar .6s var(--suavidad) both; }
-.entrada .marca path:last-child { animation: caer .7s .4s var(--muelle) both; }
+.entrada .marca .cuerpo { animation: levantar .6s var(--suavidad) both, respirar 9s .6s ease-in-out infinite; }
+.entrada .marca .pupila { animation: caer .7s .4s var(--muelle) both; }
 @keyframes levantar { from { clip-path: inset(100% 0 0 0); transform: translateY(25%); } to { clip-path: inset(0); } }
-@keyframes caer { from { opacity: 0; transform: translateY(-700px); } 30% { opacity: 1; } }
+@keyframes caer { from { opacity: 0; transform: translateY(-400px); } 30% { opacity: 1; } }
 /* Mientras la app trabaja, el punto va y viene */
-.trabajando .marca path:last-child { animation: rondar .7s ease-in-out infinite alternate; }
-@keyframes rondar { from { transform: translateY(-70px); } to { transform: translateY(230px); } }
+.trabajando .marca .pupila { animation: rondar .7s ease-in-out infinite alternate; }
+@keyframes rondar { from { transform: translate(-40px, -20px); } to { transform: translate(15px, 50px); } }
 .menu { display: grid; gap: 2px; }
 .menu a, .lateral-webs a { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: var(--radio); color: var(--suave); font-weight: 500; text-decoration: none; transition: color .15s, background-color .15s, transform .5s var(--muelle); }
 .menu a:hover, .lateral-webs a:hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 5%, transparent); }
