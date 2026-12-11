@@ -14,41 +14,90 @@ export async function misWebs(): Promise<string> {
   const webs = leerWebs();
   const estados = await Promise.all(webs.map((w) => estadoWeb(w)));
   const grupos = (["cliente", "prueba", "ajena"] as const).map((t) => [t, estados.filter((e) => e.web.tipo === t)] as const).filter(([, es]) => es.length);
-  const activas = estados.filter((e) => e.tono === "bien").length;
-  const frenadas = estados.filter((e) => e.tono === "mal").length;
+  const activas = estados.filter((e) => e.repo?.guardianInstalado).length;
+  const frenados = estados.reduce((n, e) => n + cambiosDelCliente(e.pasos).filter((p) => p.estado === "frenado").length, 0);
   const sinToken = estados.find((e) => e.errorGitHub?.startsWith("Sin token"));
+  const medidas = estados.filter((e) => e.resumen && e.conReglas);
+  const hoy = medidas.reduce((n, e) => n + e.resumen!.rompenRealistas, 0);
+  const luego = medidas.reduce((n, e) => n + e.conReglas!.rompenRealistas, 0);
+  const evita = hoy ? Math.round((1 - luego / hoy) * 100) : 0;
+  const tope = Math.max(1, ...estados.map((e) => e.resumen?.rompenRealistas ?? 0));
   return pagina({
     titulo: "Mis webs",
     seccion: "webs",
     cuerpo: html`
-      <div class="encabezado">
-        <div>
-          <h1>Mis webs</h1>
-          <p class="subtitulo">${webs.length} webs · ${activas} con el Guardián activo${frenadas ? ` · ${frenadas} con un cambio frenado` : ""}</p>
+      <div class="banda">
+        <div class="encabezado">
+          <div>
+            <h1>Mis webs</h1>
+            <p class="subtitulo">${hoy ? `Con las reglas propuestas para el panel, tus webs se libran de ${evita} de cada 100 fallos que hoy el cliente puede provocar sin querer. Lo demás lo frena el Guardián antes de publicar.` : "Cada cambio que hace el cliente en el panel pasa por el Guardián antes de publicarse."}</p>
+          </div>
+          <div class="acciones"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
         </div>
-        <div style="display:flex;gap:8px"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
+        <div class="cifras">
+          <div class="cifra"><b>${webs.length}</b><span>webs, ${activas} con el Guardián</span></div>
+          <div class="cifra cifra-acento"><b>${hoy || "—"}</b><span>fallos que el panel de hoy deja pasar</span></div>
+          <div class="cifra"><b>${hoy ? luego : "—"}</b><span>con las reglas propuestas</span></div>
+          <div class="cifra"><b>${sinToken ? "—" : frenados}</b><span>cambios frenados por el Guardián</span></div>
+        </div>
       </div>
-      ${sinToken ? html`<p class="error">No hay token de GitHub: el estado del Guardián y el historial no se pueden leer. Arranca la app con <code>GITHUB_TOKEN</code> (ver el README).</p>` : ""}
+      ${sinToken ? html`<p class="error">Falta el token de GitHub, así que no se ve el recorrido de los cambios ni el historial. Arranca la app con <code>GITHUB_TOKEN</code> (está en el README).</p>` : ""}
       ${grupos.map(
         ([tipo, es]) => html`
-          <div class="grupo-titulo">${TIPOS[tipo]}</div>
-          <div class="webs">${es.map(filaWeb)}</div>`,
+          <h2 class="grupo-titulo">${TIPOS[tipo]} <span>${es.length}</span></h2>
+          <div class="tablero">
+            <div class="tablero-cabeza" aria-hidden="true"><span>Web</span><span>Último cambio del cliente</span><span>Fallos: hoy → con reglas</span><span></span></div>
+            ${es.map((e) => filaWeb(e, tope))}
+          </div>`,
       )}
       ${webs.length ? "" : html`<p class="vacio">Todavía no hay ninguna web. <a href="/anadir">Añade la primera</a>.</p>`}`,
   });
 }
 
-function filaWeb(e: EstadoWeb): Html {
+/** El camino del último cambio del cliente: Panel → Guardián → Web publicada. */
+export function ruta(e: EstadoWeb): Html {
+  const ultimo = cambiosDelCliente(e.pasos)[0];
+  const con = !!e.repo?.guardianInstalado;
+  const desconocido = !e.repo && e.web.tipo !== "ajena";
+  const frenado = ultimo?.estado === "frenado";
+  const [g, v2, w] = frenado ? ["e-stop", "v-off", "e-off"] : con ? ["e-on e-guardian", "", "e-on"] : ["e-salto", "", "e-on"];
+  const pie = frenado
+    ? html`<span class="frenado">Frenado</span> ${haceCuanto(ultimo.fecha)}<small>${ultimo.titulo}</small>`
+    : ultimo
+      ? html`Publicado ${haceCuanto(ultimo.fecha)}<small>${ultimo.titulo}</small>`
+      : e.web.tipo === "ajena"
+        ? html`Web del experimento<small>Sin Guardián: el Cliente Torpe la prueba en una copia</small>`
+        : html`${e.frase}<small>${e.detalle}</small>`;
+  return html`
+    <div class="ruta${desconocido ? " ruta-gris" : ""}" role="img" aria-label="${frenado ? "El último cambio lo frenó el Guardián" : con ? "Los cambios pasan por el Guardián" : "Los cambios van directos a la web, sin Guardián"}">
+      <span class="estacion e-on"></span><span class="via"></span><span class="estacion ${g}"></span><span class="via ${v2}"></span><span class="estacion ${w}"></span>
+      <span class="ruta-nombres"><span>Panel</span><span>${con ? "Guardián" : "Sin Guardián"}</span><span>Web</span></span>
+    </div>
+    <div class="ruta-pie">${pie}</div>`;
+}
+
+function mini(e: EstadoWeb, tope: number): Html {
+  const r = e.resumen;
+  if (!r) return html`<div class="mini-cifras"><span class="sin">Sin probar todavía</span></div>`;
+  const x = (n: number) => `${(n / tope) * 100}%`;
+  const despues = e.conReglas?.rompenRealistas;
+  return html`
+    <div class="mini-pista" title="${r.rompenRealistas} fallos hoy${despues !== undefined ? `, ${despues} con las reglas propuestas` : ""}">
+      ${despues !== undefined ? html`<span class="mini-tramo" style="left:${x(despues)};width:${x(r.rompenRealistas - despues)}"></span><span class="mini-luego" style="left:${x(despues)}"></span>` : ""}
+      <span class="mini-hoy" style="left:${x(r.rompenRealistas)}"></span>
+    </div>
+    <div class="mini-cifras"><b>${r.rompenRealistas}</b>${despues !== undefined ? html` → <b>${despues}</b> <span class="sin">fallos</span>` : html` <span class="sin">fallos · reglas sin comprobar</span>`}</div>`;
+}
+
+function filaWeb(e: EstadoWeb, tope: number): Html {
   return html`
     <a class="web" href="/web/${e.web.id}">
       <div>
         <div class="web-nombre">${e.web.nombre}</div>
         <div class="web-repo">${e.web.repo ?? "solo en el ordenador"}</div>
       </div>
-      <div class="web-estado">
-        ${punto(e.tono)}
-        <div>${e.frase}<small>${e.detalle}</small></div>
-      </div>
+      <div class="web-ruta">${ruta(e)}</div>
+      <div class="web-fallos">${mini(e, tope)}</div>
       <span class="web-ir" aria-hidden="true">→</span>
     </a>`;
 }
@@ -67,7 +116,7 @@ function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: string): st
     titulo: titulo ?? w.nombre,
     seccion: "webs",
     cuerpo: html`
-      <div class="migas"><a href="/">Mis webs</a> / ${w.nombre}</div>
+      <div class="banda"><div class="migas"><a href="/">Mis webs</a> / ${w.nombre}</div>
       <div class="encabezado">
         <div>
           <h1>${w.nombre}</h1>
@@ -75,7 +124,7 @@ function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: string): st
         </div>
         ${w.copia || w.config ? html`<a class="boton" href="/probar?web=${w.id}">Probar un cambio</a>` : ""}
       </div>
-      <nav class="pestanas">${pestanas.filter(([, , si]) => si).map(([p, t]) => html`<a href="/web/${w.id}${p === "resumen" ? "" : "/" + p}"${crudo(p === actual ? ' aria-current="page"' : "")}>${t}</a>`)}</nav>
+      <nav class="pestanas">${pestanas.filter(([, , si]) => si).map(([p, t]) => html`<a href="/web/${w.id}${p === "resumen" ? "" : "/" + p}"${crudo(p === actual ? ' aria-current="page"' : "")}>${t}</a>`)}</nav></div>
       ${cuerpo}`,
   });
 }
@@ -232,7 +281,7 @@ export async function historialWeb(w: Web, filtro?: string): Promise<string> {
     html`
       <div class="encabezado" style="margin-bottom:16px">
         <p class="subtitulo">Cada vez que el cliente guarda en el panel, el Guardián revisa el cambio en GitHub Actions. ${cambios.length} cambios revisados: ${cambios.filter((p) => p.estado.startsWith("publicado")).length} publicados y ${cambios.filter((p) => p.estado === "frenado").length} frenados.</p>
-        <nav class="menu"><form method="post" action="/actualizar" style="display:inline"><button class="boton" type="submit" style="height:32px;margin-right:8px">Actualizar</button></form>${enlace(undefined, "Todo")}${enlace("cliente", "Solo del cliente")}${enlace("frenados", "Frenados")}</nav>
+        <nav class="filtros"><form method="post" action="/actualizar" style="display:inline"><button class="boton" type="submit" style="margin-right:8px">Actualizar</button></form>${enlace(undefined, "Todo")}${enlace("cliente", "Solo del cliente")}${enlace("frenados", "Frenados")}</nav>
       </div>
       ${e.errorGitHub ? html`<p class="error">${e.errorGitHub}</p>` : ""}
       ${pasos.length ? html`<ul class="historial">${pasos.map((p) => filaPaso(w, p))}</ul>` : html`<p class="vacio">Todavía no hay nada en el historial.</p>`}`,

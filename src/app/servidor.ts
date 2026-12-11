@@ -21,7 +21,7 @@ import { cifras } from "./paginas/cifras.js";
 import { formularioProbar, probar } from "./paginas/probar.js";
 
 const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
-const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8" };
+const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
 type Respuesta = { estado?: number; html?: string; redirigir?: string };
 type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
@@ -137,9 +137,9 @@ export function crearServidor() {
   return createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {
-      const est = url.pathname.match(/^\/estatico\/([\w-]+\.(css|js))$/);
+      const est = url.pathname.match(/^\/estatico\/((?:fuentes\/)?[\w-]+\.(css|js|woff2|svg))$/);
       if (est) {
-        res.writeHead(200, { "Content-Type": TIPOS[est[2]], "Cache-Control": "no-cache" });
+        res.writeHead(200, { "Content-Type": TIPOS[est[2]], "Cache-Control": est[2] === "woff2" ? "max-age=31536000" : "no-cache" });
         return void res.end(readFileSync(join(ESTATICO, est[1])));
       }
       const sse = url.pathname.match(/^\/tarea\/([\w-]+)\/directo$/);

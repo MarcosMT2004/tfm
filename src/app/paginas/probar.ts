@@ -42,12 +42,12 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
     titulo: "Probar un cambio",
     seccion: "probar",
     cuerpo: html`
-      <div class="encabezado"><div>
+      <div class="banda"><div class="encabezado"><div>
         <h1>Probar un cambio</h1>
         <p class="subtitulo">Haz un cambio como si fueras el cliente y mira qué diría el Guardián antes de publicarlo. Se prueba en una copia: ni GitHub ni la web publicada se enteran.</p>
-      </div></div>
+      </div></div></div>
       ${error ? html`<p class="error">${error}</p>` : ""}
-      ${aprendidoAhora !== undefined ? html`<p class="caja" style="margin-bottom:20px">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. La próxima vez que pases el Cliente Torpe con «--aprendido», probará ese valor en todos los campos del mismo tipo de todas las webs."}</p>` : ""}
+      ${aprendidoAhora !== undefined ? html`<p class="aviso-caja">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. La próxima vez que pases el Cliente Torpe con «--aprendido», probará ese valor en todos los campos del mismo tipo de todas las webs."}</p>` : ""}
       ${
         !webs.length
           ? html`<p class="vacio">Ninguna web tiene copia de prueba en este ordenador. Añade una desde <a href="/anadir">Añadir web</a>.</p>`
@@ -90,7 +90,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
       <p class="nota">Valores reales que frenó el Guardián. El Cliente Torpe los prueba en todos los campos del mismo tipo de todas las webs (<code>npm run torpe -- … --aprendido</code>).</p>
       <div class="envoltura-tabla"><table class="tabla">
         <thead><tr><th>Tipo de campo</th><th>Valor</th><th>Por qué se frenó</th><th>Dónde</th></tr></thead>
-        <tbody>${aprendidos.map((a) => html`<tr><td>${a.tipo}</td><td><code>${JSON.stringify(a.valor).slice(0, 80)}</code></td><td>${a.motivo}</td><td class="nota">${a.web}</td></tr>`)}</tbody>
+        <tbody>${aprendidos.map((a) => html`<tr><td>${({ number: "Número", string: "Texto", boolean: "Sí o no", date: "Fecha", image: "Foto", file: "Archivo", rich_text: "Texto con formato", text: "Texto largo" } as Record<string, string>)[a.tipo] ?? a.tipo}</td><td><code>${JSON.stringify(a.valor).slice(0, 80)}</code></td><td>${a.motivo}</td><td class="nota">${a.web}</td></tr>`)}</tbody>
       </table></div>`
           : ""
       }`,
