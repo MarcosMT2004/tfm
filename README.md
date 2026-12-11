@@ -75,6 +75,21 @@ Qué hace:
 | `informe.ts` | Agrupa por fallo y propone límites |
 | `main.ts` | Lo junta todo y reparte las pruebas en varias copias a la vez |
 
+## Buscador de reglas
+
+```bash
+npx tsx src/cliente-torpe/reglas.ts --web webs/photography-portfolio.json --copia webs-de-prueba/photography-portfolio --nombre photography-portfolio-template
+```
+
+Propone el `.pages.yml` con las reglas que le faltan al panel (en `resultados/<web>/reglas/`). Las saca de tres sitios:
+
+1. **El esquema de la web** (colecciones de Astro): exacto, sin probar.
+2. **Su comprobador propio**, si tiene uno que se ejecuta antes de generar (`comprobador.ts`). Se lee su código
+   buscando formas fijas (lista de obligatorios, expresión regular, `.length > N`, tamaño en MB,
+   `new Set([...]).has(...)`, valores que no se repiten) y cada regla se confirma rompiéndola una vez y
+   ejecutando solo el comprobador. Lo que no frena (un simple aviso) se descarta.
+3. **Lo que rompió el Cliente Torpe**, buscando el límite exacto con búsqueda binaria.
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.

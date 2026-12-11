@@ -3,8 +3,10 @@
 //
 //   npx tsx src/cliente-torpe/reglas.ts --web webs/federacion-kit.json --copia webs-de-prueba/federacion-kit [--trabajadores 4]
 //
-// Usa dos fuentes:
+// Usa tres fuentes:
 //   1. Lo que la web ya exige en su código (esquemas de Astro): reglas exactas, sin probar nada.
+//   1b. Lo que exige su comprobador propio, si tiene (comprobador.ts): se lee del código y cada regla
+//      se confirma rompiéndola una vez.
 //   2. Lo que rompió el Cliente Torpe (resultados/<copia>/resultados.json). Cuando hace falta un número
 //      (máximo de letras, de elementos…), lo busca probando: parte en dos el intervalo hasta dar con el
 //      último valor que no rompe (búsqueda binaria).
@@ -21,6 +23,7 @@ import { cambiarDatos } from "./mutaciones.js";
 import { leerDatos } from "./datos.js";
 import { bajar, esquemaDeEntrada, esquemasAstro } from "./esquema.js";
 import { Resultado } from "./informe.js";
+import { reglasDelComprobador } from "./comprobador.js";
 
 export interface Regla {
   campo: string;
@@ -29,7 +32,7 @@ export interface Regla {
   valor: any;
   mensaje?: string;
   porque: string;
-  origen: "esquema de la web" | "prueba";
+  origen: "esquema de la web" | "comprobador de la web" | "prueba";
 }
 
 export interface NoSePuede {
@@ -291,7 +294,7 @@ export function aplicarReglas(textoPanel: string, reglas: Regla[]): string {
 
 function informe(nombre: string, reglas: Regla[], notas: NoSePuede[]): string {
   const l: string[] = [`# Reglas propuestas para el panel · ${nombre}`, ""];
-  l.push(`- Reglas nuevas para \`.pages.yml\`: **${reglas.length}** (${reglas.filter((r) => r.origen === "esquema de la web").length} sacadas del código de la web, ${reglas.filter((r) => r.origen === "prueba").length} de las pruebas)`);
+  l.push(`- Reglas nuevas para \`.pages.yml\`: **${reglas.length}** (${reglas.filter((r) => r.origen === "esquema de la web").length} del esquema de la web, ${reglas.filter((r) => r.origen === "comprobador de la web").length} de su comprobador propio, ${reglas.filter((r) => r.origen === "prueba").length} de las pruebas)`);
   l.push(`- Cosas que el panel no puede impedir: **${notas.length}** (para el Guardián o para el código de la web)`, "");
   l.push("## Reglas", "", "| Campo | Regla | Por qué | De dónde sale |", "|---|---|---|---|");
   const texto = (r: Regla) =>
@@ -318,17 +321,19 @@ async function main() {
 
   const banco = new Banco(cfg, copia, resolve("resultados/tmp", `${nombre}-reglas`));
   await banco.preparar();
-  await banco.abrirTrabajos(trabajadores);
   const campos = banco.panel.campos;
 
   const esquema = reglasDelEsquema(banco.base, campos);
-  const yaHay = new Set(esquema.reglas.map((r) => `${r.campo}|${r.clave}`));
-  console.log(`Del esquema de la web: ${esquema.reglas.length} reglas. Buscando límites con pruebas…`);
+  // el comprobador se prueba en la base antes de abrir las copias de trabajo (y la deja como estaba)
+  const comprobador = reglasDelComprobador(banco.base, cfg.construir, campos);
+  await banco.abrirTrabajos(trabajadores);
+  const yaHay = new Set([...esquema.reglas, ...comprobador.reglas].map((r) => `${r.campo}|${r.clave}`));
+  console.log(`Del esquema de la web: ${esquema.reglas.length} reglas. Del comprobador propio: ${comprobador.reglas.length} reglas y ${comprobador.notas.length} notas (${comprobador.descartadas.length} descartadas porque no frenan). Buscando límites con pruebas…`);
   const pruebas = await reglasDeLasPruebas(banco, campos, resultados, yaHay);
   await banco.cerrar();
 
-  const reglas = [...esquema.reglas, ...pruebas.reglas];
-  const notas = [...esquema.notas, ...pruebas.notas];
+  const reglas = [...esquema.reglas, ...comprobador.reglas, ...pruebas.reglas];
+  const notas = [...esquema.notas, ...comprobador.notas, ...pruebas.notas];
   const carpeta = resolve("resultados", nombre, "reglas");
   mkdirSync(carpeta, { recursive: true });
   writeFileSync(join(carpeta, "pages.propuesto.yml"), aplicarReglas(readFileSync(join(copia, cfg.panel), "utf-8"), reglas));

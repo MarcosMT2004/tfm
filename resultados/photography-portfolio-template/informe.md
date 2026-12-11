@@ -1,13 +1,13 @@
 # Cliente Torpe · Photography portfolio (mason2048, MIT) · photography-portfolio-template
 
-- Fecha: 2026-12-11 05:54 (UTC)
+- Fecha: 2026-12-11 13:54 (UTC)
 - Campos del panel probados: 43
 - Cambios raros probados: 317 (230 realistas con Pages CMS)
 - Cambios que rompen algo: **64** (32 realistas)
 - Cambios que paran la publicación entera: **17**
 - Fallos distintos (firmas): **31** → frenado: 5, no-publica: 6, se-sale: 20
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **31**
-- Tiempo: 5.1 min
+- Tiempo: 6.8 min
 - De ellos, con cambios que el panel deja guardar (realistas): **10**
 
 ## Fallos por causa, solo realistas
@@ -113,18 +113,18 @@
 ### no-publica: TypeError: data.substring is not a function (en src/index.njk)
 
 - Lo provocan 3 cambios, en 3 campos. Tipos de cambio: numero.
-- Ejemplo: `coast-and-night.coverAlt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy-i
+- Ejemplo: `coast-and-night.coverAlt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-0/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-0/node_modules/@11ty/eleventy-i
 - Campos: `coast-and-night.coverAlt`, `site.heroAlt`, `site.aboutImageAlt`
 
 ### no-publica: Error: Input buffer contains unsupported image format (en src/projects/project.njk)
 
 - Lo provocan 1 cambios, en 1 campos. Tipos de cambio: sube-no-es-imagen.
-- Ejemplo: `coast-and-night.photos[0].image · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-3/node_modules/@11ty/eleventy-img/src/image.js:850:21 [11ty]     
+- Ejemplo: `coast-and-night.photos[0].image · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-2/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-2/node_modules/@11ty/eleventy-img/src/image.js:850:21 [11ty]     
 
 ### no-publica: TypeError: data.substring is not a function (en src/projects/project.njk)
 
 - Lo provocan 1 cambios, en 1 campos. Tipos de cambio: numero.
-- Ejemplo: `coast-and-night.photos[0].alt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-2/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-2/node_modules/@11ty/eleventy-i
+- Ejemplo: `coast-and-night.photos[0].alt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-0/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template/trabajo-0/node_modules/@11ty/eleventy-i
 
 ### se-sale: projects/* en movil (dd)
 
@@ -253,8 +253,8 @@
 - `site.heroAlt`: obligatorio; guardar siempre como texto
 - `site.aboutHeading`: cortar palabras largas o poner máximo de letras
 - `site.aboutText`: cortar palabras largas o poner máximo de letras
-- `site.aboutTextSecondary`: cortar palabras largas o poner máximo de letras
 - `site.aboutImage`: foto obligatoria; no dejar borrar fotos en uso; no aceptar un archivo de texto con nombre de foto
+- `site.aboutTextSecondary`: cortar palabras largas o poner máximo de letras
 - `site.aboutImageAlt`: obligatorio; guardar siempre como texto
 - `site.contactHeading`: cortar palabras largas o poner máximo de letras
 - `site.contactText`: cortar palabras largas o poner máximo de letras

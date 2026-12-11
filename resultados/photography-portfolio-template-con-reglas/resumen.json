@@ -2,13 +2,13 @@
   "version": 1,
   "web": "Photography portfolio (mason2048, MIT)",
   "copia": "photography-portfolio-template-con-reglas",
-  "fecha": "2026-12-11T09:31:35.709Z",
+  "fecha": "2026-12-11T14:03:04.120Z",
   "campos": 43,
   "probados": 317,
   "realistas": 200,
   "rompen": 64,
   "rompenRealistas": 13,
-  "minutos": 5.6,
+  "minutos": 6.5,
   "causas": [
     {
       "tipoCampo": "image",
@@ -28,7 +28,7 @@
         "site.aboutImage"
       ],
       "ejemplo": "coast-and-night.cover · sube-no-es-imagen",
-      "detalle": "[11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/@11ty/eleventy-img/src/image"
+      "detalle": "[11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy-img/src/image"
     },
     {
       "tipoCampo": "text",
@@ -187,7 +187,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "coast-and-night.coverAlt · nulo",
-      "detalle": "[11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/nunjucks/src/environment.js:527:18), <anonymous>:104:1) [11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/t"
+      "detalle": "[11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/nunjucks/src/environment.js:527:18), <anonymous>:104:1) [11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/t"
     },
     {
       "tipoCampo": "image",

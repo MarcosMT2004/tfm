@@ -1,13 +1,13 @@
 # Cliente Torpe · Photography portfolio (mason2048, MIT) · photography-portfolio-template-con-reglas
 
-- Fecha: 2026-12-11 09:31 (UTC)
+- Fecha: 2026-12-11 14:03 (UTC)
 - Campos del panel probados: 43
 - Cambios raros probados: 317 (200 realistas con Pages CMS)
 - Cambios que rompen algo: **64** (13 realistas)
 - Cambios que paran la publicación entera: **17**
-- Fallos distintos (firmas): **32** → frenado: 5, no-publica: 7, se-sale: 20
+- Fallos distintos (firmas): **31** → frenado: 5, no-publica: 6, se-sale: 20
 - Fallos distintos por causa (tipo de campo + cambio + tipo de rotura): **31**
-- Tiempo: 5.6 min
+- Tiempo: 6.5 min
 - De ellos, con cambios que el panel deja guardar (realistas): **5**
 
 ## Fallos por causa, solo realistas
@@ -15,7 +15,7 @@
 | Tipo de campo · cambio → qué se rompe | Campos | Ejemplo | Firma |
 |---|---|---|---|
 | image · sube-no-es-imagen → no-publica | 4 | `coast-and-night.cover · sube-no-es-imagen` | no-publica: Error: Input buffer contains unsupported image format (en src/index.njk) |
-| text · numero → no-publica | 4 | `coast-and-night.coverAlt · numero` | no-publica: TypeError: data.substring is not a function (en src/projects/index.njk) |
+| text · numero → no-publica | 4 | `coast-and-night.coverAlt · numero` | no-publica: TypeError: data.substring is not a function (en src/index.njk) |
 | image · foto-borrada → frenado | 2 | `coast-and-night.cover · foto-borrada` | frenado: 内容检查失败：1 个错误，3 个提醒。 |
 | image · foto-borrada → no-publica | 2 | `site.heroImage · foto-borrada` | no-publica: Error: ENOENT: no such file or directory, stat «…» (en src/index.njk) |
 | string · numero → frenado | 1 | `coast-and-night.slug · numero` | frenado: 内容检查失败：1 个错误，3 个提醒。 |
@@ -90,7 +90,7 @@
 ### no-publica: Error: Missing alt text for image: … (en src/index.njk)
 
 - Lo provocan 5 cambios, en 3 campos. Tipos de cambio: nulo, vaciar.
-- Ejemplo: `coast-and-night.coverAlt · nulo` (el campo queda guardado como «null»). Detalle: [11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/nunjucks/src/environment.js:527:18), <anonymous>:104:1) [11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/t
+- Ejemplo: `coast-and-night.coverAlt · nulo` (el campo queda guardado como «null»). Detalle: [11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/nunjucks/src/environment.js:527:18), <anonymous>:104:1) [11ty]     at eval (eval at _compile (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/t
 - Campos: `coast-and-night.coverAlt`, `site.heroAlt`, `site.aboutImageAlt`
 
 ### no-publica: Error: ENOENT: no such file or directory, stat «…» (en src/index.njk)
@@ -102,24 +102,19 @@
 ### no-publica: Error: Input buffer contains unsupported image format (en src/index.njk)
 
 - Lo provocan 3 cambios, en 3 campos. Tipos de cambio: sube-no-es-imagen.
-- Ejemplo: `coast-and-night.cover · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-2/node_modules/@11ty/eleventy-img/src/image
+- Ejemplo: `coast-and-night.cover · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-3/node_modules/@11ty/eleventy-img/src/image
 - Campos: `coast-and-night.cover`, `site.heroImage`, `site.aboutImage`
 
 ### no-publica: TypeError: data.substring is not a function (en src/index.njk)
 
-- Lo provocan 2 cambios, en 2 campos. Tipos de cambio: numero.
-- Ejemplo: `site.heroAlt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_mo
-- Campos: `site.heroAlt`, `site.aboutImageAlt`
-
-### no-publica: TypeError: data.substring is not a function (en src/projects/index.njk)
-
-- Lo provocan 1 cambios, en 1 campos. Tipos de cambio: numero.
+- Lo provocan 3 cambios, en 3 campos. Tipos de cambio: numero.
 - Ejemplo: `coast-and-night.coverAlt · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [11ty]     at mapObjectToHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/generate-html.js:178:40) [11ty]     at Function.generateHTML (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_mo
+- Campos: `coast-and-night.coverAlt`, `site.heroAlt`, `site.aboutImageAlt`
 
 ### no-publica: Error: Input buffer contains unsupported image format (en src/projects/project.njk)
 
 - Lo provocan 1 cambios, en 1 campos. Tipos de cambio: sube-no-es-imagen.
-- Ejemplo: `coast-and-night.photos[0].image · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-1/node_modules/@11ty/eleventy-img/src/image
+- Ejemplo: `coast-and-night.photos[0].image · sube-no-es-imagen` (sube un archivo de texto con nombre de foto). Detalle: [11ty]     at Image.resize (/home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/image.js:654:47) [11ty]     at /home/user/tfm/resultados/tmp/photography-portfolio-template-con-reglas/trabajo-0/node_modules/@11ty/eleventy-img/src/image
 
 ### no-publica: TypeError: data.substring is not a function (en src/projects/project.njk)
 
@@ -128,7 +123,7 @@
 
 ### se-sale: projects/* en movil (dd)
 
-- Lo provocan 7 cambios, en 5 campos. Tipos de cambio: palabra-sin-espacios, correo-largo, codigo-html.
+- Lo provocan 7 cambios, en 5 campos. Tipos de cambio: palabra-sin-espacios, codigo-html, correo-largo.
 - Ejemplo: `coast-and-night.title · palabra-sin-espacios` (pega un enlace largo sin espacios). Detalle: 555px fuera de la pantalla · projects/coast-and-night/index.html · «4 张»
 - Campos: `coast-and-night.title`, `coast-and-night.location`, `coast-and-night.period`, `coast-and-night.category`, `coast-and-night.summary`
 
@@ -253,8 +248,8 @@
 - `site.heroAlt`: obligatorio; guardar siempre como texto
 - `site.aboutHeading`: cortar palabras largas o poner máximo de letras
 - `site.aboutText`: cortar palabras largas o poner máximo de letras
-- `site.aboutImage`: foto obligatoria; no dejar borrar fotos en uso; no aceptar un archivo de texto con nombre de foto
 - `site.aboutTextSecondary`: cortar palabras largas o poner máximo de letras
+- `site.aboutImage`: foto obligatoria; no dejar borrar fotos en uso; no aceptar un archivo de texto con nombre de foto
 - `site.aboutImageAlt`: obligatorio; guardar siempre como texto
 - `site.contactHeading`: cortar palabras largas o poner máximo de letras
 - `site.contactText`: cortar palabras largas o poner máximo de letras

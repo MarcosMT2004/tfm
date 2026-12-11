@@ -1,20 +1,6 @@
 {
   "reglas": [
     {
-      "campo": "coast-and-night.title",
-      "defRuta": {
-        "entrada": 0,
-        "nombres": [
-          "title"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^[^<>]*$",
-      "mensaje": "No uses los signos < ni >",
-      "porque": "si se pega código, algo se sale de la pantalla",
-      "origen": "prueba"
-    },
-    {
       "campo": "coast-and-night.cover",
       "defRuta": {
         "entrada": 0,
@@ -24,8 +10,8 @@
       },
       "clave": "maxsize",
       "valor": "5MB",
-      "porque": "con una foto de 27 MB, la web se niega a publicar",
-      "origen": "prueba"
+      "porque": "con una foto de más de 5MB, la web se niega a publicar: el comprobador de la web lo exige (scripts/validate-content.mjs, línea 9)",
+      "origen": "comprobador de la web"
     },
     {
       "campo": "coast-and-night.photos[0].image",
@@ -38,7 +24,21 @@
       },
       "clave": "maxsize",
       "valor": "5MB",
-      "porque": "con una foto de 27 MB, la web se niega a publicar",
+      "porque": "con una foto de más de 5MB, la web se niega a publicar: el comprobador de la web lo exige (scripts/validate-content.mjs, línea 9)",
+      "origen": "comprobador de la web"
+    },
+    {
+      "campo": "coast-and-night.title",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^[^<>]*$",
+      "mensaje": "No uses los signos < ni >",
+      "porque": "si se pega código, algo se sale de la pantalla",
       "origen": "prueba"
     },
     {
@@ -67,20 +67,6 @@
       "valor": "^(?![\\s\\S]*\\S{50})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 49 letras seguidas",
       "porque": "una palabra o enlace de más de 49 letras seguidas se sale de la pantalla en el móvil",
-      "origen": "prueba"
-    },
-    {
-      "campo": "coast-and-night.category",
-      "defRuta": {
-        "entrada": 0,
-        "nombres": [
-          "category"
-        ]
-      },
-      "clave": "pattern",
-      "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
-      "mensaje": "Ninguna palabra de más de 37 letras seguidas",
-      "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -123,6 +109,20 @@
       "valor": "^(?![\\s\\S]*\\S{53})[\\s\\S]*$",
       "mensaje": "Ninguna palabra de más de 52 letras seguidas",
       "porque": "una palabra o enlace de más de 52 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "coast-and-night.category",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "category"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 37 letras seguidas",
+      "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
       "origen": "prueba"
     },
     {
@@ -213,6 +213,21 @@
   "notas": [
     {
       "campo": "coast-and-night.slug",
+      "que": "no se puede repetir el mismo valor en dos entradas: la web se niega a publicar (scripts/validate-content.mjs, línea 49)",
+      "arreglo": "Guardián: comprobar antes de publicar que no se repite (el panel no compara una entrada con otra)"
+    },
+    {
+      "campo": "coast-and-night.order",
+      "que": "no se puede repetir el mismo valor en dos entradas: la web se niega a publicar (scripts/validate-content.mjs, línea 50)",
+      "arreglo": "Guardián: comprobar antes de publicar que no se repite (el panel no compara una entrada con otra)"
+    },
+    {
+      "campo": "coast-and-night.slug",
+      "que": "tiene que coincidir con el nombre del archivo: si se cambia después de crear la entrada, la web se niega a publicar (scripts/validate-content.mjs, línea 48)",
+      "arreglo": "avisarlo en la descripción del campo; el Guardián lo frena antes de publicar"
+    },
+    {
+      "campo": "coast-and-night.slug",
       "que": "si el valor se guarda como número y no como texto, la web se niega a publicar",
       "arreglo": "el generador debe pasarlo a texto (en el panel no se puede impedir)"
     },
@@ -287,11 +302,6 @@
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
-      "campo": "coast-and-night.category",
-      "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
-      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
-    },
-    {
       "campo": "site.aboutTextSecondary",
       "que": "las palabras largas se salen de la pantalla (a partir de 50 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
@@ -304,6 +314,11 @@
     {
       "campo": "site.contactText",
       "que": "las palabras largas se salen de la pantalla (a partir de 53 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "coast-and-night.category",
+      "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
       "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
     },
     {
