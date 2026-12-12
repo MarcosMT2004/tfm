@@ -15,6 +15,7 @@ import { construir } from "./detector.js";
 import { escribirDatos, formatoDe, leerDatos } from "./datos.js";
 import YAML from "yaml";
 import { CampoPanel, leerPanel, rutaTexto } from "./panel.js";
+import { archivoDelPanel } from "./panel.js";
 
 /** La letra de un número de Unicode; si el número no existe, se deja el texto como estaba. */
 const letra = (n: number, original: string) => (n <= 0x10ffff ? String.fromCodePoint(n) : original);
@@ -183,7 +184,7 @@ async function main() {
   restaurar();
   // DUPLICAR una entrada de una colección (una noticia, un proyecto, una asociación más): se copia la
   // primera con otro nombre de archivo y sus textos marcados. Las demás entradas no deberían cambiar.
-  const panel = YAML.parse(readFileSync(join(copia, cfg.panel), "utf-8"));
+  const panel = archivoDelPanel(join(copia, cfg.panel));
   for (const [i, e] of (panel.content ?? []).entries()) {
     if (e.type !== "collection") continue;
     const carpeta = String(e.path).replace(/^\/+|\/+$/g, "");

@@ -22,3 +22,12 @@ test("leerPanel: una salida de fotos relativa («../../assets/images», la que u
   writeFileSync(join(d, ".pages.yml"), "media:\n  input: src/assets/images\n  output: ../../assets/images\ncontent:\n  - name: a\n    type: file\n    path: a.json\n    fields:\n      - { name: foto, type: image }\n");
   assert.deepEqual(leerPanel(d, ".pages.yml").medios, [{ name: "", input: "src/assets/images", output: "../../assets/images" }]);
 });
+
+import { textoDelPanel } from "./panel.js";
+
+test("panel: una clave repetida en .pages.yml no tira la herramienta; vale la última, como en Pages CMS (caso real del estudio)", () => {
+  // Pages CMS lee .pages.yml con js-yaml en modo «json»: si una clave sale dos veces, gana la última.
+  // Una web real del estudio (ampliación 1) tenía «content:» dos veces y el Guardián se caía al leerla.
+  const p = textoDelPanel("media: public\ncontent:\n  - name: viejo\ncontent:\n  - name: blog\n    path: src/content/blog\n");
+  assert.deepEqual(p.content.map((c: any) => c.name), ["blog"]);
+});

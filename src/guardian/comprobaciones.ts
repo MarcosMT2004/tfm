@@ -13,6 +13,7 @@ import { bajar, esquemaDeEntrada, esquemasAstro } from "../cliente-torpe/esquema
 import { Medio } from "../cliente-torpe/panel.js";
 import { Cambio, corto, Diferencias } from "./cambios.js";
 import { clavesSinCampo } from "../cliente-torpe/ocultos.js";
+import { archivoDelPanel } from "../cliente-torpe/panel.js";
 
 export interface Aviso {
   grave: boolean; // grave = la web no se puede publicar así
@@ -131,7 +132,7 @@ function referencias(datos: any, defs: CampoPanel[], etiqueta: string, cb: (d: C
 /** Referencias que apuntan a una entrada que no existe (por ejemplo, un producto de una asociación borrada). */
 function referenciasRotas(dif: Diferencias, despues: string, archivoPanel: string): Aviso[] {
   const avisos: Aviso[] = [];
-  const panel = YAML.parse(readFileSync(join(despues, archivoPanel), "utf-8"));
+  const panel = archivoDelPanel(join(despues, archivoPanel));
   const colecciones = new Map<string, string>();
   for (const e of panel.content ?? []) if (e.type === "collection") colecciones.set(e.name, String(e.path).replace(/^\/+|\/+$/g, ""));
   const nombres = (dir: string) => (existsSync(join(despues, dir)) ? readdirSync(join(despues, dir)).map((f) => f.replace(/\.\w+$/, "")) : []);

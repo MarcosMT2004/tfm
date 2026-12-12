@@ -17,3 +17,17 @@ test("cerrar borra las copias de trabajo (cada una es la web entera) y deja la b
   assert.equal(existsSync(carpeta), false);
   assert.equal(existsSync(join(tmp, "base")), true);
 });
+
+test("dejar como estaba: si la versión publicada no llegó a generar su carpeta, no se cae (caso real del estudio)", () => {
+  // En tres webs reales (ampliación 1) la versión publicada no dejó «dist» en la copia y el Guardián
+  // se caía con ENOENT en vez de juzgar el cambio.
+  const tmp = mkdtempSync(join(tmpdir(), "banco-"));
+  const banco = new Banco({ salida: "dist" } as any, "no-hace-falta", tmp);
+  (banco as any).base = join(tmp, "base");
+  (banco as any).panel = { medios: [] };
+  mkdirSync(join(tmp, "base"));
+  const carpeta = join(tmp, "trabajo-0");
+  mkdirSync(join(carpeta, "dist"), { recursive: true });
+  assert.doesNotThrow(() => (banco as any).dejarComoEstaba(carpeta));
+  assert.equal(existsSync(join(carpeta, "dist")), false);
+});

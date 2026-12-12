@@ -159,7 +159,8 @@ export class Banco {
     // vacían y dejarían ahí las fotos raras de la prueba anterior
     if (cfg.salida !== ".") {
       rmSync(join(carpeta, cfg.salida), { recursive: true, force: true });
-      cpSync(join(this.base, cfg.salida), join(carpeta, cfg.salida), { recursive: true });
+      // si la versión publicada no llegó a generarse, no hay carpeta que copiar (antes, el Guardián se caía)
+      if (existsSync(join(this.base, cfg.salida))) cpSync(join(this.base, cfg.salida), join(carpeta, cfg.salida), { recursive: true });
     }
     // lo que el generador haya borrado (fotos preparadas que un cambio dejó sin uso) se recupera de la base
     for (const r of cfg.restaurar ?? []) cpSync(join(this.base, r), join(carpeta, r), { recursive: true, force: false, errorOnExist: false });

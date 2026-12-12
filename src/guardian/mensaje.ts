@@ -2,6 +2,7 @@
 import { Problema } from "../cliente-torpe/detector.js";
 import { Aviso } from "./comprobaciones.js";
 import { Cambio, cambioCorto } from "./cambios.js";
+import { explicarError } from "./errores.js";
 
 /** Tipos de problema que impiden publicar: la web no sale, o sale con algo peligroso o roto. */
 export const GRAVES = new Set(["no-publica", "frenado", "despliegue", "ejecuta-codigo", "recurso-roto", "no-carga"]);
@@ -56,7 +57,17 @@ function camposDeAstro(log: string): { campo: string; mensaje: string }[] {
   const salida: { campo: string; mensaje: string }[] = [];
   // Astro 5 escribe «  order**: **order: Expected type …» (antes, «**order**: Expected …»)
   const bloque = log.match(/does not match collection schema\.?\s*\n([\s\S]*?)\n\s*(Hint:|Error reference:|Location:)/)?.[1] ?? "";
+  // «Did not match union»: la entrada tiene que tener una de varias formas, y se dice qué dato falta
+  // para la más parecida en vez de copiar los tipos técnicos (caso real del estudio, ampliación 1).
+  if (/Did not match union/.test(bloque)) {
+    const esperado = bloque.match(/Expected type `([^`]+)`/)?.[1] ?? "";
+    const recibido = new Set([...(bloque.match(/Received `([^`]+)`/)?.[1] ?? "").matchAll(/"(\w+)":/g)].map((x) => x[1]));
+    const formas = esperado.split(/\}\s*\|\s*\{/).map((f) => [...f.matchAll(/(\w+)\??:/g)].map((x) => x[1]));
+    const faltan = formas.map((f) => f.filter((k) => !recibido.has(k))).sort((a, b) => a.length - b.length)[0] ?? [];
+    if (faltan.length) return [{ campo: "los datos de esta entrada", mensaje: `falta${faltan.length > 1 ? "n" : ""} ${faltan.map((k) => `«${k}»`).join(", ")}, que la web pide siempre` }];
+  }
   for (const linea of bloque.split("\n")) {
+    if (linea.trim().startsWith(">")) continue; // líneas de tipos técnicos («> Expected type …»)
     const l = linea.replace(/\*/g, "").trim();
     const m = l.match(/^([^:\s][^:]*):\s*(?:\1:\s*)?(.+)$/);
     if (m) salida.push({ campo: m[1].trim(), mensaje: traducirZod(m[2].trim()) });
@@ -83,9 +94,12 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
         else avisos.push({ grave: true, donde: general, general: true, que: "la web ha comprobado los datos y no los acepta", hacer: "revisa lo que has cambiado; si no ves el problema, avisa a Marcos" });
         break;
       }
-      case "no-publica":
-        avisos.push({ grave: true, donde: general, general: true, que: "con este cambio la web no se puede generar", hacer: "deshaz el último cambio o avisa a Marcos; la web sigue como estaba" });
+      case "no-publica": {
+        // si el error es de los conocidos (estudio de cambios reales), se dice qué pasa en palabras normales
+        const e = explicarError(log);
+        avisos.push({ grave: true, donde: general, general: true, que: e?.que ?? "con este cambio la web no se puede generar", hacer: e?.hacer ?? "deshaz el último cambio o avisa a Marcos; la web sigue como estaba" });
         break;
+      }
       case "despliegue":
         avisos.push({ grave: true, donde: general, general: true, que: `hay un archivo demasiado grande para el servidor (${p.detalle})`, hacer: "sube una versión más pequeña" });
         break;
