@@ -50,7 +50,7 @@ code, pre { font-family: var(--mono); font-size: 13px; }
 code { background: var(--suelo); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
 pre { background: var(--suelo); border-radius: var(--radio); padding: 14px 16px; white-space: pre-wrap; word-break: break-word; }
 h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; }
-h1 { font-size: 22px; line-height: 1.2; margin: 0; }
+h1 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
 h2 { font-size: 17px; margin: 48px 0 12px; }
 h3 { font-size: 15px; margin: 24px 0 8px; }
 p { margin: 0 0 10px; text-wrap: pretty; }
@@ -136,7 +136,10 @@ main > * { transition: opacity .2s; }
 .estado-vacio p, .estado-error p { color: var(--suave); margin-bottom: 18px; }
 .estado-error h2 { color: var(--mal); }
 .estado-error details { margin-top: 12px; }
-.todo-bien { display: flex; gap: 10px; align-items: baseline; margin: 0; font-size: 17px; color: var(--suave); }
+/* «Todo en orden» y «Hay 3 cosas que mejorar»: una fila de estado con su raya, como la alerta */
+.todo-bien { display: flex; gap: 10px; align-items: baseline; margin: 0 -32px; padding: 16px 32px; border-bottom: 1px solid var(--linea); font-size: 15px; color: var(--suave); }
+.banda:has(+ .todo-bien) { margin-bottom: 0; }
+.todo-bien .punto { transform: translateY(-1px); }
 .todo-bien strong { color: var(--texto); font-weight: 600; }
 
 /* Lo primero: un cambio frenado */
@@ -152,7 +155,7 @@ main > * { transition: opacity .2s; }
 
 /* Botones */
 .boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: var(--radio); border: 1px solid var(--linea-fuerte); background: var(--fondo); color: var(--texto); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s, transform .5s var(--muelle); }
-.boton:hover { border-color: var(--texto); }
+.boton:hover { border-color: var(--control); background: color-mix(in srgb, var(--texto) 4%, var(--fondo)); }
 .boton-principal { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
 .boton-principal:hover { background: color-mix(in srgb, var(--texto) 84%, var(--fondo)); }
 .boton, .web, .campo .opcion { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
@@ -197,7 +200,7 @@ main > * { transition: opacity .2s; }
 h2 + .cifras, .nota + .cifras { margin: 0 -32px 32px; border-top: 1px solid var(--linea); }
 
 /* Mis webs */
-.grupo-titulo { font-size: 14px; letter-spacing: 0; margin: 40px 0 6px; }
+.grupo-titulo { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--suave); margin: 40px 0 8px; }
 .banda + .grupo-titulo { margin-top: 0; }
 .tablero, .lista-cambios { list-style: none; margin: 0 -32px; padding: 0; border-top: 1px solid var(--linea); }
 .web, .web-cabecera { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) 150px minmax(0, 1.1fr) 16px; gap: 20px; align-items: center; padding: 0 32px; border-bottom: 1px solid var(--linea); }
@@ -513,3 +516,69 @@ details summary:hover { color: var(--texto); }
 }
 @keyframes latir { 50% { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .cargando main::after { animation: none; } }
+
+/* ---------- Pulido visual (12-12-2026). Ver DESIGN.md, «Pulido» ---------- */
+
+/* Detalles de sistema: selección y barras de desplazamiento con los grises de la app */
+::selection { background: color-mix(in srgb, var(--texto) 15%, transparent); }
+html { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; }
+
+/* Campos: flecha propia en las listas, casillas de 18 px y un halo suave al escribir */
+.campo select { appearance: none; padding-right: 40px; cursor: pointer;
+  background: linear-gradient(45deg, transparent 50%, var(--suave) 50%) calc(100% - 20px) 52% / 6px 6px no-repeat,
+              linear-gradient(135deg, var(--suave) 50%, transparent 50%) calc(100% - 14px) 52% / 6px 6px no-repeat, var(--fondo); }
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; accent-color: var(--texto); cursor: pointer; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--texto) 10%, transparent); }
+.campo label { font-size: 14px; }
+
+/* Rótulos pequeños (grupos, días del historial): todos iguales */
+.doble-lista .dia { font-size: 12px; letter-spacing: .01em; }
+
+/* Un botón con su explicación al lado: que no se peguen */
+p > .boton + .nota, p > .boton + span, .acciones + .nota { margin-left: 12px; }
+
+/* Listas dentro del texto: un guion fino en vez del punto gordo */
+main ul:not([class]) { padding-left: 20px; }
+main ul:not([class]) > li { margin: 4px 0; }
+main ul:not([class]) > li::marker { content: "–  "; color: var(--control); }
+
+/* Estados vacíos: con un marco de rayas finas para que se lean como «aquí irá algo» */
+.estado-vacio { margin: 24px 0; padding: 32px; border: 1px dashed var(--linea-fuerte); border-radius: 10px; max-width: 640px; }
+.estado-vacio h2 { font-size: 17px; }
+.estado-error { margin: 24px 0; padding: 24px 28px; border: 1px solid color-mix(in srgb, var(--mal) 35%, var(--linea)); border-left: 3px solid var(--mal); border-radius: 10px; max-width: 640px; }
+.estado-error h2 { font-size: 17px; }
+
+/* Tablas: filas más compactas; la columna de la regla, sin partir */
+.tabla td { padding-top: 10px; padding-bottom: 10px; }
+.tabla tbody tr { transition: background-color .15s; }
+.tabla tbody tr:hover { background: color-mix(in srgb, var(--texto) 3%, transparent); }
+.tabla-reglas td:first-child { width: 32px; }
+.tabla-reglas td:first-child input { margin: 2px 0 0; }
+.tabla-reglas td:nth-child(3) { white-space: nowrap; color: var(--suave); }
+.tabla-reglas td:last-child { color: var(--suave); }
+
+/* «Proponer las elegidas»: se queda abajo mientras bajas por una lista larga de reglas */
+.barra-envio { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 -32px; padding: 14px 32px; border-top: 1px solid var(--linea); background: color-mix(in srgb, var(--fondo) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.barra-envio .nota { margin: 0; }
+
+/* Pestañas que no caben (móvil): se difuminan en el borde para que se note que hay más */
+.pestanas { mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.pestanas:has(a:last-child[aria-current]) { mask-image: none; }
+
+@media (max-width: 860px) {
+  /* Arriba y abajo, barras fijas y translúcidas: el contenido pasa por debajo */
+  .marca { position: sticky; top: 0; z-index: 14; background: color-mix(in srgb, var(--fondo) 85%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .menu { background: color-mix(in srgb, var(--fondo) 85%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  /* El apartado elegido lleva una raya arriba, además del color */
+  .menu a::before { content: ""; position: absolute; top: -1px; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: var(--texto); transform: scaleX(0); transition: transform .25s var(--suavidad); }
+  .menu a[aria-current]::before { transform: none; }
+  .todo-bien { margin: 0 -20px; padding: 14px 20px; }
+  .barra-envio { margin: 0 -20px; padding: 12px 20px; bottom: var(--menu-abajo); }
+  .estado-vacio, .estado-error { padding: 24px 20px; }
+  .tabla-reglas td:first-child { width: auto; }
+  .tabla-reglas tr { display: grid !important; grid-template-columns: 28px 1fr; column-gap: 8px; }
+  .tabla-reglas td:first-child { grid-row: span 3; }
+  .tabla-reglas td:nth-child(3) { white-space: normal; }
+  .tabla-apilada td { padding: 2px 0; }
+}
+@media print { .barra-envio { position: static; backdrop-filter: none; } }
