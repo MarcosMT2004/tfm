@@ -27,12 +27,10 @@ const PLURAL: Record<string, string> = {
 const contar = (h: { nombre: string; cuantos: number }) => `${h.cuantos} ${h.cuantos === 1 ? h.nombre : PLURAL[h.nombre] ?? h.nombre}`;
 
 /** La unión (U+200D) dentro de un emoji compuesto (👨‍👩‍👧, ❤️‍🔥) es parte del emoji, no un invisible pegado. */
-const UNION_DE_EMOJI = /(\p{Extended_Pictographic}\uFE0F?)\u200D(?=\p{Extended_Pictographic})/gu;
-
-const UNION_DE_EMOJI_PARTIR = /(?<=\p{Extended_Pictographic}\uFE0F?)\u200D(?=\p{Extended_Pictographic})/u;
+const UNION_DE_EMOJI = /(?<=\p{Extended_Pictographic}\uFE0F?)\u200D(?=\p{Extended_Pictographic})/u;
 
 export function invisibles(texto: string): { nombre: string; cuantos: number }[] {
-  texto = texto.replace(UNION_DE_EMOJI, "$1");
+  texto = texto.split(UNION_DE_EMOJI).join(""); // las uniones de los emojis no se cuentan
   const res: { nombre: string; cuantos: number }[] = [];
   for (const t of TIPOS) {
     const n = texto.match(t.patron)?.length ?? 0;
@@ -46,7 +44,7 @@ export function invisibles(texto: string): { nombre: string; cuantos: number }[]
 /** El texto sin invisibles y con espacios normales (lo que el cliente quería escribir). */
 export function limpiarInvisibles(texto: string): string {
   // se parte por las uniones de los emojis compuestos, para no romperlos al quitar los invisibles
-  const partes = texto.replace(/[  ]/g, " ").split(UNION_DE_EMOJI_PARTIR);
+  const partes = texto.replace(/[  ]/g, " ").split(UNION_DE_EMOJI);
   return partes.map((p) => TIPOS.reduce((t, x) => t.replace(x.patron, ""), p)).join("\u200D");
 }
 
