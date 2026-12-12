@@ -1,0 +1,31 @@
+{
+  "fecha": "2026-12-12",
+  "buscados": 1226,
+  "repetidos": 58,
+  "paneles": 1090,
+  "panelesSinNingunLimite": 759,
+  "campos": 46067,
+  "obligatorios": 9421,
+  "porTipo": {
+    "texto": {
+      "campos": 35684,
+      "conLimite": 1127,
+      "sinLimitePct": 97
+    },
+    "foto": {
+      "campos": 3130,
+      "conLimite": 254,
+      "sinLimitePct": 92
+    },
+    "numero": {
+      "campos": 1401,
+      "conLimite": 250,
+      "sinLimitePct": 82
+    },
+    "lista": {
+      "campos": 4254,
+      "conLimite": 162,
+      "sinLimitePct": 96
+    }
+  }
+}
