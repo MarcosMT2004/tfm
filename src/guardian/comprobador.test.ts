@@ -6,7 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { diferencias } from "./cambios.js";
-import { avisosDelComprobador } from "./comprobador.js";
+import { avisosDelComprobador, valoresDeCampo } from "./comprobador.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 
 const CONSTRUIR = "npm run check && echo generar";
@@ -101,4 +101,12 @@ test("Mensaje: si ya se sabe qué campo frena, sobra el aviso genérico «la web
   const m = escribirMensaje({ nombreWeb: "Prueba", cambios: [], entradasNuevas: [], entradasBorradas: [], fotosNuevas: [], fotosBorradas: [], avisos: [concreto, ...generico], problemas: [], log: "" });
   assert.equal(m.bloquea, true);
   assert.deepEqual(m.avisos.map((a) => a.donde), ["Proyectos «b» › Orden"]);
+});
+
+test("valoresDeCampo: en un archivo que es una lista entera, un valor por elemento", () => {
+  const f = { archivo: "datos/noticias.json", formato: "json" as const, campos: [{ name: "titulo", label: "Título", type: "string" }], etiqueta: "Noticias" };
+  assert.deepEqual(valoresDeCampo([{ titulo: "Uno" }, { titulo: "Dos" }], f, ["titulo"]).map((v) => [v.donde, v.valor]), [
+    ["Noticias (nº 1) › Título", "Uno"],
+    ["Noticias (nº 2) › Título", "Dos"],
+  ]);
 });
