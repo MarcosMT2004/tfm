@@ -28,6 +28,7 @@ const TIERRA = { web: "webs/tierra-llana.json", copia: "webs-de-prueba/tierra-ll
 const COSTURA = { web: "webs/donna-sewing-site.json", copia: "webs-de-prueba/donna-sewing-site" };
 const VECINOS = { web: "webs/villa-springs-website.json", copia: "webs-de-prueba/villa-springs-website" };
 const SOCIAL = { web: "webs/SocialTech.json", copia: "webs-de-prueba/SocialTech" };
+const OLIMPIADA = { web: "webs/webpage.json", copia: "webs-de-prueba/webpage" };
 const FLAMEL = { web: "webs/flamels-recipe.json", copia: "webs-de-prueba/flamels-recipe" };
 const ENVIRONS = "src/content/pages/decouvrir/environs.md";
 const NOTICIA = "src/content/actualites/ouverture-du-nouveau-site.md";
@@ -140,6 +141,21 @@ const CASOS: Caso[] = [
   { id: "social-titulo", ...SOCIAL, que: "cambia el título de una sección", espera: "publica", editar: (c) => cambiarDatos(c, "src/content/secoes/sobre-o-projeto.md", "yaml-frontmatter", ["titulo"], () => "Sobre o nosso projeto") },
   { id: "social-solo-espacios", ...SOCIAL, que: "deja el título de una sección con solo espacios (el panel lo deja guardar)", espera: "bloquea", editar: (c) => cambiarDatos(c, "src/content/secoes/sobre-o-projeto.md", "yaml-frontmatter", ["titulo"], () => "   ") },
   { id: "flamel-titulo", ...FLAMEL, que: "cambia el título de la portada", espera: "publica", editar: (c) => cambiarDatos(c, "src/index.njk", "yaml-frontmatter", ["title"], () => "La receta de Flamel") },
+  { id: "olimpiada-titulo", ...OLIMPIADA, que: "cambia el título de una entrada del blog", espera: "publica", editar: (c) => cambiarDatos(c, "src/content/blog/first-post.md", "yaml-frontmatter", ["title"], () => "¡Bienvenidas y bienvenidos!") },
+  {
+    id: "olimpiada-no-es-foto", ...OLIMPIADA, que: "sube como foto de una entrada un archivo que no es una foto", espera: "bloquea",
+    editar: (c, f) => {
+      copyFileSync(join(f, "no-es-imagen.jpg"), join(c, "src/assets/portada.jpg"));
+      cambiarDatos(c, "src/content/blog/first-post.md", "yaml-frontmatter", ["heroImage"], () => "../../assets/portada.jpg");
+    },
+  },
+  {
+    id: "olimpiada-foto-vertical", ...OLIMPIADA, que: "sube una foto vertical del móvil como foto de una entrada (se recorta en la lista)", espera: "avisa",
+    editar: (c, f) => {
+      copyFileSync(join(f, "vertical.png"), join(c, "src/assets/movil.png"));
+      cambiarDatos(c, "src/content/blog/first-post.md", "yaml-frontmatter", ["heroImage"], () => "../../assets/movil.png");
+    },
+  },
 ];
 
 async function main() {

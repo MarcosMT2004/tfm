@@ -1,0 +1,49 @@
+{
+  "reglas": [
+    {
+      "campo": "(todo el panel)",
+      "defRuta": {
+        "entrada": -1,
+        "nombres": []
+      },
+      "clave": "merge",
+      "valor": true,
+      "porque": "al guardar, Pages CMS borra lo que el panel no describe: Business Config › lang",
+      "origen": "datos de la web"
+    },
+    {
+      "campo": "business.contact",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "contact"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se vacía el bloque entero, la publicación se cae",
+      "origen": "prueba"
+    },
+    {
+      "campo": "business.contact.tel",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "contact",
+          "tel"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se vacía el bloque entero, la publicación se cae",
+      "origen": "prueba"
+    }
+  ],
+  "notas": [
+    {
+      "campo": "Business Config › lang",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    }
+  ]
+}

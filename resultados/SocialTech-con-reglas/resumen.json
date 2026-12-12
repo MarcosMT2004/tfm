@@ -1,0 +1,581 @@
+{
+  "version": 1,
+  "web": "SocialTech",
+  "copia": "SocialTech-con-reglas",
+  "fecha": "2026-12-12T14:18:21.645Z",
+  "campos": 33,
+  "probados": 280,
+  "realistas": 164,
+  "rompen": 122,
+  "rompenRealistas": 15,
+  "minutos": 7.4,
+  "causas": [
+    {
+      "tipoCampo": "number",
+      "cambio": "decimal",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "como-descartar.ordem",
+        "quiz[0].correta"
+      ],
+      "camposRealistas": [
+        "como-descartar.ordem",
+        "quiz[0].correta"
+      ],
+      "ejemplo": "como-descartar.ordem · decimal",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "ciclo[0].imagem",
+        "ponto-coleta.imagem"
+      ],
+      "camposRealistas": [
+        "ciclo[0].imagem",
+        "ponto-coleta.imagem"
+      ],
+      "ejemplo": "ciclo[0].imagem · foto-borrada",
+      "detalle": "  Stack trace:     at PluginContextImpl.handler (file:///home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/vite-plugin-content-assets.js:34:13)     at async plugin.<computed> (file:///home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-no-es-imagen",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "ciclo[0].imagem",
+        "ponto-coleta.imagem"
+      ],
+      "camposRealistas": [
+        "ciclo[0].imagem",
+        "ponto-coleta.imagem"
+      ],
+      "ejemplo": "ciclo[0].imagem · sube-no-es-imagen",
+      "detalle": "    at imageMetadata (file:///home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/assets/utils/metadata.js:16:9)     at async LoadPluginContextImpl.handler (file:///home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/assets/vite-plugi"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "como-descartar.imagem"
+      ],
+      "camposRealistas": [
+        "como-descartar.imagem"
+      ],
+      "ejemplo": "como-descartar.imagem · foto-borrada",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-no-es-imagen",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "como-descartar.imagem"
+      ],
+      "camposRealistas": [
+        "como-descartar.imagem"
+      ],
+      "ejemplo": "como-descartar.imagem · sube-no-es-imagen",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-cortada",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "como-descartar.imagem"
+      ],
+      "camposRealistas": [
+        "como-descartar.imagem"
+      ],
+      "ejemplo": "como-descartar.imagem · sube-cortada",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-gigante",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "como-descartar.imagem"
+      ],
+      "camposRealistas": [
+        "como-descartar.imagem"
+      ],
+      "ejemplo": "como-descartar.imagem · sube-gigante",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-transparente",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "como-descartar.imagem"
+      ],
+      "camposRealistas": [
+        "como-descartar.imagem"
+      ],
+      "ejemplo": "como-descartar.imagem · sube-transparente",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-alargada",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "como-descartar.imagem"
+      ],
+      "camposRealistas": [
+        "como-descartar.imagem"
+      ],
+      "ejemplo": "como-descartar.imagem · sube-alargada",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-vertical",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "como-descartar.imagem"
+      ],
+      "camposRealistas": [
+        "como-descartar.imagem"
+      ],
+      "ejemplo": "como-descartar.imagem · sube-vertical",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "links[0].nome"
+      ],
+      "camposRealistas": [
+        "links[0].nome"
+      ],
+      "ejemplo": "links[0].nome · pegado-de-word",
+      "detalle": "70px fuera de la pantalla · index.html · «Exposición colectiva de pintura y fotografía en la sala de cultura»"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "enorme",
+      "rotura": "frenado",
+      "realista": true,
+      "campos": [
+        "quiz[0].correta"
+      ],
+      "camposRealistas": [
+        "quiz[0].correta"
+      ],
+      "ejemplo": "quiz[0].correta · enorme",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "como-descartar.titulo",
+        "como-descartar.descricaoImagem",
+        "links[0].nome",
+        "links[0].endereco",
+        "ciclo[0].nome",
+        "ciclo[0].descricaoImagem",
+        "guia[0].nome",
+        "guia[0].motivo",
+        "ponto-coleta.local",
+        "ponto-coleta.descricaoImagem",
+        "avaliacao.endereco",
+        "impacto[0].numero",
+        "impacto[0].fonte"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "como-descartar.titulo · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "como-descartar.titulo",
+        "como-descartar.descricaoImagem",
+        "links[0].nome",
+        "links[0].endereco",
+        "ciclo[0].nome",
+        "ciclo[0].descricaoImagem",
+        "guia[0].nome",
+        "guia[0].motivo",
+        "ponto-coleta.local",
+        "ponto-coleta.descricaoImagem",
+        "avaliacao.endereco",
+        "impacto[0].numero",
+        "impacto[0].fonte"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "como-descartar.titulo · solo-espacios",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "como-descartar.titulo",
+        "links[0].nome",
+        "links[0].endereco",
+        "ciclo[0].nome",
+        "ciclo[0].descricaoImagem",
+        "guia[0].nome",
+        "guia[0].motivo",
+        "ponto-coleta.local",
+        "ponto-coleta.descricaoImagem",
+        "impacto[0].numero",
+        "impacto[0].fonte"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "como-descartar.titulo · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "como-descartar.titulo",
+        "links[0].nome",
+        "links[0].endereco",
+        "ciclo[0].nome",
+        "ciclo[0].descricaoImagem",
+        "guia[0].nome",
+        "guia[0].motivo",
+        "ponto-coleta.local",
+        "ponto-coleta.descricaoImagem",
+        "impacto[0].numero",
+        "impacto[0].fonte"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "como-descartar.titulo · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ciclo[0].descricao",
+        "ponto-coleta.comoReconhecer",
+        "avaliacao.texto",
+        "impacto[0].descricao",
+        "guia-orientacao.naoListado",
+        "quiz[0].pergunta",
+        "quiz[0].explicacao",
+        "duvidas[0].pergunta",
+        "duvidas[0].resposta"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ciclo[0].descricao · numero",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "solo-espacios",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ciclo[0].descricao",
+        "ponto-coleta.comoReconhecer",
+        "avaliacao.texto",
+        "impacto[0].descricao",
+        "guia-orientacao.naoListado",
+        "quiz[0].pergunta",
+        "quiz[0].explicacao",
+        "duvidas[0].pergunta",
+        "duvidas[0].resposta"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ciclo[0].descricao · solo-espacios",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ponto-coleta.comoReconhecer",
+        "avaliacao.texto",
+        "impacto[0].descricao",
+        "quiz[0].pergunta",
+        "quiz[0].explicacao",
+        "duvidas[0].pergunta",
+        "duvidas[0].resposta"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ponto-coleta.comoReconhecer · nulo",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ponto-coleta.comoReconhecer",
+        "avaliacao.texto",
+        "impacto[0].descricao",
+        "quiz[0].pergunta",
+        "quiz[0].explicacao",
+        "duvidas[0].pergunta",
+        "duvidas[0].resposta"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ponto-coleta.comoReconhecer · vaciar",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "como-descartar.ordem",
+        "quiz[0].correta"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "como-descartar.ordem · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "como-descartar.ordem",
+        "quiz[0].correta"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "como-descartar.ordem · texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "opcion-rara",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "links[0].tipo",
+        "guia[0].classificacao"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "links[0].tipo · opcion-rara",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "links[0].tipo",
+        "guia[0].classificacao"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "links[0].tipo · vaciar",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "larguisimo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "links[0].endereco",
+        "avaliacao.endereco"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "links[0].endereco · larguisimo",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "links[0].endereco",
+        "avaliacao.endereco"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "links[0].endereco · codigo-html",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "links[0].endereco",
+        "avaliacao.endereco"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "links[0].endereco · pegado-de-word",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "links[0].endereco",
+        "avaliacao.endereco"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "links[0].endereco · correo-largo",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-invisible",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "links[0].endereco",
+        "avaliacao.endereco"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "links[0].endereco · solo-invisible",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "como-descartar.publicada"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "como-descartar.publicada · texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-pesada",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "como-descartar.imagem"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "como-descartar.imagem · sube-pesada",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": false,
+      "campos": [
+        "links[0].nome"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "links[0].nome · correo-largo",
+      "detalle": "181px fuera de la pantalla · index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ponto-coleta.atualizadoEm"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ponto-coleta.atualizadoEm · vaciar",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-1/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "fecha-texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "ponto-coleta.atualizadoEm"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "ponto-coleta.atualizadoEm · fecha-texto",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string[]",
+      "cambio": "quitar-lista",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "quiz[0].alternativas"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "quiz[0].alternativas · quitar-lista",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string[]",
+      "cambio": "valor-raro",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "quiz[0].alternativas"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "quiz[0].alternativas · valor-raro",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-0/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "string[]",
+      "cambio": "sesenta",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "quiz[0].alternativas"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "quiz[0].alternativas · sesenta",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-2/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    },
+    {
+      "tipoCampo": "number",
+      "cambio": "negativo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "quiz[0].correta"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "quiz[0].correta · negativo",
+      "detalle": "    at getEntryData (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async Object.load (/home/user/tfm/resultados/tmp/SocialTech-con-reglas/trabajo-3/node_modules/astro/dist/content/loaders/file.js:115:4)     at async #doSync (file"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "web": "astro-boilerplate",
+  "copia": "astro-boilerplate",
+  "fecha": "2026-12-12T14:36:14.729Z",
+  "campos": 28,
+  "probados": 179,
+  "realistas": 121,
+  "rompen": 11,
+  "rompenRealistas": 2,
+  "minutos": 36.5,
+  "causas": [
+    {
+      "tipoCampo": "object",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "business.contact",
+        "business.contact.tel"
+      ],
+      "camposRealistas": [
+        "business.contact",
+        "business.contact.tel"
+      ],
+      "ejemplo": "business.contact · vaciar",
+      "detalle": "    at async Object.getComponentByRoute (file:///home/user/tfm/resultados/tmp/astro-boilerplate/trabajo-2/dist/server/.prerender/prerender-entry.DcJkaB0r.mjs:97:10)     at async handleMiddleware (file:///home/user/tfm/resultados/tmp/astro-boilerplate/trabajo-2/dist/server/.prerender/chunks/server_cS"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · nulo",
+      "detalle": "[config] Astro found issue(s) with your configuration:  ! site: Expected type \"string\", received \"object\""
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · numero",
+      "detalle": "[config] Astro found issue(s) with your configuration:  ! site: Expected type \"string\", received \"number\""
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-espacios",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · solo-espacios",
+      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "larguisimo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · larguisimo",
+      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · correo-largo",
+      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · codigo-html",
+      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · pegado-de-word",
+      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-invisible",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · solo-invisible",
+      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · vaciar",
+      "detalle": "  Stack trace:     at new URL (node:internal/url:818:25)     at renderEndpoint (file:///home/user/tfm/resultados/tmp/astro-boilerplate/trabajo-2/dist/server/.prerender/chunks/sequence_COUj1cpr.mjs:3351:31)"
+    }
+  ]
+}
