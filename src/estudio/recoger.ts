@@ -186,7 +186,9 @@ async function main() {
       const c = clasificarArchivos(archivos);
       if (c.fotos.length && m.accion !== "borrar") c.fotos[0].bytes = await tamano(repo, m.rutas.slice(-1)[0], e.sha);
       const r: Registro = { repo, sha: e.sha, fecha: e.fecha, panel: true, accion: m.accion, estado: p.estado, plataformas: p.plataformas, ...c };
-      if (p.estado === "fallo") r.antes = await antes(repo, e.sha);
+      // «antes» en todos los cambios con dato (no solo en los fallos): así sale la tasa de los que rompen
+      // una web que iba bien. Si el cambio anterior también está en la muestra, ya está en la caché.
+      if (p.estado === "fallo" || p.estado === "publicado") r.antes = await antes(repo, e.sha);
       propios.push(r);
       conTodas.push({ ...r, estado: p.todas, antes: undefined });
     }

@@ -193,6 +193,12 @@ export function resumir(regs: Registro[]) {
     fallos: fallos.length,
     rompen: fallos.filter((r) => r.antes === "publicado").length, // la web iba bien y este cambio la rompió
     llegaYaRota: fallos.filter((r) => r.antes === "fallo").length, // ya fallaba antes de este cambio
+    // la tasa buena: de los cambios hechos con la web funcionando, cuántos la rompen (hace falta «antes» en todos)
+    tasaRompe: (() => {
+      const conWebBien = conDato.filter((r) => r.antes === "publicado");
+      const rompen = conWebBien.filter((r) => r.estado === "fallo").length;
+      return { conWebBien: conWebBien.length, rompen, porcentaje: conWebBien.length ? Math.round((1000 * rompen) / conWebBien.length) / 10 : null };
+    })(),
     porcentajeFallos: conDato.length ? Math.round((1000 * fallos.length) / conDato.length) / 10 : null,
     websConAlgunFallo,
     porAccion: contar(panel.map((r) => r.accion ?? "?")),

@@ -158,3 +158,11 @@ test("resumen: distingue el cambio que rompe una web que iba bien del que llega 
   assert.equal(r.rompen, 1);
   assert.equal(r.llegaYaRota, 1);
 });
+
+test("resumir: la tasa de «rompe» se calcula sobre los cambios hechos con la web funcionando", () => {
+  const r = (sha: string, estado: any, antes: any): Registro => ({ repo: "a/b", sha, fecha: `2026-01-0${sha}T10:00:00Z`, panel: true, estado, antes, plataformas: [] });
+  const regs = [r("1", "publicado", "publicado"), r("2", "fallo", "publicado"), r("3", "fallo", "fallo"), r("4", "publicado", "fallo"), r("5", "publicado", "sin-dato")];
+  const t = resumir(regs).tasaRompe;
+  // con la web bien antes: los cambios 1 y 2; de ellos rompe 1 → 50 %
+  assert.deepEqual(t, { conWebBien: 2, rompen: 1, porcentaje: 50 });
+});
