@@ -537,6 +537,14 @@ details summary:hover { color: var(--texto); }
 html:has(.banda .pestanas) { scroll-padding-top: 64px; }
 html:has(.barra-envio) { scroll-padding-bottom: 96px; }
 
+/* «Cambio frenado · hace 25 min»: el cuándo, más suave que el qué */
+.alerta-estado time { font-weight: 400; opacity: .85; }
+.alerta-estado time::before { content: "·"; margin-right: 8px; }
+
+/* Ejemplos de «Probar»: píldoras suaves, para que no compitan con «Revisar con el Guardián» */
+.ejemplos .boton-chico { border-radius: 999px; border-color: var(--linea); background: color-mix(in srgb, var(--texto) 3%, var(--fondo)); padding: 6px 16px; }
+.ejemplos .boton-chico:hover { border-color: var(--control); }
+
 /* Detalles de sistema: selección y barras de desplazamiento con los grises de la app */
 ::selection { background: color-mix(in srgb, var(--texto) 15%, transparent); }
 html { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; }
