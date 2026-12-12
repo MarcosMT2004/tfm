@@ -63,7 +63,13 @@ export function leerFoto(ruta: string): DatosFoto {
     const tipo = b[i + 1];
     if (tipo === 0xd9 || tipo === 0xda) break; // fin, o empiezan los píxeles
     const largo = b.readUInt16BE(i + 2);
-    if (tipo === 0xe1 && b.toString("binary", i + 4, i + 10) === "Exif\0\0") Object.assign(d, leerExif(b.subarray(i + 10, i + 2 + largo)));
+    if (tipo === 0xe1 && b.toString("binary", i + 4, i + 10) === "Exif\0\0") {
+      try {
+        Object.assign(d, leerExif(b.subarray(i + 10, i + 2 + largo)));
+      } catch {
+        // EXIF cortado o mal escrito: la foto se ve igual; sin giro ni ubicación que leer
+      }
+    }
     if (tipo >= 0xc0 && tipo <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(tipo) && i + 9 <= b.length) {
       d.alto = b.readUInt16BE(i + 5);
       d.ancho = b.readUInt16BE(i + 7);
@@ -115,6 +121,11 @@ function fotosPorNombre(carpeta: string): Map<string, string> {
   return m;
 }
 
+/** Ancho y alto como se ve la foto: si está guardada de lado (giro 5 a 8), se cambian. */
+function comoSeVe(f: DatosFoto): DatosFoto {
+  return f.giro >= 5 ? { ...f, ancho: f.alto, alto: f.ancho } : f;
+}
+
 /**
  * Ronda 3, idea 5: una foto que sustituye a otra con una forma muy distinta (una vertical del móvil
  * donde había una apaisada). El hueco de la web tiene la forma de la foto de antes, así que la nueva
@@ -131,7 +142,7 @@ export function avisosDeForma(cambios: Cambio[], antes: string, despues: string)
     const a = fotosAntes.get(c.antes.split("/").pop()!);
     const d = fotosDespues.get(c.despues.split("/").pop()!);
     if (!a || !d) continue; // la que falta ya la avisa comprobaciones.ts
-    const vieja = leerFoto(a), nueva = leerFoto(d);
+    const vieja = comoSeVe(leerFoto(a)), nueva = comoSeVe(leerFoto(d));
     if (!vieja.ancho || !nueva.ancho) continue;
     const oculto = parteOculta({ nw: nueva.ancho, nh: nueva.alto, w: vieja.ancho, h: vieja.alto, ajuste: "cover" });
     if (oculto <= LIMITE_RECORTE) continue;
