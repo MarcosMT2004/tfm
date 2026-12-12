@@ -221,8 +221,7 @@ export function pagina(p: Pagina): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.titulo)} · Guardián</title>
 <link rel="icon" href="/estatico/icono.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f6f7f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#08090b">
 <link rel="preload" href="/estatico/fuentes/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estatico/estilos.css">
 <link rel="expect" href="#contenido" blocking="render">
@@ -234,7 +233,7 @@ export function pagina(p: Pagina): string {
   <a class="marca" href="/">${LOGO.trim()}Guardián</a>
   <nav class="menu" aria-label="Principal">${MENU.map(([s, href, t, ico]) => `<a href="${href}"${s === p.seccion && !p.webId ? ' aria-current="page"' : s === p.seccion ? ' aria-current="true"' : ""}>${ico}${t}</a>`).join("")}</nav>
   ${menuWebs(p.webId)}
-  <div class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a><div class="tema" role="group" aria-label="Tema"><button type="button" data-tema="auto">Auto</button><button type="button" data-tema="claro">Claro</button><button type="button" data-tema="oscuro">Oscuro</button></div></div>
+  <div class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a></div>
 </header>
 <main id="contenido">
 <!--edad-->

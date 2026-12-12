@@ -3,29 +3,33 @@
 Leer antes de tocar cualquier pantalla de la app. Si el diseño cambia, se cambia primero aquí y después el código.
 
 ## Qué se busca
-Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «que parezca un producto profesional», al nivel de Linear, Vercel o Stripe. Entre dos propuestas eligió la **A (Puesto de control) con la puerta de la B**.
+Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «que parezca un producto profesional», al nivel de Linear, Vercel o Stripe. Entre dos propuestas eligió la **A (Puesto de control) con la puerta de la B**. El 12-12-2026 pidió más: «mejorarla gráficamente, meterle efectos y hacerla más premium». Entre «Luz y profundidad» y **«Noche neón»** eligió la segunda: negro para contrastar y un solo color de marca, el lima neón.
 
 ## Reglas
 1. **Lo importante, en 3 segundos.** Si hay un cambio frenado, es lo primero de «Mis webs», con su botón. Lo del experimento va al final.
 2. **Palabras normales.** «Fallos posibles», «con reglas», «frenado». Los nombres internos (Cliente Torpe, realistas, causas) solo donde se explican o dentro de «Datos técnicos».
 3. **Lo técnico, plegado.** Tablas completas, rutas y configuración van en un desplegable. No se borra: hace falta para la memoria.
-4. **El color solo dice estado:** verde bien, ámbar aviso, rojo frenado o grave. Todo lo demás, tinta y grises, también los gráficos. El estado lleva siempre su palabra al lado.
-5. **Rayas finas, no tarjetas.** Hay un solo panel; dentro se separa con rayas. Sin sombras ni degradados.
+4. **Un color de marca y tres de estado.** El lima neón (`--neon`) es la marca: logo, botón principal, lo marcado en el menú y las pestañas, la primera cifra y las barras de los gráficos. Brilla solo sobre lo oscuro; nunca como texto largo. Verde bien, ámbar aviso y rojo frenado dicen solo el estado y llevan siempre su palabra al lado; el lima es más amarillo que el verde de «bien» para no confundirlos.
+5. **Profundidad con mesura.** Un panel que flota (borde fino, brillo arriba, sombra honda) y dentro rayas finas; solo las cifras grandes van en tarjeta. Los brillos (halo del logo, del botón principal, de los puntos de estado y de las barras) son suaves: realzan, no deslumbran.
 
 ## Armazón
-- **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con el punto de su último estado. A la derecha, un panel blanco con borde y esquinas de 12 px.
+- **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con el punto de su último estado. A la derecha, el panel oscuro con borde y esquinas de 16 px. Detrás, una luz lima arriba a la izquierda y una cuadrícula muy tenue que se apaga hacia abajo.
 - **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales). Las dos barras son fijas y translúcidas (el contenido pasa por debajo, desenfocado) y el apartado elegido lleva una raya arriba. En la ficha, las pestañas se quedan justo debajo del logo. Las pestañas y los filtros que no caben se deslizan de lado y se difuminan en el borde.
 - **Cabecera de pantalla** (`.banda`): título a la izquierda, acciones a la derecha, raya debajo. Un botón principal por pantalla.
 
 ## Colores
-| Uso (variable) | Claro | Oscuro |
-|---|---|---|
-| Panel `--fondo` | `#ffffff` | `#17181b` |
-| Alrededor `--suelo` | `#f6f7f8` | `#0f1012` |
-| Texto `--texto` / secundario `--suave` | `#17191d` / `#5c626d` | `#eceef1` / `#a0a6b1` |
-| Rayas `--linea` / `--linea-fuerte` | `#e4e6ea` / `#ced2d8` | `#292c32` / `#3f444d` |
-| Bien / aviso / mal | `#17703f` / `#8a5a00` / `#b3261e` | `#6fcf97` / `#e6b450` / `#ff8a80` |
-| Fondo de algo frenado `--mal-fondo` | `#fdf1f0` | `#2a1817` |
+Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
+
+| Uso (variable) | Color |
+|---|---|
+| Marca `--neon` / su fondo suave `--neon-suave` | `#c5ff3d` / lima al 8 % |
+| Panel `--fondo` | `#111316` (degradado a `#0f1114`) |
+| Alrededor `--suelo` | `#08090b` |
+| Texto `--texto` / secundario `--suave` | `#eef0f3` / `#9298a3` |
+| Rayas `--linea` / `--linea-fuerte` | `#1f2228` / `#2e323a` |
+| Bien / aviso / mal | `#6fdc9a` / `#f2c14e` / `#ff7b72` |
+| Fondo de algo frenado `--mal-fondo` | `#24130f` |
+| Texto sobre el lima (botón principal) | `#0a0b0d` |
 
 ## Letra y espacio
 - Solo **IBM Plex Sans** (licencia OFL; trazos rectos: a Marcos le gustan las formas redondeadas, pero no las letras), dentro de la app (funciona sin internet). Texto 15 px, mínimo 13 (12 solo en los rótulos de día del historial); h1 24 (con −0,02 em), h2 17; el cambio frenado y el detalle, 22-24; cifras 34. Peso 600 en títulos y cifras.
@@ -53,10 +57,10 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 | Ejemplos `.ejemplos` | Probar | Píldoras suaves (44 px de alto) que rellenan el valor con un cambio raro típico; no compiten con el botón principal |
 
 ## Logo
-Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja.
+Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color: lima neón con un halo suave (en la pestaña, un lima algo más oscuro si el navegador está en claro). Nunca con degradado, sombra ni caja.
 
 ## Menú
-Webs, Pendiente, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú. Debajo, el tema: «Auto» (sigue al sistema), «Claro» u «Oscuro»; se recuerda en el navegador (útil en la defensa, con un proyector). En el móvil, sus botones miden 44 px.
+Webs, Pendiente, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú. (El selector de tema Auto/Claro/Oscuro se quitó el 12-12-2026: con «Noche neón» solo hay tema oscuro.)
 «Mis webs» es para trabajar: clientes y pruebas. Las webs del experimento del TFM están en Resultados («Webs del experimento»). «Cómo funciona» (`/como-funciona`) no va en el menú: se enlaza al pie de Mis webs; son los tres pasos con su cifra real y la puerta con un ejemplo frenado y otro publicado, para explicarlo en un minuto (por ejemplo, al tribunal).
 
 ## Movimiento
@@ -67,6 +71,8 @@ Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pant
 - **Desplegables:** se abren deslizándose y la flecha gira.
 - **Abrir una web:** su nombre viaja desde la lista hasta el título de la ficha.
 - **Cifras:** suben hasta su número. **Barras:** crecen al abrir.
+- **Entrar en una pantalla:** las filas, las cifras y las barras asoman una detrás de otra (40 ms entre cada una).
+- **Pasar el ratón:** por filas y cifras, una luz lima suave sigue al puntero y la fila marca una raya lima a la izquierda; el botón principal brilla más.
 - **Logo (está vivo, a petición de Marcos):** el cuerpo respira despacio entre las formas 6 y 8 (9 s); la pupila sigue al ratón, parpadea cada 3-8 s y, si no hay ratón, mira a su alrededor. Al pulsarlo parpadea; mientras la app trabaja, va y viene; al abrir la app, el arco sube y cae la pupila (una vez por sesión).
 - **Actualizar:** aviso corto «Actualizado» abajo.
 - **Novedades (12-12):** la app pregunta a GitHub cada minuto (`/novedades`). Con cambios frenados, el título de la pestaña empieza por «(1)». Si llega algo nuevo, aviso abajo «Hay cambios nuevos en tus webs» con «Ver»; se queda hasta pulsarlo (nada se recarga solo).
@@ -82,10 +88,10 @@ Marcos pidió que se viera «mejor, pero respetando que es minimalista». Nada d
 - **Sistema:** selección y barras de desplazamiento con los grises de la app; con barras fijas, lo que se enfoca con el teclado no queda debajo (`scroll-padding`).
 - **Avisos repetidos juntos:** el mismo aviso en varias páginas sale una vez («(a.html → x; b.html → x y 3 más)»), en el historial y en Probar. El correo al cliente no cambia (es el del Guardián).
 - **Textos:** singular y plural bien («1 frenado»), y «Qué hacer:» siempre empieza en mayúscula.
-- **Comprobado:** 0 avisos de axe-core en 14 pantallas (claro, oscuro, ordenador y móvil) y sin desborde lateral.
+- **Comprobado:** 0 avisos de axe-core en 14 pantallas (ordenador y móvil; antes de «Noche neón») y sin desborde lateral.
 
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 
 ## Comprobar siempre
-320, 390, 860 y 1280 px, en claro y oscuro; sin desborde lateral; botones y entradas de 44 px; foco visible con teclado; contraste de 4,5 en textos; «reducir movimiento» respetado.
+320, 390, 860, 1280 y 1920 px; sin desborde lateral; botones y entradas de 44 px; foco visible con teclado; contraste de 4,5 en textos; «reducir movimiento» respetado.
