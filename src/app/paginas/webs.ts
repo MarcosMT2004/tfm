@@ -8,6 +8,7 @@ import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github
 import { archivosParaActualizar, archivosParaInstalar, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
+import { pendientes } from "../bandeja.js";
 import { puerta, tira } from "../puerta.js";
 import { chip, crudo, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
 
@@ -29,6 +30,7 @@ export async function misWebs(): Promise<string> {
       </div></div>
       ${errorGitHub ? (errorGitHub.startsWith("Sin token") ? fallo("Falta conectar con GitHub", "Sin conexión no se ven los cambios de tus clientes. Se arregla en dos minutos.", ["/token", "Conectar"]) : fallo("No se puede leer GitHub", "Tus webs siguen protegidas: solo falla esta pantalla. Prueba a actualizar o revisa la conexión.", ["/token", "Revisar la conexión"], errorGitHub)) : ""}
       ${errorGitHub ? "" : resumenDelDia(estados)}
+      ${otrosPendientes(estados)}
       ${grupos.map(
         ([tipo, es]) => html`
           <h2 class="grupo-titulo">${TIPOS[tipo]}</h2>
@@ -447,4 +449,10 @@ export async function proponerGuardian(w: Web): Promise<string> {
       : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}`, "Volver"]);
   }
   return ficha(e, e.repo?.guardianInstalado ? "resumen" : "instalar", cuerpo, `Guardián · ${w.nombre}`);
+}
+
+/** Idea 2 (ronda 4): lo pendiente que no es un cambio frenado (eso ya sale arriba) lleva a la bandeja. */
+function otrosPendientes(estados: EstadoWeb[]): Html {
+  const n = pendientes(estados).filter((p) => p.urgencia > 1).length;
+  return n ? html`<p class="todo-bien">${punto("aviso")}<span>${n === 1 ? "Hay 1 cosa" : `Hay ${n} cosas`} que mejorar en tus webs. <a href="/pendiente">Ver lo pendiente</a></span></p>` : html``;
 }

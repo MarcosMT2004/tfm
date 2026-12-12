@@ -116,7 +116,7 @@ export function markdown(md: string): Html {
 
 export interface Pagina {
   titulo: string;
-  seccion?: "webs" | "cifras" | "probar";
+  seccion?: "webs" | "cifras" | "probar" | "pendiente";
   webId?: string; // la web que se está viendo, para marcarla en el menú
   cuerpo: Html;
 }
@@ -129,6 +129,7 @@ const icono = (d: string) => `<svg class="icono" viewBox="0 0 16 16" aria-hidden
 // [sección, dirección, nombre, icono]
 const MENU: [Pagina["seccion"], string, string, string][] = [
   ["webs", "/", "Webs", icono('<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/>')],
+  ["pendiente", "/pendiente", "Pendiente", icono('<path d="M2 9h3l1 2h4l1-2h3M2 9l2-6h8l2 6v4H2z"/>')],
   ["probar", "/probar", "Probar", icono('<path d="M6 2v4L2.8 12.2A1.200 1.200 0 0 0 3.900 14h8.200a1.200 1.200 0 0 0 1.100-1.800L10 6V2M5 2h6"/>')],
   ["cifras", "/cifras", "Resultados", icono('<path d="M3 13V8M8 13V3M13 13V6"/>')],
 ];
@@ -178,7 +179,7 @@ export function pagina(p: Pagina): string {
   <a class="marca" href="/">${LOGO.trim()}Guardián</a>
   <nav class="menu" aria-label="Principal">${MENU.map(([s, href, t, ico]) => `<a href="${href}"${s === p.seccion && !p.webId ? ' aria-current="page"' : s === p.seccion ? ' aria-current="true"' : ""}>${ico}${t}</a>`).join("")}</nav>
   ${menuWebs(p.webId)}
-  <footer class="pie"><span>Esta app solo mira: no cambia nada en tus webs.</span><a href="/token">Conexión con GitHub</a></footer>
+  <footer class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a></footer>
 </header>
 <main id="contenido">
 ${p.cuerpo}

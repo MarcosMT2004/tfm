@@ -19,6 +19,7 @@ import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, 
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
+import { bandeja } from "./paginas/bandeja.js";
 import { formularioProbar, probar } from "./paginas/probar.js";
 
 const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
@@ -79,6 +80,7 @@ const RUTAS: Ruta[] = [
     },
   ],
   [/^\/cifras$/, "GET", async () => ({ html: await cifras() })],
+  [/^\/pendiente$/, "GET", async () => ({ html: await bandeja() })],
   [
     /^\/aprender$/,
     "POST",

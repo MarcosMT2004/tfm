@@ -25,6 +25,8 @@ export interface EstadoWeb {
   instalar: boolean;
   /** ¿La copia del Guardián de la web es la de este ordenador? (undefined si no tiene Guardián) */
   alDia?: boolean;
+  /** Pendientes que añaden otras comprobaciones (publicación fallida, más frágil…), para la bandeja. */
+  pendientesExtra?: Omit<import("./bandeja.js").Pendiente, "web">[];
   frase: string;
   detalle: string;
   tono: Tono;

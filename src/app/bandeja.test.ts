@@ -1,0 +1,45 @@
+// Pruebas de la bandeja «lo que te toca» (idea 2 de la ronda 4).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { pendientes } from "./bandeja.js";
+import type { EstadoWeb } from "./estado.js";
+import type { Paso } from "./github.js";
+
+const repo = { repo: "yo/web", url: "", privado: true, ramaPrincipal: "contenido", guardianInstalado: true, ramaContenido: true };
+const paso = (id: number, estado: Paso["estado"], avisos: { grave: boolean; donde: string; que: string; hacer: string }[] = [], fecha = `2026-12-${10 + id}T10:00:00Z`): Paso => ({
+  id, url: "", fecha, rama: "contenido", titulo: "Update datos/a.json (via Pages CMS)", autor: "cliente", estado,
+  resultado: { version: 1, web: "Web", fecha, veredicto: estado as any, cambios: [], nuevas: [], borradas: [], fotosNuevas: [], fotosBorradas: [], avisos, segundos: 30 },
+});
+const web = (o: Partial<EstadoWeb>): EstadoWeb => ({ web: { id: "w", nombre: "Web de Ana", tipo: "cliente", repo: "yo/web" }, repo, pasos: [], reglas: 0, instalar: false, frase: "", detalle: "", tono: "bien", alDia: true, ...o });
+
+test("pendientes: un cambio frenado va el primero; una web al día y sin nada pendiente no sale", () => {
+  const ps = pendientes([
+    web({ web: { id: "tranquila", nombre: "Tranquila", tipo: "cliente", repo: "yo/t" } }),
+    web({ alDia: false }),
+    web({ web: { id: "rota", nombre: "Rota", tipo: "cliente", repo: "yo/r" }, pasos: [paso(2, "frenado", [{ grave: true, donde: "Título", que: "se sale", hacer: "acórtalo" }])] }),
+  ]);
+  assert.equal(ps[0].web.id, "rota");
+  assert.equal(ps[0].urgencia, 1);
+  assert.match(ps[0].que, /frenado/i);
+  assert.ok(ps.some((p) => p.web.id === "w" && /actualizar/i.test(p.que)));
+  assert.ok(!ps.some((p) => p.web.id === "tranquila"));
+});
+
+test("pendientes: si el último cambio se publicó bien, el frenado de antes ya no cuenta", () => {
+  const ps = pendientes([web({ pasos: [paso(3, "publicado"), paso(2, "frenado", [{ grave: true, donde: "x", que: "y", hacer: "z" }])] })]);
+  assert.equal(ps.length, 0);
+});
+
+test("pendientes: el mismo aviso dos veces en la misma web sugiere poner una regla", () => {
+  const av = [{ grave: false, donde: "Novedades › Título", que: "una palabra muy larga se sale", hacer: "acórtala" }];
+  const ps = pendientes([web({ pasos: [paso(3, "publicado-con-avisos", av), paso(2, "publicado-con-avisos", av)] })]);
+  assert.equal(ps.length, 1);
+  assert.match(ps[0].que, /2 veces/);
+  assert.equal(ps[0].urgencia, 3);
+});
+
+test("pendientes: sin rama «contenido» o con el panel guardando en main, el Guardián no protege nada", () => {
+  const ps = pendientes([web({ repo: { ...repo, ramaPrincipal: "main" } })]);
+  assert.equal(ps[0].urgencia, 2);
+  assert.match(ps[0].que, /no pasa por el Guardián/);
+});

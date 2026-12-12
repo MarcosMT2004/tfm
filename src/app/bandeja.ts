@@ -1,0 +1,44 @@
+// Idea 2 de la ronda 4: la bandeja «lo que te toca». Junta, de todas las webs, lo que necesita a Marcos,
+// con lo más urgente arriba. Sale de lo que ya se sabe de cada web (estado.ts); no pregunta nada nuevo.
+//   1 = la web está mal ahora (cambio frenado, error del Guardián, publicación fallida)
+//   2 = la web no está bien protegida (Guardián a medias, sin actualizar, más frágil tras un cambio tuyo)
+//   3 = se puede mejorar (reglas sin poner, un cliente que repite el mismo aviso)
+import { cambiosDelCliente, type EstadoWeb } from "./estado.js";
+import type { Web } from "./registro.js";
+
+export interface Pendiente {
+  web: Web;
+  urgencia: 1 | 2 | 3;
+  que: string; // en una frase, lo que pasa
+  hacer: string; // qué hacer
+  enlace: string; // dónde se arregla
+  fecha?: string; // cuándo pasó (para ordenar dentro de la misma urgencia)
+}
+
+export function pendientes(estados: EstadoWeb[]): Pendiente[] {
+  const ps: Pendiente[] = [];
+  for (const e of estados) {
+    const w = e.web;
+    const base = `/web/${w.id}`;
+    // lo que añaden otras comprobaciones (publicación fallida, más frágil…) llega ya calculado en pendientesExtra
+    for (const x of e.pendientesExtra ?? []) ps.push({ web: w, ...x });
+    if (!e.repo?.guardianInstalado) continue;
+    const cambios = cambiosDelCliente(e.pasos);
+    const ultimo = cambios[0];
+    if (ultimo?.estado === "frenado") {
+      const a = ultimo.resultado?.avisos.find((x) => x.grave);
+      ps.push({ web: w, urgencia: 1, que: `Cambio frenado${a ? `: ${a.donde}, ${a.que}` : ""}`, hacer: a ? a.hacer : "Mira el aviso", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
+    }
+    if (ultimo?.estado === "error") ps.push({ web: w, urgencia: 1, que: "El Guardián falló al revisar el último cambio", hacer: "Mira el registro en GitHub", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
+    if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: 2, que: "Falta la rama «contenido»: el panel no pasa por el Guardián", hacer: "Crea la rama «contenido» a partir de «main»", enlace: e.repo.url });
+    else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: 2, que: `El panel guarda en «${e.repo.ramaPrincipal}»: lo que cambia el cliente no pasa por el Guardián`, hacer: "Pon «contenido» como rama principal en GitHub (o en Pages CMS)", enlace: `${e.repo.url}/settings` });
+    if (e.alDia === false) ps.push({ web: w, urgencia: 2, que: "Guardián sin actualizar", hacer: "Propón la actualización y acéptala en GitHub", enlace: base });
+    if (e.resumen && e.conReglas && e.conReglas.rompenRealistas < e.resumen.rompenRealistas)
+      ps.push({ web: w, urgencia: 3, que: `Reglas sin poner: el cliente puede romperla de ${e.resumen.rompenRealistas} formas; con las reglas, ${e.conReglas.rompenRealistas}`, hacer: "Elige las reglas y aplícalas", enlace: `${base}/informe` });
+    // el mismo aviso dos o más veces: el cliente tropieza siempre en lo mismo
+    const veces = new Map<string, number>();
+    for (const p of cambios) for (const a of new Set((p.resultado?.avisos ?? []).map((a) => `${a.donde}: ${a.que}`))) veces.set(a, (veces.get(a) ?? 0) + 1);
+    for (const [a, n] of veces) if (n >= 2) ps.push({ web: w, urgencia: 3, que: `El cliente ha tropezado ${n} veces con lo mismo (${a})`, hacer: "Pon una regla en el panel o explícaselo", enlace: `${base}/historial` });
+  }
+  return ps.sort((a, b) => a.urgencia - b.urgencia || (b.fecha ?? "").localeCompare(a.fecha ?? ""));
+}
