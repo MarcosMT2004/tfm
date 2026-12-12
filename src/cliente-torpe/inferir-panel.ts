@@ -22,7 +22,7 @@ export interface CampoInferido {
 }
 
 const FOTO = /\.(jpe?g|png|webp|gif|svg|avif)$/i;
-const FECHA = /^\d{4}-\d{2}-\d{2}([T ][\d:.]+Z?)?$/;
+const FECHA = /^\d{4}-\d{2}-\d{2}([T ][\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/; // con o sin hora y zona horaria
 
 /** «titulo_presentacion» → «Titulo presentacion»; «enMano» → «En mano». */
 export function etiqueta(nombre: string): string {
@@ -70,12 +70,28 @@ function camposDe(objetos: Record<string, unknown>[]): CampoInferido[] {
   });
 }
 
+/** Varias entradas «se parecen» si comparten al menos la mitad de las claves de la que más tiene. */
+function seParecen(objetos: unknown[]): boolean {
+  const claves = objetos.map((o) => (o && typeof o === "object" && !Array.isArray(o) ? Object.keys(o) : []));
+  const comunes = claves[0]?.filter((k) => claves.every((c) => c.includes(k))) ?? [];
+  return comunes.length * 2 >= Math.max(...claves.map((c) => c.length), 1);
+}
+
 const CARPETAS_DATOS = ["datos", "data", "_data", "src/data", "src/_data", "content", "src/content"];
 const CARPETAS_FOTOS = ["img/subidas", "img", "images", "assets/images", "public/images", "src/assets/images", "media"];
 
+/** Lee un archivo de datos; si está estropeado (JSON con comentarios, YAML mal escrito) se salta: undefined. */
+function leer(f: () => unknown): any {
+  try {
+    return f();
+  } catch {
+    return undefined;
+  }
+}
+
 function frontmatter(texto: string): Record<string, unknown> | undefined {
   const m = texto.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  return m ? YAML.parse(m[1]) : undefined;
+  return m ? leer(() => YAML.parse(m[1])) : undefined;
 }
 
 /** El panel entero, como texto YAML listo para guardar en .pages.yml. */
@@ -86,18 +102,21 @@ export function inferirPanel(web: string): string {
     if (!existsSync(abs) || !statSync(abs).isDirectory()) return;
     const archivos = readdirSync(abs).sort();
     const nombre = rel.split("/").pop()!;
-    // una carpeta con varias entradas Markdown es una colección (noticias, proyectos…)
+    // Entradas Markdown: si se parecen entre sí (o solo hay una, de ejemplo) son una colección (noticias,
+    // proyectos…); si cada una tiene sus propios campos (contacto, inicio…) son páginas sueltas.
     const mds = archivos.filter((f) => /\.mdx?$/.test(f));
-    if (mds.length >= 2) {
-      const datos = mds.map((f) => frontmatter(readFileSync(join(abs, f), "utf-8")) ?? {});
-      content.push({ name: nombre, label: etiqueta(nombre), type: "collection", path: rel, fields: [...camposDe(datos), { name: "body", label: "Texto", type: "rich-text" }] });
-    }
+    const cabeceras = mds.map((f) => frontmatter(readFileSync(join(abs, f), "utf-8")) ?? {});
+    const texto = { name: "body", label: "Texto", type: "rich-text" };
+    if (mds.length && seParecen(cabeceras)) content.push({ name: nombre, label: etiqueta(nombre), type: "collection", path: rel, fields: [...camposDe(cabeceras), texto] });
+    else
+      mds.forEach((f, i) => {
+        const n = f.replace(/\.mdx?$/, "");
+        content.push({ name: n, label: etiqueta(n), type: "file", path: `${rel}/${f}`, format: "yaml-frontmatter", fields: [...camposDe([cabeceras[i]]), texto] });
+      });
     // y también varias entradas JSON con los mismos campos (al menos la mitad de las claves en común)
     const jsons = archivos.filter((f) => f.endsWith(".json"));
-    const objetos = jsons.map((f) => JSON.parse(readFileSync(join(abs, f), "utf-8")));
-    const claves = objetos.map((o) => (o && typeof o === "object" && !Array.isArray(o) ? Object.keys(o) : []));
-    const comunes = claves[0]?.filter((k) => claves.every((c) => c.includes(k))) ?? [];
-    const esColeccion = jsons.length >= 2 && comunes.length * 2 >= Math.max(...claves.map((c) => c.length), 1);
+    const objetos = jsons.map((f) => leer(() => JSON.parse(readFileSync(join(abs, f), "utf-8"))));
+    const esColeccion = jsons.length >= 2 && seParecen(objetos);
     if (esColeccion) content.push({ name: nombre, label: etiqueta(nombre), type: "collection", path: rel, format: "json", fields: camposDe(objetos) });
     for (const f of archivos) {
       if (esColeccion && f.endsWith(".json")) continue;
@@ -105,7 +124,7 @@ export function inferirPanel(web: string): string {
       if (statSync(join(web, r)).isDirectory()) recorrer(r);
       else if (/\.(json|ya?ml)$/.test(f)) {
         const texto = readFileSync(join(web, r), "utf-8");
-        const datos = f.endsWith(".json") ? JSON.parse(texto) : YAML.parse(texto);
+        const datos = leer(() => (f.endsWith(".json") ? JSON.parse(texto) : YAML.parse(texto)));
         const nombre = f.replace(/\.\w+$/, "");
         const base = { name: nombre, label: etiqueta(nombre), type: "file", path: r, format: f.endsWith(".json") ? "json" : "yaml" };
         if (Array.isArray(datos) && datos.every((x) => x && typeof x === "object")) content.push({ ...base, list: true, fields: camposDe(datos) });

@@ -76,3 +76,43 @@ test("inferirPanel: una carpeta con varias entradas JSON del mismo tipo (proyect
   assert.equal(p.content[0].format, "json");
   assert.equal(p.content[0].fields.find((f: any) => f.name === "cover").type, "image");
 });
+
+// ---- 12-12 (noche): fallos vistos al probarlo con 7 webs nuevas que no se usaron para hacerlo ----
+
+test("tipoDe: una fecha con hora y zona horaria («2026-11-25T00:00:00-06:00») también es fecha", () => {
+  assert.equal(tipoDe(["2026-11-25T00:00:00-06:00", "2023-12-09T00:00:00+01:00"]).type, "date");
+});
+
+test("inferirPanel: una carpeta de contenido con una sola entrada Markdown ya es una colección", () => {
+  const d = mkdtempSync(join(tmpdir(), "inferir-"));
+  mkdirSync(join(d, "src/content/proyectos"), { recursive: true });
+  writeFileSync(join(d, "src/content/proyectos/primero.md"), "---\ntitle: Vestido\ncover: /img/a.jpg\n---\nTexto");
+  const p = YAML.parse(inferirPanel(d));
+  const c = p.content.find((x: any) => x.path === "src/content/proyectos");
+  assert.equal(c?.type, "collection");
+  assert.deepEqual(c.fields.map((f: any) => f.name), ["title", "cover", "body"]);
+});
+
+test("inferirPanel: páginas Markdown que no se parecen entre sí van cada una por separado, no como colección", () => {
+  const d = mkdtempSync(join(tmpdir(), "inferir-"));
+  mkdirSync(join(d, "src/content/pages"), { recursive: true });
+  writeFileSync(join(d, "src/content/pages/contact.md"), "---\ntitle: Contacto\nphone: '600'\nemail: a@b.c\n---\n");
+  writeFileSync(join(d, "src/content/pages/home.md"), "---\nsubtitle: Hola\nlogo: /img/l.png\nblurb: Algo\n---\n");
+  const p = YAML.parse(inferirPanel(d));
+  const contacto = p.content.find((x: any) => x.path === "src/content/pages/contact.md");
+  assert.equal(contacto?.type, "file");
+  assert.equal(contacto.format, "yaml-frontmatter");
+  assert.deepEqual(contacto.fields.map((f: any) => f.name), ["title", "phone", "email", "body"]);
+  assert.ok(!p.content.some((x: any) => x.path === "src/content/pages"));
+});
+
+test("inferirPanel: un archivo de datos estropeado (JSON con comentarios, cabecera mal escrita) se salta sin romper todo", () => {
+  const d = mkdtempSync(join(tmpdir(), "inferir-"));
+  mkdirSync(join(d, "datos"));
+  writeFileSync(join(d, "datos/bueno.json"), JSON.stringify({ titulo: "Hola" }));
+  writeFileSync(join(d, "datos/roto.json"), '{ "a": 1, // comentario\n}');
+  writeFileSync(join(d, "datos/roto.md"), "---\ntitulo: [sin cerrar\n---\nTexto");
+  const p = YAML.parse(inferirPanel(d));
+  assert.ok(p.content.some((x: any) => x.path === "datos/bueno.json"));
+  assert.ok(!p.content.some((x: any) => x.path === "datos/roto.json"));
+});
