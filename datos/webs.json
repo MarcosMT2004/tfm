@@ -11,6 +11,16 @@
       "copia": "webs-de-prueba/victorcorts-actual-d2e78eb"
     },
     {
+      "id": "tierra-llana",
+      "nombre": "Tierra Llana",
+      "tipo": "cliente",
+      "repo": "MarcosMT2004/WebTierraLlana",
+      "config": "webs/tierra-llana.json",
+      "resultados": "resultados/tierra-llana",
+      "nota": "Web real de Marcos (HTML que lee datos/*.json, en Cloudflare). Guardián aún sin instalar.",
+      "copia": "webs-de-prueba/tierra-llana"
+    },
+    {
       "id": "guardian-prueba",
       "nombre": "Repositorio de prueba del Guardián",
       "tipo": "prueba",
