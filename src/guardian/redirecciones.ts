@@ -21,24 +21,39 @@ export function urlDePagina(archivo: string): string {
 
 const palabras = (t: string) => new Set(t.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
 
-/** Parecido entre dos textos: palabras en común / palabras en total (de 0 a 1). */
-function parecido(a: string, b: string): number {
-  const x = palabras(a), y = palabras(b);
+/** Parecido entre dos textos: palabras en común / palabras en total (de 0 a 1), sin contar las de «fuera». */
+function parecido(a: string, b: string, fuera = new Set<string>()): number {
+  const sin = (t: string) => new Set([...palabras(t)].filter((p) => !fuera.has(p)));
+  const x = sin(a), y = sin(b);
   const comunes = [...x].filter((p) => y.has(p)).length;
   return comunes / (x.size + y.size - comunes || 1);
 }
 
 export const PARECIDO_MINIMO = 0.5;
 
-/** Páginas que ya no están (con la nueva que más se le parece, si se parece lo bastante). */
+/**
+ * Páginas que ya no están, con la nueva que más se le parece si se parece lo bastante. Cada página nueva
+ * se empareja con una sola vieja: se van tomando las parejas de más a menos parecidas (si no, al borrar
+ * una página y renombrar otra, las dos «irían» a la misma, porque el menú y el pie se parecen siempre).
+ */
 export function emparejar(antes: Map<string, string>, despues: Map<string, string>): Par[] {
   const nuevas = [...despues.keys()].filter((p) => !antes.has(p));
-  return [...antes.keys()]
-    .filter((p) => !despues.has(p) && !/(^|\/)404(\.html|\/index\.html)$/.test(p))
-    .map((p) => {
-      const mejor = nuevas.map((n) => ({ n, s: parecido(antes.get(p)!, despues.get(n)!) })).sort((a, b) => b.s - a.s)[0];
-      return { de: urlDePagina(p), a: mejor && mejor.s >= PARECIDO_MINIMO ? urlDePagina(mejor.n) : undefined };
-    });
+  // lo que sale en todas las páginas (menú, pie) no dice nada: con 3 páginas o más, se quita
+  const todas = [...new Map([...antes, ...despues]).values()].map(palabras);
+  const fuera = todas.length >= 3 ? new Set([...todas[0]].filter((p) => todas.every((t) => t.has(p)))) : new Set<string>();
+  const idas = [...antes.keys()].filter((p) => !despues.has(p) && !/(^|\/)404(\.html|\/index\.html)$/.test(p));
+  const parejas = idas
+    .flatMap((v) => nuevas.map((n) => ({ v, n, s: parecido(antes.get(v)!, despues.get(n)!, fuera) })))
+    .filter((x) => x.s >= PARECIDO_MINIMO)
+    .sort((a, b) => b.s - a.s);
+  const destino = new Map<string, string>();
+  const usadas = new Set<string>();
+  for (const { v, n } of parejas) {
+    if (destino.has(v) || usadas.has(n)) continue;
+    destino.set(v, n);
+    usadas.add(n);
+  }
+  return idas.map((v) => ({ de: urlDePagina(v), a: destino.has(v) ? urlDePagina(destino.get(v)!) : undefined }));
 }
 
 /**
