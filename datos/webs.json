@@ -17,7 +17,7 @@
       "repo": "MarcosMT2004/WebTierraLlana",
       "config": "webs/tierra-llana.json",
       "resultados": "resultados/tierra-llana",
-      "nota": "Web real de Marcos (HTML que lee datos/*.json, en Cloudflare). Guardián aún sin instalar.",
+      "nota": "Web real de Marcos (HTML que lee datos/*.json, en Cloudflare). Guardián propuesto en la pull request #1 (12-12-2026), sin aceptar.",
       "copia": "webs-de-prueba/tierra-llana"
     },
     {

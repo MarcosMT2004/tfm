@@ -2,7 +2,7 @@
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ejecucionesDe, EstadoRepo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
+import { ejecucionesDe, ErrorGitHub, EstadoRepo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
 import { estadoPublicacion, mirarWebPublicada, type TipoPublicacion } from "./publicado.js";
 import { leerResumen, leerReglas } from "./explicar.js";
 import type { Web } from "./registro.js";
@@ -22,7 +22,10 @@ export interface EstadoWeb {
   web: Web;
   repo?: EstadoRepo;
   pasos: Paso[];
+  /** Qué falla al leer GitHub, en palabras normales (explicarErrorGitHub). */
   errorGitHub?: string;
+  /** El mismo error tal como lo da GitHub, para «Detalle técnico». */
+  errorGitHubTecnico?: string;
   resumen?: Resumen;
   conReglas?: Resumen; // el Cliente Torpe repetido con el panel propuesto
   reglas: number;
@@ -91,7 +94,8 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
         if (panel) e.reglasSinPoner = reglas.filter((r) => !reglaPuesta(panel, r)).length;
       }
     } catch (err: any) {
-      e.errorGitHub = token() ? `No se pudo leer GitHub (${err.message})` : "Sin token de GitHub: solo se ven los datos locales";
+      e.errorGitHub = token() ? explicarErrorGitHub(err, web.repo) : "Sin token de GitHub: solo se ven los datos locales";
+      e.errorGitHubTecnico = String(err?.message ?? err);
     }
   }
   const pub = e.publicacion;
@@ -107,6 +111,29 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
   Object.assign(e, frase(e));
   if (conHistorial) apuntarTono(web.id, e.tono); // para el punto del menú lateral
   return e;
+}
+
+/** Pulido 12-12: el error de GitHub en palabras normales, con lo que se puede hacer. El técnico va aparte. */
+export function explicarErrorGitHub(err: unknown, repo: string): string {
+  const estado = err instanceof ErrorGitHub ? err.estado : undefined;
+  if (estado === 0) return "Modo sin internet: se enseña lo último que se guardó";
+  if (estado === 404) return `GitHub no encuentra «${repo}»: o el nombre está mal o el token no tiene permiso para ver ese repositorio`;
+  if (estado === 401) return "El token de GitHub no vale (caducado o borrado): pon uno nuevo";
+  if (estado === 403 || estado === 429) return "GitHub no deja leer ahora (demasiadas peticiones seguidas o falta un permiso): prueba en unos minutos";
+  if (estado && estado >= 500) return "GitHub está fallando ahora mismo: prueba en unos minutos";
+  return "No hay conexión con GitHub: mira que haya internet";
+}
+
+/**
+ * Pulido 12-12: qué aviso de GitHub va arriba en «Mis webs». Antes, si fallaba una sola web, salía
+ * «No se puede leer GitHub» para todas y se escondía el cambio frenado de las demás.
+ */
+export function avisoGitHub(estados: EstadoWeb[]): { tipo: "nada" | "sin-token" | "algunas" | "todas"; webs: EstadoWeb[] } {
+  const conRepo = estados.filter((e) => e.web.tipo !== "ajena");
+  const webs = conRepo.filter((e) => e.errorGitHub);
+  if (!webs.length) return { tipo: "nada", webs };
+  if (webs.some((e) => e.errorGitHub!.startsWith("Sin token"))) return { tipo: "sin-token", webs };
+  return { tipo: webs.length === conRepo.length ? "todas" : "algunas", webs };
 }
 
 function frase(e: EstadoWeb): Pick<EstadoWeb, "frase" | "detalle" | "tono"> {

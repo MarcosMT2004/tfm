@@ -24,6 +24,7 @@ import { paginasHtml } from "../cliente-torpe/metamorficas.js";
 import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenido.js";
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDeVisibilidad } from "./visible.js";
+import { textoPintado } from "./texto-pintado.js";
 import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
 import { avisosDeIdiomas } from "./idiomas.js";
@@ -115,7 +116,11 @@ async function main() {
   avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios));
   // «¿se ve el cambio?»: solo si la web se ha generado bien (si no, ya hay un aviso más grave)
   if (textoDespues && !problemas.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo))) {
-    const textoAntes = [...paginasHtml(join(banco.base, cfg.salida)).values()].join(" ");
+    // En una web sin paso de generar, el texto lo pone el JavaScript al abrirse: hay que mirarlo en el navegador
+    const sinGenerar = !cfg.construir.trim();
+    const paginas = cfg.paginas ?? ["index.html"];
+    const textoAntes = sinGenerar ? await textoPintado(join(antes, cfg.salida), paginas) : [...paginasHtml(join(banco.base, cfg.salida)).values()].join(" ");
+    if (sinGenerar) textoDespues = await textoPintado(join(despues, cfg.salida), paginas);
     const datos: Record<string, any> = {};
     const hermanas: Record<string, string[]> = {};
     const datosAntes: Record<string, any> = {};
