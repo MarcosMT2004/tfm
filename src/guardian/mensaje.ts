@@ -6,8 +6,19 @@ import { Cambio, cambioCorto } from "./cambios.js";
 /** Tipos de problema que impiden publicar: la web no sale, o sale con algo peligroso o roto. */
 export const GRAVES = new Set(["no-publica", "frenado", "despliegue", "ejecuta-codigo", "recurso-roto", "no-carga"]);
 
-// Mensajes de los esquemas de Astro (Zod), a palabras normales.
+// Mensajes de los esquemas de Astro (Zod), a palabras normales. Astro 5 usa Zod 3 y Astro 7, Zod 4,
+// que lo escribe de otra forma («Too big: expected string to have <=160 characters»): están las dos.
 const ZOD: [RegExp, string][] = [
+  // Zod 4 (Astro 7)
+  [/expected \w+, received (undefined|null)/i, "es obligatorio y está vacío"],
+  [/Too big: expected string to have <=?(\d+)/i, "es demasiado largo (máximo $1 letras)"],
+  [/Too small: expected string to have >=?(\d+)/i, "es demasiado corto (mínimo $1 letras)"],
+  [/Too big: expected array to have <=?(\d+)/i, "admite como mucho $1 elementos"],
+  [/Too small: expected array to have >=?(\d+)/i, "necesita al menos $1 elementos"],
+  [/Too big: expected number to be <=?(-?[\d.]+)/i, "tiene que ser $1 o menos"],
+  [/Too small: expected number to be >=?(-?[\d.]+)/i, "tiene que ser $1 o más"],
+  [/Invalid option/i, "no es una de las opciones permitidas"],
+  // Zod 3 (Astro 5) y los de tipo, que Astro escribe a su manera en las dos
   [/Expected type `?"?int"?`?.*/i, "tiene que ser un número entero, sin decimales"],
   [/Expected type `?"?number"?`?.*/i, "tiene que ser un número"],
   [/Expected type .*received `?"?(undefined|null)"?`?/i, "es obligatorio y está vacío"],
@@ -29,8 +40,12 @@ const ZOD: [RegExp, string][] = [
   [/Invalid date/i, "no es una fecha válida"],
 ];
 
+/** El mensaje entero cambia por el de la tabla («$1» es el número que traía, como el máximo de letras). */
 function traducirZod(m: string): string {
-  for (const [re, t] of ZOD) if (re.test(m)) return m.replace(re, t);
+  for (const [re, t] of ZOD) {
+    const x = m.match(re);
+    if (x) return t.replace(/\$(\d)/g, (_, i) => x[Number(i)] ?? "");
+  }
   return m;
 }
 
