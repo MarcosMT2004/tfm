@@ -42,7 +42,9 @@ export function valoresDelContenido(carpeta: string, archivoPanel: string): Map<
       archivos = readdirSync(join(carpeta, limpia(entrada.path))).filter((f) => /\.(md|mdx|json|ya?ml)$/.test(f)).sort().map((f) => `${limpia(entrada.path)}/${f}`);
     for (const archivo of archivos.filter((a) => existsSync(join(carpeta, a)))) {
       const datos = leerDatos(join(carpeta, archivo), formatoDe(archivo, entrada.format));
-      recorrer(entrada.fields ?? [], datos, [], `${n}:`, entrada.label ?? entrada.name, archivo, salida);
+      // un archivo que es una lista entera (noticias.json = [ … ]): cada elemento con sus campos
+      if (Array.isArray(datos)) datos.forEach((x, i) => recorrer(entrada.fields ?? [], x, [i], `${n}:`, entrada.label ?? entrada.name, archivo, salida));
+      else recorrer(entrada.fields ?? [], datos, [], `${n}:`, entrada.label ?? entrada.name, archivo, salida);
     }
   }
   return salida;

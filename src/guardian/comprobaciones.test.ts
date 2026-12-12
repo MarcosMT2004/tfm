@@ -41,3 +41,20 @@ test("comprobacionesRapidas: también la reconoce escrita solo con el nombre («
   const { carpeta, dif } = web({ foto: "1.jpg" });
   assert.equal(comprobacionesRapidas(dif, carpeta).length, 1);
 });
+
+test("comprobacionesRapidas: una referencia rota dentro de un archivo que es una lista entera también frena", () => {
+  const carpeta = mkdtempSync(join(tmpdir(), "comprobar-"));
+  mkdirSync(join(carpeta, "datos/autores"), { recursive: true });
+  writeFileSync(join(carpeta, "datos/autores/ana.json"), "{}");
+  writeFileSync(join(carpeta, "datos/noticias.json"), JSON.stringify([{ autor: "ana" }, { autor: "pepe" }]));
+  writeFileSync(join(carpeta, ".pages.yml"), "content:\n  - name: autores\n    type: collection\n    path: datos/autores\n  - name: noticias\n    type: file\n    path: datos/noticias.json\n    list: true\n");
+  const campos = [{ name: "autor", type: "reference", options: { collection: "autores" } }] as any;
+  const dif: Diferencias = {
+    archivos: [{ archivo: "datos/noticias.json", formato: "json", campos, etiqueta: "Noticias" }],
+    cambios: [{ archivo: "datos/noticias.json", formato: "json", ruta: [1, "autor"], etiqueta: "Noticias (nº 2) › autor", antes: "ana", despues: "pepe" }],
+    entradasNuevas: [], entradasBorradas: [], fotosNuevas: [], fotosBorradas: [], medios: [],
+  };
+  const avisos = comprobacionesRapidas(dif, carpeta);
+  assert.equal(avisos.length, 1);
+  assert.match(avisos[0].que, /apunta a «pepe», que no existe/);
+});
