@@ -139,6 +139,19 @@ con `index.html`) y deja `"construir": ""`. Entonces el Cliente Torpe y el Guard
 en el navegador las páginas principales tras cada cambio. El navegador también ve las fotos que pone el
 JavaScript y que no existen (recurso roto), aunque carguen tarde («lazy»).
 
+## App: ronda 4 (para usarla de verdad con clientes)
+
+- **Instalar y actualizar el Guardián con un botón** (`src/app/instalar.ts`): la app abre una *pull request* en la web; nunca escribe directamente. Cada web lleva `.guardian/version.json` con la huella de su herramienta y la app avisa si está vieja. El token necesita permiso de escritura en «Contents» y «Pull requests».
+- **Pendiente** (`src/app/bandeja.ts`, `/pendiente`): lo que necesita a Marcos en todas las webs, por urgencia.
+- **Repasar mi último cambio** (`src/cliente-torpe/regresion.ts`, `src/app/repasar.ts`): Cliente Torpe sobre la versión de hoy y comparación con la anterior. Dice si la web ya se rompe sola, qué campos se rompen ahora y cuáles ya no.
+  `npx tsx src/cliente-torpe/regresion.ts --antes resultados/<a> --despues resultados/<b>`
+- **¿Se ha publicado?** (`src/app/publicado.ts`): el flujo de publicar tras el Guardián y la web en internet (si el repositorio tiene puesta su dirección).
+- **Elegir las reglas** (`src/app/reglas-elegidas.ts`): casillas en «Fallos y reglas», se ve cuáles ya están en el panel de la web y se propone el `.pages.yml` con las elegidas. Las decisiones van a `datos/decisiones-reglas.jsonl`.
+- **Crear el panel a partir de los datos** (`src/cliente-torpe/inferir-panel.ts`): si la web no tiene `.pages.yml`, `preparar` lo crea.
+  `npx tsx src/cliente-torpe/inferir-panel.ts --copia webs-de-prueba/<web> --comparar webs-de-prueba/<web>/.pages.yml`
+- **Uso real** (`src/app/uso-real.ts`): en cada cambio frenado o con avisos, «¿Acertó el Guardián?»; la precisión sale en «Resultados». Las marcas van a `datos/veredictos.jsonl`.
+- **Pruebas con navegador** (`src/app/navegador.test.ts`) y **nota SUS** (`npx tsx src/sus.ts r1 … r10`).
+
 ## Reglas sacadas del contenido (ampliación 6)
 
 `src/cliente-torpe/contenido.ts` aprende de lo que ya hay puesto en cada campo, en todas las entradas y en todos los elementos de las listas:

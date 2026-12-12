@@ -481,7 +481,8 @@ function tusCambios(w: Web): Html {
   const lista = (t: string, xs: { campo: string; rotura: string }[]) => (xs.length ? html`<p class="nota" style="margin:8px 0 0">${t}</p><ul>${xs.slice(0, 8).map((x) => html`<li><code>${x.campo}</code> (${ROTURAS[x.rotura] ?? x.rotura})</li>`)}${xs.length > 8 ? html`<li>y ${xs.length - 8} más</li>` : ""}</ul>` : "");
   return html`<h2>Tus cambios en la web</h2>
     <div class="caja">
-      ${r ? html`<p>${punto(r.nuevos.length ? "aviso" : "bien")}<strong>${fraseComparacion(r)}</strong> <span class="nota">Repasado ${haceCuanto(r.cuando)}.</span></p>
+      ${r ? html`<p>${punto(r.rotasSinTocar?.length ? "mal" : r.nuevos.length ? "aviso" : "bien")}<strong>${fraseComparacion(r)}</strong> <span class="nota">Repasado ${haceCuanto(r.cuando)}.</span></p>
+        ${r.rotasSinTocar?.length ? html`<ul>${r.rotasSinTocar.map((x) => html`<li>${x.detalle}${x.arreglo ? html`<br><span class="nota">${x.arreglo}</span>` : ""}</li>`)}</ul>` : ""}
         ${lista("Se rompen ahora y antes no:", r.nuevos)}${lista("Ya no se rompen:", r.arreglados)}
         ${r.mismasPruebas ? "" : html`<p class="nota">Ojo: las dos pasadas no probaron los mismos cambios raros (el Cliente Torpe ha aprendido casos nuevos); lo justo es volver a preparar la web.</p>`}`
       : html`<p class="nota">Cuando cambies el código de la web (no el contenido), repásala: el Cliente Torpe prueba la versión de hoy y te dice si algún campo aguanta menos que antes.</p>`}

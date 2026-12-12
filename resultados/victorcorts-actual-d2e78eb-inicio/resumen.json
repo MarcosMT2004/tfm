@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "web": "Víctor Corts",
+  "copia": "victorcorts-actual-d2e78eb-inicio",
+  "fecha": "2026-12-12T02:08:34.086Z",
+  "campos": 136,
+  "probados": 282,
+  "realistas": 214,
+  "rompen": 36,
+  "rompenRealistas": 36,
+  "minutos": 7.9,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.titulo_presentacion",
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].fecha",
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.subtitulo_portada",
+        "inicio.sala_titulo_cursiva",
+        "inicio.conoceme_etiqueta",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase"
+      ],
+      "camposRealistas": [
+        "inicio.titulo_presentacion",
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].fecha",
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.subtitulo_portada",
+        "inicio.sala_titulo_cursiva",
+        "inicio.conoceme_etiqueta",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase"
+      ],
+      "ejemplo": "inicio.titulo_presentacion · correo-largo",
+      "detalle": "701px fuera de la pantalla · index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org y l»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.titulo_presentacion",
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.subtitulo_portada",
+        "inicio.sala_titulo_cursiva",
+        "inicio.conoceme_etiqueta",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase"
+      ],
+      "camposRealistas": [
+        "inicio.titulo_presentacion",
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.subtitulo_portada",
+        "inicio.sala_titulo_cursiva",
+        "inicio.conoceme_etiqueta",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase"
+      ],
+      "ejemplo": "inicio.titulo_presentacion · pegado-de-word",
+      "detalle": "454px fuera de la pantalla · index.html · «Exposición colectiva de pintura y fotografía en la sala de cultura y la belleza »"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.titulo_presentacion",
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].texto",
+        "inicio.sala_titulo_cursiva",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva"
+      ],
+      "camposRealistas": [
+        "inicio.titulo_presentacion",
+        "inicio.titulo_presentacion_cursiva",
+        "inicio.trayectoria[0].texto",
+        "inicio.sala_titulo_cursiva",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva"
+      ],
+      "ejemplo": "inicio.titulo_presentacion · palabra-sin-espacios",
+      "detalle": "147px fuera de la pantalla · index.html · «https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-ce»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.presentacion"
+      ],
+      "camposRealistas": [
+        "inicio.presentacion"
+      ],
+      "ejemplo": "inicio.presentacion · correo-largo",
+      "detalle": "263px fuera de la pantalla · index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.presentacion"
+      ],
+      "camposRealistas": [
+        "inicio.presentacion"
+      ],
+      "ejemplo": "inicio.presentacion · pegado-de-word",
+      "detalle": "112px fuera de la pantalla · index.html · «Exposición colectiva de pintura y fotografía en la sala de cultura»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "recurso-roto",
+      "realista": true,
+      "campos": [
+        "inicio.email"
+      ],
+      "camposRealistas": [
+        "inicio.email"
+      ],
+      "ejemplo": "inicio.email · codigo-html",
+      "detalle": "aviso-legal.html → x"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": true,
+      "campos": [
+        "inicio.email"
+      ],
+      "camposRealistas": [
+        "inicio.email"
+      ],
+      "ejemplo": "inicio.email · codigo-html",
+      "detalle": "aviso «1»"
+    }
+  ]
+}

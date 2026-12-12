@@ -1,7 +1,7 @@
 // Pruebas de «repasar tus propios cambios» (idea 3 de la ronda 4): comparar dos pasadas del Cliente Torpe.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compararPasadas } from "./regresion.js";
+import { compararPasadas, fraseComparacion } from "./regresion.js";
 import type { Resumen } from "./informe.js";
 
 const pasada = (causas: Partial<Resumen["causas"][number]>[], campos = 10): Resumen => ({
@@ -41,4 +41,14 @@ test("compararPasadas: avisa si las dos pasadas no probaron los mismos cambios r
   const a = pasada([]);
   assert.equal(compararPasadas(a, { ...a, probados: 100 }).mismasPruebas, true);
   assert.equal(compararPasadas(a, { ...a, probados: 120 }).mismasPruebas, false);
+});
+
+test("compararPasadas: si la versión nueva ya se rompe sin que el cliente toque nada, es lo primero que se dice", () => {
+  const a = pasada([]);
+  const rota = { tipo: "se-sale", firma: "se-sale: index.html en movil (p)", detalle: "2365px fuera", arreglo: "lo provoca «p { white-space: nowrap }»" };
+  const c = compararPasadas(a, a, undefined, { antes: [], despues: [rota] });
+  assert.equal(c.rotasSinTocar.length, 1);
+  assert.match(fraseComparacion(c), /sin que el cliente toque nada/);
+  // si ya estaba rota antes, no es culpa del cambio
+  assert.equal(compararPasadas(a, a, undefined, { antes: [rota], despues: [rota] }).rotasSinTocar.length, 0);
 });

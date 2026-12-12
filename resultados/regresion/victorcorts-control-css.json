@@ -1,0 +1,67 @@
+{
+  "antes": {
+    "fecha": "2026-12-12T02:08:34.086Z",
+    "rompen": 36,
+    "rompenRealistas": 36
+  },
+  "despues": {
+    "fecha": "2026-12-12T02:25:02.925Z",
+    "rompen": 28,
+    "rompenRealistas": 28
+  },
+  "nuevos": [
+    {
+      "campo": "inicio.telefono",
+      "rotura": "se-sale",
+      "cambio": "palabra-sin-espacios"
+    }
+  ],
+  "arreglados": [
+    {
+      "campo": "inicio.titulo_presentacion",
+      "rotura": "se-sale",
+      "cambio": "correo-largo"
+    },
+    {
+      "campo": "inicio.titulo_presentacion_cursiva",
+      "rotura": "se-sale",
+      "cambio": "correo-largo"
+    },
+    {
+      "campo": "inicio.subtitulo_portada",
+      "rotura": "se-sale",
+      "cambio": "correo-largo"
+    },
+    {
+      "campo": "inicio.sala_titulo_cursiva",
+      "rotura": "se-sale",
+      "cambio": "correo-largo"
+    },
+    {
+      "campo": "inicio.conoceme_etiqueta",
+      "rotura": "se-sale",
+      "cambio": "correo-largo"
+    },
+    {
+      "campo": "inicio.presentacion",
+      "rotura": "se-sale",
+      "cambio": "correo-largo"
+    }
+  ],
+  "quitados": [],
+  "ahoraLoImpideElPanel": [],
+  "siguen": 11,
+  "mismasPruebas": true,
+  "rotasSinTocar": [
+    {
+      "firma": "se-sale: index.html en movil (p)",
+      "detalle": "2365px fuera de la pantalla · index.html · «Mediante técnicas tradicionales como el óleo y la acuarela traduzco fragmentos d»",
+      "arreglo": "lo provoca «p { white-space: nowrap }» de portada.css?v=497e787c; con «white-space: normal;» en div.about__text p deja de salirse"
+    },
+    {
+      "firma": "se-sale: index.html en ordenador (p)",
+      "detalle": "2028px fuera de la pantalla · index.html · «Mediante técnicas tradicionales como el óleo y la acuarela traduzco fragmentos d»",
+      "arreglo": "lo provoca «p { white-space: nowrap }» de portada.css?v=497e787c; con «white-space: normal;» en div.about__text p deja de salirse"
+    }
+  ]
+}

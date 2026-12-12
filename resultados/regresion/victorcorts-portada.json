@@ -1,0 +1,19 @@
+{
+  "antes": {
+    "fecha": "2026-12-12T02:08:34.086Z",
+    "rompen": 36,
+    "rompenRealistas": 36
+  },
+  "despues": {
+    "fecha": "2026-12-12T02:15:47.167Z",
+    "rompen": 36,
+    "rompenRealistas": 36
+  },
+  "nuevos": [],
+  "arreglados": [],
+  "quitados": [],
+  "ahoraLoImpideElPanel": [],
+  "siguen": 17,
+  "mismasPruebas": true,
+  "rotasSinTocar": []
+}

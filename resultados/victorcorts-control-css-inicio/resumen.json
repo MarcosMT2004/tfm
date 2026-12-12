@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "web": "Víctor Corts",
+  "copia": "victorcorts-control-css-inicio",
+  "fecha": "2026-12-12T02:25:02.925Z",
+  "campos": 136,
+  "probados": 282,
+  "realistas": 214,
+  "rompen": 28,
+  "rompenRealistas": 28,
+  "minutos": 7.4,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.trayectoria[0].fecha",
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase"
+      ],
+      "camposRealistas": [
+        "inicio.trayectoria[0].fecha",
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase"
+      ],
+      "ejemplo": "inicio.trayectoria[0].fecha · correo-largo",
+      "detalle": "110px fuera de la pantalla · index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase"
+      ],
+      "camposRealistas": [
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.instagram",
+        "inicio.lugar",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva",
+        "inicio.cierre_boton",
+        "inicio.pie_frase"
+      ],
+      "ejemplo": "inicio.trayectoria[0].texto · pegado-de-word",
+      "detalle": "184px fuera de la pantalla · index.html · «Exposición colectiva de pintura y fotografía en la sala de cultura»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.telefono",
+        "inicio.lugar",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva"
+      ],
+      "camposRealistas": [
+        "inicio.trayectoria[0].texto",
+        "inicio.email",
+        "inicio.telefono",
+        "inicio.lugar",
+        "inicio.cierre_titulo",
+        "inicio.cierre_titulo_cursiva"
+      ],
+      "ejemplo": "inicio.trayectoria[0].texto · palabra-sin-espacios",
+      "detalle": "26px fuera de la pantalla · index.html · «https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-ce»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "larguisimo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.email",
+        "inicio.lugar"
+      ],
+      "camposRealistas": [
+        "inicio.email",
+        "inicio.lugar"
+      ],
+      "ejemplo": "inicio.email · larguisimo",
+      "detalle": "2302px fuera de la pantalla · index.html · «Exposición colectiva en la sala municipal de cultura con obras de gran formato E»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "inicio.telefono",
+        "inicio.lugar"
+      ],
+      "camposRealistas": [
+        "inicio.telefono",
+        "inicio.lugar"
+      ],
+      "ejemplo": "inicio.telefono · codigo-html",
+      "detalle": "21px fuera de la pantalla · index.html · «<img src=x onerror=\"alert(1)\"><b>Título</b> & \"comillas\"»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "recurso-roto",
+      "realista": true,
+      "campos": [
+        "inicio.email"
+      ],
+      "camposRealistas": [
+        "inicio.email"
+      ],
+      "ejemplo": "inicio.email · codigo-html",
+      "detalle": "aviso-legal.html → x"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": true,
+      "campos": [
+        "inicio.email"
+      ],
+      "camposRealistas": [
+        "inicio.email"
+      ],
+      "ejemplo": "inicio.email · codigo-html",
+      "detalle": "aviso «1»"
+    }
+  ]
+}

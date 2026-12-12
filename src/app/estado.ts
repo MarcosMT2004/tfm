@@ -87,7 +87,9 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
   if (pub?.web && pub.responde === false) (e.pendientesExtra ??= []).push({ urgencia: 1, que: `La web no responde en ${pub.web}`, hacer: "Mira el alojamiento (Cloudflare, GitHub Pages…)", enlace: pub.web });
   // idea 3 (ronda 4): si al repasar un cambio de Marcos la web aguanta menos, va a «Pendiente»
   const reg = leerRegresion(web);
-  if (reg?.nuevos.length)
+  if (reg?.rotasSinTocar?.length)
+    (e.pendientesExtra ??= []).push({ urgencia: 1, que: "Tu último cambio de código rompe la web sin que el cliente toque nada", hacer: reg.rotasSinTocar[0].arreglo ? `Mira el arreglo: ${reg.rotasSinTocar[0].arreglo}` : "Mira qué se rompe en la ficha de la web", enlace: `/web/${web.id}`, fecha: reg.cuando });
+  else if (reg?.nuevos.length)
     (e.pendientesExtra ??= []).push({ urgencia: 2, que: `Tu último cambio de código la hace más frágil: ${fraseComparacion(reg).replace(/^Desde el cambio, /, "")}`, hacer: "Mira qué campos y ajusta el CSS o el panel", enlace: `/web/${web.id}`, fecha: reg.cuando });
   Object.assign(e, frase(e));
   if (conHistorial) ultimoTono.set(web.id, e.tono); // para el punto del menú lateral
