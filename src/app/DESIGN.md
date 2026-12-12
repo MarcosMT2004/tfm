@@ -14,7 +14,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 
 ## Armazón
 - **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con el punto de su último estado. A la derecha, un panel blanco con borde y esquinas de 12 px.
-- **Móvil (hasta 860 px):** el logo arriba y los tres apartados fijos abajo.
+- **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales).
 - **Cabecera de pantalla** (`.banda`): título a la izquierda, acciones a la derecha, raya debajo. Un botón principal por pantalla.
 
 ## Colores
@@ -40,7 +40,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 | Veredicto `.veredicto` | Detalle de un cambio | «¿Acertó el Guardián?» con dos botones; el elegido queda marcado (`aria-pressed`) |
 | Tira `.tira` | Mis webs | Un trazo por cambio revisado, del más viejo al más nuevo (10 como mucho) |
 | **La puerta** `.puerta` | Detalle de un cambio | A la izquierda lo que hizo el cliente; en medio, la puerta; a la derecha, la web. Lo frenado se queda fuera y lo publicado pasa. Código en `puerta.ts` |
-| Lista y detalle `.doble` | Historial | Cambios a la izquierda y el elegido a la derecha. En el móvil, uno u otro |
+| Lista y detalle `.doble` | Historial | Cambios a la izquierda, agrupados por día («Hoy», «Ayer», «9 dic»; `.dia`), y el elegido a la derecha. En el móvil, uno u otro. Por defecto, solo lo del cliente; lo de Marcos, en «Tuyos» |
 | Cifras `.cifras` | Ficha, Resultados | Tres como mucho, separadas por rayas |
 | Barras `.barra-doble` | Resultados, Mis webs | Gris: hoy. Tinta: con reglas. Siempre con el número al lado |
 | Estados `.estado-vacio`, `.estado-error` | Todas | Qué pasa, qué significa y un botón para seguir |
@@ -50,7 +50,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja.
 
 ## Menú
-Webs, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú.
+Webs, Pendiente, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú.
 
 ## Movimiento
 Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pantalla. Corto: 0,1 a 0,5 s (hasta 0,9 s en gráfico, cifras, puerta y entrada del logo).

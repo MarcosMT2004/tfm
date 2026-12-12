@@ -4,12 +4,17 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ajustarFlujo, entradasDelArbol, huellaHerramienta, versionAlDia } from "./instalar.js";
+import { ajustarFlujo, archivosHerramienta, entradasDelArbol, huellaHerramienta, versionAlDia } from "./instalar.js";
 
-function herramienta(texto: string): string {
+// Una herramienta de mentira: el Guardián (src/guardian/main.ts) usa a.ts; la app no la usa el Guardián.
+function herramienta(texto: string, app = "app"): string {
   const d = mkdtempSync(join(tmpdir(), "herr-"));
-  mkdirSync(join(d, "src"));
-  writeFileSync(join(d, "src/a.ts"), texto);
+  for (const c of ["src/guardian", "src/cliente-torpe", "src/app"]) mkdirSync(join(d, c), { recursive: true });
+  writeFileSync(join(d, "src/guardian/main.ts"), 'import { a } from "../cliente-torpe/a.js";\nimport type { B } from "./b.js";\n');
+  writeFileSync(join(d, "src/guardian/b.ts"), "export type B = 1;\n");
+  writeFileSync(join(d, "src/guardian/main.test.ts"), "prueba\n");
+  writeFileSync(join(d, "src/cliente-torpe/a.ts"), texto);
+  writeFileSync(join(d, "src/app/servidor.ts"), app);
   for (const f of ["package.json", "package-lock.json", "tsconfig.json"]) writeFileSync(join(d, f), "{}");
   return d;
 }
@@ -17,6 +22,21 @@ function herramienta(texto: string): string {
 test("huellaHerramienta: la misma herramienta da la misma huella; un cambio en el código la cambia", () => {
   assert.equal(huellaHerramienta(herramienta("uno")), huellaHerramienta(herramienta("uno")));
   assert.notEqual(huellaHerramienta(herramienta("uno")), huellaHerramienta(herramienta("dos")));
+});
+
+test("archivosHerramienta: solo lo que usa el Guardián (sin la app ni las pruebas)", () => {
+  assert.deepEqual([...archivosHerramienta(herramienta("uno")).keys()].sort(), [
+    "package-lock.json",
+    "package.json",
+    "src/cliente-torpe/a.ts",
+    "src/guardian/b.ts",
+    "src/guardian/main.ts",
+    "tsconfig.json",
+  ]);
+});
+
+test("huellaHerramienta: un cambio en la app no deja viejo al Guardián de las webs", () => {
+  assert.equal(huellaHerramienta(herramienta("uno", "app 1")), huellaHerramienta(herramienta("uno", "app 2")));
 });
 
 test("versionAlDia: sin versión apuntada (instalada antes del 12-12) o con otra huella, está vieja", () => {

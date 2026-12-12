@@ -8,8 +8,8 @@ import { leerZip } from "./zip.js";
 import { avisoAResultado, avisoDelRegistro } from "./aviso.js";
 import { campoLegible, explicarCausa, reglaLegible, resumenDeMarkdown } from "./explicar.js";
 import { idDesde, repoDesde } from "./registro.js";
-import { esc, haceCuanto, html, markdown } from "./vista.js";
-import { tituloLegible } from "./paginas/webs.js";
+import { diaDe, esc, haceCuanto, html, markdown } from "./vista.js";
+import { cifrasFallos, filtrarHistorial, textoSinAviso, tituloLegible } from "./paginas/webs.js";
 import { crearServidor } from "./servidor.js";
 
 /** Un ZIP mínimo con un archivo guardado tal cual y otro comprimido, como los artefactos de GitHub. */
@@ -154,4 +154,40 @@ test("servidor: páginas que no necesitan GitHub", async () => {
   } finally {
     s.close();
   }
+});
+
+test("cifrasFallos: dice cuántas reglas tiene hoy el panel, sin dar por puestas las que faltan", () => {
+  // Víctor: 58 fallos sin reglas, 0 con las 44; en su panel hay 18
+  assert.deepEqual(cifrasFallos(58, 0, 44, 26), [
+    [58, "formas de romper la web desde el panel, sin reglas"],
+    ["18 de 44", "reglas propuestas puestas en su panel (con todas, 0 fallos)"],
+  ]);
+  // todas puestas: la cifra de «con reglas» es la de hoy
+  assert.deepEqual(cifrasFallos(58, 0, 44, 0)[1], [0, "formas de romper con las 44 reglas, que ya están en su panel"]);
+  // sin leer el panel de GitHub: como antes
+  assert.deepEqual(cifrasFallos(58, 0, 44, undefined)[1], [0, "con las 44 reglas propuestas"]);
+});
+
+test("diaDe: «Hoy», «Ayer» o la fecha, en la hora de España", () => {
+  const ahora = Date.parse("2026-12-12T03:00:00Z"); // 04:00 en Madrid
+  assert.equal(diaDe("2026-12-12T00:30:00Z", ahora), "Hoy");
+  assert.equal(diaDe("2026-12-11T23:30:00Z", ahora), "Hoy"); // 23:30 del 11 en UTC ya es día 12 en Madrid
+  assert.equal(diaDe("2026-12-11T10:00:00Z", ahora), "Ayer");
+  assert.equal(diaDe("2026-12-09T10:00:00Z", ahora), "9 dic");
+});
+
+test("filtrarHistorial: por defecto, lo del cliente; lo de Marcos aparte", () => {
+  const p = (id: number, rama: string, estado: string) => ({ id, rama, estado }) as any;
+  const pasos = [p(1, "main", "sincronizado"), p(2, "contenido", "publicado"), p(3, "contenido", "agrupado"), p(4, "contenido", "frenado"), p(5, "contenido", "sin-cambios")];
+  assert.deepEqual(filtrarHistorial(pasos, undefined).map((x) => x.id), [2, 3, 4]);
+  assert.deepEqual(filtrarHistorial(pasos, "tuyos").map((x) => x.id), [1, 5]);
+  assert.deepEqual(filtrarHistorial(pasos, "frenados").map((x) => x.id), [4]);
+  assert.deepEqual(filtrarHistorial(pasos, "todo").map((x) => x.id), [1, 2, 3, 4, 5]);
+});
+
+test("textoSinAviso: dice por qué no está el detalle de un cambio", () => {
+  assert.match(textoSinAviso({ estado: "agrupado" } as any)!, /siguiente/);
+  assert.match(textoSinAviso({ estado: "publicado", sinAviso: "error" } as any)!, /Actualizar/);
+  assert.match(textoSinAviso({ estado: "publicado", sinAviso: "no-guardado" } as any)!, /90 días/);
+  assert.equal(textoSinAviso({ estado: "publicado", resultado: {} } as any), undefined);
 });

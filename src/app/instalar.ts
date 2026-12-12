@@ -7,11 +7,16 @@
 // cambio y Marcos lo acepta en GitHub.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, posix } from "node:path";
 
-/** Lo que se copia de la herramienta a cada web (lo mismo que copia «npm run preparar»). */
-export const PARTES_HERRAMIENTA = ["src", "package.json", "package-lock.json", "tsconfig.json"];
+/**
+ * Lo que se copia de la herramienta a cada web: el Guardián (ENTRADA_GUARDIAN) y todo lo que importa, más lo
+ * necesario para instalarlo. Ni la app ni las pruebas: así un cambio en una pantalla no deja «viejo» al
+ * Guardián de las webs, y las webs de los clientes no llevan archivos que no usan.
+ */
+export const ENTRADA_GUARDIAN = "src/guardian/main.ts";
+export const PARTES_HERRAMIENTA = ["package.json", "package-lock.json", "tsconfig.json"];
 export const CARPETA_HERRAMIENTA = ".guardian/herramienta/";
 export const ARCHIVO_VERSION = ".guardian/version.json";
 
@@ -20,16 +25,27 @@ export interface VersionGuardian {
   fecha: string; // día de la versión, para decirlo en palabras («de hace 3 días»)
 }
 
-/** Todos los archivos de la herramienta, con su ruta relativa (ordenados, para que la huella no dependa del orden del disco). */
+/** Los archivos .ts que necesita `entrada`: ella y lo que importa, siguiendo los import relativos («./x.js» es x.ts). */
+export function dependencias(entrada: string, raiz = "."): string[] {
+  const vistos = new Set<string>();
+  const pendientes = [entrada];
+  while (pendientes.length) {
+    const ruta = pendientes.pop()!;
+    if (vistos.has(ruta) || !existsSync(join(raiz, ruta))) continue;
+    vistos.add(ruta);
+    const codigo = readFileSync(join(raiz, ruta), "utf-8");
+    // import … from "./x.js", import "./x.js", import("./x.js") y export … from "./x.js"
+    for (const m of codigo.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g))
+      pendientes.push(posix.normalize(posix.join(posix.dirname(ruta), m[1].replace(/\.js$/, ".ts"))));
+  }
+  return [...vistos].sort();
+}
+
+/** Todos los archivos de la herramienta que van a la web, con su ruta relativa (ordenados, para que la huella no dependa del orden del disco). */
 export function archivosHerramienta(raiz = "."): Map<string, Buffer> {
   const salida = new Map<string, Buffer>();
-  const meter = (ruta: string) => {
-    const abs = join(raiz, ruta);
-    if (!existsSync(abs)) return;
-    if (statSync(abs).isDirectory()) for (const f of readdirSync(abs).sort()) meter(join(ruta, f));
-    else salida.set(relative(".", ruta).split("\\").join("/"), readFileSync(abs));
-  };
-  for (const p of PARTES_HERRAMIENTA) meter(p);
+  for (const ruta of [...PARTES_HERRAMIENTA, ...dependencias(ENTRADA_GUARDIAN, raiz)].sort())
+    if (existsSync(join(raiz, ruta))) salida.set(ruta, readFileSync(join(raiz, ruta)));
   return salida;
 }
 

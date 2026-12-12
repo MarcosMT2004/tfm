@@ -129,8 +129,10 @@ export interface Paso {
   rama: string;
   titulo: string; // mensaje del commit («Update datos/fotografia.json (via Pages CMS)»)
   autor: string;
-  estado: "en-curso" | "publicado" | "publicado-con-avisos" | "frenado" | "sin-cambios" | "sincronizado" | "error";
+  estado: "en-curso" | "publicado" | "publicado-con-avisos" | "frenado" | "sin-cambios" | "sincronizado" | "agrupado" | "error";
   resultado?: Resultado;
+  /** Por qué no hay aviso: GitHub falló al leerlo (se reintenta) o ya no está (borrado a los 90 días o Guardián antiguo). */
+  sinAviso?: "error" | "no-guardado";
   segundos?: number;
 }
 
@@ -157,19 +159,29 @@ async function paso(repo: string, run: any): Promise<Paso> {
   if (run.head_branch !== "contenido") return { ...base, estado: run.conclusion === "success" ? "sincronizado" : "error" };
 
   const archivo = join(CACHE, repo.replace("/", "__"), `${run.id}.json`);
-  if (existsSync(archivo)) return { ...base, ...JSON.parse(readFileSync(archivo, "utf-8")) };
+  if (existsSync(archivo)) {
+    const guardado = JSON.parse(readFileSync(archivo, "utf-8"));
+    // los guardados antes del 12-12 sin aviso ni motivo se vuelven a leer (podían ser un fallo de GitHub o un «agrupado»)
+    if (guardado.resultado || guardado.sinAviso || guardado.estado === "agrupado") return { ...base, ...guardado };
+  }
 
   let resultado: Resultado | undefined;
+  let agrupado = false;
+  let fallo = false;
   try {
     resultado = await resultadoDelArtefacto(repo, run.id);
-    if (!resultado) resultado = await resultadoDelRegistro(repo, run.id);
+    if (!resultado) ({ resultado, agrupado } = await resultadoDelRegistro(repo, run.id));
   } catch {
-    /* sin aviso: se queda solo con lo que dice GitHub */
+    fallo = true; // GitHub no respondió: no se guarda, y la próxima vez se vuelve a intentar
   }
-  const estado: Paso["estado"] = resultado?.veredicto ?? (run.conclusion === "success" ? "publicado" : "error");
-  const extra = { estado, resultado };
-  mkdirSync(join(CACHE, repo.replace("/", "__")), { recursive: true });
-  writeFileSync(archivo, JSON.stringify(extra));
+  // «agrupado»: el Guardián esperó, vio que el cliente había guardado algo más nuevo y lo revisó todo junto en la siguiente
+  const estado: Paso["estado"] = agrupado ? "agrupado" : (resultado?.veredicto ?? (run.conclusion === "success" ? "publicado" : "error"));
+  const sinAviso: Paso["sinAviso"] = fallo ? "error" : !resultado && !agrupado ? "no-guardado" : undefined;
+  const extra = { estado, resultado, ...(sinAviso ? { sinAviso } : {}) };
+  if (!fallo) {
+    mkdirSync(join(CACHE, repo.replace("/", "__")), { recursive: true });
+    writeFileSync(archivo, JSON.stringify(extra));
+  }
   return { ...base, ...extra };
 }
 
@@ -184,12 +196,13 @@ async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultad
   return md ? avisoAResultado(md.toString("utf-8")) : undefined;
 }
 
-async function resultadoDelRegistro(repo: string, id: number): Promise<Resultado | undefined> {
+async function resultadoDelRegistro(repo: string, id: number): Promise<{ resultado?: Resultado; agrupado: boolean }> {
   const j = await pedir(`/repos/${repo}/actions/runs/${id}/jobs`);
   const trabajo = (j.jobs as any[]).find((x) => x.name === "revisar");
-  if (!trabajo) return undefined;
+  if (!trabajo) return { agrupado: false };
+  if (trabajo.conclusion === "skipped") return { agrupado: true };
   const aviso = avisoDelRegistro(await pedir(`/repos/${repo}/actions/jobs/${trabajo.id}/logs`, "texto"));
-  return aviso ? avisoAResultado(aviso) : undefined;
+  return { resultado: aviso ? avisoAResultado(aviso) : undefined, agrupado: false };
 }
 
 // ---------- Escribir (solo con pull requests) ----------

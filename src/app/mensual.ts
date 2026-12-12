@@ -9,7 +9,7 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "
 export function informeMensual(web: string, mes: string, pasos: Paso[]): string {
   const [a, m] = mes.split("-").map(Number);
   const nombre = `${MESES[m - 1]} de ${a}`;
-  const delMes = pasos.filter((p) => p.rama === "contenido" && p.fecha.startsWith(mes) && !["en-curso", "sin-cambios", "sincronizado"].includes(p.estado));
+  const delMes = pasos.filter((p) => p.rama === "contenido" && p.fecha.startsWith(mes) && !["en-curso", "sin-cambios", "sincronizado", "agrupado"].includes(p.estado));
   const l = [`# Tu web en ${nombre}`, "", `${web}`, ""];
   if (!delMes.length) return [...l, "No has hecho cambios este mes. La web sigue como estaba y el Guardián está atento.", ""].join("\n");
   const publicados = delMes.filter((p) => p.estado.startsWith("publicado"));

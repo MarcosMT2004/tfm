@@ -299,6 +299,7 @@ details summary:hover { color: var(--texto); }
 .doble-lista { border-right: 1px solid var(--linea); }
 .doble-lista > .nota { padding: 14px 20px 14px 32px; margin: 0; border-bottom: 1px solid var(--linea); }
 .doble-lista ul { list-style: none; margin: 0; padding: 0; }
+.doble-lista .dia { margin: 0; padding: 16px 20px 6px 32px; font-size: 13px; font-weight: 600; color: var(--suave); border-bottom: 1px solid var(--linea); }
 .doble-lista a { display: grid; gap: 2px; padding: 13px 20px 13px 32px; border-bottom: 1px solid var(--linea); text-decoration: none; transition: background-color .15s; }
 .doble-lista a:hover, .doble-lista a[aria-current] { background: var(--suelo); }
 .doble-lista a:focus-visible { outline-offset: -2px; }
@@ -407,7 +408,7 @@ details summary:hover { color: var(--texto); }
   main { order: 1; margin: 0; padding: 0 20px 48px; border: 0; border-radius: 0; }
   .pie { order: 2; margin: 0; padding: 20px; border-top: 1px solid var(--linea); }
   .lateral-webs { display: none; }
-  .menu { position: fixed; z-index: 15; inset: auto 0 0; grid-template-columns: repeat(3, 1fr); gap: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--fondo); border-top: 1px solid var(--linea); view-transition-name: menu-abajo; }
+  .menu { position: fixed; z-index: 15; inset: auto 0 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--fondo); border-top: 1px solid var(--linea); view-transition-name: menu-abajo; }
   .menu a { flex-direction: column; justify-content: center; gap: 3px; min-height: 60px; border-radius: 0; font-size: 13px; }
   .menu a[aria-current="page"], .menu a:hover { background: none; }
   .banda { margin: 0 -20px 24px; padding: 16px 20px; }
@@ -438,7 +439,7 @@ details summary:hover { color: var(--texto); }
   /* en el móvil se ve la lista o el cambio elegido, no los dos */
   .doble { grid-template-columns: 1fr; margin: 0 -20px -48px; min-height: 0; }
   .doble-lista { border-right: 0; }
-  .doble-lista a, .doble-lista > .nota { padding-left: 20px; }
+  .doble-lista a, .doble-lista > .nota, .doble-lista .dia { padding-left: 20px; }
   .doble:not(.doble-elegido) .doble-detalle, .doble-elegido .doble-lista { display: none; }
   .doble-detalle { padding: 16px 20px 40px; }
   .doble-volver { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: var(--suave); text-decoration: none; }

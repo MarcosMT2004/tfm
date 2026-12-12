@@ -7,12 +7,12 @@
 // resultados/<carpeta>/instalar/.
 import { execSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { ConfigWeb } from "./cliente-torpe/config.js";
 import { leerPanel } from "./cliente-torpe/panel.js";
 import { comoSeGenera } from "./como-se-genera.js";
 import { inferirPanel } from "./cliente-torpe/inferir-panel.js";
-import { ARCHIVO_VERSION, PARTES_HERRAMIENTA, versionLocal } from "./app/instalar.js";
+import { ARCHIVO_VERSION, archivosHerramienta, versionLocal } from "./app/instalar.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -138,7 +138,10 @@ function main() {
   // Copia de la herramienta dentro de la web: así no hace falta ningún token
   const herramienta = join(instalar, ".guardian/herramienta");
   mkdirSync(herramienta, { recursive: true });
-  for (const f of PARTES_HERRAMIENTA) cpSync(f, join(herramienta, f), { recursive: true });
+  for (const [ruta, datos] of archivosHerramienta()) {
+    mkdirSync(dirname(join(herramienta, ruta)), { recursive: true });
+    writeFileSync(join(herramienta, ruta), datos);
+  }
   // la versión de la herramienta: la app avisa cuando la de la web se queda vieja
   writeFileSync(join(instalar, ARCHIVO_VERSION), JSON.stringify(versionLocal(), null, 2) + "\n");
   if (cfg.salida === ".") notas.push("La web se publica desde la raíz del repositorio: hay que añadir «.guardian» y «.guardian.json» a lo que no se publica (por ejemplo, «.assetsignore»).");

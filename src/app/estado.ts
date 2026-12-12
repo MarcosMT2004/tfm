@@ -41,7 +41,7 @@ export interface EstadoWeb {
 }
 
 /** Los cambios del cliente (rama contenido) que el Guardián ya terminó de revisar. */
-export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && p.estado !== "en-curso" && p.estado !== "sin-cambios");
+export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && !["en-curso", "sin-cambios", "agrupado"].includes(p.estado));
 
 /** Las webs cuyo último cambio está frenado: es lo primero que hay que mirar. */
 export const frenadosAhora = (estados: EstadoWeb[]) =>

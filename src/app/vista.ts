@@ -32,6 +32,14 @@ export function fecha(iso: string | number | undefined, conHora = true): string 
   return d.toLocaleString("es-ES", { timeZone: ZONA, day: "numeric", month: "short", year: "numeric", ...(conHora ? { hour: "2-digit", minute: "2-digit" } : {}) });
 }
 
+/** El día de algo, para agrupar listas: «Hoy», «Ayer» o «9 dic» (en la hora de España). */
+export function diaDe(iso: string, ahora = Date.now()): string {
+  const dia = (t: number | string) => new Date(t).toLocaleDateString("en-CA", { timeZone: ZONA }); // AAAA-MM-DD
+  if (dia(iso) === dia(ahora)) return "Hoy";
+  if (dia(iso) === dia(ahora - 86400 * 1000)) return "Ayer";
+  return new Date(iso).toLocaleDateString("es-ES", { timeZone: ZONA, day: "numeric", month: "short" });
+}
+
 /** «hace 5 min», «hace 3 h», «hace 2 días»; si es más antiguo, la fecha. */
 export function haceCuanto(iso: string | number | undefined, ahora = Date.now()): string {
   if (!iso) return "";

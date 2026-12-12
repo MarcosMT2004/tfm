@@ -71,3 +71,16 @@ test("navegador: con el teclado, lo primero es «Ir al contenido»", async () =>
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Ir al contenido");
   });
 });
+
+test("navegador: en el móvil, el menú de abajo cabe en una sola fila", async () => {
+  await conApp(async (base, b) => {
+    for (const width of [320, 390]) {
+      const page = await b.newPage({ viewport: { width, height: 800 } });
+      await page.goto(base + "/");
+      const alturas = await page.locator(".menu a").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
+      assert.ok(alturas.length >= 4, "al menos 4 apartados");
+      assert.equal(new Set(alturas).size, 1, `${width} px: todos a la misma altura (${alturas})`);
+      await page.close();
+    }
+  });
+});

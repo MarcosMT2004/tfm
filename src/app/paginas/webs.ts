@@ -14,7 +14,7 @@ import { pendientes } from "../bandeja.js";
 import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { puerta, tira } from "../puerta.js";
-import { chip, crudo, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
+import { chip, crudo, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Experimento del TFM" };
 
@@ -126,6 +126,19 @@ export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: stri
   });
 }
 
+/**
+ * Las cifras de fallos de la ficha. «Sin reglas» es el panel con el que se probó la web; si se sabe cuántas
+ * reglas faltan en el panel de hoy (leído de GitHub), se dice eso en vez de dar por puestas todas.
+ */
+export function cifrasFallos(sinReglas: number, conReglas: number | undefined, reglas: number, sinPoner: number | undefined): [number | string, string][] {
+  const salida: [number | string, string][] = [[sinReglas, "formas de romper la web desde el panel, sin reglas"]];
+  if (conReglas === undefined) return salida;
+  if (sinPoner === undefined) salida.push([conReglas, `con las ${reglas} reglas propuestas`]);
+  else if (sinPoner === 0) salida.push([conReglas, `formas de romper con las ${reglas} reglas, que ya están en su panel`]);
+  else salida.push([`${reglas - sinPoner} de ${reglas}`, `reglas propuestas puestas en su panel (con todas, ${conReglas} ${conReglas === 1 ? "fallo" : "fallos"})`]);
+  return salida;
+}
+
 export async function resumenWeb(w: Web): Promise<string> {
   const e = await estadoWeb(w);
   const r = e.resumen;
@@ -137,8 +150,7 @@ export async function resumenWeb(w: Web): Promise<string> {
     "resumen",
     html`
       <div class="cifras">
-        ${r ? html`<div class="cifra"><b>${r.rompenRealistas}</b><span>formas de romper la web desde el panel, hoy</span></div>` : ""}
-        ${e.conReglas ? html`<div class="cifra"><b>${e.conReglas.rompenRealistas}</b><span>con las ${e.reglas} reglas propuestas</span></div>` : ""}
+        ${r ? cifrasFallos(r.rompenRealistas, e.conReglas?.rompenRealistas, e.reglas, e.reglasSinPoner).map(([n, t]) => html`<div class="cifra"><b>${n}</b><span>${t}</span></div>`) : ""}
         ${e.repo?.guardianInstalado ? html`<div class="cifra"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}</span></div>` : ""}
       </div>
       ${r ? html`<p><a href="/web/${w.id}/informe">Ver los fallos y las reglas</a></p>` : ""}
@@ -240,7 +252,34 @@ const ESTADO_PASO: Record<Paso["estado"], [string, Tono]> = {
   sincronizado: ["Puesta al día", "neutro"],
   "en-curso": ["Revisando…", "acento"],
   error: ["Error del Guardián", "aviso"],
+  agrupado: ["Revisado con el siguiente", "neutro"],
 };
+
+/** Los cambios agrupados por día, en el orden en que llegan (del más nuevo al más viejo). */
+function porDias(pasos: Paso[]): [string, Paso[]][] {
+  const grupos = new Map<string, Paso[]>();
+  for (const p of pasos) grupos.set(diaDe(p.fecha), [...(grupos.get(diaDe(p.fecha)) ?? []), p]);
+  return [...grupos];
+}
+
+const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" });
+
+/** Qué cambios enseña el historial. Por defecto, lo del cliente; lo que haces tú (o no toca el contenido), en «Tuyos». */
+export function filtrarHistorial(pasos: Paso[], filtro: string | undefined): Paso[] {
+  const tuyo = (p: Paso) => p.rama !== "contenido" || p.estado === "sin-cambios";
+  if (filtro === "todo") return pasos;
+  if (filtro === "tuyos") return pasos.filter(tuyo);
+  if (filtro === "frenados") return pasos.filter((p) => p.estado === "frenado");
+  return pasos.filter((p) => !tuyo(p));
+}
+
+/** Por qué un cambio no tiene detalle, en palabras normales (o nada si lo tiene). */
+export function textoSinAviso(p: Paso): string | undefined {
+  if (p.estado === "agrupado") return "El cliente guardó otra cosa antes de que el Guardián empezara, así que lo revisó todo junto en el cambio siguiente. Mira ese para ver el resultado.";
+  if (p.resultado || p.estado === "en-curso" || p.estado === "sincronizado") return undefined;
+  if (p.sinAviso === "error") return "GitHub no respondió al pedir el detalle de este cambio. Pulsa «Actualizar» para volver a intentarlo.";
+  return "GitHub ya no guarda el detalle de este cambio (lo borra a los 90 días) o es de una versión antigua del Guardián. Lo que sí se sabe es el resultado de arriba.";
+}
 
 /** «Update datos/fotografia.json (via Pages CMS)» → «Cambio desde el panel en fotografia.json». */
 export function tituloLegible(t: string): string {
@@ -282,7 +321,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       ${puerta(p)}
       ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${a.hacer}.</p></div>`)}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
-      ${!r && p.estado !== "en-curso" && p.estado !== "sincronizado" ? html`<p class="nota">No se pudo leer el aviso de esta ejecución.</p>` : ""}
+      ${textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
         ${p.estado === "frenado" && r ? html`<a class="boton boton-principal" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
         ${r?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}"><button type="submit" class="boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
@@ -295,7 +334,10 @@ function detalleCambio(w: Web, p: Paso): Html {
 export async function historialWeb(w: Web, filtro?: string, cambio?: string): Promise<string> {
   const e = await estadoWeb(w);
   const cambios = cambiosDelCliente(e.pasos);
-  const pasos = filtro === "cliente" ? e.pasos.filter((p) => p.rama === "contenido") : filtro === "frenados" ? e.pasos.filter((p) => p.estado === "frenado") : e.pasos;
+  if (filtro === "cliente") filtro = undefined; // el antiguo «Solo del cliente» es ahora lo de siempre
+  // si se pide un cambio que no está en este filtro (un enlace a algo tuyo), se enseña todo
+  if (cambio && !filtrarHistorial(e.pasos, filtro).some((p) => String(p.id) === cambio)) filtro = "todo";
+  const pasos = filtrarHistorial(e.pasos, filtro);
   const pedido = pasos.find((p) => String(p.id) === cambio);
   const elegido = pedido ?? pasos.find((p) => cambios.includes(p)) ?? pasos[0];
   const base = `/web/${w.id}/historial`;
@@ -304,22 +346,24 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
     e,
     "historial",
     html`
-      <nav class="filtros" aria-label="Filtrar">${enlace(undefined, "Todo")}${enlace("cliente", "Solo del cliente")}${enlace("frenados", "Frenados")}<a href="/web/${w.id}/mensual">Informe del mes</a><form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form></nav>
+      <nav class="filtros" aria-label="Filtrar">${enlace(undefined, "Del cliente")}${enlace("frenados", "Frenados")}${enlace("tuyos", "Tuyos")}${enlace("todo", "Todo")}<a href="/web/${w.id}/mensual">Informe del mes</a><form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form></nav>
       ${e.errorGitHub ? fallo("No se puede leer GitHub", "La web sigue protegida: solo falla esta pantalla.", ["/token", "Revisar la conexión"], e.errorGitHub) : ""}
       ${
         elegido
           ? html`<div class="doble${pedido ? " doble-elegido" : ""}">
         <div class="doble-lista">
           <p class="nota">${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cambios.filter((p) => p.estado.startsWith("publicado")).length} publicados y ${cambios.filter((p) => p.estado === "frenado").length} frenados.</p>
-          <ul>${pasos.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${etiqueta(p)}<span class="fila-que">${p.estado === "sincronizado" ? "Marcos cambió la web" : dondeCambio(p)}</span><span class="nota">${haceCuanto(p.fecha)}</span></a></li>`)}</ul>
+          ${porDias(pasos).map(([dia, delDia]) => html`<h3 class="dia">${dia}</h3><ul>${delDia.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${etiqueta(p)}<span class="fila-que">${p.estado === "sincronizado" ? "Marcos cambió la web" : dondeCambio(p)}</span><span class="nota" title="${fecha(p.fecha)}">${hora(p.fecha)}</span></a></li>`)}</ul>`)}
         </div>
         <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${detalleCambio(w, elegido)}</div>
       </div>`
           : e.errorGitHub
             ? ""
             : filtro === "frenados"
-              ? vacio("Ningún cambio frenado", "Todo lo que ha cambiado el cliente ha pasado la revisión.", [base, "Ver todos"])
-              : vacio("Todavía no hay cambios", "Cuando el cliente edite su web, aquí verás si el cambio pasó o se frenó.")
+              ? vacio("Ningún cambio frenado", "Todo lo que ha cambiado el cliente ha pasado la revisión.", [base, "Ver lo del cliente"])
+              : filtro === "tuyos" || filtro === "todo"
+                ? vacio("Todavía no hay cambios", "Cuando tú o el cliente cambiéis la web, aparecerá aquí.")
+                : vacio("El cliente todavía no ha cambiado nada", "Cuando edite su web desde el panel, aquí verás si el cambio pasó o se frenó. Lo que cambias tú está en «Tuyos».", [`${base}?ver=tuyos`, "Ver lo tuyo"])
       }`,
     `Historial · ${w.nombre}`,
   );
