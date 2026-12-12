@@ -1,0 +1,67 @@
+media:
+  input: src/media
+  output: /media
+content:
+  - name: docs
+    label: Documentation
+    type: collection
+    path: src/docs
+    filename: "{primary}.md"
+    view:
+      fields: [title, order, published, date]
+      primary: title
+      sort: [order, title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - {name: title, label: Title, type: string, required: true, pattern: {regex: "^(?![\\s\\S]*\\S{26})[\\s\\S]*$", message: Ninguna palabra de más de 25 letras seguidas}}
+      - {name: published, label: Published, type: boolean, required: true, default: true}
+      - {name: date, label: Date, type: date, required: true}
+      - {name: description, label: Description, type: string, options: {maxlength: 360}}
+      - {name: order, label: Order, type: number}
+      - {name: body, label: Body, type: text, pattern: {regex: "^(?=[^<>]*$)(?![\\s\\S]*\\S{56})[\\s\\S]*$", message: No uses los signos < ni >. Ninguna palabra de más de 55 letras seguidas}}
+  - label: Home page
+    path: src/index.njk
+    name: homepage
+    type: file
+    fields:
+      - {name: layout, type: string, hidden: true, default: layouts/base.njk, readonly: true}
+      - name: promotion
+        label: Promotion
+        type: object
+        fields:
+          - {name: text, label: Text, type: string, pattern: {regex: "^[^<>]*$", message: No uses los signos < ni >}}
+          - {name: url, label: URL, type: string}
+      - {name: title, label: Title, type: string, required: true}
+      - {name: description, label: Description, type: string}
+      - name: features
+        label: Features
+        type: object
+        fields:
+          - {name: title, label: Title, type: string}
+          - name: entries
+            label: Entries
+            type: object
+            list: true
+            fields:
+              - {name: title, label: Title, type: string}
+              - {name: description, label: Description, type: string}
+              - {name: icon, label: Icon, type: string}
+              - {name: soon, label: Soon, type: boolean}
+      - name: faq
+        label: FAQ
+        type: object
+        fields:
+          - {name: title, label: Title, type: string, pattern: {regex: "^(?![\\s\\S]*\\S{36})[\\s\\S]*$", message: Ninguna palabra de más de 35 letras seguidas}}
+          - name: entries
+            label: Entries
+            type: object
+            list: true
+            fields:
+              - {name: question, label: Question, type: string, pattern: {regex: "^(?![\\s\\S]*\\S{56})[\\s\\S]*$", message: Ninguna palabra de más de 55 letras seguidas}}
+              - {name: answer, label: Answer, type: text, options: {rows: 5}, required: true, pattern: {regex: "^(?=[^<>]*$)(?![\\s\\S]*\\S{49})[\\s\\S]*$", message: No uses los signos < ni >. Ninguna palabra de más de 48 letras seguidas}}
+      - {name: body, label: Body, type: code, options: {format: html}, pattern: {regex: "^[^<>]*$", message: No uses los signos < ni >}}
+settings:
+  content:
+    merge: true

@@ -1,0 +1,209 @@
+# Guardián: copia este archivo en la web del cliente como .github/workflows/guardian.yml
+#
+# Cómo funciona:
+#   - En Pages CMS, el cliente trabaja en la rama «contenido» (no en «main»). Lo más fácil: hacer «contenido»
+#     la rama principal del repositorio (Settings → Default branch); Pages CMS abre esa sin que el cliente
+#     cambie nada. La web se sigue publicando desde «main».
+#   - Cada vez que guarda, este flujo compara «contenido» con «main» (lo publicado), genera la web con
+#     el cambio y pasa el Guardián.
+#   - Si todo está bien, pasa el cambio a «main» y la web se publica como siempre (Cloudflare,
+#     GitHub Pages…, lo que publique desde «main»).
+#   - Si no, «main» no se toca (la web sigue como estaba) y el aviso queda en el resumen de la
+#     ejecución; si están puestos los datos de correo, también se le manda al cliente.
+#
+# Necesita en la web del cliente:
+#   - .guardian.json: la configuración de la web (como las de webs/*.json del repositorio tfm). Con
+#     «redirecciones» («_redirects» o «public/»), si el cliente cambia el nombre de una página, el Guardián
+#     añade la redirección de la dirección vieja y este flujo la sube junto al cambio.
+#   - La herramienta: o una copia en .guardian/herramienta (la deja «npm run preparar»; no necesita nada más),
+#     o el secreto TFM_TOKEN, un token de GitHub con lectura sobre MarcosMT2004/tfm (es privado).
+#   - Si la web se publica con otro flujo de GitHub Actions «on: push: main», ponlo en FLUJO_PUBLICAR: los
+#     cambios que sube este flujo con el token de GitHub no lanzan otros flujos, así que se lanza a mano.
+#     Ese flujo tiene que tener «workflow_dispatch».
+#   - Para avisar por correo (decidido: al cliente, con copia oculta a Marcos): secretos CORREO_SERVIDOR,
+#     CORREO_USUARIO, CORREO_CLAVE (servidor SMTP que envía), CORREO_CLIENTE y CORREO_COPIA (Marcos).
+#     Sin CORREO_SERVIDOR no se manda nada y el aviso solo queda en GitHub.
+name: Guardián
+
+on:
+  push:
+    branches: [contenido, main]
+  workflow_dispatch: # lo lanza el flujo «Deshacer» (plantillas/deshacer.yml)
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  FLUJO_PUBLICAR: "" # p. ej. publicar.yml
+  PIP_PAQUETES: "" # paquetes de Python que necesita la web para generarse, p. ej. pillow
+  # Pages CMS guarda cada archivo en un cambio aparte (sube la foto, luego la entrada que la usa…). Se
+  # esperan unos minutos y solo se revisa el último cambio de la «sesión»: así no se frena ni se avisa al
+  # cliente por un paso a medias que el siguiente ya arregla. 0 = revisar cada cambio al momento.
+  ESPERA_MINUTOS: "3"
+
+concurrency:
+  group: guardian
+  cancel-in-progress: false
+
+jobs:
+  # Cuando Marcos cambia «main» (código, diseño), «contenido» se pone al día sola: así el cliente sigue
+  # viendo en el panel lo último. Lo que sube este flujo no vuelve a lanzar el Guardián.
+  sincronizar:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # límite: si algo se cuelga, no gasta los minutos del mes
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pasar main a contenido
+        run: |
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          if git ls-remote --exit-code origin contenido >/dev/null; then
+            git checkout -B contenido origin/contenido
+            git merge --no-edit origin/main
+          else
+            git checkout -B contenido origin/main
+          fi
+          git push origin contenido
+
+  # Espera a que el cliente acabe de guardar. Si mientras tanto ha guardado otra cosa, esta ejecución no
+  # revisa nada: lo hará la siguiente, que compara «contenido» con «main» y por tanto ve la sesión entera.
+  # (Con «concurrency», GitHub deja en cola solo la ejecución más nueva.)
+  esperar:
+    if: github.ref_name == 'contenido'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # límite: si algo se cuelga, no gasta los minutos del mes
+    outputs:
+      ultimo: ${{ steps.mirar.outputs.ultimo }}
+    steps:
+      - name: Esperar a que el cliente acabe de guardar
+        id: mirar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then sleep $(( ${ESPERA_MINUTOS:-0} * 60 )); fi
+          ahora=$(gh api "repos/${{ github.repository }}/git/ref/heads/contenido" --jq .object.sha)
+          if [ "$ahora" = "$GITHUB_SHA" ]; then
+            echo "ultimo=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "ultimo=no" >> "$GITHUB_OUTPUT"
+            echo "El cliente ha guardado algo más nuevo: lo revisa la siguiente ejecución, con todos los cambios juntos." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  revisar:
+    needs: esperar
+    if: github.ref_name == 'contenido' && needs.esperar.outputs.ultimo == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # límite: si algo se cuelga, no gasta los minutos del mes
+    env:
+      CORREO_SERVIDOR: ${{ secrets.CORREO_SERVIDOR }}
+    steps:
+      - name: Versión nueva (rama contenido)
+        uses: actions/checkout@v4
+        with:
+          path: despues
+          fetch-depth: 0
+
+      - name: Versión publicada (rama main)
+        run: git -C despues worktree add ../antes origin/main
+
+      - name: ¿Herramienta dentro de la web?
+        id: copia
+        run: test -d despues/.guardian/herramienta && echo "hay=si" >> "$GITHUB_OUTPUT" || echo "hay=no" >> "$GITHUB_OUTPUT"
+
+      - name: Herramienta (copia dentro de la web)
+        if: steps.copia.outputs.hay == 'si'
+        run: cp -r despues/.guardian/herramienta tfm
+
+      - name: Herramienta (desde el repositorio tfm)
+        if: steps.copia.outputs.hay == 'no'
+        uses: actions/checkout@v4
+        with:
+          repository: MarcosMT2004/tfm
+          token: ${{ secrets.TFM_TOKEN }}
+          path: tfm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar
+        run: |
+          cd tfm && npm ci && npx playwright install --with-deps chromium && cd ..
+          if [ -n "$PIP_PAQUETES" ]; then pip install --quiet $PIP_PAQUETES; fi
+          for d in antes despues; do
+            if [ -f $d/package-lock.json ]; then (cd $d && npm ci); fi
+            if [ -f $d/requirements.txt ]; then pip install -r $d/requirements.txt; fi
+          done
+
+      - name: Guardián
+        id: guardian
+        run: |
+          cd tfm
+          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json --capturas ../capturas
+        continue-on-error: true
+
+      - name: Aviso en el resumen
+        if: always()
+        run: test -f aviso.md && cat aviso.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # La app del Guardián (npm run app) lee este artefacto para el historial: qué cambió y por qué se frenó.
+      - name: Guardar el aviso para el historial
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian
+          path: |
+            aviso.md
+            resultado.json
+            capturas/*.png
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Publicar (pasar el cambio a main)
+        if: steps.guardian.outcome == 'success'
+        run: |
+          cd despues
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          # si el Guardián ha añadido redirecciones (una página cambió de nombre), se guardan en «contenido»
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Guardián: redirección de las páginas que han cambiado de dirección"
+            git push origin HEAD:contenido
+          fi
+          NUEVO=$(git rev-parse HEAD)
+          git checkout -B main origin/main
+          git merge --no-edit "$NUEVO"
+          git push origin main
+          if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Correo al cliente
+        if: steps.guardian.outcome == 'failure' && env.CORREO_SERVIDOR != ''
+        uses: dawidd6/action-send-mail@v24
+        with:
+          server_address: ${{ secrets.CORREO_SERVIDOR }}
+          server_port: 465
+          secure: true
+          username: ${{ secrets.CORREO_USUARIO }}
+          password: ${{ secrets.CORREO_CLAVE }}
+          to: ${{ secrets.CORREO_CLIENTE }}
+          bcc: ${{ secrets.CORREO_COPIA }}
+          from: Tu web <${{ secrets.CORREO_USUARIO }}>
+          subject: Tu último cambio en la web no se ha publicado
+          html_body: file://aviso.md
+          convert_markdown: true
+          attachments: capturas/*.png # antes y después, en el móvil
+
+      - name: Marcar como fallido si no se publica
+        if: steps.guardian.outcome == 'failure'
+        run: exit 1

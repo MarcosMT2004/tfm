@@ -1,0 +1,416 @@
+{
+  "version": 1,
+  "web": "villa-springs-website",
+  "copia": "villa-springs-website",
+  "fecha": "2026-12-12T13:23:57.642Z",
+  "campos": 21,
+  "probados": 170,
+  "realistas": 106,
+  "rompen": 42,
+  "rompenRealistas": 25,
+  "minutos": 3,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "upcoming-schedule.title",
+        "documents.document_entries[0].heading",
+        "home.subtitle",
+        "home.blurb.heading"
+      ],
+      "camposRealistas": [
+        "upcoming-schedule.title",
+        "documents.document_entries[0].heading",
+        "home.subtitle",
+        "home.blurb.heading"
+      ],
+      "ejemplo": "upcoming-schedule.title · correo-largo",
+      "detalle": "429px fuera de la pantalla · index.html · «Meeting minutes for the 2023 Annual Meeting»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "upcoming-schedule.title",
+        "documents.document_entries[0].heading",
+        "home.subtitle",
+        "home.blurb.heading"
+      ],
+      "camposRealistas": [
+        "upcoming-schedule.title",
+        "documents.document_entries[0].heading",
+        "home.subtitle",
+        "home.blurb.heading"
+      ],
+      "ejemplo": "upcoming-schedule.title · pegado-de-word",
+      "detalle": "239px fuera de la pantalla · index.html · «Meeting minutes for the 2023 Annual Meeting»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "upcoming-schedule.title",
+        "documents.document_entries[0].heading",
+        "home.blurb.heading"
+      ],
+      "camposRealistas": [
+        "upcoming-schedule.title",
+        "documents.document_entries[0].heading",
+        "home.blurb.heading"
+      ],
+      "ejemplo": "upcoming-schedule.title · palabra-sin-espacios",
+      "detalle": "25px fuera de la pantalla · index.html · «Meeting minutes for the 2023 Annual Meeting»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "upcoming-schedule.description",
+        "home.blurb.text"
+      ],
+      "camposRealistas": [
+        "upcoming-schedule.description",
+        "home.blurb.text"
+      ],
+      "ejemplo": "upcoming-schedule.description · correo-largo",
+      "detalle": "270px fuera de la pantalla · index.html · «Meeting minutes for the 2023 Annual Meeting»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "upcoming-schedule.description",
+        "home.blurb.text"
+      ],
+      "camposRealistas": [
+        "upcoming-schedule.description",
+        "home.blurb.text"
+      ],
+      "ejemplo": "upcoming-schedule.description · pegado-de-word",
+      "detalle": "126px fuera de la pantalla · index.html · «Meeting minutes for the 2023 Annual Meeting»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "recurso-roto",
+      "realista": true,
+      "campos": [
+        "upcoming-schedule.image",
+        "home.image"
+      ],
+      "camposRealistas": [
+        "upcoming-schedule.image",
+        "home.image"
+      ],
+      "ejemplo": "upcoming-schedule.image · foto-borrada",
+      "detalle": "post/upcoming-schedule/index.html → img/foto-que-ya-no-existe.jpg"
+    },
+    {
+      "tipoCampo": "file",
+      "cambio": "foto-borrada",
+      "rotura": "recurso-roto",
+      "realista": true,
+      "campos": [
+        "documents.document_entries[0].link"
+      ],
+      "camposRealistas": [
+        "documents.document_entries[0].link"
+      ],
+      "ejemplo": "documents.document_entries[0].link · foto-borrada",
+      "detalle": "documents/index.html → img/foto-que-ya-no-existe.jpg"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-cortada",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "home.image"
+      ],
+      "camposRealistas": [
+        "home.image"
+      ],
+      "ejemplo": "home.image · sube-cortada",
+      "detalle": "/img/torpe-cortada.png · se corta el 44 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-gigante",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "home.image"
+      ],
+      "camposRealistas": [
+        "home.image"
+      ],
+      "ejemplo": "home.image · sube-gigante",
+      "detalle": "/img/torpe-gigante.png · se corta el 58 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-pesada",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "home.image"
+      ],
+      "camposRealistas": [
+        "home.image"
+      ],
+      "ejemplo": "home.image · sube-pesada",
+      "detalle": "/img/torpe-pesada.png · se corta el 58 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-transparente",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "home.image"
+      ],
+      "camposRealistas": [
+        "home.image"
+      ],
+      "ejemplo": "home.image · sube-transparente",
+      "detalle": "/img/torpe-transparente.png · se corta el 44 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-alargada",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "home.image"
+      ],
+      "camposRealistas": [
+        "home.image"
+      ],
+      "ejemplo": "home.image · sube-alargada",
+      "detalle": "/img/torpe-alargada.png · se corta el 98 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "home.blurb"
+      ],
+      "camposRealistas": [
+        "home.blurb"
+      ],
+      "ejemplo": "home.blurb · vaciar",
+      "detalle": "    at renderComponent (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/dist/.prerender/chunks/server_DOWF-gQB.mjs:2164:49)     at index (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/dist/.prerender/chunks/astro-component_B8PpEeKP.mjs:15:10)     at render"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-vertical",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "home.image"
+      ],
+      "camposRealistas": [
+        "home.image"
+      ],
+      "ejemplo": "home.image · sube-vertical",
+      "detalle": "/img/torpe-vertical.png · se corta el 52 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "quitar-lista",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "contact.contact_entries",
+        "contact.board_of_directors",
+        "documents.document_entries"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "contact.contact_entries · quitar-lista",
+      "detalle": "    at renderComponent (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-3/dist/.prerender/chunks/server_DOWF-gQB.mjs:2164:49)     at index (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-3/dist/.prerender/chunks/astro-component_B8PpEeKP.mjs:15:10)     at render"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "codigo-html",
+      "rotura": "recurso-roto",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.body",
+        "documents.body"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.body · codigo-html",
+      "detalle": "post/upcoming-schedule/index.html → post/upcoming-schedule/x"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.body",
+        "documents.body"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.body · codigo-html",
+      "detalle": "aviso «1»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.title · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.title · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.title · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.date"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.date · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-1/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "fecha-texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.date"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.date · fecha-texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.description · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.description · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-0/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "upcoming-schedule.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "upcoming-schedule.description · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/node_modules/astro/dist/content/utils.js:83:15)     at async eval (/home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "entrada-vacia",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "contact.contact_entries"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "contact.contact_entries · entrada-vacia",
+      "detalle": "    at createAstroComponentInstance (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-1/dist/.prerender/chunks/server_DOWF-gQB.mjs:1438:19)     at renderComponent (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-1/dist/.prerender/chunks/server_DOWF-gQB.mjs:2164:4"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "contact.contact_entries[0].phone"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "contact.contact_entries[0].phone · vaciar",
+      "detalle": "    at createAstroComponentInstance (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-3/dist/.prerender/chunks/server_DOWF-gQB.mjs:1438:19)     at renderComponent (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-3/dist/.prerender/chunks/server_DOWF-gQB.mjs:2164:4"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "contact.contact_entries[0].phone"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "contact.contact_entries[0].phone · nulo",
+      "detalle": "    at createAstroComponentInstance (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/dist/.prerender/chunks/server_DOWF-gQB.mjs:1438:19)     at renderComponent (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-2/dist/.prerender/chunks/server_DOWF-gQB.mjs:2164:4"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "contact.contact_entries[0].phone"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "contact.contact_entries[0].phone · numero",
+      "detalle": "    at createAstroComponentInstance (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-1/dist/.prerender/chunks/server_DOWF-gQB.mjs:1438:19)     at renderComponent (file:///home/user/tfm/resultados/tmp/villa-springs-website/trabajo-1/dist/.prerender/chunks/server_DOWF-gQB.mjs:2164:4"
+    }
+  ]
+}
