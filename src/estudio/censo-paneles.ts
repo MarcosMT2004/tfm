@@ -18,6 +18,7 @@ export interface Censo {
   campos: number; // campos que el cliente rellena (los bloques no cuentan; sus campos de dentro, sí)
   obligatorios: number;
   porTipo: Record<Clase, { campos: number; conLimite: number }>;
+  conservaOcultos: boolean; // settings.content.merge: Pages CMS no borra al guardar lo que el panel no muestra
 }
 
 /** Qué cuenta como límite en cada clase de campo (lo que Pages CMS deja poner en el panel). */
@@ -37,7 +38,7 @@ function claseDe(tipo: string): Clase | undefined {
 }
 
 export function censoPanel(texto: string): Censo {
-  const c: Censo = { campos: 0, obligatorios: 0, porTipo: { texto: { campos: 0, conLimite: 0 }, foto: { campos: 0, conLimite: 0 }, numero: { campos: 0, conLimite: 0 }, lista: { campos: 0, conLimite: 0 } } };
+  const c: Censo = { campos: 0, obligatorios: 0, conservaOcultos: false, porTipo: { texto: { campos: 0, conLimite: 0 }, foto: { campos: 0, conLimite: 0 }, numero: { campos: 0, conLimite: 0 }, lista: { campos: 0, conLimite: 0 } } };
   let panel: any;
   try {
     panel = YAML.parse(texto);
@@ -64,13 +65,16 @@ export function censoPanel(texto: string): Censo {
       if (clase) contar(f, clase);
     }
   };
-  for (const e of Array.isArray(panel?.content) ? panel.content : []) recorrer(e?.fields);
+  const entradas = Array.isArray(panel?.content) ? panel.content : [];
+  for (const e of entradas) recorrer(e?.fields);
+  c.conservaOcultos = panel?.settings?.content?.merge === true || entradas.some((e: any) => e?.settings?.content?.merge === true);
   return c;
 }
 
 export interface CensoTotal {
   paneles: number;
   panelesSinNingunLimite: number; // ni un largo, ni un tamaño, ni un mínimo/máximo
+  conservanOcultos: number; // los demás pierden al guardar los datos que el panel no describe
   campos: number;
   obligatorios: number;
   porTipo: Record<Clase, { campos: number; conLimite: number; sinLimitePct: number }>;
@@ -87,6 +91,7 @@ export function juntarCensos(censos: Censo[]): CensoTotal {
   return {
     paneles: conCampos.length,
     panelesSinNingunLimite: conCampos.filter((c) => CLASES.every((k) => c.porTipo[k].conLimite === 0)).length,
+    conservanOcultos: conCampos.filter((c) => c.conservaOcultos).length,
     campos: conCampos.reduce((s, c) => s + c.campos, 0),
     obligatorios: conCampos.reduce((s, c) => s + c.obligatorios, 0),
     porTipo,
