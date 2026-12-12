@@ -17,3 +17,8 @@ test("avisoMinutos: a partir del 80 % de los 2.000 minutos gratis, avisa", () =>
   assert.equal(avisoMinutos(1000), undefined);
   assert.match(avisoMinutos(1800)!, /90 %/);
 });
+
+test("minutosDeEjecuciones: en un repositorio público no se gasta nada (GitHub no los cuenta)", () => {
+  const run = { name: "Comprobar", created_at: "2026-12-12T10:00:00Z", run_started_at: "2026-12-12T10:00:00Z", updated_at: "2026-12-12T10:05:00Z" };
+  assert.deepEqual(minutosDeEjecuciones([run], "2026-12", true), { total: 0, porFlujo: {} });
+});

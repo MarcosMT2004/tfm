@@ -10,8 +10,9 @@ export const MINUTOS_GRATIS = Number(process.env.GUARDIAN_MINUTOS ?? 2000);
 
 interface Ejecucion { name: string; created_at: string; run_started_at?: string; updated_at: string }
 
-export function minutosDeEjecuciones(runs: Ejecucion[], mes: string): { total: number; porFlujo: Record<string, number> } {
+export function minutosDeEjecuciones(runs: Ejecucion[], mes: string, publico = false): { total: number; porFlujo: Record<string, number> } {
   const porFlujo: Record<string, number> = {};
+  if (publico) return { total: 0, porFlujo }; // en los públicos GitHub Actions no gasta minutos (tfm, desde el 12-12)
   for (const r of runs) {
     if (!r.created_at.startsWith(mes) || !r.run_started_at) continue;
     const min = Math.ceil((Date.parse(r.updated_at) - Date.parse(r.run_started_at)) / 60000);
@@ -46,11 +47,16 @@ function repoPropio(): string | undefined {
   }
 }
 
-export interface Minutos { mes: string; total: number; porRepo: { repo: string; total: number; porFlujo: Record<string, number> }[] }
+export interface Minutos { mes: string; total: number; porRepo: { repo: string; publico: boolean; total: number; porFlujo: Record<string, number> }[] }
 
 export async function minutosDelMes(repos: string[], ahora = new Date()): Promise<Minutos> {
   const mes = ahora.toISOString().slice(0, 7);
   const todos = [...new Set([...repos, repoPropio()].filter((r): r is string => !!r))];
-  const porRepo = await Promise.all(todos.map(async (repo) => ({ repo, ...minutosDeEjecuciones(await delMes(repo, mes).catch(() => []), mes) })));
+  const porRepo = await Promise.all(
+    todos.map(async (repo) => {
+      const publico = (await pedirConCache(`/repos/${repo}`, 300).catch(() => ({ private: true }))).private === false;
+      return { repo, publico, ...minutosDeEjecuciones(publico ? [] : await delMes(repo, mes).catch(() => []), mes, publico) };
+    }),
+  );
   return { mes, total: porRepo.reduce((n, r) => n + r.total, 0), porRepo: porRepo.sort((a, b) => b.total - a.total) };
 }
