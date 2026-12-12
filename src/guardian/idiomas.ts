@@ -35,7 +35,6 @@ export function datosClave(texto: string): string[] {
 }
 
 const valorEn = (datos: any, ruta: (string | number)[]) => ruta.reduce((x, k) => (x == null ? undefined : x[k]), datos);
-const normal = (t: string) => t.replace(/[ .](?=\d)/g, "");
 
 export function avisosDeIdiomas(
   cambios: { etiqueta: string; archivo: string; ruta: (string | number)[]; antes: any; despues: any }[],
@@ -51,7 +50,9 @@ export function avisosDeIdiomas(
     for (const otra of versionesEnOtrosIdiomas(c.archivo, todos)) {
       const v = valorEn(leer(otra), c.ruta);
       if (typeof v !== "string") continue;
-      const siguen = quitados.filter((d) => normal(v).includes(d));
+      // se comparan datos enteros, no trozos: «10» no está en «100» ni en «2010»
+      const enLaOtra = new Set(datosClave(v));
+      const siguen = quitados.filter((d) => enLaOtra.has(d));
       if (!siguen.length) continue;
       avisos.push({
         grave: false,
