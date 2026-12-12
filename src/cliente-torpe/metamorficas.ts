@@ -16,6 +16,9 @@ import { escribirDatos, formatoDe, leerDatos } from "./datos.js";
 import YAML from "yaml";
 import { CampoPanel, leerPanel, rutaTexto } from "./panel.js";
 
+/** La letra de un número de Unicode; si el número no existe, se deja el texto como estaba. */
+const letra = (n: number, original: string) => (n <= 0x10ffff ? String.fromCodePoint(n) : original);
+
 /** El texto que ve quien visita la página: sin etiquetas, scripts ni estilos. */
 export function textoVisible(html: string): string {
   return html
@@ -26,6 +29,8 @@ export function textoVisible(html: string): string {
     .replace(/&#39;|&#x27;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (t, h) => letra(parseInt(h, 16), t)) // &#x2019; → ’
+    .replace(/&#(\d+);/g, (t, d) => letra(Number(d), t)) // &#233; → é
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
