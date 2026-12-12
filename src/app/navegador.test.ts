@@ -115,3 +115,20 @@ test("navegador: Mis webs es solo para trabajar (el experimento está en Resulta
     assert.equal(await page.locator(".puerta").count(), 2, "un cambio frenado y uno publicado, de ejemplo");
   });
 });
+
+test("navegador: el tema se puede elegir (Auto, Claro, Oscuro) y se recuerda al cambiar de pantalla", async () => {
+  await conApp(async (base, b) => {
+    const page = await b.newPage({ viewport: PANTALLAS.ordenador, colorScheme: "light" });
+    await page.goto(base + "/");
+    const fondo = () => page.evaluate(() => getComputedStyle(document.querySelector("main")!).backgroundColor);
+    const claro = await fondo();
+    await page.getByRole("button", { name: "Oscuro" }).click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), "oscuro");
+    assert.notEqual(await fondo(), claro, "con «Oscuro», el panel se oscurece aunque el sistema esté en claro");
+    assert.equal(await page.getByRole("button", { name: "Oscuro" }).getAttribute("aria-pressed"), "true");
+    await page.goto(base + "/pendiente");
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), "oscuro", "se recuerda");
+    await page.getByRole("button", { name: "Auto" }).click();
+    assert.equal(await fondo(), claro, "con «Auto» vuelve a seguir al sistema");
+  });
+});
