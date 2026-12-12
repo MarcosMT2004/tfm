@@ -2,140 +2,14 @@
   "version": 1,
   "web": "astro-boilerplate",
   "copia": "astro-boilerplate-con-reglas",
-  "fecha": "2026-12-12T15:38:36.737Z",
+  "fecha": "2026-12-12T19:08:06.602Z",
   "campos": 28,
   "probados": 179,
   "realistas": 119,
-  "rompen": 22,
-  "rompenRealistas": 9,
-  "minutos": 40.3,
+  "rompen": 11,
+  "rompenRealistas": 0,
+  "minutos": 46.1,
   "causas": [
-    {
-      "tipoCampo": "array",
-      "cambio": "larguisimo",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.bccEmail"
-      ],
-      "camposRealistas": [
-        "business.settings.bccEmail"
-      ],
-      "ejemplo": "business.settings.bccEmail · larguisimo",
-      "detalle": "} Could not fetch from `https://api.fontsource.org/v1/fonts`. Will retry in `1000ms`. `3` retries left. Could not fetch from `https://api.fontsource.org/v1/fonts`. Will retry in `1000ms`. `2` retries left."
-    },
-    {
-      "tipoCampo": "array",
-      "cambio": "solo-espacios",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.bccEmail"
-      ],
-      "camposRealistas": [
-        "business.settings.bccEmail"
-      ],
-      "ejemplo": "business.settings.bccEmail · solo-espacios",
-      "detalle": "    }   } }"
-    },
-    {
-      "tipoCampo": "array",
-      "cambio": "numero",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.bccEmail"
-      ],
-      "camposRealistas": [
-        "business.settings.bccEmail"
-      ],
-      "ejemplo": "business.settings.bccEmail · numero",
-      "detalle": "    }   } }"
-    },
-    {
-      "tipoCampo": "array",
-      "cambio": "correo-largo",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.bccEmail"
-      ],
-      "camposRealistas": [
-        "business.settings.bccEmail"
-      ],
-      "ejemplo": "business.settings.bccEmail · correo-largo",
-      "detalle": "> astro build  sh: 1: astro: not found"
-    },
-    {
-      "tipoCampo": "array",
-      "cambio": "solo-invisible",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.bccEmail"
-      ],
-      "camposRealistas": [
-        "business.settings.bccEmail"
-      ],
-      "ejemplo": "business.settings.bccEmail · solo-invisible",
-      "detalle": "> astro build  sh: 1: astro: not found"
-    },
-    {
-      "tipoCampo": "boolean",
-      "cambio": "vaciar",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.resendToCompany"
-      ],
-      "camposRealistas": [
-        "business.settings.resendToCompany"
-      ],
-      "ejemplo": "business.settings.resendToCompany · vaciar",
-      "detalle": "> astro build  sh: 1: astro: not found"
-    },
-    {
-      "tipoCampo": "array",
-      "cambio": "palabra-sin-espacios",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.bccEmail"
-      ],
-      "camposRealistas": [
-        "business.settings.bccEmail"
-      ],
-      "ejemplo": "business.settings.bccEmail · palabra-sin-espacios",
-      "detalle": "  code: 'ERR_MODULE_NOT_FOUND',   url: 'file:///home/user/tfm/resultados/tmp/astro-boilerplate-con-reglas/trabajo-2/node_modules/.pnpm/astro@7.4.13_@types+node@22.20.5_@vercel+functions@3.11.3_ws@8.21.3__esbuild@0.28.1_jiti@2.7.0_yaml@2.9.1/node_modules/astro/dist/cli/throw-and-exit.js' }"
-    },
-    {
-      "tipoCampo": "array",
-      "cambio": "pegado-de-word",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.bccEmail"
-      ],
-      "camposRealistas": [
-        "business.settings.bccEmail"
-      ],
-      "ejemplo": "business.settings.bccEmail · pegado-de-word",
-      "detalle": "  code: 'ERR_MODULE_NOT_FOUND',   url: 'file:///home/user/tfm/resultados/tmp/astro-boilerplate-con-reglas/trabajo-3/node_modules/.pnpm/astro@7.4.13_@types+node@22.20.5_@vercel+functions@3.11.3_ws@8.21.3__esbuild@0.28.1_jiti@2.7.0_yaml@2.9.1/node_modules/astro/dist/cli/throw-and-exit.js' }"
-    },
-    {
-      "tipoCampo": "array",
-      "cambio": "codigo-html",
-      "rotura": "no-publica",
-      "realista": true,
-      "campos": [
-        "business.settings.bccEmail"
-      ],
-      "camposRealistas": [
-        "business.settings.bccEmail"
-      ],
-      "ejemplo": "business.settings.bccEmail · codigo-html",
-      "detalle": "  code: 'ERR_MODULE_NOT_FOUND',   url: 'file:///home/user/tfm/resultados/tmp/astro-boilerplate-con-reglas/trabajo-0/node_modules/.pnpm/astro@7.4.13_@types+node@22.20.5_@vercel+functions@3.11.3_ws@8.21.3__esbuild@0.28.1_jiti@2.7.0_yaml@2.9.1/node_modules/astro/dist/cli/throw-and-exit.js' }"
-    },
     {
       "tipoCampo": "object",
       "cambio": "vaciar",
@@ -147,7 +21,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "business.contact · vaciar",
-      "detalle": "    at async Object.getComponentByRoute (file:///home/user/tfm/resultados/tmp/astro-boilerplate-con-reglas/trabajo-2/dist/server/.prerender/prerender-entry.BDm8j66y.mjs:97:10)     at async handleMiddleware (file:///home/user/tfm/resultados/tmp/astro-boilerplate-con-reglas/trabajo-2/dist/server/.prer"
+      "detalle": "    at async Object.getComponentByRoute (file:///C:/Users/marcu/TFM/resultados/tmp/astro-boilerplate-con-reglas/trabajo-3/dist/server/.prerender/prerender-entry.DjFg5oN2.mjs:97:10)     at async handleMiddleware (file:///C:/Users/marcu/TFM/resultados/tmp/astro-boilerplate-con-reglas/trabajo-3/dist/se"
     },
     {
       "tipoCampo": "string",
@@ -159,7 +33,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "business.site · nulo",
-      "detalle": "[config] Astro found issue(s) with your configuration:  ! site: Expected type \"string\", received \"object\""
+      "detalle": "\u001b[31m[config]\u001b[39m Astro found issue(s) with your configuration:  \u001b[31m! \u001b[1msite\u001b[22m: Expected type \u001b[34m\"string\"\u001b[31m, received \u001b[34m\"object\"\u001b[31m\u001b[39m"
     },
     {
       "tipoCampo": "string",
@@ -171,7 +45,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "business.site · numero",
-      "detalle": "[config] Astro found issue(s) with your configuration:  ! site: Expected type \"string\", received \"number\""
+      "detalle": "\u001b[31m[config]\u001b[39m Astro found issue(s) with your configuration:  \u001b[31m! \u001b[1msite\u001b[22m: Expected type \u001b[34m\"string\"\u001b[31m, received \u001b[34m\"number\"\u001b[31m\u001b[39m"
     },
     {
       "tipoCampo": "string",
@@ -183,7 +57,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "business.site · solo-espacios",
-      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
+      "detalle": "\u001b[31m[config]\u001b[39m Astro found issue(s) with your configuration:  \u001b[31m! Invalid URL\u001b[39m"
     },
     {
       "tipoCampo": "string",
@@ -195,55 +69,7 @@
       ],
       "camposRealistas": [],
       "ejemplo": "business.site · larguisimo",
-      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
-    },
-    {
-      "tipoCampo": "string",
-      "cambio": "correo-largo",
-      "rotura": "no-publica",
-      "realista": false,
-      "campos": [
-        "business.site"
-      ],
-      "camposRealistas": [],
-      "ejemplo": "business.site · correo-largo",
-      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
-    },
-    {
-      "tipoCampo": "string",
-      "cambio": "codigo-html",
-      "rotura": "no-publica",
-      "realista": false,
-      "campos": [
-        "business.site"
-      ],
-      "camposRealistas": [],
-      "ejemplo": "business.site · codigo-html",
-      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
-    },
-    {
-      "tipoCampo": "string",
-      "cambio": "pegado-de-word",
-      "rotura": "no-publica",
-      "realista": false,
-      "campos": [
-        "business.site"
-      ],
-      "camposRealistas": [],
-      "ejemplo": "business.site · pegado-de-word",
-      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
-    },
-    {
-      "tipoCampo": "string",
-      "cambio": "solo-invisible",
-      "rotura": "no-publica",
-      "realista": false,
-      "campos": [
-        "business.site"
-      ],
-      "camposRealistas": [],
-      "ejemplo": "business.site · solo-invisible",
-      "detalle": "[config] Astro found issue(s) with your configuration:  ! Invalid URL"
+      "detalle": "\u001b[31m[config]\u001b[39m Astro found issue(s) with your configuration:  \u001b[31m! Invalid URL\u001b[39m"
     },
     {
       "tipoCampo": "string",
@@ -255,31 +81,55 @@
       ],
       "camposRealistas": [],
       "ejemplo": "business.site · vaciar",
-      "detalle": "  Stack trace:     at new URL (node:internal/url:818:25)     at renderEndpoint (file:///home/user/tfm/resultados/tmp/astro-boilerplate-con-reglas/trabajo-2/dist/server/.prerender/chunks/sequence_COUj1cpr.mjs:3351:31)"
+      "detalle": "  \u001b[1mStack trace:\u001b[22m \u001b[2m    at new URL (node:internal/url:818:25)     at renderEndpoint (file:///C:/Users/marcu/TFM/resultados/tmp/astro-boilerplate-con-reglas/trabajo-0/dist/server/.prerender/chunks/sequence_B-A1NB5q.mjs:3351:31)\u001b[22m"
     },
     {
-      "tipoCampo": "array",
-      "cambio": "nulo",
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
       "rotura": "no-publica",
       "realista": false,
       "campos": [
-        "business.settings.bccEmail"
+        "business.site"
       ],
       "camposRealistas": [],
-      "ejemplo": "business.settings.bccEmail · nulo",
-      "detalle": "    }   } }"
+      "ejemplo": "business.site · correo-largo",
+      "detalle": "\u001b[31m[config]\u001b[39m Astro found issue(s) with your configuration:  \u001b[31m! Invalid URL\u001b[39m"
     },
     {
-      "tipoCampo": "boolean",
-      "cambio": "texto",
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
       "rotura": "no-publica",
       "realista": false,
       "campos": [
-        "business.settings.resendToCompany"
+        "business.site"
       ],
       "camposRealistas": [],
-      "ejemplo": "business.settings.resendToCompany · texto",
-      "detalle": "> astro build  sh: 1: astro: not found"
+      "ejemplo": "business.site · codigo-html",
+      "detalle": "\u001b[31m[config]\u001b[39m Astro found issue(s) with your configuration:  \u001b[31m! Invalid URL\u001b[39m"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · pegado-de-word",
+      "detalle": "\u001b[31m[config]\u001b[39m Astro found issue(s) with your configuration:  \u001b[31m! Invalid URL\u001b[39m"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-invisible",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "business.site"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "business.site · solo-invisible",
+      "detalle": "\u001b[31m[config]\u001b[39m Astro found issue(s) with your configuration:  \u001b[31m! Invalid URL\u001b[39m"
     }
   ]
 }
