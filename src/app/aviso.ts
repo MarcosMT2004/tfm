@@ -34,3 +34,26 @@ export function avisoAResultado(md: string, web = "", fecha = ""): Resultado {
   }
   return r;
 }
+
+type Aviso = Resultado["avisos"][number];
+/**
+ * El Guardián da un aviso por página («enlaza algo que no existe (a.html → x)», «… (b.html → x)»…).
+ * Para leerlo, los que solo cambian en el paréntesis se juntan en uno: «(a.html → x; b.html → x y 3 más)».
+ */
+export function agruparAvisos(avisos: Aviso[]): Aviso[] {
+  const grupos = new Map<string, { aviso: Aviso; sitios: string[] }>();
+  for (const a of avisos) {
+    const m = a.que.match(/^(.*) \(([^()]*)\)$/);
+    const base = m ? m[1] : a.que;
+    const clave = [a.grave, a.donde, base, a.hacer].join("|");
+    const g = grupos.get(clave);
+    if (g && m) g.sitios.push(m[2]);
+    else if (!g) grupos.set(clave, { aviso: a, sitios: m ? [m[2]] : [] });
+  }
+  return [...grupos.values()].map(({ aviso, sitios }) => {
+    if (sitios.length < 2) return aviso;
+    const base = aviso.que.replace(/ \([^()]*\)$/, "");
+    const lista = sitios.slice(0, 3).join("; ") + (sitios.length > 3 ? ` y ${sitios.length - 3} más` : "");
+    return { ...aviso, que: `${base} (${lista})` };
+  });
+}

@@ -545,6 +545,14 @@ html:has(.barra-envio) { scroll-padding-bottom: 96px; }
 .ejemplos .boton-chico { border-radius: 999px; border-color: var(--linea); background: color-mix(in srgb, var(--texto) 3%, var(--fondo)); padding: 6px 16px; }
 .ejemplos .boton-chico:hover { border-color: var(--control); }
 
+/* Probar: el veredicto primero (con la puerta), lo demás plegado; mientras revisa, un punto que late */
+.resultado-prueba { margin-bottom: 8px; }
+.resultado-prueba .plegado { margin-top: 24px; }
+.resultado-prueba .correo { margin-top: 12px; }
+.resultado-prueba ~ .plegado { margin-top: 4px; }
+.revisando { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; color: var(--texto); font-weight: 500; }
+.revisando .punto { background: var(--texto); animation: latido 1.2s ease-in-out infinite; }
+
 /* Detalles de sistema: selección y barras de desplazamiento con los grises de la app */
 ::selection { background: color-mix(in srgb, var(--texto) 15%, transparent); }
 html { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; }

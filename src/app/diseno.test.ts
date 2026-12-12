@@ -99,3 +99,27 @@ test("mayuscula: «Qué hacer: Pon…» empieza siempre en mayúscula, venga com
   assert.equal(mayuscula("«Título» corto"), "«Título» corto");
   assert.equal(mayuscula(""), "");
 });
+
+test("Probar: el resultado se enseña con la puerta, los avisos y el correo plegado", async () => {
+  const { resultadoPrueba } = await import("./paginas/anadir.js");
+  const r = paso(1, "frenado", "2026-12-12", [{ campo: "Inicio › Título", antes: "«Hola»", despues: "«Holaaaaaaaaaaaaaaaaaaaaaaaaaaa»" }]).resultado!;
+  r.avisos.push({ grave: true, donde: "Inicio › Título", que: "se sale de la pantalla en el móvil", hacer: "acórtalo" });
+  const h = String(resultadoPrueba(r, "# ⛔ Tu cambio no se ha publicado\n"));
+  assert.match(h, /El Guardián lo frenaría/);
+  assert.match(h, /class="puerta puerta-frenado"/);
+  assert.match(h, /<strong>Qué hacer:<\/strong> Acórtalo\./);
+  assert.match(h, /<details class="plegado"><summary>Lo que recibiría el cliente<\/summary>/);
+  const bien = String(resultadoPrueba({ ...r, veredicto: "publicado", avisos: [] }, "# ✅ Bien\n"));
+  assert.match(bien, /Se publicaría/);
+  assert.match(bien, /puerta-pasa/);
+});
+
+test("agruparAvisos: el mismo aviso en varias páginas sale una vez, con los sitios juntos", async () => {
+  const { agruparAvisos } = await import("./aviso.js");
+  const a = (que: string, grave = true) => ({ grave, donde: "Correo", que, hacer: "vuelve a elegir la foto" });
+  const g = agruparAvisos([a("enlaza algo que no existe (a.html → x)"), a("hay código"), a("enlaza algo que no existe (b.html → x)"), a("enlaza algo que no existe (c.html → x)"), a("enlaza algo que no existe (d.html → x)"), a("enlaza algo que no existe (e.html → x)")]);
+  assert.equal(g.length, 2);
+  assert.equal(g[0].que, "enlaza algo que no existe (a.html → x; b.html → x; c.html → x y 2 más)");
+  assert.equal(g[1].que, "hay código");
+  assert.equal(agruparAvisos([a("uno (x)")])[0].que, "uno (x)");
+});
