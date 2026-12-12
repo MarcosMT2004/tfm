@@ -97,8 +97,10 @@ export function herramientaParaLaWeb(raiz = "."): Map<string, Buffer> {
  * Archivos para instalar el Guardián por primera vez: lo que dejó «preparar» en resultados/<web>/instalar
  * (sin el panel propuesto: eso se decide aparte, regla a regla), la herramienta de ahora y «deshacer».
  */
-export function archivosParaInstalar(carpetaInstalar: string, raiz = "."): Map<string, Buffer> {
+export function archivosParaInstalar(carpetaInstalar: string, raiz = ".", conPanel = false): Map<string, Buffer> {
   const salida = new Map<string, Buffer>();
+  // si la web no tenía panel, va el que se creó con sus datos (idea 6), ya con las reglas
+  if (conPanel && existsSync(join(carpetaInstalar, ".pages.yml"))) salida.set(".pages.yml", readFileSync(join(carpetaInstalar, ".pages.yml")));
   for (const f of [".guardian.json", ".github/workflows/guardian.yml"]) if (existsSync(join(carpetaInstalar, f))) salida.set(f, readFileSync(join(carpetaInstalar, f)));
   salida.set(".github/workflows/deshacer.yml", readFileSync(join(raiz, "plantillas/deshacer.yml")));
   for (const [r, d] of herramientaParaLaWeb(raiz)) salida.set(r, d);

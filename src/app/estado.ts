@@ -11,6 +11,7 @@ import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
 import { huellaHerramienta, versionAlDia } from "./instalar.js";
 import { leerRegresion } from "./repasar.js";
+import { reglaPuesta } from "./reglas-elegidas.js";
 import { fraseComparacion } from "../cliente-torpe/regresion.js";
 
 // la huella de la herramienta de este ordenador se calcula una vez por arranque de la app
@@ -30,6 +31,8 @@ export interface EstadoWeb {
   alDia?: boolean;
   /** Idea 4: cómo fue la publicación tras el último cambio publicado, y si la web en internet responde. */
   publicacion?: { tipo: TipoPublicacion; url?: string; web?: string; responde?: boolean; alDia?: boolean };
+  /** Idea 5: cuántas reglas propuestas faltan en el panel de la web (leído de GitHub). */
+  reglasSinPoner?: number;
   /** Pendientes que añaden otras comprobaciones (publicación fallida, más frágil…), para la bandeja. */
   pendientesExtra?: Omit<import("./bandeja.js").Pendiente, "web">[];
   frase: string;
@@ -69,6 +72,11 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
       if (conHistorial && e.repo.guardianInstalado) e.pasos = await historial(web.repo);
       if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
       if (conHistorial && e.repo.guardianInstalado) e.publicacion = await publicacion(web, e);
+      if (conHistorial && web.resultados) {
+        const reglas = leerReglas(web.resultados)?.reglas ?? [];
+        const panel = reglas.length ? await leerArchivo(web.repo, ".pages.yml").catch(() => undefined) : undefined;
+        if (panel) e.reglasSinPoner = reglas.filter((r) => !reglaPuesta(panel, r)).length;
+      }
     } catch (err: any) {
       e.errorGitHub = token() ? `No se pudo leer GitHub (${err.message})` : "Sin token de GitHub: solo se ven los datos locales";
     }

@@ -1,0 +1,194 @@
+# Panel creado por la app del Guardián a partir de los datos de la web. Revisa las etiquetas antes de usarlo.
+media:
+  input: assets/images
+  output: /assets/images
+content:
+  - name: site
+    label: Site
+    type: file
+    path: src/_data/site.json
+    format: json
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: string
+        required: true
+      - name: url
+        label: Url
+        type: string
+      - name: language
+        label: Language
+        type: string
+        required: true
+      - name: themeColor
+        label: Theme color
+        type: string
+        required: true
+      - name: themeAccent
+        label: Theme accent
+        type: string
+        required: true
+      - name: themeAccentDark
+        label: Theme accent dark
+        type: string
+        required: true
+      - name: author
+        label: Author
+        type: string
+        required: true
+      - name: heroImage
+        label: Hero image
+        type: image
+        required: true
+      - name: heroAlt
+        label: Hero alt
+        type: string
+        required: true
+      - name: heroTitleLine1
+        label: Hero title line1
+        type: string
+        required: true
+      - name: heroTitleLine2
+        label: Hero title line2
+        type: string
+        required: true
+      - name: heroTopicOne
+        label: Hero topic one
+        type: string
+        required: true
+      - name: heroTopicTwo
+        label: Hero topic two
+        type: string
+        required: true
+      - name: heroTopicThree
+        label: Hero topic three
+        type: string
+        required: true
+      - name: aboutHeading
+        label: About heading
+        type: string
+        required: true
+      - name: aboutText
+        label: About text
+        type: string
+        required: true
+      - name: aboutTextSecondary
+        label: About text secondary
+        type: string
+        required: true
+      - name: aboutImage
+        label: About image
+        type: image
+        required: true
+      - name: aboutImageAlt
+        label: About image alt
+        type: string
+        required: true
+      - name: contactHeading
+        label: Contact heading
+        type: string
+        required: true
+      - name: contactText
+        label: Contact text
+        type: string
+        required: true
+      - name: contactUrl
+        label: Contact url
+        type: string
+        required: true
+      - name: contactLabel
+        label: Contact label
+        type: string
+        required: true
+      - name: footerTagline
+        label: Footer tagline
+        type: string
+        required: true
+      - name: copyrightStartYear
+        label: Copyright start year
+        type: number
+        required: true
+  - name: projects
+    label: Projects
+    type: collection
+    path: content/projects
+    format: json
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: slug
+        label: Slug
+        type: string
+        required: true
+      - name: location
+        label: Location
+        type: string
+        required: true
+      - name: period
+        label: Period
+        type: string
+        required: true
+      - name: category
+        label: Category
+        type: string
+        required: true
+      - name: summary
+        label: Summary
+        type: string
+        required: true
+      - name: cover
+        label: Cover
+        type: image
+        required: true
+      - name: coverAlt
+        label: Cover alt
+        type: string
+        required: true
+      - name: featured
+        label: Featured
+        type: boolean
+      - name: order
+        label: Order
+        type: number
+        required: true
+      - name: published
+        label: Published
+        type: boolean
+      - name: photos
+        label: Photos
+        type: object
+        list: true
+        fields:
+          - name: image
+            label: Image
+            type: image
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+          - name: caption
+            label: Caption
+            type: string
+            required: true
+          - name: layout
+            label: Layout
+            type: select
+            options:
+              values:
+                - full
+                - left
+                - portrait
+                - right
+                - wide
+            required: true

@@ -33,7 +33,10 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
     if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: 2, que: "Falta la rama «contenido»: el panel no pasa por el Guardián", hacer: "Crea la rama «contenido» a partir de «main»", enlace: e.repo.url });
     else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: 2, que: `El panel guarda en «${e.repo.ramaPrincipal}»: lo que cambia el cliente no pasa por el Guardián`, hacer: "Pon «contenido» como rama principal en GitHub (o en Pages CMS)", enlace: `${e.repo.url}/settings` });
     if (e.alDia === false) ps.push({ web: w, urgencia: 2, que: "Guardián sin actualizar", hacer: "Propón la actualización y acéptala en GitHub", enlace: base });
-    if (e.resumen && e.conReglas && e.conReglas.rompenRealistas < e.resumen.rompenRealistas)
+    // reglas propuestas que todavía no están en el panel de la web (si no se pudo leer el panel, por la última prueba)
+    if (e.reglasSinPoner !== undefined) {
+      if (e.reglasSinPoner > 0) ps.push({ web: w, urgencia: 3, que: `${e.reglasSinPoner} ${e.reglasSinPoner === 1 ? "regla propuesta no está" : "reglas propuestas no están"} en el panel de la web`, hacer: "Elige las que quieras y propónlas", enlace: `${base}/informe` });
+    } else if (e.resumen && e.conReglas && e.conReglas.rompenRealistas < e.resumen.rompenRealistas)
       ps.push({ web: w, urgencia: 3, que: `Reglas sin poner: el cliente puede romperla de ${e.resumen.rompenRealistas} formas; con las reglas, ${e.conReglas.rompenRealistas}`, hacer: "Elige las reglas y aplícalas", enlace: `${base}/informe` });
     // el mismo aviso dos o más veces: el cliente tropieza siempre en lo mismo
     const veces = new Map<string, number>();

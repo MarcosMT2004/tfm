@@ -15,7 +15,7 @@ import { buscarWeb } from "./registro.js";
 import { estadoWeb } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, pagina, vacio } from "./vista.js";
-import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerGuardian, resumenWeb } from "./paginas/webs.js";
+import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerGuardian, proponerReglas, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -55,6 +55,12 @@ const RUTAS: Ruta[] = [
     },
   ],
   [/^\/web\/([\w-]+)\/guardian$/, "POST", conWeb((w) => proponerGuardian(w))],
+  [/^\/web\/([\w-]+)\/reglas$/, "POST", async (m, req) => {
+    const w = buscarWeb(m[1]);
+    if (!w?.resultados) return undefined;
+    const v = await formulario(req);
+    return { html: await proponerReglas(w, Object.entries(v).filter(([k]) => /^r\d+$/.test(k)).map(([, x]) => x)) };
+  }],
   [/^\/web\/([\w-]+)\/repasar$/, "POST", (m) => {
     const w = buscarWeb(m[1]);
     if (!w) return undefined;

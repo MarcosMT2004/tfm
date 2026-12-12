@@ -1,0 +1,392 @@
+# Panel creado por la app del Guardián a partir de los datos de la web. Revisa las etiquetas antes de usarlo.
+media:
+  input: src/assets/images
+  output: /src/assets/images
+content:
+  - name: demarches
+    label: Demarches
+    type: collection
+    path: src/content/demarches
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: draft
+        label: Draft
+        type: boolean
+      - name: officialUrl
+        label: Official url
+        type: string
+        required: true
+      - name: order
+        label: Order
+        type: number
+        required: true
+      - name: body
+        label: Texto
+        type: rich-text
+  - name: accueil
+    label: Accueil
+    type: file
+    path: src/content/donnees/accueil.yml
+    format: yaml
+    fields:
+      - name: accueil
+        label: Accueil
+        type: object
+        fields:
+          - name: village
+            label: Village
+            type: text
+            required: true
+  - name: liens
+    label: Liens
+    type: file
+    path: src/content/donnees/liens.yml
+    format: yaml
+    fields:
+      - name: liens
+        label: Liens
+        type: object
+        fields:
+          - name: items
+            label: Items
+            type: object
+            list: true
+            fields:
+              - name: label
+                label: Label
+                type: string
+                required: true
+              - name: url
+                label: Url
+                type: string
+                required: true
+              - name: theme
+                label: Theme
+                type: select
+                options:
+                  values:
+                    - Collectivités
+                    - Démarches
+                required: true
+  - name: mairie
+    label: Mairie
+    type: file
+    path: src/content/donnees/mairie.yml
+    format: yaml
+    fields:
+      - name: mairie
+        label: Mairie
+        type: object
+        fields:
+          - name: name
+            label: Name
+            type: string
+            required: true
+          - name: address
+            label: Address
+            type: object
+            fields:
+              - name: street
+                label: Street
+                type: string
+                required: true
+              - name: postalCode
+                label: Postal code
+                type: string
+                required: true
+              - name: city
+                label: City
+                type: string
+                required: true
+          - name: phone
+            label: Phone
+            type: string
+            required: true
+          - name: email
+            label: Email
+            type: string
+            required: true
+          - name: hours
+            label: Hours
+            type: object
+            fields:
+              - name: lundi
+                label: Lundi
+                type: string
+                list: true
+              - name: mardi
+                label: Mardi
+                type: object
+                list: true
+                fields:
+                  - name: open
+                    label: Open
+                    type: string
+                    required: true
+                  - name: close
+                    label: Close
+                    type: string
+                    required: true
+              - name: mercredi
+                label: Mercredi
+                type: string
+                list: true
+              - name: jeudi
+                label: Jeudi
+                type: object
+                list: true
+                fields:
+                  - name: open
+                    label: Open
+                    type: string
+                    required: true
+                  - name: close
+                    label: Close
+                    type: string
+                    required: true
+              - name: vendredi
+                label: Vendredi
+                type: object
+                list: true
+                fields:
+                  - name: open
+                    label: Open
+                    type: string
+                    required: true
+                  - name: close
+                    label: Close
+                    type: string
+                    required: true
+              - name: samedi
+                label: Samedi
+                type: string
+                list: true
+              - name: dimanche
+                label: Dimanche
+                type: string
+                list: true
+          - name: closures
+            label: Closures
+            type: string
+            list: true
+          - name: hoursNote
+            label: Hours note
+            type: string
+            required: true
+  - name: salle-des-fetes
+    label: Salle des fetes
+    type: file
+    path: src/content/donnees/salle-des-fetes.yml
+    format: yaml
+    fields:
+      - name: salle
+        label: Salle
+        type: object
+        fields:
+          - name: rates
+            label: Rates
+            type: string
+            list: true
+  - name: visuels
+    label: Visuels
+    type: file
+    path: src/content/donnees/visuels.yml
+    format: yaml
+    fields:
+      - name: accueil
+        label: Accueil
+        type: object
+        fields:
+          - name: image
+            label: Image
+            type: image
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+          - name: credit
+            label: Credit
+            type: object
+            fields:
+              - name: author
+                label: Author
+                type: string
+                required: true
+              - name: license
+                label: License
+                type: string
+                required: true
+              - name: licenseUrl
+                label: License url
+                type: string
+                required: true
+              - name: sourceUrl
+                label: Source url
+                type: image
+                required: true
+              - name: modified
+                label: Modified
+                type: boolean
+      - name: mairie
+        label: Mairie
+        type: object
+        fields:
+          - name: image
+            label: Image
+            type: image
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+          - name: credit
+            label: Credit
+            type: object
+            fields:
+              - name: author
+                label: Author
+                type: string
+                required: true
+              - name: license
+                label: License
+                type: string
+                required: true
+              - name: licenseUrl
+                label: License url
+                type: string
+                required: true
+              - name: sourceUrl
+                label: Source url
+                type: image
+                required: true
+              - name: modified
+                label: Modified
+                type: boolean
+      - name: salle
+        label: Salle
+        type: object
+        fields:
+          - name: image
+            label: Image
+            type: image
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+          - name: credit
+            label: Credit
+            type: object
+            fields:
+              - name: author
+                label: Author
+                type: string
+                required: true
+              - name: license
+                label: License
+                type: string
+                required: true
+              - name: licenseUrl
+                label: License url
+                type: string
+                required: true
+              - name: sourceUrl
+                label: Source url
+                type: image
+                required: true
+              - name: modified
+                label: Modified
+                type: boolean
+  - name: pages
+    label: Pages
+    type: collection
+    path: src/content/pages
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: string
+        required: true
+      - name: kind
+        label: Kind
+        type: string
+        required: true
+      - name: draft
+        label: Draft
+        type: boolean
+      - name: body
+        label: Texto
+        type: rich-text
+  - name: decouvrir
+    label: Decouvrir
+    type: collection
+    path: src/content/pages/decouvrir
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: string
+        required: true
+      - name: kind
+        label: Kind
+        type: string
+        required: true
+      - name: order
+        label: Order
+        type: number
+        required: true
+      - name: draft
+        label: Draft
+        type: boolean
+      - name: cover
+        label: Cover
+        type: object
+        fields:
+          - name: image
+            label: Image
+            type: image
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+          - name: credit
+            label: Credit
+            type: object
+            fields:
+              - name: author
+                label: Author
+                type: string
+                required: true
+              - name: license
+                label: License
+                type: string
+                required: true
+              - name: licenseUrl
+                label: License url
+                type: string
+                required: true
+              - name: sourceUrl
+                label: Source url
+                type: image
+                required: true
+              - name: modified
+                label: Modified
+                type: boolean
+      - name: body
+        label: Texto
+        type: rich-text

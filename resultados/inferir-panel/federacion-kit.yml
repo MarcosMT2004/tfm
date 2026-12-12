@@ -1,0 +1,189 @@
+# Panel creado por la app del Guardián a partir de los datos de la web. Revisa las etiquetas antes de usarlo.
+content:
+  - name: galeria
+    label: Galeria
+    type: file
+    path: src/content/galeria/galeria.yaml
+    format: yaml
+    fields:
+      - name: items
+        label: Items
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: Imagen
+            type: image
+            required: true
+          - name: descripcion
+            label: Descripcion
+            type: string
+            required: true
+          - name: video
+            label: Video
+            type: string
+  - name: noticias
+    label: Noticias
+    type: collection
+    path: src/content/noticias
+    fields:
+      - name: titulo
+        label: Titulo
+        type: string
+        required: true
+      - name: fecha
+        label: Fecha
+        type: date
+        required: true
+      - name: tipo
+        label: Tipo
+        type: string
+        required: true
+      - name: resumen
+        label: Resumen
+        type: string
+        required: true
+      - name: foto
+        label: Foto
+        type: image
+        required: true
+      - name: body
+        label: Texto
+        type: rich-text
+  - name: organizaciones
+    label: Organizaciones
+    type: collection
+    path: src/content/organizaciones
+    fields:
+      - name: nombre
+        label: Nombre
+        type: string
+        required: true
+      - name: sigla
+        label: Sigla
+        type: string
+        required: true
+      - name: municipio
+        label: Municipio
+        type: string
+        required: true
+      - name: departamento
+        label: Departamento
+        type: select
+        options:
+          values:
+            - Beni
+            - Pando
+        required: true
+      - name: lat
+        label: Lat
+        type: number
+        required: true
+      - name: lon
+        label: Lon
+        type: number
+        required: true
+      - name: descripcion
+        label: Descripcion
+        type: string
+        required: true
+      - name: fotos
+        label: Fotos
+        type: image
+        list: true
+        required: true
+      - name: capacidad
+        label: Capacidad
+        type: string
+        required: true
+      - name: familias
+        label: Familias
+        type: number
+        required: true
+      - name: contacto
+        label: Contacto
+        type: object
+        fields:
+          - name: whatsapp
+            label: Whatsapp
+            type: string
+            required: true
+          - name: email
+            label: Email
+            type: string
+            required: true
+          - name: canales
+            label: Canales
+            type: object
+            list: true
+            fields:
+              - name: nombre
+                label: Nombre
+                type: select
+                options:
+                  values:
+                    - Facebook
+                required: true
+              - name: url
+                label: Url
+                type: string
+                required: true
+      - name: body
+        label: Texto
+        type: rich-text
+  - name: productos
+    label: Productos
+    type: collection
+    path: src/content/productos
+    fields:
+      - name: nombre
+        label: Nombre
+        type: string
+        required: true
+      - name: categoria
+        label: Categoria
+        type: select
+        options:
+          values:
+            - cacao
+            - harinas
+            - otros
+            - pulpas
+        required: true
+      - name: organizacion
+        label: Organizacion
+        type: select
+        options:
+          values:
+            - cacaoteros-del-bosque
+            - castanal-del-norte
+            - copoazu-unido
+            - mujeres-del-asai
+            - raices-del-majo
+            - rio-claro
+        required: true
+      - name: presentaciones
+        label: Presentaciones
+        type: string
+        list: true
+        required: true
+      - name: disponibilidad
+        label: Disponibilidad
+        type: select
+        options:
+          values:
+            - disponible
+            - fuera-de-temporada
+            - por-pedido
+        required: true
+      - name: temporada
+        label: Temporada
+        type: string
+        required: true
+      - name: foto
+        label: Foto
+        type: image
+        required: true
+      - name: body
+        label: Texto
+        type: rich-text

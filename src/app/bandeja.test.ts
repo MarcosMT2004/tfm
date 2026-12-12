@@ -43,3 +43,11 @@ test("pendientes: sin rama «contenido» o con el panel guardando en main, el Gu
   assert.equal(ps[0].urgencia, 2);
   assert.match(ps[0].que, /no pasa por el Guardián/);
 });
+
+test("pendientes: las reglas sin poner se cuentan mirando el panel de la web (si ya están todas, no sale nada)", () => {
+  const resumen = { rompenRealistas: 58 } as any;
+  const conReglas = { rompenRealistas: 0 } as any;
+  assert.equal(pendientes([web({ resumen, conReglas, reglas: 20, reglasSinPoner: 0 })]).length, 0);
+  const ps = pendientes([web({ resumen, conReglas, reglas: 20, reglasSinPoner: 3 })]);
+  assert.match(ps[0].que, /3 reglas/);
+});

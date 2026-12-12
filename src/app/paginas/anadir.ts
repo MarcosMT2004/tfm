@@ -81,7 +81,6 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
   const local = existsSync(origen) && statSync(origen).isDirectory() ? resolve(origen) : undefined;
   const repo = local ? undefined : repoDesde(origen);
   if (!local && !repo) return { error: "No reconozco eso como repositorio de GitHub («dueño/nombre» o su enlace) ni como carpeta de este ordenador." };
-  if (local && !existsSync(resolve(local, ".pages.yml"))) return { error: "Esa carpeta no tiene .pages.yml: la app necesita el panel de Pages CMS para saber qué puede tocar el cliente." };
   const nombre = (v.nombre ?? "").trim() || (repo ? repo.split("/")[1] : basename(local!));
   const webs = leerWebs();
   // si la web ya estaba (mismo repositorio), se repasa con el mismo identificador

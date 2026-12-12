@@ -6,6 +6,7 @@ import { cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhor
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
 import { archivosParaActualizar, archivosParaInstalar, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
+import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
 import { leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { pendientes } from "../bandeja.js";
@@ -177,6 +178,7 @@ export async function informeWeb(w: Web): Promise<string> {
   const realistas = fallos.filter((f) => f.realista);
   const otros = fallos.filter((f) => !f.realista);
   const reglas = leerReglas(w.resultados!);
+  const panel = await panelActual(w, reglas?.reglas ?? []);
   const comp = comparar(w.resultados!);
   const filaFallo = (f: ReturnType<typeof explicarCausa>) => html`
     <li class="fallo">
@@ -198,11 +200,17 @@ export async function informeWeb(w: Web): Promise<string> {
         reglas
           ? html`
         <h2>Reglas propuestas para el panel</h2>
-        <p class="nota">Con ellas, el propio panel no deja guardar lo que rompe la web. Se añaden al archivo <code>.pages.yml</code>.</p>
+        <p class="nota">Con ellas, el propio panel no deja guardar lo que rompe la web. Elige las que quieras: se propone el nuevo <code>.pages.yml</code> con una <em>pull request</em> que aceptas en GitHub.${panel.deLaWeb ? "" : " (Se compara con el panel de la copia de prueba.)"}</p>
+        <form method="post" action="/web/${w.id}/reglas">
         <div class="envoltura-tabla"><table class="tabla tabla-apilada">
-          <thead><tr><th>Campo</th><th>Regla</th><th>Por qué</th></tr></thead>
-          <tbody>${agruparReglas(reglas.reglas).map(({ g, veces }) => html`<tr><td><strong>${campoLegible(g.campo)}</strong>${veces > 1 ? html` <span class="nota">(en ${veces} sitios)</span>` : ""}</td><td>${reglaLegible(g)}</td><td>${g.porque}</td></tr>`)}</tbody>
+          <thead><tr><th><span class="solo-lector">Elegir</span></th><th>Campo</th><th>Regla</th><th>Por qué</th></tr></thead>
+          <tbody>${agruparReglas(reglas.reglas).map(({ g, veces, indices }, k) => {
+            const puesta = indices.every((i) => panel.puestas[i]);
+            return html`<tr><td><input type="checkbox" name="r${k}" value="${indices.join(",")}" aria-label="Poner esta regla"${crudo(puesta ? " checked disabled" : " checked")}></td><td><strong>${campoLegible(g.campo)}</strong>${veces > 1 ? html` <span class="nota">(en ${veces} sitios)</span>` : ""}${puesta ? html` ${chip("ya puesta", "bien")}` : ""}</td><td>${reglaLegible(g)}</td><td>${g.porque}</td></tr>`;
+          })}</tbody>
         </table></div>
+        ${w.repo && w.tipo !== "ajena" ? html`<p><button class="boton boton-principal" type="submit">Proponer las elegidas</button> <span class="nota">${panel.puestas.filter(Boolean).length} de ${reglas.reglas.length} ya están en el panel de la web.</span></p>` : html`<p class="nota">Es una web del experimento: no se proponen cambios en su repositorio.</p>`}
+        </form>
         ${
           reglas.notas.length
             ? html`<h2>Lo que el panel no puede impedir</h2>
@@ -380,14 +388,16 @@ export async function instalarWeb(w: Web): Promise<string> {
 }
 
 /** El mismo campo en varias páginas con la misma regla sale una vez. */
-function agruparReglas(rs: Regla[]): { g: Regla; veces: number }[] {
-  const grupos = new Map<string, { g: Regla; veces: number }>();
-  for (const g of rs) {
+function agruparReglas(rs: Regla[]): { g: Regla; veces: number; indices: number[] }[] {
+  const grupos = new Map<string, { g: Regla; veces: number; indices: number[] }>();
+  rs.forEach((g, i) => {
     const k = `${campoLegible(g.campo)}|${reglaLegible(g)}|${g.porque}`;
     const v = grupos.get(k);
-    if (v) v.veces++;
-    else grupos.set(k, { g, veces: 1 });
-  }
+    if (v) {
+      v.veces++;
+      v.indices.push(i);
+    } else grupos.set(k, { g, veces: 1, indices: [i] });
+  });
   return [...grupos.values()];
 }
 
@@ -429,7 +439,7 @@ export async function proponerGuardian(w: Web): Promise<string> {
     if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub apuntado.");
     const instalado = e.repo?.guardianInstalado;
     if (!instalado && !e.instalar) throw new Error("Primero hay que preparar la web (Añadir web) para tener sus archivos de instalación.");
-    const archivos = instalado ? archivosParaActualizar((await leerArchivo(w.repo, ".github/workflows/guardian.yml")) ?? "") : archivosParaInstalar(join(w.resultados!, "instalar"));
+    const archivos = instalado ? archivosParaActualizar((await leerArchivo(w.repo, ".github/workflows/guardian.yml")) ?? "") : archivosParaInstalar(join(w.resultados!, "instalar"), ".", !(await leerArchivo(w.repo, ".pages.yml")));
     const v = versionLocal();
     const url = await abrirPullRequest(w.repo, {
       rama: instalado ? "guardian-actualizar" : "guardian-instalar",
@@ -480,3 +490,43 @@ function tusCambios(w: Web): Html {
 const ROTURAS: Record<string, string> = { "se-sale": "se sale de la pantalla", "no-publica": "la web no se genera", "recurso-roto": "foto o archivo que no existe", despliegue: "no se puede subir", "error-js": "error en la página", "texto-tecnico": "sale texto técnico", frenado: "la web lo frena" };
 
 const PUBLICACION: Record<string, [string, Tono]> = { bien: ["terminó bien", "bien"], "en-curso": ["en curso", "acento"], fallo: ["falló: el cambio no está en internet", "mal"], "no-empezo": ["no ha empezado", "mal"], nada: ["", "neutro"] };
+
+/** Idea 5 (ronda 4): el panel que tiene ahora la web (en GitHub; si no, el de la copia) y qué reglas ya lleva. */
+async function panelActual(w: Web, reglas: Regla[]): Promise<{ texto?: string; deLaWeb: boolean; puestas: boolean[] }> {
+  let texto: string | undefined;
+  let deLaWeb = false;
+  if (w.repo && w.tipo !== "ajena") {
+    texto = await leerArchivo(w.repo, ".pages.yml").catch(() => undefined);
+    deLaWeb = !!texto;
+  }
+  if (!texto && w.copia && existsSync(join(w.copia, ".pages.yml"))) texto = readFileSync(join(w.copia, ".pages.yml"), "utf-8");
+  return { texto, deLaWeb, puestas: reglas.map((r) => (texto ? reglaPuesta(texto, r) : false)) };
+}
+
+/** Propone el .pages.yml con las reglas elegidas y apunta la decisión. */
+export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<string> {
+  const e = await estadoWeb(w, false);
+  const reglas = leerReglas(w.resultados!)?.reglas ?? [];
+  const panel = await panelActual(w, reglas);
+  const yaPuestas = reglas.map((_, i) => i).filter((i) => panel.puestas[i]);
+  const elegidas = elegidasTexto.flatMap((t) => t.split(",").map(Number)).filter((i) => Number.isInteger(i) && reglas[i] && !panel.puestas[i]);
+  let cuerpo: Html;
+  try {
+    if (!w.repo || !panel.deLaWeb || !panel.texto) throw new Error("No se ha podido leer el panel (.pages.yml) de la web en GitHub.");
+    if (!elegidas.length) throw new Error("No has elegido ninguna regla que falte en el panel.");
+    apuntarDecision(w.id, reglas, elegidas, yaPuestas);
+    const url = await abrirPullRequest(w.repo, {
+      rama: "guardian-reglas",
+      titulo: `Panel: ${elegidas.length} ${elegidas.length === 1 ? "regla nueva" : "reglas nuevas"} para que el cliente no rompa la web`,
+      cuerpo: ["Reglas elegidas en la app del Guardián. Cada una sale de un fallo que encontró el Cliente Torpe en una copia de la web:", "", ...elegidas.map((i) => `- \`${reglas[i].campo}\`: ${reglaLegible(reglas[i])} (${reglas[i].porque})`)].join("\n"),
+      archivos: new Map([[".pages.yml", Buffer.from(aplicarElegidas(panel.texto, reglas, elegidas))]]),
+    });
+    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.</strong> Revísala y acéptala en GitHub; el panel cambia cuando la aceptes.</p><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
+  } catch (err: any) {
+    const sinPermiso = err instanceof ErrorGitHub && [401, 403, 404].includes(err.estado);
+    cuerpo = sinPermiso
+      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], err.message)
+      : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}/informe`, "Volver"]);
+  }
+  return ficha(e, "informe", cuerpo, `Reglas · ${w.nombre}`);
+}

@@ -11,6 +11,7 @@ import { basename, join, resolve } from "node:path";
 import { ConfigWeb } from "./cliente-torpe/config.js";
 import { leerPanel } from "./cliente-torpe/panel.js";
 import { comoSeGenera } from "./como-se-genera.js";
+import { inferirPanel } from "./cliente-torpe/inferir-panel.js";
 import { ARCHIVO_VERSION, PARTES_HERRAMIENTA, versionLocal } from "./app/instalar.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
@@ -41,8 +42,14 @@ function averiguar(copia: string, nombre: string): { cfg: ConfigWeb; notas: stri
   const como = comoSeGenera(copia);
   const construir = como.construir;
   notas.push(como.nota);
-  const panel = existsSync(join(copia, ".pages.yml")) ? ".pages.yml" : undefined;
-  if (!panel) throw new Error("La web no tiene .pages.yml, el archivo del panel de Pages CMS.\nQué hacer: el Guardián solo sirve para webs que el cliente edita con Pages CMS. Si la web lo usa, comprueba que .pages.yml está en la carpeta principal del repositorio y en la rama que has elegido.");
+  // sin panel: se crea a partir de los datos de la web (idea 6 de la ronda 4) y se prueba con ese
+  if (!existsSync(join(copia, ".pages.yml"))) {
+    const texto = inferirPanel(copia);
+    if (!/^\s+- name:/m.test(texto)) throw new Error("La web no tiene .pages.yml (el panel de Pages CMS) y tampoco se han encontrado archivos de datos para crearlo (en datos/, data/, content/…).\nQué hacer: pon los textos que editará el cliente en archivos JSON o YAML dentro de «datos/», o escribe el .pages.yml a mano.");
+    writeFileSync(join(copia, ".pages.yml"), texto);
+    notas.push("La web no tenía panel: se ha creado uno a partir de sus datos (.pages.yml). **Revisa las etiquetas** antes de usarlo.");
+  }
+  const panel = ".pages.yml";
   const cloudflare = ["wrangler.toml", "wrangler.json", "wrangler.jsonc", ".assetsignore", "_headers"].some((f) => existsSync(join(copia, f)));
   const limiteArchivoMB = cloudflare ? 25 : 100;
   notas.push(cloudflare ? "Parece publicada en Cloudflare: límite de 25 MB por archivo." : "Límite de 100 MB por archivo (GitHub Pages y la mayoría de sitios).");
@@ -136,6 +143,7 @@ function main() {
   writeFileSync(join(instalar, ARCHIVO_VERSION), JSON.stringify(versionLocal(), null, 2) + "\n");
   if (cfg.salida === ".") notas.push("La web se publica desde la raíz del repositorio: hay que añadir «.guardian» y «.guardian.json» a lo que no se publica (por ejemplo, «.assetsignore»).");
   if (conReglas) cpSync(resolve("resultados", carpeta, "reglas/pages.propuesto.yml"), join(instalar, ".pages.yml"));
+  else if (notas.some((n) => n.startsWith("La web no tenía panel"))) cpSync(join(copia, ".pages.yml"), join(instalar, ".pages.yml"));
 
   const l = [
     `# Instalar el Guardián en ${nombre}`,

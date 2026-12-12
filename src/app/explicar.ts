@@ -165,13 +165,8 @@ function camposDe(ejemplo: string, n: number): string[] {
   return [campo, ...Array(Math.max(0, n - 1)).fill("?")];
 }
 
-export interface Regla {
-  campo: string;
-  clave: string;
-  valor: unknown;
-  porque: string;
-  origen: string;
-}
+/** Una regla de reglas.json (la escribe el buscador de reglas). */
+export type Regla = import("../cliente-torpe/reglas.js").Regla;
 
 export interface Reglas {
   reglas: Regla[];
@@ -192,7 +187,7 @@ export function leerReglas(carpeta: string): Reglas | undefined {
 }
 
 /** «required: true» → «Obligatorio»; «max: 90» → «Como mucho 90»… */
-export function reglaLegible(r: Regla): string {
+export function reglaLegible(r: Pick<Regla, "clave" | "valor"> & Partial<Regla>): string {
   switch (r.clave) {
     case "required":
       return "Obligatorio";

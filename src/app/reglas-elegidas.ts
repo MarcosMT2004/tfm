@@ -1,0 +1,71 @@
+// Idea 5 de la ronda 4: elegir las reglas una a una. El panel propuesto era todo o nada; ahora cada regla
+// se puede aceptar o no, se ve cuáles están ya puestas en el panel de la web, y con las elegidas se
+// propone el nuevo .pages.yml en una pull request. Las decisiones se apuntan (datos/decisiones-reglas.json)
+// para medir en el TFM cuántas reglas acepta de verdad quien hace la web, y cuáles no.
+import { appendFileSync, mkdirSync } from "node:fs";
+import YAML from "yaml";
+import { aplicarReglas, type Regla } from "../cliente-torpe/reglas.js";
+
+/** La regla con la sección del panel buscada por su nombre (el orden del panel puede haber cambiado). */
+function situar(doc: YAML.Document, r: Regla): Regla {
+  const items = ((doc.get("content") as any)?.items ?? []) as any[];
+  const nombre = r.campo.split(/[.›\s«[]/)[0];
+  const i = items.findIndex((x) => x.get?.("name") === nombre);
+  return i >= 0 && i !== r.defRuta.entrada ? { ...r, defRuta: { ...r.defRuta, entrada: i } } : r;
+}
+
+function nodoDe(doc: YAML.Document, r: Regla): any {
+  let nodo: any = (doc.get("content") as any)?.items?.[situar(doc, r).defRuta.entrada];
+  for (const n of r.defRuta.nombres) nodo = (nodo?.get("fields") as any)?.items?.find((f: any) => f.get("name") === n);
+  return nodo;
+}
+
+const megas = (v: unknown) => (typeof v === "number" ? v : Number(String(v).replace(/MB$/i, "")));
+
+/** ¿El panel de la web ya tiene esta regla (o una más estricta)? */
+export function reglaPuesta(textoPanel: string, r: Regla): boolean {
+  const doc = YAML.parseDocument(textoPanel);
+  if (r.clave === "merge") return doc.getIn(["settings", "content", "merge"]) === true;
+  const nodo = nodoDe(doc, r);
+  if (!nodo) return false;
+  const js = nodo.toJSON();
+  switch (r.clave) {
+    case "required":
+    case "readonly":
+      return js[r.clave] === true;
+    case "pattern": {
+      const actual = typeof js.pattern === "string" ? js.pattern : js.pattern?.regex;
+      return typeof actual === "string" && actual.includes(String(r.valor).replace(/^\^|\$$/g, ""));
+    }
+    case "list.min":
+    case "list.max": {
+      const v = typeof js.list === "object" ? js.list?.[r.clave.slice(5)] : undefined;
+      return v !== undefined && (r.clave === "list.max" ? v <= r.valor : v >= r.valor);
+    }
+    default: {
+      const v = js.options?.[r.clave];
+      if (v === undefined) return false;
+      if (r.clave === "maxsize") return megas(v) <= megas(r.valor);
+      return r.clave.startsWith("max") ? v <= r.valor : v >= r.valor;
+    }
+  }
+}
+
+/** El panel de la web con las reglas elegidas (por su posición en la lista) y nada más. */
+export function aplicarElegidas(textoPanel: string, reglas: Regla[], elegidas: number[]): string {
+  const doc = YAML.parseDocument(textoPanel);
+  return aplicarReglas(textoPanel, elegidas.map((i) => reglas[i]).filter(Boolean).map((r) => situar(doc, r)));
+}
+
+/** Apunta qué reglas se aceptaron y cuáles no, para el TFM. */
+export function apuntarDecision(web: string, reglas: Regla[], elegidas: number[], yaPuestas: number[], archivo = "datos/decisiones-reglas.jsonl") {
+  mkdirSync("datos", { recursive: true });
+  const fila = {
+    web,
+    fecha: new Date().toISOString(),
+    aceptadas: elegidas.map((i) => reglas[i]?.campo + " · " + reglas[i]?.clave),
+    rechazadas: reglas.map((r, i) => i).filter((i) => !elegidas.includes(i) && !yaPuestas.includes(i)).map((i) => reglas[i].campo + " · " + reglas[i].clave),
+    yaPuestas: yaPuestas.length,
+  };
+  appendFileSync(archivo, JSON.stringify(fila) + "\n");
+}

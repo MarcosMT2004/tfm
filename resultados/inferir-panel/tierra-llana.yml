@@ -1,0 +1,230 @@
+# Panel creado por la app del Guardián a partir de los datos de la web. Revisa las etiquetas antes de usarlo.
+media:
+  input: img
+  output: /img
+content:
+  - name: archivo
+    label: Archivo
+    type: file
+    path: datos/archivo.json
+    format: json
+    list: true
+    fields: []
+  - name: camisetas
+    label: Camisetas
+    type: file
+    path: datos/camisetas.json
+    format: json
+    fields:
+      - name: en_mano
+        label: En mano
+        type: string
+        required: true
+      - name: con_envio
+        label: Con envio
+        type: string
+        required: true
+      - name: modelos
+        label: Modelos
+        type: object
+        list: true
+        fields:
+          - name: nombre
+            label: Nombre
+            type: string
+            required: true
+          - name: descripcion
+            label: Descripcion
+            type: string
+            required: true
+          - name: foto
+            label: Foto
+            type: image
+            required: true
+          - name: alt
+            label: Alt
+            type: text
+            required: true
+          - name: agotada
+            label: Agotada
+            type: boolean
+          - name: encuadre
+            label: Encuadre
+            type: string
+            required: true
+  - name: mapa
+    label: Mapa
+    type: file
+    path: datos/mapa.json
+    format: json
+    list: true
+    fields:
+      - name: lugar
+        label: Lugar
+        type: string
+        required: true
+      - name: titulo
+        label: Titulo
+        type: string
+        required: true
+      - name: texto
+        label: Texto
+        type: text
+        required: true
+      - name: foto
+        label: Foto
+        type: string
+      - name: autor
+        label: Autor
+        type: string
+        required: true
+  - name: noticias
+    label: Noticias
+    type: file
+    path: datos/noticias.json
+    format: json
+    list: true
+    fields:
+      - name: titulo
+        label: Titulo
+        type: string
+        required: true
+      - name: etiqueta
+        label: Etiqueta
+        type: string
+        required: true
+      - name: fecha
+        label: Fecha
+        type: date
+        required: true
+      - name: detalle
+        label: Detalle
+        type: text
+        required: true
+      - name: foto
+        label: Foto
+        type: image
+        required: true
+      - name: alt
+        label: Alt
+        type: string
+        required: true
+      - name: enlace
+        label: Enlace
+        type: string
+  - name: quienes
+    label: Quienes
+    type: file
+    path: datos/quienes.json
+    format: json
+    fields:
+      - name: persona_1
+        label: Persona 1
+        type: object
+        fields:
+          - name: nombre
+            label: Nombre
+            type: string
+            required: true
+          - name: foto
+            label: Foto
+            type: image
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+          - name: texto
+            label: Texto
+            type: string
+          - name: instagram
+            label: Instagram
+            type: string
+            required: true
+          - name: linkedin
+            label: Linkedin
+            type: string
+            required: true
+          - name: web
+            label: Web
+            type: string
+            required: true
+      - name: persona_2
+        label: Persona 2
+        type: object
+        fields:
+          - name: nombre
+            label: Nombre
+            type: string
+            required: true
+          - name: foto
+            label: Foto
+            type: string
+          - name: alt
+            label: Alt
+            type: string
+          - name: texto
+            label: Texto
+            type: string
+          - name: instagram
+            label: Instagram
+            type: string
+            required: true
+          - name: linkedin
+            label: Linkedin
+            type: string
+          - name: web
+            label: Web
+            type: string
+  - name: revista
+    label: Revista
+    type: file
+    path: datos/revista.json
+    format: json
+    fields:
+      - name: numero
+        label: Numero
+        type: string
+        required: true
+      - name: fecha
+        label: Fecha
+        type: string
+        required: true
+      - name: edicion
+        label: Edicion
+        type: string
+        required: true
+      - name: precio
+        label: Precio
+        type: string
+        required: true
+      - name: portada
+        label: Portada
+        type: image
+        required: true
+      - name: titular
+        label: Titular
+        type: string
+        required: true
+      - name: paginas
+        label: Paginas
+        type: image
+        list: true
+        required: true
+      - name: secciones
+        label: Secciones
+        type: object
+        list: true
+        fields:
+          - name: nombre
+            label: Nombre
+            type: string
+            required: true
+          - name: detalle
+            label: Detalle
+            type: string
+            required: true
+      - name: donde
+        label: Donde
+        type: string
+        required: true

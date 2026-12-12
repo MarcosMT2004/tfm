@@ -102,8 +102,8 @@ test("explicar: frases en palabras normales", () => {
   const leve = explicarCausa({ tipoCampo: "string", cambio: "larguisimo", rotura: "se-sale", realista: true, campos: ["a.x", "a.y", "?"], ejemplo: "", detalle: "" });
   assert.equal(leve.grave, false);
   assert.match(leve.frase, /«X» o «Y» \(y 1 campo parecido\)/);
-  assert.equal(reglaLegible({ campo: "", clave: "list.min", valor: 1, porque: "", origen: "" }), "Al menos 1 elemento");
-  assert.equal(reglaLegible({ campo: "(todo el panel)", clave: "merge", valor: true, porque: "", origen: "" }), "Conservar al guardar los datos que el panel no muestra");
+  assert.equal(reglaLegible({ campo: "", clave: "list.min", valor: 1, porque: "", origen: "prueba" }), "Al menos 1 elemento");
+  assert.equal(reglaLegible({ campo: "(todo el panel)", clave: "merge", valor: true, porque: "", origen: "prueba" }), "Conservar al guardar los datos que el panel no muestra");
 });
 
 test("resumenDeMarkdown: lee un informe real del Cliente Torpe", () => {

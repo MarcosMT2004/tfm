@@ -1,0 +1,493 @@
+# Panel creado por la app del Guardián a partir de los datos de la web. Revisa las etiquetas antes de usarlo.
+media:
+  input: img/subidas
+  output: /img/subidas
+content:
+  - name: carteleria
+    label: Carteleria
+    type: file
+    path: datos/carteleria.json
+    format: json
+    fields:
+      - name: intro
+        label: Intro
+        type: string
+        required: true
+      - name: portada_imagen
+        label: Portada imagen
+        type: image
+        required: true
+      - name: portada_alt
+        label: Portada alt
+        type: string
+        required: true
+      - name: portada_encuadre
+        label: Portada encuadre
+        type: string
+        required: true
+      - name: carrusel
+        label: Carrusel
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: Imagen
+            type: image
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: ficha
+            label: Ficha
+            type: string
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+      - name: sueltos_texto
+        label: Sueltos texto
+        type: string
+        required: true
+      - name: sueltos
+        label: Sueltos
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: Imagen
+            type: image
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: ficha
+            label: Ficha
+            type: string
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+      - name: actualidad_intro
+        label: Actualidad intro
+        type: string
+        required: true
+      - name: actualidad
+        label: Actualidad
+        type: object
+        list: true
+        fields:
+          - name: fecha
+            label: Fecha
+            type: string
+            required: true
+          - name: tipo
+            label: Tipo
+            type: string
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: lugar
+            label: Lugar
+            type: string
+            required: true
+          - name: enlace
+            label: Enlace
+            type: image
+  - name: fotografia
+    label: Fotografia
+    type: file
+    path: datos/fotografia.json
+    format: json
+    fields:
+      - name: intro
+        label: Intro
+        type: string
+        required: true
+      - name: portada_imagen
+        label: Portada imagen
+        type: image
+        required: true
+      - name: portada_alt
+        label: Portada alt
+        type: string
+        required: true
+      - name: portada_encuadre
+        label: Portada encuadre
+        type: string
+        required: true
+      - name: carrusel
+        label: Carrusel
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: Imagen
+            type: image
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: ficha
+            label: Ficha
+            type: string
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+      - name: bloques
+        label: Bloques
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: Id
+            type: string
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: titulo_cursiva
+            label: Titulo cursiva
+            type: string
+            required: true
+          - name: texto
+            label: Texto
+            type: string
+            required: true
+          - name: proyectos
+            label: Proyectos
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: Id
+                type: string
+                required: true
+              - name: titulo
+                label: Titulo
+                type: string
+                required: true
+              - name: tipo
+                label: Tipo
+                type: string
+                required: true
+              - name: texto
+                label: Texto
+                type: text
+              - name: datos
+                label: Datos
+                type: string
+              - name: fotos
+                label: Fotos
+                type: object
+                list: true
+                fields:
+                  - name: imagen
+                    label: Imagen
+                    type: image
+                    required: true
+                  - name: titulo
+                    label: Titulo
+                    type: string
+                    required: true
+                  - name: ficha
+                    label: Ficha
+                    type: string
+                  - name: alt
+                    label: Alt
+                    type: string
+                  - name: ancho
+                    label: Ancho
+                    type: select
+                    options:
+                      values:
+                        - Ancho completo
+                        - Dos tercios
+                        - Mitad
+                        - Un tercio
+              - name: libro
+                label: Libro
+                type: string
+              - name: paginas_dobles
+                label: Paginas dobles
+                type: number
+                list: true
+              - name: paginas_alt
+                label: Paginas alt
+                type: string
+                list: true
+              - name: enlace
+                label: Enlace
+                type: string
+      - name: actualidad_intro
+        label: Actualidad intro
+        type: string
+        required: true
+      - name: actualidad
+        label: Actualidad
+        type: object
+        list: true
+        fields:
+          - name: fecha
+            label: Fecha
+            type: string
+            required: true
+          - name: tipo
+            label: Tipo
+            type: string
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: lugar
+            label: Lugar
+            type: string
+            required: true
+          - name: enlace
+            label: Enlace
+            type: string
+  - name: inicio
+    label: Inicio
+    type: file
+    path: datos/inicio.json
+    format: json
+    fields:
+      - name: frase
+        label: Frase
+        type: string
+        required: true
+      - name: sala
+        label: Sala
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: Imagen
+            type: image
+            required: true
+          - name: tipo
+            label: Tipo
+            type: select
+            options:
+              values:
+                - Cartelería
+                - Fotografía
+                - Pintura
+            required: true
+          - name: tamano
+            label: Tamano
+            type: select
+            options:
+              values:
+                - Grande
+                - Mediana
+                - Pequeña
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: ficha
+            label: Ficha
+            type: string
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+      - name: foto_presentacion
+        label: Foto presentacion
+        type: image
+        required: true
+      - name: foto_presentacion_alt
+        label: Foto presentacion alt
+        type: string
+        required: true
+      - name: titulo_presentacion
+        label: Titulo presentacion
+        type: string
+        required: true
+      - name: titulo_presentacion_cursiva
+        label: Titulo presentacion cursiva
+        type: string
+        required: true
+      - name: presentacion
+        label: Presentacion
+        type: text
+        required: true
+      - name: trayectoria
+        label: Trayectoria
+        type: object
+        list: true
+        fields:
+          - name: fecha
+            label: Fecha
+            type: string
+            required: true
+          - name: texto
+            label: Texto
+            type: string
+            required: true
+      - name: email
+        label: Email
+        type: string
+        required: true
+      - name: telefono
+        label: Telefono
+        type: string
+        required: true
+      - name: instagram
+        label: Instagram
+        type: string
+        required: true
+      - name: lugar
+        label: Lugar
+        type: string
+        required: true
+  - name: legal
+    label: Legal
+    type: file
+    path: datos/legal.json
+    format: json
+    fields:
+      - name: titular
+        label: Titular
+        type: string
+        required: true
+      - name: nif
+        label: Nif
+        type: string
+        required: true
+      - name: domicilio
+        label: Domicilio
+        type: string
+        required: true
+      - name: actualizado
+        label: Actualizado
+        type: date
+        required: true
+  - name: pintura
+    label: Pintura
+    type: file
+    path: datos/pintura.json
+    format: json
+    fields:
+      - name: intro
+        label: Intro
+        type: string
+        required: true
+      - name: portada_imagen
+        label: Portada imagen
+        type: image
+        required: true
+      - name: portada_alt
+        label: Portada alt
+        type: string
+        required: true
+      - name: portada_encuadre
+        label: Portada encuadre
+        type: string
+        required: true
+      - name: carrusel
+        label: Carrusel
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: Imagen
+            type: image
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: ficha
+            label: Ficha
+            type: string
+            required: true
+          - name: alt
+            label: Alt
+            type: string
+            required: true
+      - name: series
+        label: Series
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: Id
+            type: string
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: titulo_cursiva
+            label: Titulo cursiva
+            type: string
+            required: true
+          - name: formato
+            label: Formato
+            type: string
+            required: true
+          - name: texto
+            label: Texto
+            type: text
+            required: true
+          - name: obras
+            label: Obras
+            type: object
+            list: true
+            fields:
+              - name: imagen
+                label: Imagen
+                type: image
+                required: true
+              - name: titulo
+                label: Titulo
+                type: string
+                required: true
+              - name: ficha
+                label: Ficha
+                type: string
+                required: true
+              - name: alt
+                label: Alt
+                type: string
+      - name: actualidad_intro
+        label: Actualidad intro
+        type: string
+        required: true
+      - name: actualidad
+        label: Actualidad
+        type: object
+        list: true
+        fields:
+          - name: fecha
+            label: Fecha
+            type: string
+            required: true
+          - name: tipo
+            label: Tipo
+            type: string
+            required: true
+          - name: titulo
+            label: Titulo
+            type: string
+            required: true
+          - name: lugar
+            label: Lugar
+            type: string
+            required: true
+          - name: enlace
+            label: Enlace
+            type: string
