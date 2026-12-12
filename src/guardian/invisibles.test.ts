@@ -40,3 +40,13 @@ test("el aviso dice bien los plurales («10 espacios que no dejan partir la lín
   const a = avisosDeInvisibles([{ etiqueta: "Título", antes: "Hola", despues: "Exposición colectiva de pintura" } as any]);
   assert.match(a[0].que, /3 espacios que no dejan partir la línea/);
 });
+
+test("invisibles: la unión de los emojis compuestos (👨‍👩‍👧, ❤️‍🔥) no cuenta: es parte del emoji", () => {
+  assert.deepEqual(invisibles("Familia 👨‍👩‍👧 feliz ❤️‍🔥"), []);
+  // pero entre letras sí es un invisible pegado
+  assert.deepEqual(invisibles("pala‍bra"), [{ nombre: "espacio de ancho cero", cuantos: 1 }]);
+});
+
+test("limpiarInvisibles: deja los emojis compuestos enteros", () => {
+  assert.equal(limpiarInvisibles("Hola\u200B 👨‍👩‍👧"), "Hola 👨‍👩‍👧");
+});
