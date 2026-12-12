@@ -50,3 +50,29 @@ test("anadirRedirecciones: en GitHub Pages (sin «_redirects») deja una página
   assert.match(html, /<meta http-equiv="refresh" content="0; url=..\/alentours\/">/);
   assert.match(readFileSync(join(dir, "public/aviso.html"), "utf-8"), /url=legal\/"/);
 });
+
+test("emparejar: una página nueva solo puede ser el nuevo nombre de UNA vieja (la más parecida); la otra está borrada", () => {
+  // en una web real, el menú y el pie son la mayor parte del texto de cada página
+  const menu = "Inicio Obras Exposiciones Sobre mí Contacto Aviso legal Política de privacidad Cookies Instagram Facebook Todos los derechos reservados Hecho en Valencia";
+  const antes = new Map([
+    ["obras/azul/index.html", `${menu} Azul marino óleo sobre lienzo 2024`],
+    ["obras/rojo/index.html", `${menu} Rojo pasión acrílico 2023`],
+  ]);
+  const despues = new Map([["obras/azul-marino/index.html", `${menu} Azul marino óleo sobre lienzo 2024`]]);
+  const pares = emparejar(antes, despues);
+  assert.deepEqual(pares.find((p) => p.de === "/obras/azul/"), { de: "/obras/azul/", a: "/obras/azul-marino/" });
+  assert.deepEqual(pares.find((p) => p.de === "/obras/rojo/"), { de: "/obras/rojo/", a: undefined });
+});
+
+test("emparejar: el menú y el pie (lo que sale en todas las páginas) no cuentan para decidir si se parecen", () => {
+  const menu = "Inicio Obras Exposiciones Sobre mí Contacto Aviso legal Política de privacidad Cookies Instagram Facebook Todos los derechos reservados Hecho en Valencia";
+  const antes = new Map([
+    ["index.html", `${menu} Bienvenidos al estudio`],
+    ["obras/rojo/index.html", `${menu} Rojo pasión acrílico 2023`],
+  ]);
+  const despues = new Map([
+    ["index.html", `${menu} Bienvenidos al estudio`],
+    ["noticias/feria/index.html", `${menu} Estaremos en la feria de arte de mayo`],
+  ]);
+  assert.deepEqual(emparejar(antes, despues), [{ de: "/obras/rojo/", a: undefined }]);
+});
