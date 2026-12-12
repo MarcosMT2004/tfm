@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "web": "Tierra Llana",
+  "copia": "tierra-llana-listas",
+  "fecha": "2026-12-12T07:49:48.539Z",
+  "campos": 49,
+  "probados": 419,
+  "realistas": 324,
+  "rompen": 31,
+  "rompenRealistas": 31,
+  "minutos": 7.4,
+  "causas": [
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-pesada",
+      "rotura": "despliegue",
+      "realista": true,
+      "campos": [
+        "noticias[0].foto",
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "mapa[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [
+        "noticias[0].foto",
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "mapa[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "ejemplo": "noticias[0].foto · sube-pesada",
+      "detalle": "img/subidas/torpe-pesada.png (25.8 MB)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "recurso-roto",
+      "realista": true,
+      "campos": [
+        "noticias[0].foto",
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [
+        "noticias[0].foto",
+        "revista.portada",
+        "camisetas.modelos[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "ejemplo": "noticias[0].foto · foto-borrada",
+      "detalle": "index.html → img/subidas/foto-que-ya-no-existe.jpg"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-alargada",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "noticias[0].foto",
+        "camisetas.modelos[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [
+        "noticias[0].foto",
+        "camisetas.modelos[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "ejemplo": "noticias[0].foto · sube-alargada",
+      "detalle": "img/subidas/torpe-alargada.png · se corta el 97 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "camisetas.en_mano",
+        "camisetas.con_envio",
+        "camisetas.modelos[0].nombre",
+        "camisetas.modelos[0].descripcion"
+      ],
+      "camposRealistas": [
+        "camisetas.en_mano",
+        "camisetas.con_envio",
+        "camisetas.modelos[0].nombre",
+        "camisetas.modelos[0].descripcion"
+      ],
+      "ejemplo": "camisetas.en_mano · correo-largo",
+      "detalle": "274px fuera de la pantalla · index.html · «Condiciones de compra»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "camisetas.en_mano",
+        "camisetas.con_envio",
+        "camisetas.modelos[0].nombre",
+        "camisetas.modelos[0].descripcion"
+      ],
+      "camposRealistas": [
+        "camisetas.en_mano",
+        "camisetas.con_envio",
+        "camisetas.modelos[0].nombre",
+        "camisetas.modelos[0].descripcion"
+      ],
+      "ejemplo": "camisetas.en_mano · pegado-de-word",
+      "detalle": "155px fuera de la pantalla · index.html · «Exposición colectiva de pintura y fotografía en la sala de cultura»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-cortada",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "noticias[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [
+        "noticias[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "ejemplo": "noticias[0].foto · sube-cortada",
+      "detalle": "img/subidas/torpe-cortada.png · se corta el 47 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-transparente",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "noticias[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "camposRealistas": [
+        "noticias[0].foto",
+        "quienes.persona_1.foto",
+        "quienes.persona_2.foto"
+      ],
+      "ejemplo": "noticias[0].foto · sube-transparente",
+      "detalle": "img/subidas/torpe-transparente.png · se corta el 47 % de la foto · index.html"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "camisetas.modelos[0].nombre"
+      ],
+      "camposRealistas": [
+        "camisetas.modelos[0].nombre"
+      ],
+      "ejemplo": "camisetas.modelos[0].nombre · palabra-sin-espacios",
+      "detalle": "51px fuera de la pantalla · index.html · «Logotipo rojo delante, la hoz y la espiga detrás.»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-vertical",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "camisetas.modelos[0].foto"
+      ],
+      "camposRealistas": [
+        "camisetas.modelos[0].foto"
+      ],
+      "ejemplo": "camisetas.modelos[0].foto · sube-vertical",
+      "detalle": "img/subidas/torpe-vertical.png · se corta el 44 % de la foto · index.html"
+    }
+  ]
+}
