@@ -29,6 +29,8 @@ const COSTURA = { web: "webs/donna-sewing-site.json", copia: "webs-de-prueba/don
 const VECINOS = { web: "webs/villa-springs-website.json", copia: "webs-de-prueba/villa-springs-website" };
 const SOCIAL = { web: "webs/SocialTech.json", copia: "webs-de-prueba/SocialTech" };
 const OLIMPIADA = { web: "webs/webpage.json", copia: "webs-de-prueba/webpage" };
+const NEGOCIO = { web: "webs/astro-boilerplate.json", copia: "webs-de-prueba/astro-boilerplate" };
+const BODA = { web: "webs/wedding.json", copia: "webs-de-prueba/wedding" };
 const FLAMEL = { web: "webs/flamels-recipe.json", copia: "webs-de-prueba/flamels-recipe" };
 const ENVIRONS = "src/content/pages/decouvrir/environs.md";
 const NOTICIA = "src/content/actualites/ouverture-du-nouveau-site.md";
@@ -154,6 +156,20 @@ const CASOS: Caso[] = [
     editar: (c, f) => {
       copyFileSync(join(f, "vertical.png"), join(c, "src/assets/movil.png"));
       cambiarDatos(c, "src/content/blog/first-post.md", "yaml-frontmatter", ["heroImage"], () => "../../assets/movil.png");
+    },
+  },
+  { id: "negocio-descripcion", ...NEGOCIO, que: "cambia la descripción del estudio", espera: "publica", editar: (c) => cambiarDatos(c, "business.json", "json", ["description"], () => "Estudio de arquitectura en Guatemala desde 2002.") },
+  // el propio panel dice que el «https://» es opcional, pero la web hace new URL() con él
+  { id: "negocio-web-sin-https", ...NEGOCIO, que: "escribe la dirección de la web sin «https://» (el panel lo admite)", espera: "bloquea", editar: (c) => cambiarDatos(c, "business.json", "json", ["site"], () => "www.elevenestudio.com") },
+  // al vaciar el teléfono, Pages CMS quita la clave al guardar
+  { id: "negocio-sin-telefono", ...NEGOCIO, que: "borra el teléfono de contacto", espera: "bloquea", editar: (c) => cambiarDatos(c, "business.json", "json", ["contact"], (v: any) => ({ ...v, tel: undefined })) },
+  { id: "boda-saludo", ...BODA, que: "cambia el saludo de la portada", espera: "publica", editar: (c) => cambiarDatos(c, "_data/wedding.yml", "yaml", ["hero", "greeting"], () => "¡Nos casamos! Y queremos celebrarlo contigo.") },
+  {
+    // GitHub Pages admite archivos de hasta 100 MB: se publica, pero se avisa de que hará la web lenta
+    id: "boda-foto-pesada", ...BODA, que: "pone de fondo de la portada la foto original de la cámara (26 MB)", espera: "avisa",
+    editar: (c, f) => {
+      copyFileSync(join(f, "pesada.png"), join(c, "assets/img/fondo.png"));
+      cambiarDatos(c, "_data/wedding.yml", "yaml", ["hero", "background_image"], () => "/assets/img/fondo.png");
     },
   },
 ];
