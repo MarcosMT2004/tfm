@@ -116,3 +116,15 @@ test("inferirPanel: un archivo de datos estropeado (JSON con comentarios, cabece
   assert.ok(p.content.some((x: any) => x.path === "datos/bueno.json"));
   assert.ok(!p.content.some((x: any) => x.path === "datos/roto.json"));
 });
+
+test("inferirPanel: un archivo de datos fuera de las carpetas de siempre cuenta si el código de la web lo importa", () => {
+  // como business.json en la plantilla de negocio de Astro (lo importa src/config/business.ts)
+  const d = mkdtempSync(join(tmpdir(), "inferir-"));
+  mkdirSync(join(d, "src/config"), { recursive: true });
+  writeFileSync(join(d, "business.json"), JSON.stringify({ name: "Panadería Rosa", contact: { email: "hola@rosa.es" } }));
+  writeFileSync(join(d, "package.json"), "{}");
+  writeFileSync(join(d, "src/config/business.ts"), 'import BUSINESS from "../../business.json" with { type: "json" };\nimport pkg from "../../package.json";\nexport default BUSINESS;');
+  const p = YAML.parse(inferirPanel(d));
+  assert.deepEqual(p.content.map((x: any) => x.path), ["business.json"]);
+  assert.deepEqual(p.content[0].fields.map((f: any) => f.name), ["name", "contact"]);
+});
