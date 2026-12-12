@@ -27,7 +27,9 @@ export function guardaTodo(carpeta: string, archivoPanel: string): boolean {
 
 /** Las claves de unos datos que no describe ningún campo del panel (bajando por bloques y listas). */
 export function clavesSinCampo(datos: any, defs: CampoPanel[], prefijo = ""): string[] {
-  if (!datos || typeof datos !== "object" || Array.isArray(datos)) return [];
+  if (!datos || typeof datos !== "object") return [];
+  // un archivo que es una lista entera (noticias.json = [ … ]): se mira cada elemento
+  if (Array.isArray(datos)) return [...new Set(datos.flatMap((x) => clavesSinCampo(x, defs, `${prefijo}[].`)))];
   const salida: string[] = [];
   for (const k of Object.keys(datos)) {
     const d = defs.find((x) => x.name === k);

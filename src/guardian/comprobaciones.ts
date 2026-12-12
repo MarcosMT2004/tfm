@@ -115,6 +115,8 @@ function comprobarFoto(c: Cambio, valor: string, carpeta: string, medios: Medio[
 /** Recorre los datos con las definiciones del panel y llama a «cb» en cada campo «reference». */
 function referencias(datos: any, defs: CampoPanel[], etiqueta: string, cb: (d: CampoPanel, v: any, etiqueta: string) => void) {
   if (!datos || typeof datos !== "object") return;
+  // un archivo que es una lista entera: cada elemento con sus campos
+  if (Array.isArray(datos)) return datos.forEach((x, i) => referencias(x, defs, `${etiqueta} (nº ${i + 1})`, cb));
   for (const d of defs) {
     const v = datos[d.name];
     const e = `${etiqueta} › ${d.label ?? d.name}`;

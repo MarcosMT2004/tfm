@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { datosSinCampo, guardaTodo } from "./ocultos.js";
+import { clavesSinCampo, datosSinCampo, guardaTodo } from "./ocultos.js";
 import { aplicarReglas } from "./reglas.js";
 import YAML from "yaml";
 
@@ -55,4 +55,8 @@ test("aplicarReglas: la regla «merge» activa settings.content.merge sin tocar 
   assert.equal(p.settings.hide, true);
   assert.equal(p.settings.content.merge, true);
   assert.equal(p.content[0].fields[0].name, "title");
+});
+
+test("clavesSinCampo: en un archivo que es una lista entera mira cada elemento", () => {
+  assert.deepEqual(clavesSinCampo([{ titulo: "Uno", interno: 1 }, { titulo: "Dos" }], [{ name: "titulo", type: "string" }]), ["[].interno"]);
 });

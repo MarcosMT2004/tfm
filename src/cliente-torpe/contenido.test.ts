@@ -81,3 +81,12 @@ test("Guardián: el aviso de «raro» no se repite si ese campo ya tiene otro av
   const otro = { ...raro, donde: "Título" };
   assert.deepEqual(sinRarosRepetidos([raro, grave, otro]), [grave, otro]);
 });
+
+test("valoresDelContenido: también los valores de un archivo que es una lista entera (las noticias de Tierra Llana)", () => {
+  const d = mkdtempSync(join(tmpdir(), "contenido-"));
+  mkdirSync(join(d, "datos"));
+  writeFileSync(join(d, "datos/noticias.json"), JSON.stringify([{ titulo: "Uno" }, { titulo: "Dos" }]));
+  writeFileSync(join(d, ".pages.yml"), "content:\n  - name: noticias\n    type: file\n    path: datos/noticias.json\n    list: true\n    fields:\n      - { name: titulo, type: string }\n");
+  const v = valoresDelContenido(d, ".pages.yml").get("0:titulo");
+  assert.deepEqual(v?.valores.map((x) => [x.ruta, x.valor]), [[[0, "titulo"], "Uno"], [[1, "titulo"], "Dos"]]);
+});
