@@ -15,12 +15,13 @@ export function formatoDe(archivo: string, declarado?: string): Formato {
 }
 
 export function leerDatos(ruta: string, formato: Formato): any {
-  const texto = readFileSync(ruta, "utf-8");
+  const texto = readFileSync(ruta, "utf-8").replace(/^\uFEFF/, ""); // sin la marca BOM de algunos editores de Windows
   if (formato === "json") return JSON.parse(texto);
   if (formato === "yaml") return YAML.parse(texto) ?? {};
-  const m = texto.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  // la cabecera puede estar vacía («---» y «---» seguidos) si el cliente vació todos los campos
+  const m = texto.match(/^---\r?\n(?:([\s\S]*?)\r?\n)?---\r?\n?([\s\S]*)$/);
   if (!m) return { body: texto };
-  return { ...(YAML.parse(m[1]) ?? {}), body: m[2] };
+  return { ...(YAML.parse(m[1] ?? "") ?? {}), body: m[2] };
 }
 
 export function escribirDatos(ruta: string, formato: Formato, datos: any) {
