@@ -694,3 +694,15 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
   .tabla-apilada td { padding: 2px 0; }
 }
 @media print { .barra-envio { position: static; backdrop-filter: none; } }
+
+/* Dibujos de las pantallas vacías (Higgsfield): líneas grises finas y el punto lima del logo. Sin brillo ni movimiento. */
+.estado-vacio.con-dibujo { display: flex; align-items: center; gap: 28px; max-width: 720px; }
+.estado-vacio .dibujo { flex: none; width: 176px; height: auto; }
+.estado-vacio.con-dibujo > div { flex: 1; min-width: 0; }
+.estado-vacio .dibujo g, .estado-vacio .dibujo path { stroke: #555b66; stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+.estado-vacio .dibujo .ojo { fill: var(--neon); }
+@media (max-width: 860px) {
+  .estado-vacio.con-dibujo { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .estado-vacio .dibujo { width: 136px; }
+}
+@media print { .estado-vacio .dibujo { display: none; } }

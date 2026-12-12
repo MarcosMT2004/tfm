@@ -54,7 +54,7 @@ export async function cifras(): Promise<string> {
         <h2>Fallos posibles en cada web</h2>
         <p class="leyenda"><span><i></i>Hoy</span><span><i class="con-reglas"></i>Con reglas</span></p>
         <ul class="grafico">${medidas.map((e) => html`<li title="${e.web.nombre}: ${e.resumen!.rompenRealistas} fallos hoy, ${e.conReglas!.rompenRealistas} con las reglas"><span>${corto(e.web.nombre)}</span>${barraDoble(e.resumen!.rompenRealistas, e.conReglas!.rompenRealistas, tope)}<span class="grafico-cifras"><span class="solo-lector">de </span>${e.resumen!.rompenRealistas} <span aria-hidden="true">→</span><span class="solo-lector"> a </span> <b>${e.conReglas!.rompenRealistas}</b></span></li>`)}</ul>`
-          : vacio("Todavía no hay resultados", "Cuando una web pase la revisión completa, aquí verás cuántos fallos evitan sus reglas.", ["/anadir", "Añadir web"])
+          : vacio("Todavía no hay resultados", "Cuando una web pase la revisión completa, aquí verás cuántos fallos evitan sus reglas.", ["/anadir", "Añadir web"], "sin-resultados")
       }
 
       ${ajenas.length ? html`<h2 id="experimento">Webs del experimento</h2>

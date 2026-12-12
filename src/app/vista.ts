@@ -2,6 +2,7 @@
 // Las pantallas se generan en el servidor como texto HTML: no hace falta ningún framework.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { leerWebs } from "./registro.js";
 
 /** Escapa un texto para meterlo en HTML. Todo lo que viene de fuera (GitHub, informes) pasa por aquí. */
@@ -186,9 +187,24 @@ function menuWebs(actual?: string): Html {
   })}</nav>`;
 }
 
-/** Cuando no hay nada que enseñar: qué pasa y cómo seguir. */
-export function vacio(titulo: string, texto: string, accion?: [direccion: string, texto: string]): Html {
-  return html`<div class="estado-vacio"><h2>${titulo}</h2><p>${texto}</p>${accion ? html`<a class="boton" href="${accion[0]}">${accion[1]}</a>` : ""}</div>`;
+/** Dibujos de las pantallas vacías: líneas grises y un solo punto lima (el ojo del logo). Hechos con Higgsfield. */
+export const DIBUJOS = ["sin-webs", "sin-cambios", "nada-pendiente", "sin-copia", "sin-resultados"] as const;
+export type Dibujo = (typeof DIBUJOS)[number];
+const dibujos = new Map<Dibujo, string>();
+/** Lee el SVG una vez y lo marca como decorativo; va dentro de la página para que el CSS le dé el color y el grosor. */
+function dibujo(nombre: Dibujo): Html {
+  if (!dibujos.has(nombre)) {
+    const svg = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "estatico", "dibujos", `${nombre}.svg`), "utf8");
+    dibujos.set(nombre, svg.trim().replace("<svg ", '<svg class="dibujo" aria-hidden="true" focusable="false" '));
+  }
+  return crudo(dibujos.get(nombre)!);
+}
+
+/** Cuando no hay nada que enseñar: qué pasa y cómo seguir (con un dibujo, si se pide). */
+export function vacio(titulo: string, texto: string, accion?: [direccion: string, texto: string], conDibujo?: Dibujo): Html {
+  const boton = accion ? html`<a class="boton" href="${accion[0]}">${accion[1]}</a>` : "";
+  if (!conDibujo) return html`<div class="estado-vacio"><h2>${titulo}</h2><p>${texto}</p>${boton}</div>`;
+  return html`<div class="estado-vacio con-dibujo">${dibujo(conDibujo)}<div><h2>${titulo}</h2><p>${texto}</p>${boton}</div></div>`;
 }
 
 /** Cuando algo falla: qué ha fallado, qué significa y cómo arreglarlo. */
