@@ -429,7 +429,7 @@ export async function instalarWeb(w: Web): Promise<string> {
     html`
       ${w.repo && e.repo && !e.repo.guardianInstalado ? html`<section class="caja"><h2 style="margin-top:0">Instalar con un botón</h2><p>La app prepara una <em>pull request</em> en <code>${w.repo}</code> con estos archivos (sin tocar el panel). Tú la revisas y la aceptas en GitHub; después hay que crear la rama «contenido» y decirle a Pages CMS que guarde ahí.</p><form method="post" action="/web/${w.id}/guardian"><button class="boton boton-principal" type="submit">Proponer la instalación</button></form></section>` : ""}
       <div class="rejilla-2">
-        <div class="caja">${markdown(leeme.replace(/^# .*\n/, ""))}</div>
+        <div class="caja">${markdown(leeme.replace(/^# .*\n/, "").replace(/^##(#?) /gm, "#$1 "))}</div>
         <div class="caja">
           <h2 style="margin-top:0">Archivos preparados</h2>
           <p class="nota">En <code>${carpeta}</code>. Se copian tal cual en la web.</p>
