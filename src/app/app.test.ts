@@ -212,3 +212,11 @@ test("evolucion: cuántos cambios en los últimos 7 días (nada si no hay)", () 
   assert.match(String(evolucion(c, ahora)), /\+2 esta semana/);
   assert.equal(String(evolucion([], ahora)), "");
 });
+
+test("explicar: todos los cambios del Cliente Torpe tienen su frase (ninguno sale como «hace «pegado-de-word»»)", () => {
+  for (const cambio of ["pegado-de-word", "solo-invisible", "valor-raro"]) {
+    const f = explicarCausa({ tipoCampo: "string", cambio, rotura: "se-sale", realista: true, campos: ["a.x"], ejemplo: "", detalle: "" });
+    assert.doesNotMatch(f.frase, /hace «/, cambio);
+    assert.notEqual(f.solucion, "revisarlo a mano", cambio);
+  }
+});
