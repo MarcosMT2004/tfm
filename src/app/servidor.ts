@@ -6,7 +6,7 @@
 // Servidor con node:http, sin frameworks: cada ruta es una función que devuelve el HTML de la página.
 // Solo escucha en el propio ordenador (127.0.0.1): todavía no hay usuarios ni contraseñas.
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { borrarRamasViejas, edadDeLoServido, guardarToken, modoSinInternet, vaciarCache } from "./github.js";
@@ -64,6 +64,8 @@ const RUTAS: Ruta[] = [
     const w = buscarWeb(m[1]);
     if (!w) return undefined;
     const v = await formulario(req);
+    // solo «si» o «no»: un envío vacío o raro no debe contar como falsa alarma en las cifras del TFM
+    if (v.acierto !== "si" && v.acierto !== "no") return { estado: 400, html: pagina({ titulo: "Respuesta no válida", cuerpo: fallo("No se ha apuntado nada", "Elige «Sí, era un fallo» o «No era un fallo».", [`/web/${w.id}/historial?cambio=${m[2]}`, "Volver al cambio"]) }) };
     marcar({ web: w.id, paso: Number(m[2]), acierto: v.acierto === "si" });
     return { redirigir: `/web/${w.id}/historial?cambio=${m[2]}` };
   }],
@@ -208,9 +210,13 @@ export function crearServidor() {
     try {
       const est = url.pathname.match(/^\/estatico\/((?:fuentes\/)?[\w-]+\.(css|js|woff2|svg))$/);
       if (est) {
+        // pulido 12-12: antes, un archivo que no existe tiraba la app entera (fallaba tras escribir la cabecera)
+        if (!existsSync(join(ESTATICO, est[1]))) return void res.writeHead(404).end();
         res.writeHead(200, { "Content-Type": TIPOS[est[2]], "Cache-Control": est[2] === "woff2" ? "max-age=31536000" : "no-cache" });
         return void res.end(readFileSync(join(ESTATICO, est[1])));
       }
+      // «/web/victorcorts/» es lo mismo que «/web/victorcorts»: se quita la barra del final
+      if (url.pathname.length > 1 && url.pathname.endsWith("/")) return void res.writeHead(301, { Location: url.pathname.replace(/\/+$/, "") + url.search }).end();
       const sse = url.pathname.match(/^\/tarea\/([\w-]+)\/directo$/);
       if (sse) return directo(sse[1], res);
       for (const [re, metodo, f] of RUTAS) {
@@ -226,6 +232,7 @@ export function crearServidor() {
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(noEncontrado());
     } catch (e: any) {
       console.error(e);
+      if (res.headersSent) return void res.end(); // ya se había empezado a responder: se corta, pero la app sigue viva
       res.writeHead(500, { "Content-Type": "text/html; charset=utf-8" }).end(pagina({ titulo: "Error", cuerpo: fallo("Algo ha fallado", "La pantalla no se ha podido abrir. Tus webs no se han tocado.", ["/", "Volver a Mis webs"], e?.stack ?? String(e)) }));
     }
   });

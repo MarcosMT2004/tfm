@@ -2,7 +2,7 @@
 import { informeMensual } from "../mensual.js";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
+import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
 import { archivosParaActualizar, archivosParaInstalar, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
@@ -26,7 +26,7 @@ export async function misWebs(): Promise<string> {
   // las webs del experimento (ajenas) van en Resultados: Mis webs es para trabajar
   const ajenas = estados.filter((e) => e.web.tipo === "ajena").length;
   const grupos = (["cliente", "prueba"] as const).map((t) => [t, estados.filter((e) => e.web.tipo === t)] as const).filter(([, es]) => es.length);
-  const errorGitHub = estados.find((e) => e.errorGitHub)?.errorGitHub;
+  const gh = avisoGitHub(estados);
   const recientes = cambiosRecientes(estados, 5);
   return pagina({
     titulo: "Mis webs",
@@ -36,8 +36,8 @@ export async function misWebs(): Promise<string> {
         <h1>Mis webs</h1>
         <div class="acciones"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
       </div></div>
-      ${errorGitHub ? (errorGitHub.startsWith("Sin token") ? fallo("Falta conectar con GitHub", "Sin conexión no se ven los cambios de tus clientes. Se arregla en dos minutos.", ["/token", "Conectar"]) : fallo("No se puede leer GitHub", "Tus webs siguen protegidas: solo falla esta pantalla. Prueba a actualizar o revisa la conexión.", ["/token", "Revisar la conexión"], errorGitHub)) : ""}
-      ${errorGitHub ? "" : resumenDelDia(estados)}
+      ${avisoDeGitHub(gh)}
+      ${gh.tipo === "todas" || gh.tipo === "sin-token" ? "" : resumenDelDia(estados)}
       ${otrosPendientes(estados)}
       ${grupos.map(
         ([tipo, es]) => html`
@@ -51,6 +51,20 @@ export async function misWebs(): Promise<string> {
       ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"], "sin-webs")}
       ${ajenas ? html`<p class="nota tras-lista">Las ${ajenas} webs del experimento del TFM están en <a href="/cifras#experimento">Resultados</a>. ¿Primera vez? <a href="/como-funciona">Cómo funciona</a>.</p>` : html`<p class="nota tras-lista"><a href="/como-funciona">Cómo funciona</a></p>`}`,
   });
+}
+
+/**
+ * El aviso de GitHub de «Mis webs». Si fallan todas (o falta el token), un error grande; si solo falla
+ * alguna, una línea por web que dice cuál y por qué, y lo demás (el cambio frenado de otra web) se sigue viendo.
+ */
+function avisoDeGitHub(gh: ReturnType<typeof avisoGitHub>): Html {
+  if (gh.tipo === "nada") return html``;
+  if (gh.tipo === "sin-token") return fallo("Falta conectar con GitHub", "Sin conexión no se ven los cambios de tus clientes. Se arregla en dos minutos.", ["/token", "Conectar"]);
+  const tecnico = gh.webs.map((e) => `${e.web.nombre}: ${e.errorGitHubTecnico ?? e.errorGitHub}`).join("\n");
+  if (gh.tipo === "todas") return fallo("No se puede leer GitHub", `${mayuscula(gh.webs[0].errorGitHub!)}. Tus webs siguen protegidas: solo falla esta pantalla.`, ["/token", "Revisar la conexión"], tecnico);
+  return html`${gh.webs.map(
+    (e) => html`<p class="alerta-suave alerta-linea">${punto("aviso")}<span><strong>No se pudo leer ${e.web.nombre}.</strong> ${mayuscula(e.errorGitHub!)}. Las demás webs se ven bien.</span> <a href="/web/${e.web.id}">Ver</a></p>`,
+  )}`;
 }
 
 /** Lo primero que se ve: los cambios frenados o, si no hay, que todo va bien. */
@@ -354,7 +368,7 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
     "historial",
     html`
       <nav class="filtros" aria-label="Filtrar">${enlace(undefined, "Del cliente")}${enlace("frenados", "Frenados")}${enlace("tuyos", "Tuyos")}${enlace("todo", "Todo")}<a href="/web/${w.id}/mensual">Informe del mes</a><form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form></nav>
-      ${e.errorGitHub ? fallo("No se puede leer GitHub", "La web sigue protegida: solo falla esta pantalla.", ["/token", "Revisar la conexión"], e.errorGitHub) : ""}
+      ${e.errorGitHub ? fallo("No se puede leer GitHub", `${mayuscula(e.errorGitHub)}. La web sigue protegida: solo falla esta pantalla.`, ["/token", "Revisar la conexión"], e.errorGitHubTecnico) : ""}
       ${
         elegido
           ? html`<div class="doble${pedido ? " doble-elegido" : ""}">
@@ -362,7 +376,7 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
           <p class="nota">${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cuantos(cambios.filter((p) => p.estado.startsWith("publicado")).length, "publicado", "publicados")} y ${cuantos(cambios.filter((p) => p.estado === "frenado").length, "frenado", "frenados")}.</p>
           ${porDias(pasos).map(([dia, delDia]) => html`<h2 class="dia">${dia}</h2><ul>${delDia.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${etiqueta(p)}<span class="fila-que">${p.estado === "sincronizado" ? "Marcos cambió la web" : dondeCambio(p)}</span><span class="nota" title="${fecha(p.fecha)}">${hora(p.fecha)}</span></a></li>`)}</ul>`)}
         </div>
-        <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${detalleCambio(w, elegido)}</div>
+        <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${cambio && !pedido ? html`<p class="nota cambio-no-esta" role="status">Ese cambio no está en el historial de esta web (puede ser de otra web o muy antiguo). Te enseño el último.</p>` : ""}${detalleCambio(w, elegido)}</div>
       </div>`
           : e.errorGitHub
             ? ""
@@ -646,5 +660,5 @@ function botonesVeredicto(w: Web, p: Paso): Html {
   if (p.estado !== "frenado" && p.estado !== "publicado-con-avisos") return html``;
   const m = leerMarcas().find((x) => x.web === w.id && x.paso === p.id);
   const boton = (si: boolean, texto: string) => html`<button class="boton${m && m.acierto === si ? " boton-principal" : ""}" type="submit" name="acierto" value="${si ? "si" : "no"}"${crudo(m && m.acierto === si ? ' aria-pressed="true"' : ' aria-pressed="false"')}>${texto}</button>`;
-  return html`<form class="veredicto" method="post" action="/web/${w.id}/veredicto/${p.id}"><span class="nota">¿Acertó el Guardián?</span>${boton(true, "Sí, era un fallo")}${boton(false, "No era un fallo")}</form>`;
+  return html`<form class="veredicto" method="post" action="/web/${w.id}/veredicto/${p.id}"><span class="nota veredicto-pregunta">¿Acertó el Guardián?</span>${boton(true, "Sí, era un fallo")}${boton(false, "No era un fallo")}</form>`;
 }
