@@ -24,8 +24,11 @@ import { comoFunciona } from "./paginas/como.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { formularioProbar, probar } from "./paginas/probar.js";
+import { lineaReiniciar, vigilarCodigo } from "./version.js";
 
 const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
+// Si se baja código nuevo con la app abierta, se avisa de que hay que reiniciarla (version.ts).
+const codigoCambiado = vigilarCodigo(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
 type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string };
@@ -218,7 +221,7 @@ export function crearServidor() {
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));
         res.writeHead(r.estado ?? 200, { "Content-Type": "text/html; charset=utf-8" });
-        return void res.end(r.html?.replace("<!--edad-->", modoSinInternet() ? lineaSinInternet() : lineaEdad(edadDeLoServido())));
+        return void res.end(r.html?.replace("<!--edad-->", (codigoCambiado() ? lineaReiniciar() : "") + (modoSinInternet() ? lineaSinInternet() : lineaEdad(edadDeLoServido()))));
       }
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(noEncontrado());
     } catch (e: any) {

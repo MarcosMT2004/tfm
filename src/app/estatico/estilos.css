@@ -499,6 +499,7 @@ details summary:hover { color: var(--texto); }
 .arreglo-css form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
 .barra-relleno.barra-aviso { background: var(--aviso); }
 .edad-sin-internet { background: var(--aviso-fondo, var(--suelo)); color: var(--texto); }
+.edad-reiniciar { color: var(--texto); }
 
 /* Ronda 5: ejemplos rápidos de «Probar» y botones pequeños (siguen midiendo 44 px de alto para el dedo) */
 .ejemplos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
