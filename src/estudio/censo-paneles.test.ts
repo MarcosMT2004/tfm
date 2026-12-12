@@ -46,3 +46,10 @@ test("juntarCensos: porcentaje de campos sin límite y de paneles sin ningún l�
   assert.equal(t.panelesSinNingunLimite, 1);
   assert.deepEqual(t.porTipo.texto, { campos: 6, conLimite: 2, sinLimitePct: 67 });
 });
+
+test("censoPanel y juntarCensos: cuántos paneles conservan al guardar los datos que no muestran (settings.content.merge)", () => {
+  const con = censoPanel("settings:\n  content:\n    merge: true\ncontent:\n  - name: a\n    type: file\n    fields:\n      - { name: t, type: string }\n");
+  assert.equal(con.conservaOcultos, true);
+  assert.equal(censoPanel(PANEL).conservaOcultos, false);
+  assert.equal(juntarCensos([con, censoPanel(PANEL)]).conservanOcultos, 1);
+});
