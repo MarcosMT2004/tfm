@@ -1,0 +1,249 @@
+{
+  "reglas": [
+    {
+      "campo": "(todo el panel)",
+      "defRuta": {
+        "entrada": -1,
+        "nombres": []
+      },
+      "clave": "merge",
+      "valor": true,
+      "porque": "al guardar, Pages CMS borra lo que el panel no describe: Documentation › layout, Documentation › type, Documentation › tags, Home page › subtitle",
+      "origen": "datos de la web"
+    },
+    {
+      "campo": "about.body",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^[^<>]*$",
+      "mensaje": "No uses los signos < ni >",
+      "porque": "si se pega código, se ejecuta código en la página",
+      "origen": "prueba"
+    },
+    {
+      "campo": "index.njk.layout",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "layout"
+        ]
+      },
+      "clave": "readonly",
+      "valor": true,
+      "porque": "con casi cualquier texto distinto, la publicación se cae: solo admite valores concretos",
+      "origen": "prueba"
+    },
+    {
+      "campo": "index.njk.promotion.text",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "promotion",
+          "text"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^[^<>]*$",
+      "mensaje": "No uses los signos < ni >",
+      "porque": "si se pega código, se ejecuta código en la página",
+      "origen": "prueba"
+    },
+    {
+      "campo": "index.njk.faq.entries[0].answer",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "faq",
+          "entries",
+          "answer"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la publicación se cae",
+      "origen": "prueba"
+    },
+    {
+      "campo": "index.njk.faq.entries[0].answer",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "faq",
+          "entries",
+          "answer"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^[^<>]*$",
+      "mensaje": "No uses los signos < ni >",
+      "porque": "si se pega código, se ejecuta código en la página",
+      "origen": "prueba"
+    },
+    {
+      "campo": "index.njk.body",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^[^<>]*$",
+      "mensaje": "No uses los signos < ni >",
+      "porque": "si se pega código, se ejecuta código en la página",
+      "origen": "prueba"
+    },
+    {
+      "campo": "index.njk.faq.entries[0].question",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "faq",
+          "entries",
+          "question"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{56})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 55 letras seguidas",
+      "porque": "una palabra o enlace de más de 55 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "index.njk.faq.entries[0].answer",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "faq",
+          "entries",
+          "answer"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{49})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 48 letras seguidas",
+      "porque": "una palabra o enlace de más de 48 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "index.njk.faq.title",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "faq",
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{36})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 35 letras seguidas",
+      "porque": "una palabra o enlace de más de 35 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "about.body",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{56})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 55 letras seguidas",
+      "porque": "una palabra o enlace de más de 55 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "about.title",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{26})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 25 letras seguidas",
+      "porque": "una palabra o enlace de más de 25 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    }
+  ],
+  "notas": [
+    {
+      "campo": "Documentation › layout",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Documentation › type",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Documentation › tags",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "Home page › subtitle",
+      "que": "está en 1 archivo y no en el panel: Pages CMS lo borra al guardar",
+      "arreglo": "«settings: content: merge: true» (propuesto) o añadirlo al panel como campo oculto («hidden: true»)"
+    },
+    {
+      "campo": "about.title",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "about.body",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "index.njk.faq.title",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "index.njk.faq.entries[0].question",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "index.njk.faq.entries[0].answer",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "index.njk.faq.entries[0].question",
+      "que": "las palabras largas se salen de la pantalla (a partir de 56 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "index.njk.faq.entries[0].answer",
+      "que": "las palabras largas se salen de la pantalla (a partir de 49 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "index.njk.faq.title",
+      "que": "las palabras largas se salen de la pantalla (a partir de 36 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "about.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 56 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "about.title",
+      "que": "las palabras largas se salen de la pantalla (a partir de 26 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    }
+  ]
+}

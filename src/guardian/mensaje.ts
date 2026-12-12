@@ -12,6 +12,7 @@ const ZOD: [RegExp, string][] = [
   // Zod 4 (Astro 7)
   [/expected \w+, received (undefined|null)/i, "es obligatorio y está vacío"],
   [/Too big: expected string to have <=?(\d+)/i, "es demasiado largo (máximo $1 letras)"],
+  [/Too small: expected string to have >=1 characters/i, "está vacío o solo tiene espacios, y no puede quedarse así"],
   [/Too small: expected string to have >=?(\d+)/i, "es demasiado corto (mínimo $1 letras)"],
   [/Too big: expected array to have <=?(\d+)/i, "admite como mucho $1 elementos"],
   [/Too small: expected array to have >=?(\d+)/i, "necesita al menos $1 elementos"],

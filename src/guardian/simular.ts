@@ -24,6 +24,11 @@ const PORTFOLIO = { web: "webs/photography-portfolio.json", copia: "webs-de-prue
 const FEDERACION = { web: "webs/federacion-kit.json", copia: "webs-de-prueba/federacion-kit" };
 // web de HTML ya hecho: no se genera, la página lee datos/*.json al abrirse
 const TIERRA = { web: "webs/tierra-llana.json", copia: "webs-de-prueba/tierra-llana" };
+// 12-12: webs nuevas (públicas, MIT o BSD), que no se usaron para hacer el Guardián
+const COSTURA = { web: "webs/donna-sewing-site.json", copia: "webs-de-prueba/donna-sewing-site" };
+const VECINOS = { web: "webs/villa-springs-website.json", copia: "webs-de-prueba/villa-springs-website" };
+const SOCIAL = { web: "webs/SocialTech.json", copia: "webs-de-prueba/SocialTech" };
+const FLAMEL = { web: "webs/flamels-recipe.json", copia: "webs-de-prueba/flamels-recipe" };
 const ENVIRONS = "src/content/pages/decouvrir/environs.md";
 const NOTICIA = "src/content/actualites/ouverture-du-nouveau-site.md";
 
@@ -120,6 +125,21 @@ const CASOS: Caso[] = [
     },
   },
   { id: "tierra-foto-que-no-esta", ...TIERRA, que: "pone en una novedad una foto que no está en la web", espera: "bloquea", editar: (c) => cambiarDatos(c, "datos/noticias.json", "json", [0, "foto"], () => "img/subidas/no-esta.jpg") },
+  // 12-12: webs nuevas
+  { id: "costura-titulo", ...COSTURA, que: "cambia el título de la página «Sobre mí»", espera: "publica", editar: (c) => cambiarDatos(c, "src/content/pages/about.md", "yaml-frontmatter", ["title"], () => "Hola, soy Donna") },
+  {
+    id: "costura-foto-vertical", ...COSTURA, que: "sube una foto vertical del móvil como portada de un proyecto (control: Astro la acepta)", espera: "publica",
+    editar: (c, f) => {
+      copyFileSync(join(f, "vertical.png"), join(c, "src/assets/images/movil.png"));
+      cambiarDatos(c, "src/content/projects/sample-project.md", "yaml-frontmatter", ["cover"], () => "../../assets/images/movil.png");
+    },
+  },
+  { id: "costura-foto-borrada", ...COSTURA, que: "borra de la biblioteca la foto de portada de un proyecto", espera: "bloquea", editar: (c) => rmSync(join(c, "src/assets/images/sample-project.svg")) },
+  { id: "vecinos-titulo", ...VECINOS, que: "cambia el título de una noticia", espera: "publica", editar: (c) => cambiarDatos(c, "src/content/posts/upcoming-schedule.md", "yaml-frontmatter", ["title"], () => "Upcoming Events 2026-2027") },
+  { id: "vecinos-correo-largo", ...VECINOS, que: "pega un correo largo en la descripción de una noticia", espera: "avisa", editar: (c) => cambiarDatos(c, "src/content/posts/upcoming-schedule.md", "yaml-frontmatter", ["description"], () => "informacion.asociacion.vecinos@villaspringsownersassociation.org") },
+  { id: "social-titulo", ...SOCIAL, que: "cambia el título de una sección", espera: "publica", editar: (c) => cambiarDatos(c, "src/content/secoes/sobre-o-projeto.md", "yaml-frontmatter", ["titulo"], () => "Sobre o nosso projeto") },
+  { id: "social-solo-espacios", ...SOCIAL, que: "deja el título de una sección con solo espacios (el panel lo deja guardar)", espera: "bloquea", editar: (c) => cambiarDatos(c, "src/content/secoes/sobre-o-projeto.md", "yaml-frontmatter", ["titulo"], () => "   ") },
+  { id: "flamel-titulo", ...FLAMEL, que: "cambia el título de la portada", espera: "publica", editar: (c) => cambiarDatos(c, "src/index.njk", "yaml-frontmatter", ["title"], () => "La receta de Flamel") },
 ];
 
 async function main() {

@@ -1,0 +1,165 @@
+{
+  "reglas": [
+    {
+      "campo": "como-descartar.ordem",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "ordem"
+        ]
+      },
+      "clave": "min",
+      "valor": -9007199254740991,
+      "porque": "la web no admite menos de -9007199254740991",
+      "origen": "esquema de la web"
+    },
+    {
+      "campo": "como-descartar.imagem",
+      "defRuta": {
+        "entrada": 0,
+        "nombres": [
+          "imagem"
+        ]
+      },
+      "clave": "maxsize",
+      "valor": "10MB",
+      "porque": "con una foto de 27 MB, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "links[0].endereco",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "endereco"
+        ]
+      },
+      "clave": "readonly",
+      "valor": true,
+      "porque": "con casi cualquier texto distinto, la web se niega a publicar: solo admite valores concretos",
+      "origen": "prueba"
+    },
+    {
+      "campo": "ciclo[0].descricaoImagem",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "descricaoImagem"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "ponto-coleta.descricaoImagem",
+      "defRuta": {
+        "entrada": 4,
+        "nombres": [
+          "descricaoImagem"
+        ]
+      },
+      "clave": "required",
+      "valor": true,
+      "porque": "si se deja vacío, la web se niega a publicar",
+      "origen": "prueba"
+    },
+    {
+      "campo": "links[0].nome",
+      "defRuta": {
+        "entrada": 1,
+        "nombres": [
+          "nome"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{49})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 48 letras seguidas",
+      "porque": "una palabra o enlace de más de 48 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    }
+  ],
+  "notas": [
+    {
+      "campo": "como-descartar.ordem",
+      "que": "la web solo admite números enteros y el panel deja poner decimales",
+      "arreglo": "que el generador redondee, o avisar en la descripción del campo; Pages CMS no tiene opción para exigir enteros"
+    },
+    {
+      "campo": "como-descartar.ordem",
+      "que": "con un número con decimales, la web se niega a publicar",
+      "arreglo": "el generador debe redondearlo, o explicarlo en la descripción del campo"
+    },
+    {
+      "campo": "como-descartar.imagem",
+      "que": "si se borra una foto que aún se usa, la web se niega a publicar",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "como-descartar.imagem",
+      "que": "si se sube un archivo de texto con nombre de foto, la web se niega a publicar",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "como-descartar.imagem",
+      "que": "si se sube una foto que se subió a medias (le falta el final), la web se niega a publicar",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "como-descartar.imagem",
+      "que": "si se sube una foto de 14.000 × 14.000 píxeles, la web se niega a publicar",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "como-descartar.imagem",
+      "que": "si se sube un PNG con fondo transparente, la web se niega a publicar",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "como-descartar.imagem",
+      "que": "si se sube una foto muy estrecha y alta (60 × 3000), la web se niega a publicar",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "como-descartar.imagem",
+      "que": "si se sube una foto vertical de móvil (900 × 1600) donde la web espera una apaisada, la web se niega a publicar",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "links[0].nome",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "ciclo[0].imagem",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "ciclo[0].imagem",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "ponto-coleta.imagem",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "ponto-coleta.imagem",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "quiz[0].correta",
+      "que": "con un número con decimales, la web se niega a publicar",
+      "arreglo": "el generador debe redondearlo, o explicarlo en la descripción del campo"
+    },
+    {
+      "campo": "links[0].nome",
+      "que": "las palabras largas se salen de la pantalla (a partir de 49 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    }
+  ]
+}

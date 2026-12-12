@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "web": "flamels-recipe",
+  "copia": "flamels-recipe",
+  "fecha": "2026-12-12T13:41:56.292Z",
+  "campos": 25,
+  "probados": 186,
+  "realistas": 140,
+  "rompen": 33,
+  "rompenRealistas": 24,
+  "minutos": 10.6,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.title",
+        "index.njk.faq.title",
+        "index.njk.faq.entries[0].question"
+      ],
+      "camposRealistas": [
+        "about.title",
+        "index.njk.faq.title",
+        "index.njk.faq.entries[0].question"
+      ],
+      "ejemplo": "about.title · correo-largo",
+      "detalle": "729px fuera de la pantalla · docs/about/index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.title",
+        "index.njk.faq.title",
+        "index.njk.faq.entries[0].question"
+      ],
+      "camposRealistas": [
+        "about.title",
+        "index.njk.faq.title",
+        "index.njk.faq.entries[0].question"
+      ],
+      "ejemplo": "about.title · pegado-de-word",
+      "detalle": "494px fuera de la pantalla · docs/about/index.html · «Exposición colectiva de pintura y fotografía en la sala de cultura»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.title",
+        "index.njk.faq.title"
+      ],
+      "camposRealistas": [
+        "about.title",
+        "index.njk.faq.title"
+      ],
+      "ejemplo": "about.title · palabra-sin-espacios",
+      "detalle": "142px fuera de la pantalla · docs/about/index.html · «https://www.ayuntamiento-de-madridejos.es/exposiciones/2026/obra-seleccionada-ce»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.body",
+        "index.njk.faq.entries[0].answer"
+      ],
+      "camposRealistas": [
+        "about.body",
+        "index.njk.faq.entries[0].answer"
+      ],
+      "ejemplo": "about.body · correo-largo",
+      "detalle": "141px fuera de la pantalla · docs/about/index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": true,
+      "campos": [
+        "about.body",
+        "index.njk.faq.entries[0].answer"
+      ],
+      "camposRealistas": [
+        "about.body",
+        "index.njk.faq.entries[0].answer"
+      ],
+      "ejemplo": "about.body · codigo-html",
+      "detalle": "aviso «1»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.body",
+        "index.njk.faq.entries[0].answer"
+      ],
+      "camposRealistas": [
+        "about.body",
+        "index.njk.faq.entries[0].answer"
+      ],
+      "ejemplo": "about.body · pegado-de-word",
+      "detalle": "30px fuera de la pantalla · docs/about/index.html · «Exposición colectiva de pintura y fotografía en la sala de cultura»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-espacios",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "index.njk.layout"
+      ],
+      "camposRealistas": [
+        "index.njk.layout"
+      ],
+      "ejemplo": "index.njk.layout · solo-espacios",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleventy/src/TemplateWriter.js:325:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "larguisimo",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "index.njk.layout"
+      ],
+      "camposRealistas": [
+        "index.njk.layout"
+      ],
+      "ejemplo": "index.njk.layout · larguisimo",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleventy/src/TemplateWriter.js:325:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "index.njk.layout"
+      ],
+      "camposRealistas": [
+        "index.njk.layout"
+      ],
+      "ejemplo": "index.njk.layout · palabra-sin-espacios",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleventy/src/TemplateWriter.js:325:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "index.njk.layout"
+      ],
+      "camposRealistas": [
+        "index.njk.layout"
+      ],
+      "ejemplo": "index.njk.layout · correo-largo",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleventy/src/TemplateWriter.js:325:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "index.njk.layout"
+      ],
+      "camposRealistas": [
+        "index.njk.layout"
+      ],
+      "ejemplo": "index.njk.layout · codigo-html",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-3/node_modules/@11ty/eleventy/src/TemplateWriter.js:325:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-3/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "index.njk.layout"
+      ],
+      "camposRealistas": [
+        "index.njk.layout"
+      ],
+      "ejemplo": "index.njk.layout · pegado-de-word",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleventy/src/TemplateWriter.js:325:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "solo-invisible",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "index.njk.layout"
+      ],
+      "camposRealistas": [
+        "index.njk.layout"
+      ],
+      "ejemplo": "index.njk.layout · solo-invisible",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-3/node_modules/@11ty/eleventy/src/TemplateWriter.js:325:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-3/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": true,
+      "campos": [
+        "index.njk.promotion.text"
+      ],
+      "camposRealistas": [
+        "index.njk.promotion.text"
+      ],
+      "ejemplo": "index.njk.promotion.text · codigo-html",
+      "detalle": "aviso «1»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "index.njk.faq.entries[0].answer"
+      ],
+      "camposRealistas": [
+        "index.njk.faq.entries[0].answer"
+      ],
+      "ejemplo": "index.njk.faq.entries[0].answer · vaciar",
+      "detalle": "[11ty]     at Template._render (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-0/node_modules/@11ty/eleventy/src/TemplateContent.js:514:28) [11ty]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5) [11ty]     at async Template.renderWithoutLayout (/home/user/tfm"
+    },
+    {
+      "tipoCampo": "code",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": true,
+      "campos": [
+        "index.njk.body"
+      ],
+      "camposRealistas": [
+        "index.njk.body"
+      ],
+      "ejemplo": "index.njk.body · codigo-html",
+      "detalle": "aviso «1»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "about.title",
+        "index.njk.layout",
+        "index.njk.promotion.text"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "about.title · numero",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-2/node_modules/@11ty/eleventy/src/TemplateWriter.js:330:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-2/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "about.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "about.title · nulo",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleventy/src/TemplateWriter.js:330:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-1/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "about.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "about.title · vaciar",
+      "detalle": "[11ty]     at async TemplateWriter._createTemplateMap (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-0/node_modules/@11ty/eleventy/src/TemplateWriter.js:330:5) [11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-0/node_modules/@11ty/eleve"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "fecha-texto",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "about.date"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "about.date · fecha-texto",
+      "detalle": "[11ty]     at async TemplateWriter.generateTemplates (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-3/node_modules/@11ty/eleventy/src/TemplateWriter.js:360:5) [11ty]     at async TemplateWriter.write (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-3/node_modules/@11ty/eleventy/src/Templ"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "entrada-vacia",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "index.njk.faq.entries"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "index.njk.faq.entries · entrada-vacia",
+      "detalle": "[11ty]     at Template._render (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-2/node_modules/@11ty/eleventy/src/TemplateContent.js:514:28) [11ty]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5) [11ty]     at async Template.renderWithoutLayout (/home/user/tfm"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "index.njk.faq.entries[0].answer"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "index.njk.faq.entries[0].answer · nulo",
+      "detalle": "[11ty]     at Template._render (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-3/node_modules/@11ty/eleventy/src/TemplateContent.js:514:28) [11ty]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5) [11ty]     at async Template.renderWithoutLayout (/home/user/tfm"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "index.njk.faq.entries[0].answer"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "index.njk.faq.entries[0].answer · numero",
+      "detalle": "[11ty]     at Template._render (/home/user/tfm/resultados/tmp/flamels-recipe/trabajo-0/node_modules/@11ty/eleventy/src/TemplateContent.js:514:28) [11ty]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5) [11ty]     at async Template.renderWithoutLayout (/home/user/tfm"
+    }
+  ]
+}

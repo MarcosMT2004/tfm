@@ -62,3 +62,9 @@ test("en el correo, «Qué hacer:» empieza en mayúscula", () => {
   const m = escribirMensaje({ nombreWeb: "w", cambios: [], entradasNuevas: [], entradasBorradas: [], fotosNuevas: [], fotosBorradas: [], avisos: [a], problemas: [], log: "" });
   assert.match(m.texto, /\*\*Qué hacer:\*\* Acórtalo\./);
 });
+
+test("errores de Astro 7: «mínimo 1 letra» es que está vacío o solo tiene espacios (trim().min(1))", () => {
+  const log = "[InvalidContentEntryDataError] secoes → a data does not match collection schema.\n\n  titulo**: **titulo: Too small: expected string to have >=1 characters\n\n  Hint:";
+  const [a] = avisosDelDetector([{ tipo: "frenado", firma: "frenado", detalle: "" }], log, []);
+  assert.equal(a.que, "está vacío o solo tiene espacios, y no puede quedarse así");
+});
