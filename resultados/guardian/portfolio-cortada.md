@@ -6,7 +6,7 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 
 Además:
 
-- **专题影集 «coast-and-night» › 专题封面:** la foto nueva-MaIyOSPo-640w.jpeg sale muy recortada: no se ve el 57 % de la foto. **Qué hacer:** usa una foto con la misma forma que el hueco (normalmente apaisada) o recórtala antes de subirla.
+- **专题影集 «coast-and-night» › 专题封面:** la foto nueva sale muy recortada: no se ve el 57 % de la foto. **Qué hacer:** usa una foto con la misma forma que el hueco (normalmente apaisada) o recórtala antes de subirla.
 
 ## Lo que has cambiado
 
@@ -34,7 +34,7 @@ Además:
 [11ty] Writing ./_site/projects/mountains-and-valleys/index.html from ./src/projects/project.njk
 [11ty] Writing ./_site/projects/streets-and-markets/index.html from ./src/projects/project.njk
 [11ty] Writing ./_site/projects/coast-and-night/index.html from ./src/projects/project.njk
-[11ty] Copied 19 Wrote 8 files in 2.67 seconds (334.3ms each, v3.1.6)
+[11ty] Copied 19 Wrote 8 files in 3.12 seconds (389.4ms each, v3.1.6)
 提醒：coast-and-night.json: 当前 4 张；正式长篇专题建议精选 8–15 张
 提醒：mountains-and-valleys.json: 当前 4 张；正式长篇专题建议精选 8–15 张
 提醒：streets-and-markets.json: 当前 5 张；正式长篇专题建议精选 8–15 张

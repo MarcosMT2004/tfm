@@ -93,11 +93,15 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
         break;
       }
       case "foto-recortada": {
-        // misma foto en móvil y ordenador: un solo aviso
-        const [foto, cuanto] = p.detalle.split(" · ");
-        const que = `la foto ${foto.split("/").pop()} sale muy recortada: ${cuanto.replace("se corta", "no se ve")}`;
-        if (!avisos.some((a) => a.que === que))
-          avisos.push({ grave: false, donde: general, general: true, que, hacer: "usa una foto con la misma forma que el hueco (normalmente apaisada) o recórtala antes de subirla" });
+        // el nombre que subió el cliente: la web lo guarda como «vertical-qH9erTsm-640w.jpeg» (huella y ancho)
+        const [ruta, cuanto] = p.detalle.split(" · ");
+        const foto = ruta.split("/").pop()!.replace(/\.[a-z0-9]+$/i, "").replace(/-[A-Za-z0-9_-]{6,12}-\d+w$/, "").replace(/-\d+w$/, "");
+        const pct = Number(cuanto.match(/\d+/)?.[0] ?? 0);
+        const que = (n: number) => `la foto ${foto} sale muy recortada: no se ve el ${n} % de la foto`;
+        // la misma foto en móvil, ordenador o en otros tamaños: un solo aviso, con el peor recorte
+        const ya = avisos.find((a) => a.que.startsWith(`la foto ${foto} sale muy recortada`));
+        if (ya) ya.que = que(Math.max(pct, Number(ya.que.match(/(\d+) %/)?.[1] ?? 0)));
+        else avisos.push({ grave: false, donde: general, general: true, que: que(pct), hacer: "usa una foto con la misma forma que el hueco (normalmente apaisada) o recórtala antes de subirla" });
         break;
       }
       case "texto-tecnico":
@@ -115,6 +119,9 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
  * (el primero es el de las comprobaciones rápidas, que ya lo dice en palabras normales). */
 function sinRepetir(avisos: Aviso[]): Aviso[] {
   const vistos = new Set<string>();
+  // si ya se dice que la foto nueva tiene otra forma, el recorte medido en la página sobra (es lo mismo)
+  const conForma = new Set(avisos.filter((a) => a.que.startsWith("la foto nueva es ")).map((a) => a.donde));
+  avisos = avisos.filter((a) => !(conForma.has(a.donde) && /^la foto .* sale muy recortada/.test(a.que)));
   const conCampo = new Set(avisos.filter((a) => a.grave && !a.general).map((a) => a.donde));
   return avisos.filter((a) => {
     if (a.grave && a.general && conCampo.has(a.donde)) return false; // ya hay un aviso concreto para ese campo
