@@ -399,7 +399,7 @@ details summary:hover { color: var(--texto); }
 .correo-cabeza { margin: 0; padding: 18px 24px; border-bottom: 1px solid var(--linea); display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
 .correo-cabeza dt { color: var(--suave); }
 .correo-cabeza dd { margin: 0; }
-.correo-cuerpo { padding: 24px; }
+.correo-cuerpo { padding: 24px; overflow-wrap: anywhere; }
 .correo-cuerpo h2:first-child { margin-top: 0; }
 
 /* Móvil y tableta */
@@ -532,6 +532,10 @@ details summary:hover { color: var(--texto); }
 /* Cuando la barra es una parte de un total (minutos del mes), se ve el total en gris claro */
 .barra-con-tope { background: color-mix(in srgb, var(--texto) 6%, transparent); border-radius: 3px; }
 .barra-con-tope .barra-relleno { border-radius: 3px; }
+
+/* Con barras fijas (pestañas arriba, «Proponer las elegidas» abajo), lo que se enfoca con el teclado no queda debajo */
+html:has(.banda .pestanas) { scroll-padding-top: 64px; }
+html:has(.barra-envio) { scroll-padding-bottom: 96px; }
 
 /* Detalles de sistema: selección y barras de desplazamiento con los grises de la app */
 ::selection { background: color-mix(in srgb, var(--texto) 15%, transparent); }

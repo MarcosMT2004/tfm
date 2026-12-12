@@ -14,7 +14,7 @@ import { paginaToken } from "./paginas/token.js";
 import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
-import { fallo, lineaEdad, lineaSinInternet, pagina, vacio } from "./vista.js";
+import { fallo, html, lineaEdad, lineaSinInternet, pagina } from "./vista.js";
 import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
@@ -191,7 +191,12 @@ function directo(id: string, res: ServerResponse) {
 }
 
 function noEncontrado(): string {
-  return pagina({ titulo: "No encontrado", cuerpo: vacio("Esta página no existe", "Puede que la web se haya quitado o que la dirección esté mal escrita.", ["/", "Volver a Mis webs"]) });
+  // con su cabecera, como las demás pantallas (y un h1, para quien navega con lector de pantalla)
+  return pagina({
+    titulo: "No encontrado",
+    cuerpo: html`<div class="banda"><div class="encabezado"><div><h1>Esta página no existe</h1><p class="subtitulo">Puede que la web se haya quitado o que la dirección esté mal escrita.</p></div></div></div>
+      <p><a class="boton boton-principal" href="/">Volver a Mis webs</a></p>`,
+  });
 }
 
 export function crearServidor() {
