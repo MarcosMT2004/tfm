@@ -51,3 +51,10 @@ test("pendientes: las reglas sin poner se cuentan mirando el panel de la web (si
   const ps = pendientes([web({ resumen, conReglas, reglas: 20, reglasSinPoner: 3 })]);
   assert.match(ps[0].que, /3 reglas/);
 });
+
+test("pendientes: las ramas viejas que dejó la app se pueden borrar (poco urgente)", () => {
+  const ps = pendientes([web({ ramasViejas: ["guardian-actualizar"] })]);
+  const p = ps.find((x) => x.que.includes("rama"));
+  assert.equal(p?.urgencia, 3);
+  assert.match(p!.enlace, /#ramas$/);
+});

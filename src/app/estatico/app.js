@@ -171,12 +171,17 @@ function aviso(texto) {
   const titulo = document.title;
   let firma;
   let avisado = false;
+  let frenadosAntes;
   async function mirar() {
     try {
       const r = await fetch("/novedades", { headers: { Accept: "application/json" } });
       if (!r.ok) return;
       const n = await r.json();
       document.title = n.frenados ? `(${n.frenados}) ${titulo}` : titulo;
+      // aviso del ordenador si hay más frenados que la última vez (y el permiso está dado)
+      if (frenadosAntes !== undefined && n.frenados > frenadosAntes && "Notification" in window && Notification.permission === "granted")
+        new Notification("Guardián: cambio frenado", { body: "El Guardián ha frenado un cambio de un cliente. La web sigue como estaba.", icon: "/estatico/icono.svg" }).onclick = () => { focus(); location.href = "/"; };
+      frenadosAntes = n.frenados;
       if (firma === undefined) firma = n.firma;
       else if (n.firma !== firma && !avisado) {
         avisado = true;
@@ -197,3 +202,58 @@ function aviso(texto) {
   mirar();
   setInterval(mirar, 60 * 1000);
 })();
+
+// Ronda 5, mejora 8: los ejemplos rápidos de «Probar un cambio» rellenan el valor
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-ejemplo]");
+  if (!b) return;
+  const valor = document.getElementById("valor");
+  if (!valor) return;
+  valor.value = b.dataset.ejemplo;
+  valor.focus();
+});
+
+// Ronda 5, mejora 6: avisos del ordenador cuando se frena un cambio, aunque la pestaña esté detrás.
+// Se pide permiso con un botón (nunca solo); /novedades se mira cada minuto (más arriba).
+(() => {
+  if (!("Notification" in window)) return;
+  addEventListener("DOMContentLoaded", () => {
+    const sitio = document.querySelector("[data-avisos]");
+    if (!sitio || Notification.permission !== "default") return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "boton boton-chico";
+    b.textContent = "Avisarme en el ordenador si se frena algo";
+    b.addEventListener("click", async () => {
+      const r = await Notification.requestPermission();
+      b.replaceWith(Object.assign(document.createElement("span"), { className: "nota", textContent: r === "granted" ? "Listo: te avisará aunque la pestaña esté detrás." : "Sin permiso: solo verás el aviso en la pestaña." }));
+    });
+    sitio.append(b);
+  });
+})();
+
+// Ronda 5, mejora 9: imprimir (o guardar en PDF) el informe del mes para el cliente
+document.addEventListener("click", (e) => {
+  if (e.target.closest?.("[data-imprimir]")) print();
+});
+
+// Ronda 5, mejora 12: la cabecera de la ficha se pega arriba dejando a la vista solo las pestañas
+(() => {
+  const ajustar = () => {
+    const banda = document.querySelector(".banda:has(.pestanas)");
+    const pestanas = banda?.querySelector(".pestanas");
+    if (banda && pestanas) banda.style.top = `${pestanas.offsetHeight - banda.offsetHeight}px`;
+  };
+  addEventListener("DOMContentLoaded", ajustar);
+  addEventListener("resize", ajustar);
+})();
+
+// Ronda 5, mejora 15: las horas relativas («hace 4 min») siguen contando sin recargar (lo mismo que vista.ts)
+setInterval(() => {
+  for (const t of document.querySelectorAll("time[data-relativo]")) {
+    const s = Math.round((Date.now() - Date.parse(t.dateTime)) / 1000);
+    if (s >= 86400 * 7) continue; // más viejo: se queda la fecha
+    const d = Math.round(s / 86400);
+    t.textContent = s < 60 ? "ahora mismo" : s < 3600 ? `hace ${Math.round(s / 60)} min` : s < 86400 ? `hace ${Math.round(s / 3600)} h` : `hace ${d} ${d === 1 ? "día" : "días"}`;
+  }
+}, 60 * 1000);

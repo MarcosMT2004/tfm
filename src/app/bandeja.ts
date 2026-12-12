@@ -34,6 +34,7 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
     else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: 2, que: `El panel guarda en «${e.repo.ramaPrincipal}»: lo que cambia el cliente no pasa por el Guardián`, hacer: "Pon «contenido» como rama principal en GitHub (o en Pages CMS)", enlace: `${e.repo.url}/settings` });
     if (e.alDia === false) ps.push({ web: w, urgencia: 2, que: "Guardián sin actualizar", hacer: "Propón la actualización y acéptala en GitHub", enlace: base });
     // reglas propuestas que todavía no están en el panel de la web (si no se pudo leer el panel, por la última prueba)
+    if (e.ramasViejas?.length) ps.push({ web: w, urgencia: 3, que: `${e.ramasViejas.length === 1 ? "Queda 1 rama vieja" : `Quedan ${e.ramasViejas.length} ramas viejas`} de propuestas ya aceptadas o cerradas en GitHub (${e.ramasViejas.join(", ")})`, hacer: "Bórralas con un clic", enlace: `${base}#ramas` });
     if (e.reglasSinPoner !== undefined) {
       if (e.reglasSinPoner > 0) ps.push({ web: w, urgencia: 3, que: `${e.reglasSinPoner} ${e.reglasSinPoner === 1 ? "regla propuesta no está" : "reglas propuestas no están"} en el panel de la web`, hacer: "Elige las que quieras y propónlas", enlace: `${base}/informe` });
     } else if (e.resumen && e.conReglas && e.conReglas.rompenRealistas < e.resumen.rompenRealistas)

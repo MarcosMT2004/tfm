@@ -9,7 +9,7 @@ import { avisoAResultado, avisoDelRegistro } from "./aviso.js";
 import { campoLegible, explicarCausa, reglaLegible, resumenDeMarkdown } from "./explicar.js";
 import { idDesde, repoDesde } from "./registro.js";
 import { diaDe, esc, haceCuanto, html, markdown } from "./vista.js";
-import { cifrasFallos, filtrarHistorial, textoSinAviso, tituloLegible } from "./paginas/webs.js";
+import { agruparNotas, cifrasFallos, evolucion, filtrarHistorial, textoSinAviso, tituloLegible } from "./paginas/webs.js";
 import { crearServidor } from "./servidor.js";
 
 /** Un ZIP mínimo con un archivo guardado tal cual y otro comprimido, como los artefactos de GitHub. */
@@ -190,4 +190,25 @@ test("textoSinAviso: dice por qué no está el detalle de un cambio", () => {
   assert.match(textoSinAviso({ estado: "publicado", sinAviso: "error" } as any)!, /Actualizar/);
   assert.match(textoSinAviso({ estado: "publicado", sinAviso: "no-guardado" } as any)!, /90 días/);
   assert.equal(textoSinAviso({ estado: "publicado", resultado: {} } as any), undefined);
+});
+
+test("agruparNotas: los avisos con el mismo arreglo van juntos, con todos sus campos y el límite más bajo", () => {
+  const arreglo = "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto";
+  const g = agruparNotas([
+    { campo: "inicio.titulo", que: "las palabras largas se salen de la pantalla (a partir de 25 letras)", arreglo },
+    { campo: "inicio.texto", que: "las palabras largas se salen de la pantalla (a partir de 34 letras)", arreglo },
+    { campo: "foto.alt", que: "otra cosa", arreglo: "otro arreglo" },
+  ]);
+  assert.equal(g.length, 2);
+  assert.equal(g[0].que, "las palabras largas se salen de la pantalla (desde 25 letras)");
+  assert.deepEqual(g[0].campos, ["inicio.titulo", "inicio.texto"]);
+  assert.equal(g[0].arreglo, arreglo);
+  assert.equal(g[1].campos.length, 1);
+});
+
+test("evolucion: cuántos cambios en los últimos 7 días (nada si no hay)", () => {
+  const ahora = Date.parse("2026-12-12T12:00:00Z");
+  const c = [{ fecha: "2026-12-12T10:00:00Z" }, { fecha: "2026-12-08T10:00:00Z" }, { fecha: "2026-11-01T10:00:00Z" }];
+  assert.match(String(evolucion(c, ahora)), /\+2 esta semana/);
+  assert.equal(String(evolucion([], ahora)), "");
 });

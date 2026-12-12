@@ -1,7 +1,7 @@
 // Pantalla «Token de GitHub»: pegar el token en la propia app, sin tocar la terminal ni el chat.
 // Se guarda solo en este ordenador (datos/token-github.txt, fuera de git).
-import { ARCHIVO_TOKEN, token } from "../github.js";
-import { html, pagina } from "../vista.js";
+import { ARCHIVO_TOKEN, modoSinInternet, token } from "../github.js";
+import { html, pagina, punto } from "../vista.js";
 
 const ENLACE =
   "https://github.com/settings/personal-access-tokens/new?name=App%20del%20Guardi%C3%A1n&description=App%20del%20TFM%3A%20lee%20y%20propone%20cambios%20con%20pull%20requests&actions=write&contents=write&pull_requests=write&workflows=write&metadata=read&expires_in=365";
@@ -40,6 +40,13 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }): string
           </form>
           <p class="nota" style="margin-top:16px">${t ? html`Ahora mismo la app usa un token ${deDonde}.` : "Ahora mismo la app no tiene token."}</p>
         </div>
-      </div>`,
+      </div>
+      <h2 id="sin-internet">Modo sin internet</h2>
+      <p class="nota">Para enseñar la app sin depender de la wifi ni de GitHub (por ejemplo, en la defensa del TFM): se ve lo último que se guardó en este ordenador. Ábrela antes con internet y recorre las pantallas que vayas a enseñar.</p>
+      <form method="post" action="/sin-internet">
+        ${modoSinInternet()
+          ? html`<p>${punto("aviso")}<strong>Activado.</strong> La app no llama a GitHub.</p><input type="hidden" name="activar" value="no"><button class="boton" type="submit">Volver a conectar</button>`
+          : html`<input type="hidden" name="activar" value="si"><button class="boton" type="submit">Activar el modo sin internet</button>`}
+      </form>`,
   });
 }

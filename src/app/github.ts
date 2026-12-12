@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { avisoAResultado, avisoDelRegistro } from "./aviso.js";
 import { leerZip } from "./zip.js";
+import { explicarError, type ErrorExplicado } from "./error-guardian.js";
 import { ARCHIVO_VERSION, entradasDelArbol, type VersionGuardian } from "./instalar.js";
 import type { EjecucionPublicar } from "./publicado.js";
 import type { Resultado } from "../guardian/resultado.js";
@@ -39,9 +40,20 @@ export class ErrorGitHub extends Error {
   }
 }
 
-const memoria = new Map<string, { hasta: number; valor: unknown }>();
+const memoria = new Map<string, { hasta: number; leido: number; valor: unknown }>();
+const CACHE_DIR = "datos/cache";
+
+// Ronda 5, mejora 5: «modo sin internet» (para enseñar la app sin depender de la wifi ni de GitHub):
+// se usa solo lo que ya hay guardado en este ordenador y nunca se llama a GitHub.
+const ARCHIVO_SIN_INTERNET = join("datos", "sin-internet");
+let sinInternet = process.env.GUARDIAN_SIN_INTERNET === "1" || existsSync(ARCHIVO_SIN_INTERNET);
+export function modoSinInternet(activar?: boolean): boolean {
+  if (activar !== undefined) sinInternet = activar;
+  return sinInternet;
+}
 
 async function pedir(ruta: string, como: "json" | "binario" | "texto" = "json"): Promise<any> {
+  if (sinInternet) throw new ErrorGitHub(0, "Modo sin internet: solo se enseña lo que ya estaba guardado");
   const t = token();
   const r = await fetch(ruta.startsWith("http") ? ruta : API + ruta, {
     headers: { Accept: como === "json" ? "application/vnd.github+json" : "*/*", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
@@ -53,17 +65,68 @@ async function pedir(ruta: string, como: "json" | "binario" | "texto" = "json"):
   return r.json();
 }
 
-/** Igual que pedir(), pero guarda la respuesta en memoria un rato. */
-async function pedirConCache(ruta: string, segundos = 60): Promise<any> {
+// Mejora 1 de la ronda 5 (pantallas al instante): lo leído se guarda en memoria y en disco. Si ya ha
+// caducado, se da al momento lo que se sabía y se pide lo nuevo por detrás; la pantalla dice de cuándo es.
+const ARCHIVO_MEMORIA = process.env.GUARDIAN_CACHE_DISCO ?? join(CACHE_DIR, "memoria.json");
+const enCamino = new Map<string, Promise<unknown>>();
+let masViejo = 0; // lo más antiguo que se ha servido desde la última pantalla (en ms desde 1970)
+
+function cargarMemoria() {
+  if (memoria.size || !existsSync(ARCHIVO_MEMORIA)) return;
+  try {
+    for (const [k, v] of Object.entries(JSON.parse(readFileSync(ARCHIVO_MEMORIA, "utf-8")))) memoria.set(k, v as any);
+  } catch {
+    /* archivo roto: se empieza de cero */
+  }
+}
+
+let guardando: NodeJS.Timeout | undefined;
+function guardarMemoria() {
+  clearTimeout(guardando);
+  guardando = setTimeout(() => {
+    mkdirSync(join(ARCHIVO_MEMORIA, ".."), { recursive: true });
+    writeFileSync(ARCHIVO_MEMORIA, JSON.stringify(Object.fromEntries(memoria)));
+  }, 200);
+  guardando.unref();
+}
+
+function traer(ruta: string, segundos: number): Promise<unknown> {
+  if (!enCamino.has(ruta))
+    enCamino.set(
+      ruta,
+      pedir(ruta)
+        .then((valor) => {
+          memoria.set(ruta, { hasta: Date.now() + segundos * 1000, leido: Date.now(), valor });
+          guardarMemoria();
+          return valor;
+        })
+        .finally(() => enCamino.delete(ruta)),
+    );
+  return enCamino.get(ruta)!;
+}
+
+/** Igual que pedir(), pero con lo guardado: al día, se da; caducado, se da igual y se pone al día por detrás. */
+export async function pedirConCache(ruta: string, segundos = 60): Promise<any> {
+  cargarMemoria();
   const c = memoria.get(ruta);
-  if (c && c.hasta > Date.now()) return c.valor;
-  const valor = await pedir(ruta);
-  memoria.set(ruta, { hasta: Date.now() + segundos * 1000, valor });
-  return valor;
+  if (!c) return traer(ruta, segundos);
+  if (c.hasta <= Date.now() && !sinInternet) traer(ruta, segundos).catch(() => {}); // por detrás; si falla, se queda lo de antes
+  if (!masViejo || c.leido < masViejo) masViejo = c.leido;
+  return c.valor;
+}
+
+/** Segundos que tiene lo más antiguo que se ha enseñado desde la última vez que se preguntó (0 si todo es nuevo). */
+export function edadDeLoServido(): number {
+  const edad = masViejo ? (Date.now() - masViejo) / 1000 : 0;
+  masViejo = 0;
+  return edad;
 }
 
 export function vaciarCache() {
   memoria.clear();
+  fallosRecientes.clear(); // «Actualizar» vuelve a intentar también lo que falló
+  masViejo = 0;
+  if (existsSync(ARCHIVO_MEMORIA)) writeFileSync(ARCHIVO_MEMORIA, "{}");
 }
 
 /** Guarda el token en este ordenador y comprueba que GitHub lo acepta. Devuelve el usuario o un error. */
@@ -133,6 +196,8 @@ export interface Paso {
   resultado?: Resultado;
   /** Por qué no hay aviso: GitHub falló al leerlo (se reintenta) o ya no está (borrado a los 90 días o Guardián antiguo). */
   sinAviso?: "error" | "no-guardado";
+  /** Si la ejecución falló: qué paso y qué hacer, en palabras normales (ronda 5, mejora 7). */
+  error?: ErrorExplicado;
   segundos?: number;
 }
 
@@ -143,6 +208,7 @@ export async function historial(repo: string, cuantas = 25): Promise<Paso[]> {
 }
 
 const CACHE = "datos/cache";
+const fallosRecientes = new Map<number, number>();
 
 async function paso(repo: string, run: any): Promise<Paso> {
   const base: Paso = {
@@ -156,33 +222,56 @@ async function paso(repo: string, run: any): Promise<Paso> {
     segundos: run.updated_at && run.run_started_at ? Math.round((Date.parse(run.updated_at) - Date.parse(run.run_started_at)) / 1000) : undefined,
   };
   if (run.status !== "completed") return base;
-  if (run.head_branch !== "contenido") return { ...base, estado: run.conclusion === "success" ? "sincronizado" : "error" };
+  if (run.head_branch !== "contenido") {
+    if (run.conclusion === "success") return { ...base, estado: "sincronizado" };
+    return { ...base, estado: "error", error: await errorDe(repo, run).catch(() => undefined) };
+  }
 
   const archivo = join(CACHE, repo.replace("/", "__"), `${run.id}.json`);
   if (existsSync(archivo)) {
     const guardado = JSON.parse(readFileSync(archivo, "utf-8"));
     // los guardados antes del 12-12 sin aviso ni motivo se vuelven a leer (podían ser un fallo de GitHub o un «agrupado»)
-    if (guardado.resultado || guardado.sinAviso || guardado.estado === "agrupado") return { ...base, ...guardado };
+    // y los errores sin explicar (antes del 12-12 por la noche)
+    const viejo = (!guardado.resultado && !guardado.sinAviso && guardado.estado !== "agrupado") || (guardado.estado === "error" && !guardado.error);
+    if (!viejo) return { ...base, ...guardado };
   }
 
   let resultado: Resultado | undefined;
   let agrupado = false;
   let fallo = false;
+  // si falló hace poco, no se vuelve a intentar en cada pantalla (sería lento): cada 5 minutos como mucho
+  const ultimoFallo = fallosRecientes.get(run.id);
+  if (ultimoFallo && Date.now() - ultimoFallo < 5 * 60 * 1000) return { ...base, estado: run.conclusion === "success" ? "publicado" : "error", sinAviso: "error" };
   try {
     resultado = await resultadoDelArtefacto(repo, run.id);
     if (!resultado) ({ resultado, agrupado } = await resultadoDelRegistro(repo, run.id));
   } catch {
-    fallo = true; // GitHub no respondió: no se guarda, y la próxima vez se vuelve a intentar
+    fallo = true; // GitHub no respondió: no se guarda, y se vuelve a intentar dentro de 5 minutos
+    fallosRecientes.set(run.id, Date.now());
   }
   // «agrupado»: el Guardián esperó, vio que el cliente había guardado algo más nuevo y lo revisó todo junto en la siguiente
   const estado: Paso["estado"] = agrupado ? "agrupado" : (resultado?.veredicto ?? (run.conclusion === "success" ? "publicado" : "error"));
+  let estadoFinal = estado;
+  let error: ErrorExplicado | undefined;
+  if (estado === "error") {
+    error = await errorDe(repo, run).catch(() => undefined);
+    if (error?.frenado) estadoFinal = "frenado"; // se frenó, aunque no se pudo leer el aviso
+  }
   const sinAviso: Paso["sinAviso"] = fallo ? "error" : !resultado && !agrupado ? "no-guardado" : undefined;
-  const extra = { estado, resultado, ...(sinAviso ? { sinAviso } : {}) };
+  const extra = { estado: estadoFinal, resultado, ...(sinAviso ? { sinAviso } : {}), ...(error && !error.frenado ? { error } : {}) };
   if (!fallo) {
     mkdirSync(join(CACHE, repo.replace("/", "__")), { recursive: true });
     writeFileSync(archivo, JSON.stringify(extra));
   }
   return { ...base, ...extra };
+}
+
+/** Qué paso falló en una ejecución, en palabras normales. */
+async function errorDe(repo: string, run: any): Promise<ErrorExplicado> {
+  const j = await pedir(`/repos/${repo}/actions/runs/${run.id}/jobs`);
+  const fallidos = (j.jobs as any[]).flatMap((t) => (t.steps ?? []).filter((p: any) => p.conclusion === "failure").map((p: any) => p.name as string));
+  const tiempo = (j.jobs as any[]).some((t) => t.conclusion === "timed_out") ? "timed_out" : run.conclusion;
+  return explicarError(fallidos, tiempo);
 }
 
 async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {
@@ -210,22 +299,47 @@ async function resultadoDelRegistro(repo: string, id: number): Promise<{ resulta
 // request. Marcos la mira en GitHub y decide si la acepta. Hace falta un token con permiso para
 // «Contents», «Pull requests» y «Workflows» de escritura (Workflows hace falta para cambiar .github/workflows).
 
-async function enviar(ruta: string, metodo: "POST" | "PATCH", cuerpo: unknown): Promise<any> {
+/** Ronda 5, mejora 10: ramas que dejó la app («guardian-…») cuya pull request ya se cerró o aceptó. */
+export async function ramasViejas(repo: string): Promise<string[]> {
+  const dueno = repo.split("/")[0];
+  const ramas = ((await pedirConCache(`/repos/${repo}/branches?per_page=100`, 300)) as any[]).map((b) => b.name as string).filter((n) => /^guardian-[\w-]+$/.test(n));
+  const viejas: string[] = [];
+  for (const rama of ramas) {
+    const prs = (await pedirConCache(`/repos/${repo}/pulls?head=${dueno}:${rama}&state=all`, 300)) as any[];
+    if (prs.length && prs.every((p) => p.state === "closed")) viejas.push(rama);
+  }
+  return viejas;
+}
+
+/** Borra esas ramas (la app nunca toca otras). Devuelve las borradas. */
+export async function borrarRamasViejas(repo: string): Promise<string[]> {
+  const viejas = await ramasViejas(repo);
+  for (const rama of viejas) await enviar(`/repos/${repo}/git/refs/heads/${rama}`, "DELETE");
+  vaciarCache();
+  return viejas;
+}
+
+async function enviar(ruta: string, metodo: "POST" | "PATCH" | "DELETE", cuerpo?: unknown): Promise<any> {
+  if (sinInternet) throw new ErrorGitHub(0, "Modo sin internet: no se puede proponer nada a GitHub");
   const t = token();
   if (!t) throw new ErrorGitHub(401, "Hace falta un token de GitHub para proponer cambios");
   const r = await fetch(API + ruta, {
     method: metodo,
     headers: { Accept: "application/vnd.github+json", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
-    body: JSON.stringify(cuerpo),
+    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   });
   if (!r.ok) throw new ErrorGitHub(r.status, `GitHub respondió ${r.status} a ${metodo} ${ruta}: ${(await r.text()).slice(0, 200)}`);
-  return r.json();
+  return r.status === 204 ? {} : r.json();
 }
 
-/** Un archivo de texto de la web (rama main), o undefined si no está. */
-export async function leerArchivo(repo: string, ruta: string, rama = "main"): Promise<string | undefined> {
+/**
+ * Un archivo de texto de la web (rama main), o undefined si no está. Con `fresco`, sin usar lo guardado:
+ * hace falta al proponer un cambio, para no partir de una versión vieja y deshacer lo que hubiera.
+ */
+export async function leerArchivo(repo: string, ruta: string, rama = "main", fresco = false): Promise<string | undefined> {
   try {
-    const r = await pedirConCache(`/repos/${repo}/contents/${ruta}?ref=${rama}`, 300);
+    const camino = `/repos/${repo}/contents/${ruta}?ref=${rama}`;
+    const r = fresco ? await pedir(camino) : await pedirConCache(camino, 300);
     return Buffer.from(r.content, "base64").toString("utf-8");
   } catch (e) {
     if (e instanceof ErrorGitHub && e.estado === 404) return undefined;

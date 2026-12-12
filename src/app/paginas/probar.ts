@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { leerConfig } from "../../cliente-torpe/config.js";
 import { leerDatos } from "../../cliente-torpe/datos.js";
-import { cambiarDatos } from "../../cliente-torpe/mutaciones.js";
+import { cambiarDatos, PEGADO_DE_WORD } from "../../cliente-torpe/mutaciones.js";
 import { Campo, leerPanel, rutaTexto } from "../../cliente-torpe/panel.js";
 import { buscarWeb, leerWebs, Web } from "../registro.js";
 import { leerAprendido } from "../../cliente-torpe/aprendido.js";
@@ -31,6 +31,17 @@ export function camposSencillos(w: Web): { campo: Campo; id: string; nombre: str
     })
     .filter((x) => !vistos.has(x.id) && vistos.add(x.id));
 }
+
+// Ronda 5, mejora 8: los cambios raros típicos de un cliente, con un clic (salen de los que prueba el Cliente Torpe)
+const EJEMPLOS: [string, string][] = [
+  ["Vacío", ""],
+  ["Pegado de Word", PEGADO_DE_WORD],
+  ["Palabra larguísima", "Superextraordinariamentebonitoyespectacularmentelarguisimo"],
+  ["Correo largo", "informacion.asociacion.productores@federaciondeasociaciones.org"],
+  ["Con código", "<b>hola</b>"],
+  ["Decimal", "5.5"],
+  ["Con emojis", "¡Oferta! 🎉🎉🎉"],
+];
 
 export function formularioProbar(webId?: string, error?: string, valores: Record<string, string> = {}, aprendidoAhora?: string): string {
   const aprendidos = leerAprendido();
@@ -75,7 +86,8 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
           <div class="campo">
             <label for="valor">Valor nuevo</label>
             <textarea id="valor" name="valor" spellcheck="false" placeholder="Escribe lo que pondría el cliente">${valores.valor ?? elegido?.valor ?? ""}</textarea>
-            <div class="ayuda">Ideas: déjalo vacío, pon decimales en un número, pega <code>&lt;b&gt;hola&lt;/b&gt;</code>, o en una foto escribe una que no existe.</div>
+            <div class="ejemplos" role="group" aria-label="Ejemplos rápidos">${EJEMPLOS.map(([t, v]) => html`<button type="button" class="boton boton-chico" data-ejemplo="${v}">${t}</button>`)}</div>
+            <div class="ayuda">Pulsa un ejemplo para ponerlo, o escribe lo que quieras. En una foto, escribe una que no existe.</div>
           </div>
           <div><button class="boton boton-principal" type="submit">Revisar con el Guardián</button></div>
         </form>`

@@ -6,16 +6,16 @@
 // Servidor con node:http, sin frameworks: cada ruta es una función que devuelve el HTML de la página.
 // Solo escucha en el propio ordenador (127.0.0.1): todavía no hay usuarios ni contraseñas.
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { guardarToken, vaciarCache } from "./github.js";
+import { borrarRamasViejas, edadDeLoServido, guardarToken, modoSinInternet, vaciarCache } from "./github.js";
 import { paginaToken } from "./paginas/token.js";
 import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
-import { fallo, pagina, vacio } from "./vista.js";
-import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerGuardian, proponerReglas, resumenWeb } from "./paginas/webs.js";
+import { fallo, lineaEdad, lineaSinInternet, pagina, vacio } from "./vista.js";
+import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -69,6 +69,20 @@ const RUTAS: Ruta[] = [
     if (!w?.resultados) return undefined;
     const v = await formulario(req);
     return { html: await proponerReglas(w, Object.entries(v).filter(([k]) => /^r\d+$/.test(k)).map(([, x]) => x)) };
+  }],
+  [/^\/web\/([\w-]+)\/ramas$/, "POST", async (m) => {
+    const w = buscarWeb(m[1]);
+    if (!w?.repo) return undefined;
+    try {
+      await borrarRamasViejas(w.repo);
+      return { redirigir: `/web/${w.id}` };
+    } catch (e: any) {
+      return { estado: 400, html: pagina({ titulo: "No se pudieron borrar", cuerpo: fallo("GitHub no deja borrar las ramas", "El token necesita permiso de escritura en «Contents».", ["/token", "Revisar el token"], e.message) }) };
+    }
+  }],
+  [/^\/web\/([\w-]+)\/arreglo-css$/, "POST", async (m) => {
+    const w = buscarWeb(m[1]);
+    return w?.resultados ? { html: await proponerArregloCss(w) } : undefined;
   }],
   [/^\/web\/([\w-]+)\/repasar$/, "POST", (m) => {
     const w = buscarWeb(m[1]);
@@ -127,6 +141,14 @@ const RUTAS: Ruta[] = [
       return r.error ? { estado: 400, html: paginaToken({ error: r.error }) } : { html: paginaToken({ bien: `Guardado y comprobado${r.usuario ? ` (cuenta ${r.usuario})` : ""}. Ya se puede leer GitHub.` }) };
     },
   ],
+  // ronda 5, mejora 5: modo sin internet (se guarda en datos/sin-internet, fuera de git)
+  [/^\/sin-internet$/, "POST", async (_m, req) => {
+    const activar = (await formulario(req)).activar === "si";
+    modoSinInternet(activar);
+    if (activar) writeFileSync("datos/sin-internet", "La app no llama a GitHub: enseña lo guardado.\n");
+    else rmSync("datos/sin-internet", { force: true });
+    return { redirigir: "/token" };
+  }],
   [/^\/actualizar$/, "POST", (_m, req) => {
     vaciarCache();
     return { redirigir: req.headers.referer && new URL(req.headers.referer).host === req.headers.host ? new URL(req.headers.referer).pathname : "/" };
@@ -191,7 +213,7 @@ export function crearServidor() {
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));
         res.writeHead(r.estado ?? 200, { "Content-Type": "text/html; charset=utf-8" });
-        return void res.end(r.html);
+        return void res.end(r.html?.replace("<!--edad-->", modoSinInternet() ? lineaSinInternet() : lineaEdad(edadDeLoServido())));
       }
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(noEncontrado());
     } catch (e: any) {

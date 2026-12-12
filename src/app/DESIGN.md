@@ -44,7 +44,9 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 | Cifras `.cifras` | Ficha, Resultados | Tres como mucho, separadas por rayas |
 | Barras `.barra-doble` | Resultados, Mis webs | Gris: hoy. Tinta: con reglas. Siempre con el número al lado |
 | Estados `.estado-vacio`, `.estado-error` | Todas | Qué pasa, qué significa y un botón para seguir |
-| Carga | Todas | Pasados 0,3 s, una raya recorre lo alto y lo anterior se atenúa. En los botones, un aro |
+| Carga | Todas | Pasados 0,3 s, una raya recorre lo alto y, en vez de lo anterior, formas grises donde irá el contenido (esqueleto). En los botones, un aro. Casi nunca se ve: las pantallas salen con lo guardado y se ponen al día por detrás |
+| Datos viejos `.edad-datos` | Todas | Raya fina arriba si lo que se ve tiene más de 10 min («Datos de GitHub de hace…»), o «Modo sin internet» |
+| Ejemplos `.ejemplos` | Probar | Botones pequeños (44 px de alto) que rellenan el valor con un cambio raro típico |
 
 ## Logo
 Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja.
@@ -57,7 +59,7 @@ Webs, Pendiente, Probar y Resultados. «Añadir web» es un botón dentro de Web
 Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pantalla. Corto: 0,1 a 0,5 s (hasta 0,9 s en gráfico, cifras, puerta y entrada del logo).
 - **Clics:** sale una onda del punto pulsado y el botón se hunde (93 %) y rebota. Al enviar, gira un aro y no se puede pulsar dos veces.
 - **La puerta:** al abrir un cambio, el punto va hacia la puerta: si está frenado, se queda a este lado; si no, la cruza.
-- **Pestañas:** la raya crece al pasar el ratón y viaja al apartado elegido. Entre pantallas, fundido; el menú no se mueve.
+- **Pestañas:** la raya crece al pasar el ratón y viaja al apartado elegido. En la ficha, al bajar, la cabecera se esconde y las pestañas se quedan arriba. Entre pantallas, fundido; el menú no se mueve.
 - **Desplegables:** se abren deslizándose y la flecha gira.
 - **Abrir una web:** su nombre viaja desde la lista hasta el título de la ficha.
 - **Cifras:** suben hasta su número. **Barras:** crecen al abrir.
@@ -65,6 +67,9 @@ Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pant
 - **Actualizar:** aviso corto «Actualizado» abajo.
 - **Novedades (12-12):** la app pregunta a GitHub cada minuto (`/novedades`). Con cambios frenados, el título de la pestaña empieza por «(1)». Si llega algo nuevo, aviso abajo «Hay cambios nuevos en tus webs» con «Ver»; se queda hasta pulsarlo (nada se recarga solo).
 Sin librerías. Nada que se mueva solo en bucle (salvo el logo y mientras algo está en curso) ni aparezca al bajar la página. Con «reducir movimiento», el logo se queda quieto con la forma mezclada.
+
+## Imprimir
+El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 
 ## Comprobar siempre
 320, 390, 860 y 1280 px, en claro y oscuro; sin desborde lateral; botones y entradas de 44 px; foco visible con teclado; contraste de 4,5 en textos; «reducir movimiento» respetado.

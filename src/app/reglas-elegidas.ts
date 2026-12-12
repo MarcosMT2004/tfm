@@ -23,8 +23,12 @@ function nodoDe(doc: YAML.Document, r: Regla): any {
 const megas = (v: unknown) => (typeof v === "number" ? v : Number(String(v).replace(/MB$/i, "")));
 
 /** ¿El panel de la web ya tiene esta regla (o una más estricta)? */
+// leer el panel (YAML) es lento y se mira una vez por regla: se guarda el último leído
+let ultimoPanel: { texto: string; doc: ReturnType<typeof YAML.parseDocument> } | undefined;
+
 export function reglaPuesta(textoPanel: string, r: Regla): boolean {
-  const doc = YAML.parseDocument(textoPanel);
+  if (ultimoPanel?.texto !== textoPanel) ultimoPanel = { texto: textoPanel, doc: YAML.parseDocument(textoPanel) };
+  const doc = ultimoPanel.doc;
   if (r.clave === "merge") return doc.getIn(["settings", "content", "merge"]) === true;
   const nodo = nodoDe(doc, r);
   if (!nodo) return false;

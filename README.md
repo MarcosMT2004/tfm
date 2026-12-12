@@ -161,6 +161,15 @@ JavaScript y que no existen (recurso roto), aunque carguen tarde («lazy»).
 - **Mis webs** solo con clientes y pruebas; el experimento, en Resultados. **Cómo funciona** (`/como-funciona`): los tres pasos con sus cifras y la puerta de ejemplo.
 - El menú del móvil cabe en una fila; el token pide escritura en Contents, Pull requests, Actions y Workflows.
 
+## App: ronda 5 (12-12)
+
+- **Al instante:** lo leído de GitHub se guarda en `datos/cache/memoria.json`; si ha caducado, se enseña y se pone al día por detrás (`pedirConCache`). Leer el panel una vez por pantalla (no una por regla). De 250 ms-4 s a unos 3 ms.
+- **Fallos y reglas:** avisos iguales juntos (`agruparNotas`), reglas puestas plegadas y **arreglo de CSS con un clic** (`src/app/arreglo-css.ts`, con lo que encontró `localizar`).
+- **Minutos de GitHub** (`src/app/minutos.ts`), en Resultados y aviso en Pendiente desde el 80 %.
+- **Modo sin internet** (Conexión con GitHub): solo lo guardado, sin llamar a GitHub.
+- **Errores explicados** (`src/app/error-guardian.ts`); un «error» que era un frenado sin aviso legible ahora sale frenado.
+- Avisos del ordenador, ejemplos rápidos en Probar, informe del mes imprimible, borrar ramas viejas (`ramasViejas`), pestañas fijas en la ficha, «+N esta semana», esqueletos de carga y horas que se actualizan solas.
+
 ## Reglas sacadas del contenido (ampliación 6)
 
 `src/cliente-torpe/contenido.ts` aprende de lo que ya hay puesto en cada campo, en todas las entradas y en todos los elementos de las listas:

@@ -40,6 +40,12 @@ export function diaDe(iso: string, ahora = Date.now()): string {
   return new Date(iso).toLocaleDateString("es-ES", { timeZone: ZONA, day: "numeric", month: "short" });
 }
 
+/** Ronda 5, mejora 15: «hace 4 min» que se pone al día solo (app.js lo recalcula cada minuto con data-relativo). */
+export function cuando(iso: string | undefined): Html {
+  if (!iso) return html``;
+  return html`<time datetime="${new Date(iso).toISOString()}" title="${fecha(iso)}" data-relativo>${haceCuanto(iso)}</time>`;
+}
+
 /** «hace 5 min», «hace 3 h», «hace 2 días»; si es más antiguo, la fecha. */
 export function haceCuanto(iso: string | number | undefined, ahora = Date.now()): string {
   if (!iso) return "";
@@ -166,6 +172,18 @@ const LOGO = readFileSync(new URL("./estatico/icono.svg", import.meta.url), "utf
   .replace(/<style>.*?<\/style>/s, "")
   .replace("<svg ", '<svg width="30" height="30" aria-hidden="true" ');
 
+/** «Datos de GitHub de hace 4 min»: si la pantalla enseña lo que ya se sabía mientras llega lo nuevo (mejora 1). */
+export function lineaEdad(segundos: number): string {
+  if (segundos < 600) return ""; // hasta 10 minutos no merece la pena decirlo
+  const cuanto = segundos < 3600 ? `${Math.round(segundos / 60)} min` : segundos < 86400 ? `${Math.round(segundos / 3600)} h` : `${Math.round(segundos / 86400)} días`;
+  return `<p class="edad-datos" role="status">Datos de GitHub de hace ${cuanto}. Se están poniendo al día; si hay algo nuevo, te avisará.</p>`;
+}
+
+/** Aviso fijo arriba mientras está el modo sin internet (ronda 5, mejora 5). */
+export function lineaSinInternet(): string {
+  return `<p class="edad-datos edad-sin-internet" role="status"><strong>Modo sin internet.</strong> Lo que ves es lo último que se guardó; no se pregunta a GitHub. <a href="/token">Volver a conectar</a></p>`;
+}
+
 export function pagina(p: Pagina): string {
   return `<!doctype html>
 <html lang="es">
@@ -187,9 +205,10 @@ export function pagina(p: Pagina): string {
   <a class="marca" href="/">${LOGO.trim()}Guardián</a>
   <nav class="menu" aria-label="Principal">${MENU.map(([s, href, t, ico]) => `<a href="${href}"${s === p.seccion && !p.webId ? ' aria-current="page"' : s === p.seccion ? ' aria-current="true"' : ""}>${ico}${t}</a>`).join("")}</nav>
   ${menuWebs(p.webId)}
-  <footer class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a></footer>
+  <div class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a></div>
 </header>
 <main id="contenido">
+<!--edad-->
 ${p.cuerpo}
 </main>
 </body>

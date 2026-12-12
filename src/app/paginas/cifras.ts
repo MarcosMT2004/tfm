@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { leerWebs } from "../registro.js";
+import { MINUTOS_GRATIS, minutosDelMes } from "../minutos.js";
 import { chip, html, num, pagina, vacio } from "../vista.js";
 import { barraDoble, filaWeb } from "./webs.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
@@ -13,6 +14,7 @@ export async function cifras(): Promise<string> {
   const estados = await Promise.all(leerWebs().map((w) => estadoWeb(w)));
   const conInforme = estados.filter((e) => e.resumen);
   const ajenas = estados.filter((e) => e.web.tipo === "ajena");
+  const minutos = await minutosDelMes(estados.filter((e) => e.web.tipo !== "ajena" && e.web.repo).map((e) => e.web.repo!)).catch(() => undefined);
   const suma = (f: (e: (typeof conInforme)[number]) => number) => conInforme.reduce((s, e) => s + f(e), 0);
   const causasRealistas = (e: (typeof conInforme)[number]) => e.resumen!.causas.filter((c) => c.realista).length;
   const conGuardian = estados.filter((e) => e.repo?.guardianInstalado);
@@ -61,6 +63,11 @@ export async function cifras(): Promise<string> {
         <div class="web-cabecera" aria-hidden="true"><span>Web</span><span>Estado</span><span></span><span>Fallos: sin reglas → con reglas</span><span></span></div>
         ${ajenas.map((e) => filaWeb(e))}
       </div>` : ""}
+
+      ${minutos ? html`<h2 class="grupo-titulo" id="minutos">Minutos de GitHub este mes</h2>
+      <p class="nota">Lo que gastan el Guardián, las publicaciones y las comprobaciones (${MINUTOS_GRATIS.toLocaleString("es-ES")} gratis al mes en repositorios privados). Es una cuenta aproximada.</p>
+      <div class="barra"><span>Gastado</span><div class="barra-pista"><div class="barra-relleno${minutos.total >= MINUTOS_GRATIS * 0.8 ? " barra-aviso" : ""}" style="width:${Math.min(100, (minutos.total / MINUTOS_GRATIS) * 100)}%"></div></div><span class="barra-valor">${minutos.total.toLocaleString("es-ES")}</span></div>
+      <ul class="lista-simple">${minutos.porRepo.filter((r) => r.total).map((r) => html`<li><strong>${r.repo.split("/")[1]}</strong>: ${r.total} min <span class="nota">(${Object.entries(r.porFlujo).map(([f, n]) => `${f} ${n}`).join(", ")})</span></li>`)}</ul>` : ""}
 
       <details class="plegado"><summary>Tabla completa por web</summary>
       <div class="envoltura-tabla"><table class="tabla">

@@ -2,7 +2,7 @@
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ejecucionesDe, EstadoRepo, estadoRepo, historial, leerArchivo, Paso, token } from "./github.js";
+import { ejecucionesDe, EstadoRepo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
 import { estadoPublicacion, mirarWebPublicada, type TipoPublicacion } from "./publicado.js";
 import { leerResumen, leerReglas } from "./explicar.js";
 import type { Web } from "./registro.js";
@@ -33,6 +33,8 @@ export interface EstadoWeb {
   publicacion?: { tipo: TipoPublicacion; url?: string; web?: string; responde?: boolean; alDia?: boolean };
   /** Idea 5: cuántas reglas propuestas faltan en el panel de la web (leído de GitHub). */
   reglasSinPoner?: number;
+  /** Ronda 5, mejora 10: ramas «guardian-…» de propuestas ya cerradas. */
+  ramasViejas?: string[];
   /** Pendientes que añaden otras comprobaciones (publicación fallida, más frágil…), para la bandeja. */
   pendientesExtra?: Omit<import("./bandeja.js").Pendiente, "web">[];
   frase: string;
@@ -82,6 +84,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
       if (conHistorial && e.repo.guardianInstalado) e.pasos = await historial(web.repo);
       if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
       if (conHistorial && e.repo.guardianInstalado) e.publicacion = await publicacion(web, e);
+      if (conHistorial) e.ramasViejas = await ramasViejas(web.repo).catch(() => undefined);
       if (conHistorial && web.resultados) {
         const reglas = leerReglas(web.resultados)?.reglas ?? [];
         const panel = reglas.length ? await leerArchivo(web.repo, ".pages.yml").catch(() => undefined) : undefined;

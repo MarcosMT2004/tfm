@@ -467,3 +467,49 @@ details summary:hover { color: var(--texto); }
 .como-grande { margin: 24px 0 8px; }
 .como-cifra { display: block; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--suave); font-size: 13px; }
 .como-cifra b { display: block; color: var(--texto); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+
+/* Ronda 5, mejora 1: la pantalla enseña lo que ya se sabía mientras llega lo nuevo */
+.edad-datos { margin: 0; padding: 8px 32px; font-size: 13px; color: var(--suave); background: var(--suelo); border-bottom: 1px solid var(--linea); }
+@media (max-width: 860px) { .edad-datos { padding: 8px 20px; } }
+
+/* Ronda 5, mejoras 2 y 3: reglas ya puestas (plegadas) y el arreglo de CSS */
+.lista-simple { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.arreglo-css { margin-top: 16px; }
+.arreglo-css h3 { margin: 0 0 4px; font-size: 15px; }
+.arreglo-css pre { max-height: 240px; overflow: auto; font-size: 13px; }
+.arreglo-css form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.barra-relleno.barra-aviso { background: var(--aviso); }
+.edad-sin-internet { background: var(--aviso-fondo, var(--suelo)); color: var(--texto); }
+
+/* Ronda 5: ejemplos rápidos de «Probar» y botones pequeños (siguen midiendo 44 px de alto para el dedo) */
+.ejemplos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.boton-chico { min-height: 44px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
+.todo-bien [data-avisos] { margin-left: 8px; }
+
+/* Ronda 5, mejora 9: al imprimir, solo el contenido (sin menú, pestañas ni botones) */
+@media print {
+  body { display: block; background: #fff; color: #000; padding: 0; }
+  .lateral, .menu, .pestanas, .filtros, .acciones, .boton, .saltar, .edad-datos, .toast, .no-imprimir, .migas { display: none !important; }
+  main { border: 0; box-shadow: none; margin: 0; padding: 0; max-width: none; }
+  a { color: #000; text-decoration: none; }
+}
+
+/* Ronda 5, mejora 12: en la ficha, las pestañas se quedan arriba al bajar (la cabecera sube y se esconde; app.js calcula cuánto) */
+.banda:has(.pestanas) { position: sticky; z-index: 6; background: var(--fondo); border-radius: 12px 12px 0 0; }
+@media print { .banda { position: static !important; } }
+.evolucion { display: block; margin-top: 2px; font-size: 13px; color: var(--suave); }
+
+/* Ronda 5, mejora 14: si una pantalla tarda (la primera vez, sin nada guardado), formas grises donde irá el contenido */
+.cargando main > * { opacity: 0; }
+.cargando main::after {
+  content: ""; position: absolute; inset: 24px 32px auto; height: 320px; border-radius: 8px;
+  background:
+    linear-gradient(var(--linea) 0 0) 0 0 / 40% 22px no-repeat,
+    linear-gradient(var(--linea) 0 0) 0 40px / 70% 14px no-repeat,
+    linear-gradient(var(--linea) 0 0) 0 96px / 100% 56px no-repeat,
+    linear-gradient(var(--linea) 0 0) 0 168px / 100% 56px no-repeat,
+    linear-gradient(var(--linea) 0 0) 0 240px / 100% 56px no-repeat;
+  animation: latir 1.2s ease-in-out infinite;
+}
+@keyframes latir { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .cargando main::after { animation: none; } }
