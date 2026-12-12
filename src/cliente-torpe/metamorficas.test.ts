@@ -31,3 +31,11 @@ test("Intercambiar dos elementos: cada texto sale las mismas veces", () => {
   assert.deepEqual(violaIntercambiar(antes, paginas("Danzante · Il muro · Senda"), ["Il muro", "Danzante", "Senda"]), []);
   assert.deepEqual(violaIntercambiar(antes, paginas("Danzante · Senda"), ["Il muro", "Danzante", "Senda"]), ["«Il muro» salía 1 vez y ahora 0 (solo ha cambiado el orden)"]);
 });
+
+test("textoVisible: traduce también las letras escritas con número (&#233; → é, &#x2019; → ’)", () => {
+  assert.equal(textoVisible("<p>Caf&#233; d&#x2019;Ajat</p>"), "Café d’Ajat");
+});
+
+test("textoVisible: un número de letra imposible (&#99999999;) no rompe nada: se deja tal cual", () => {
+  assert.equal(textoVisible("<p>a &#99999999; b</p>"), "a &#99999999; b");
+});

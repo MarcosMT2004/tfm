@@ -84,3 +84,15 @@ test("avisos: una entrada que se veía y desaparece entera (solo se cambió la f
   assert.match(avisos[0].que, /desaparece/);
   assert.match(avisos[0].que, /15\/1\/2027/);
 });
+
+test("avisosDeVisibilidad: comillas y apóstrofos «bonitos» que pone el generador (“ ” ’) no son un cambio que no se ve", () => {
+  // Eleventy y otros cambian "x" por “x” y ' por ’ al generar: el texto sí sale
+  const avisos = avisosDeVisibilidad({
+    cambios: [{ etiqueta: "Inicio › Lema", archivo: "a.md", antes: "El mejor café de Ajat", despues: "El \"mejor\" café d'Ajat y más" }],
+    textoAntes: "Lema: El mejor café de Ajat",
+    textoDespues: "Lema: El “mejor” café d’Ajat y más",
+    datos: { "a.md": {} },
+    ahora: new Date(),
+  });
+  assert.deepEqual(avisos, []);
+});

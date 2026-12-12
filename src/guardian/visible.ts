@@ -21,7 +21,8 @@ export function fragmento(texto: string): string {
     .trim();
 }
 
-const normal = (t: string) => t.replace(/\s+/g, " ").toLowerCase();
+// comillas y apóstrofos «bonitos» (“ ” ‘ ’ « ») cuentan como los normales: muchos generadores los cambian
+const normal = (t: string) => t.replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").toLowerCase();
 const seVe = (texto: string, enLaWeb: string) => normal(enLaWeb).includes(normal(fragmento(texto)));
 const fechaCorta = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
 
