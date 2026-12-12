@@ -7,6 +7,7 @@ import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } fro
 import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
 import { archivosParaActualizar, archivosParaInstalar, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
+import { leerMarcas } from "../uso-real.js";
 import { leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { pendientes } from "../bandeja.js";
@@ -287,6 +288,7 @@ function detalleCambio(w: Web, p: Paso): Html {
         ${r?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}"><button type="submit" class="boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
         <a class="boton" href="${p.url}">Ver en GitHub</a>
       </div>
+      ${botonesVeredicto(w, p)}
     </article>`;
 }
 
@@ -529,4 +531,12 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
       : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}/informe`, "Volver"]);
   }
   return ficha(e, "informe", cuerpo, `Reglas · ${w.nombre}`);
+}
+
+/** Idea 7 (ronda 4): ¿acertó el Guardián? Lo marca Marcos, para medir las falsas alarmas en uso real. */
+function botonesVeredicto(w: Web, p: Paso): Html {
+  if (p.estado !== "frenado" && p.estado !== "publicado-con-avisos") return html``;
+  const m = leerMarcas().find((x) => x.web === w.id && x.paso === p.id);
+  const boton = (si: boolean, texto: string) => html`<button class="boton${m && m.acierto === si ? " boton-principal" : ""}" type="submit" name="acierto" value="${si ? "si" : "no"}"${crudo(m && m.acierto === si ? ' aria-pressed="true"' : ' aria-pressed="false"')}>${texto}</button>`;
+  return html`<form class="veredicto" method="post" action="/web/${w.id}/veredicto/${p.id}"><span class="nota">¿Acertó el Guardián?</span>${boton(true, "Sí, era un fallo")}${boton(false, "No era un fallo")}</form>`;
 }

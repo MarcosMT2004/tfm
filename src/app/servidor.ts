@@ -21,6 +21,7 @@ import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { repasar } from "./repasar.js";
+import { marcar } from "./uso-real.js";
 import { formularioProbar, probar } from "./paginas/probar.js";
 
 const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
@@ -55,6 +56,13 @@ const RUTAS: Ruta[] = [
     },
   ],
   [/^\/web\/([\w-]+)\/guardian$/, "POST", conWeb((w) => proponerGuardian(w))],
+  [/^\/web\/([\w-]+)\/veredicto\/(\d+)$/, "POST", async (m, req) => {
+    const w = buscarWeb(m[1]);
+    if (!w) return undefined;
+    const v = await formulario(req);
+    marcar({ web: w.id, paso: Number(m[2]), acierto: v.acierto === "si" });
+    return { redirigir: `/web/${w.id}/historial?cambio=${m[2]}` };
+  }],
   [/^\/web\/([\w-]+)\/reglas$/, "POST", async (m, req) => {
     const w = buscarWeb(m[1]);
     if (!w?.resultados) return undefined;

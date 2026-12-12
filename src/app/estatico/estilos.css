@@ -453,3 +453,6 @@ details summary:hover { color: var(--texto); }
   .tabla-apilada tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--linea); }
   .tabla-apilada td { display: block; border: 0; padding: 1px 0; }
 }
+
+/* ¿Acertó el Guardián? (idea 7): dos botones pequeños bajo el detalle de un cambio */
+.veredicto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--linea); }

@@ -7,6 +7,7 @@ import { leerWebs } from "../registro.js";
 import { chip, html, num, pagina, vacio } from "../vista.js";
 import { barraDoble } from "./webs.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
+import { leerMarcas, usoReal } from "../uso-real.js";
 
 export async function cifras(): Promise<string> {
   const estados = await Promise.all(leerWebs().map((w) => estadoWeb(w)));
@@ -93,6 +94,13 @@ export async function cifras(): Promise<string> {
         <div class="cifra"><b>${mediana ? `${num(mediana / 60)} min` : "—"}</b><span>por cambio, normalmente (mediana)</span></div>
       </div>
       ${conGuardian.length ? "" : html`<p class="nota">Sin conexión con GitHub no se pueden contar. <a href="/token">Conectar</a>.</p>`}
+      ${(() => {
+        const u = usoReal(pasos.map(({ e, p }) => ({ web: e.web.id, paso: p })), leerMarcas());
+        if (!u.frenados && !u.conAvisos) return "";
+        return html`<h3>¿Acierta en uso real?</h3>
+        <p>${u.frenados} ${u.frenados === 1 ? "cambio frenado" : "cambios frenados"} y ${u.conAvisos} con avisos. ${u.precision === undefined ? html`Todavía no has marcado ninguno: en cada uno, en el historial, pulsa «Sí, era un fallo» o «No era un fallo».` : html`${u.marcados === 1 ? "En el único que has marcado" : `De los ${u.marcados} que has marcado`}, el Guardián acertó en el <strong>${u.precision} %</strong> (${u.falsasAlarmas} ${u.falsasAlarmas === 1 ? "falsa alarma" : "falsas alarmas"}).${u.sinMarcar ? ` Faltan ${u.sinMarcar} por marcar.` : ""}`}</p>
+        ${u.porTipo.length ? html`<details><summary>Lo que más avisa</summary><ul>${u.porTipo.slice(0, 8).map(([t, n]) => html`<li>${t} (${n})</li>`)}</ul></details>` : ""}`;
+      })()}
 
       ${
         filas.length
