@@ -11,6 +11,7 @@ import { basename, join, resolve } from "node:path";
 import { ConfigWeb } from "./cliente-torpe/config.js";
 import { leerPanel } from "./cliente-torpe/panel.js";
 import { comoSeGenera } from "./como-se-genera.js";
+import { ARCHIVO_VERSION, PARTES_HERRAMIENTA, versionLocal } from "./app/instalar.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -130,7 +131,9 @@ function main() {
   // Copia de la herramienta dentro de la web: así no hace falta ningún token
   const herramienta = join(instalar, ".guardian/herramienta");
   mkdirSync(herramienta, { recursive: true });
-  for (const f of ["src", "package.json", "package-lock.json", "tsconfig.json"]) cpSync(f, join(herramienta, f), { recursive: true });
+  for (const f of PARTES_HERRAMIENTA) cpSync(f, join(herramienta, f), { recursive: true });
+  // la versión de la herramienta: la app avisa cuando la de la web se queda vieja
+  writeFileSync(join(instalar, ARCHIVO_VERSION), JSON.stringify(versionLocal(), null, 2) + "\n");
   if (cfg.salida === ".") notas.push("La web se publica desde la raíz del repositorio: hay que añadir «.guardian» y «.guardian.json» a lo que no se publica (por ejemplo, «.assetsignore»).");
   if (conReglas) cpSync(resolve("resultados", carpeta, "reglas/pages.propuesto.yml"), join(instalar, ".pages.yml"));
 

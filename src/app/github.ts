@@ -1,4 +1,4 @@
-// Lectura de GitHub (solo lectura: la app nunca escribe en las webs de los clientes).
+// Lectura de GitHub. La app solo escribe en una web proponiendo cambios con una pull request (al final).
 // Usa la API REST con un token: GITHUB_TOKEN o GH_TOKEN, o el de la herramienta «gh» si está instalada.
 // Sin token solo se pueden leer repositorios públicos, y GitHub limita a 60 consultas por hora.
 //
@@ -9,9 +9,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { avisoAResultado, avisoDelRegistro } from "./aviso.js";
 import { leerZip } from "./zip.js";
+import { ARCHIVO_VERSION, entradasDelArbol, type VersionGuardian } from "./instalar.js";
 import type { Resultado } from "../guardian/resultado.js";
 
-const API = "https://api.github.com";
+// GITHUB_API solo se cambia en las pruebas, para hablar con un GitHub de mentira
+const API = process.env.GITHUB_API ?? "https://api.github.com";
 let tokenGuardado: string | null | undefined;
 
 /** Donde la pantalla «Token de GitHub» guarda el token. No se sube a GitHub (.gitignore). */
@@ -101,12 +103,19 @@ export interface EstadoRepo {
   ramaPrincipal: string;
   guardianInstalado: boolean;
   ramaContenido: boolean;
+  /** Versión de la herramienta que lleva la web (.guardian/version.json); null si no la apunta. */
+  version?: VersionGuardian | null;
 }
 
 export async function estadoRepo(repo: string): Promise<EstadoRepo> {
   const r = await pedirConCache(`/repos/${repo}`, 300);
   const [guardianInstalado, ramaContenido] = await Promise.all([existe(`/repos/${repo}/contents/.github/workflows/guardian.yml?ref=main`), existe(`/repos/${repo}/branches/contenido`)]);
-  return { repo, url: r.html_url, privado: r.private, ramaPrincipal: r.default_branch, guardianInstalado, ramaContenido };
+  let version: VersionGuardian | null | undefined;
+  if (guardianInstalado) {
+    const v = await leerArchivo(repo, ARCHIVO_VERSION).catch(() => undefined);
+    version = v ? JSON.parse(v) : null;
+  }
+  return { repo, url: r.html_url, privado: r.private, ramaPrincipal: r.default_branch, guardianInstalado, ramaContenido, version };
 }
 
 /** Un cambio que pasó por el Guardián, tal como lo enseña el historial. */
@@ -178,4 +187,74 @@ async function resultadoDelRegistro(repo: string, id: number): Promise<Resultado
   if (!trabajo) return undefined;
   const aviso = avisoDelRegistro(await pedir(`/repos/${repo}/actions/jobs/${trabajo.id}/logs`, "texto"));
   return aviso ? avisoAResultado(aviso) : undefined;
+}
+
+// ---------- Escribir (solo con pull requests) ----------
+// La app no cambia nunca una web directamente: deja los cambios en una rama nueva y abre una pull
+// request. Marcos la mira en GitHub y decide si la acepta. Hace falta un token con permiso para
+// «Contents» y «Pull requests» de escritura.
+
+async function enviar(ruta: string, metodo: "POST" | "PATCH", cuerpo: unknown): Promise<any> {
+  const t = token();
+  if (!t) throw new ErrorGitHub(401, "Hace falta un token de GitHub para proponer cambios");
+  const r = await fetch(API + ruta, {
+    method: metodo,
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+  });
+  if (!r.ok) throw new ErrorGitHub(r.status, `GitHub respondió ${r.status} a ${metodo} ${ruta}: ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+}
+
+/** Un archivo de texto de la web (rama main), o undefined si no está. */
+export async function leerArchivo(repo: string, ruta: string, rama = "main"): Promise<string | undefined> {
+  try {
+    const r = await pedirConCache(`/repos/${repo}/contents/${ruta}?ref=${rama}`, 300);
+    return Buffer.from(r.content, "base64").toString("utf-8");
+  } catch (e) {
+    if (e instanceof ErrorGitHub && e.estado === 404) return undefined;
+    throw e;
+  }
+}
+
+const esTexto = (b: Buffer) => !b.includes(0) && Buffer.from(b.toString("utf-8"), "utf-8").equals(b);
+
+/**
+ * Deja `archivos` en una rama nueva de `repo` (a partir de main) y abre una pull request.
+ * `renovar` es una carpeta que se sustituye entera (se borra lo que ya no venga). Devuelve su dirección.
+ */
+export async function abrirPullRequest(
+  repo: string,
+  o: { rama: string; titulo: string; cuerpo: string; archivos: Map<string, Buffer>; renovar?: string },
+): Promise<string> {
+  const base = (await pedir(`/repos/${repo}/git/ref/heads/main`)).object.sha as string;
+  const commitBase = await pedir(`/repos/${repo}/git/commits/${base}`);
+  const arbolBase = await pedir(`/repos/${repo}/git/trees/${commitBase.tree.sha}?recursive=1`);
+  const remotos = (arbolBase.tree as any[]).filter((x) => x.type === "blob").map((x) => x.path as string);
+  const arbol = [];
+  for (const e of entradasDelArbol(o.archivos, remotos, o.renovar ?? "\0")) {
+    if (!e.datos) arbol.push({ path: e.path, mode: e.mode, type: e.type, sha: null });
+    else if (esTexto(e.datos)) arbol.push({ path: e.path, mode: e.mode, type: e.type, content: e.datos.toString("utf-8") });
+    else arbol.push({ path: e.path, mode: e.mode, type: e.type, sha: (await enviar(`/repos/${repo}/git/blobs`, "POST", { content: e.datos.toString("base64"), encoding: "base64" })).sha });
+  }
+  const nuevoArbol = await enviar(`/repos/${repo}/git/trees`, "POST", { base_tree: commitBase.tree.sha, tree: arbol });
+  if (nuevoArbol.sha === commitBase.tree.sha) throw new ErrorGitHub(200, "No hay nada que cambiar: la web ya tiene estos archivos");
+  const commit = await enviar(`/repos/${repo}/git/commits`, "POST", { message: o.titulo, tree: nuevoArbol.sha, parents: [base] });
+  try {
+    await enviar(`/repos/${repo}/git/refs`, "POST", { ref: `refs/heads/${o.rama}`, sha: commit.sha });
+  } catch (e) {
+    // la rama ya existía (una propuesta anterior sin aceptar): se pone al día
+    if (!(e instanceof ErrorGitHub && e.estado === 422)) throw e;
+    await enviar(`/repos/${repo}/git/refs/heads/${o.rama}`, "PATCH", { sha: commit.sha, force: true });
+  }
+  memoria.clear();
+  try {
+    return (await enviar(`/repos/${repo}/pulls`, "POST", { title: o.titulo, head: o.rama, base: "main", body: o.cuerpo })).html_url;
+  } catch (e) {
+    if (!(e instanceof ErrorGitHub && e.estado === 422)) throw e;
+    const [dueno] = repo.split("/");
+    const abiertas = await pedir(`/repos/${repo}/pulls?head=${dueno}:${o.rama}&state=open`);
+    if (abiertas[0]) return abiertas[0].html_url;
+    throw e;
+  }
 }

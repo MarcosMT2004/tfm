@@ -146,6 +146,9 @@ main > * { transition: opacity .2s; }
 .alerta p { margin: 0; max-width: 72ch; }
 .alerta .alerta-estado { display: flex; align-items: center; gap: 8px; color: var(--mal); font-weight: 600; }
 .alerta .boton { flex: none; }
+/* Algo pendiente que no es urgente (Guardián sin actualizar): sin fondo rojo, dentro de la ficha */
+.alerta-suave { margin: 0 0 24px; padding: 20px 24px; background: none; border: 1px solid var(--linea); border-radius: 6px; }
+.alerta-suave .alerta-estado { color: var(--aviso); }
 
 /* Botones */
 .boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: var(--radio); border: 1px solid var(--linea-fuerte); background: var(--fondo); color: var(--texto); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s, transform .5s var(--muelle); }

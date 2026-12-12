@@ -15,7 +15,7 @@ import { buscarWeb } from "./registro.js";
 import { estadoWeb } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, pagina, vacio } from "./vista.js";
-import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, resumenWeb } from "./paginas/webs.js";
+import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerGuardian, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -52,6 +52,7 @@ const RUTAS: Ruta[] = [
       return { redirigir: `/probar?aprendido=${aprender({ ...p.resultado, web: p.resultado.web || w.nombre })}` };
     },
   ],
+  [/^\/web\/([\w-]+)\/guardian$/, "POST", conWeb((w) => proponerGuardian(w))],
   [/^\/web\/([\w-]+)\/instalar$/, "GET", conWeb((w) => (w.resultados ? instalarWeb(w) : undefined))],
   [/^\/anadir$/, "GET", () => ({ html: formularioAnadir() })],
   [

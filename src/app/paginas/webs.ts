@@ -4,7 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
-import type { Paso } from "../github.js";
+import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
+import { archivosParaActualizar, archivosParaInstalar, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { puerta, tira } from "../puerta.js";
@@ -93,7 +94,7 @@ function filaWeb(e: EstadoWeb): Html {
 
 type Pestana = "resumen" | "informe" | "historial" | "instalar";
 
-function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: string): string {
+export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: string): string {
   const w = e.web;
   const pestanas: [Pestana, string, boolean][] = [
     ["resumen", "Resumen", true],
@@ -135,6 +136,7 @@ export async function resumenWeb(w: Web): Promise<string> {
         ${e.repo?.guardianInstalado ? html`<div class="cifra"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}</span></div>` : ""}
       </div>
       ${r ? html`<p><a href="/web/${w.id}/informe">Ver los fallos y las reglas</a></p>` : ""}
+      ${avisoVersion(e)}
       ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0])}` : ""}
       ${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
       <details class="plegado"><summary>Datos técnicos</summary>
@@ -357,6 +359,7 @@ export async function instalarWeb(w: Web): Promise<string> {
     e,
     "instalar",
     html`
+      ${w.repo && e.repo && !e.repo.guardianInstalado ? html`<section class="caja"><h3 style="margin-top:0">Instalar con un botón</h3><p>La app prepara una <em>pull request</em> en <code>${w.repo}</code> con estos archivos (sin tocar el panel). Tú la revisas y la aceptas en GitHub; después hay que crear la rama «contenido» y decirle a Pages CMS que guarde ahí.</p><form method="post" action="/web/${w.id}/guardian"><button class="boton boton-principal" type="submit">Proponer la instalación</button></form></section>` : ""}
       <div class="rejilla-2">
         <div class="caja">${markdown(leeme.replace(/^# .*\n/, ""))}</div>
         <div class="caja">
@@ -396,4 +399,52 @@ export async function mensualWeb(w: Web, mes?: string): Promise<string> {
       <p style="margin-top:16px"><a href="/web/${w.id}/historial">← Volver al historial</a></p>`,
     `Informe del mes · ${w.nombre}`,
   );
+}
+
+/** Idea 1 (ronda 4): si la web lleva una copia vieja del Guardián, se dice y se ofrece ponerla al día. */
+function avisoVersion(e: EstadoWeb): Html {
+  if (!e.repo?.guardianInstalado || e.alDia !== false) return html``;
+  const v = e.repo.version;
+  return html`<section class="alerta alerta-suave">
+    <div>
+      <p class="alerta-estado">${punto("aviso")}Guardián sin actualizar</p>
+      <p>${v ? `La web lleva el Guardián del ${fecha(v.fecha, false)}.` : "La web lleva un Guardián anterior al 12-12-2026."} Hay una versión más nueva en este ordenador, con las últimas comprobaciones.</p>
+    </div>
+    <form method="post" action="/web/${e.web.id}/guardian"><button class="boton boton-principal" type="submit">Proponer la actualización</button></form>
+  </section>`;
+}
+
+/** Abre la pull request para instalar o poner al día el Guardián, y cuenta qué ha pasado. */
+export async function proponerGuardian(w: Web): Promise<string> {
+  const e = await estadoWeb(w, false);
+  let cuerpo: Html;
+  try {
+    if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub apuntado.");
+    const instalado = e.repo?.guardianInstalado;
+    if (!instalado && !e.instalar) throw new Error("Primero hay que preparar la web (Añadir web) para tener sus archivos de instalación.");
+    const archivos = instalado ? archivosParaActualizar((await leerArchivo(w.repo, ".github/workflows/guardian.yml")) ?? "") : archivosParaInstalar(join(w.resultados!, "instalar"));
+    const v = versionLocal();
+    const url = await abrirPullRequest(w.repo, {
+      rama: instalado ? "guardian-actualizar" : "guardian-instalar",
+      titulo: instalado ? `Guardián: poner al día (versión del ${v.fecha})` : "Guardián: revisar los cambios del panel antes de publicarlos",
+      cuerpo: [
+        instalado ? "Pone al día la copia del Guardián que lleva la web. Se conservan su flujo de publicar y sus paquetes." : "Instala el Guardián: revisa cada cambio del panel (rama `contenido`) antes de pasarlo a `main`.",
+        "",
+        `- Versión de la herramienta: \`${v.huella}\` (${v.fecha})`,
+        `- Archivos: ${archivos.size}`,
+        instalado ? "" : "\nDespués de aceptarla: crear la rama `contenido` a partir de `main` y, en Pages CMS, guardar en `contenido`.",
+        "",
+        "Propuesta hecha desde la app del Guardián.",
+      ].join("\n"),
+      archivos,
+      renovar: CARPETA_HERRAMIENTA,
+    });
+    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista.</strong> Revísala y acéptala en GitHub; hasta entonces la web no cambia.</p><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
+  } catch (err: any) {
+    const sinPermiso = err instanceof ErrorGitHub && (err.estado === 403 || err.estado === 401 || err.estado === 404);
+    cuerpo = sinPermiso
+      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio. Crea uno nuevo con esos permisos y guárdalo.", ["/token", "Cambiar el token"], err.message)
+      : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}`, "Volver"]);
+  }
+  return ficha(e, e.repo?.guardianInstalado ? "resumen" : "instalar", cuerpo, `Guardián · ${w.nombre}`);
 }

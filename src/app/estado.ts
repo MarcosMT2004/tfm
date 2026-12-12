@@ -8,6 +8,11 @@ import type { Web } from "./registro.js";
 import { haceCuanto, ultimoTono, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
+import { huellaHerramienta, versionAlDia } from "./instalar.js";
+
+// la huella de la herramienta de este ordenador se calcula una vez por arranque de la app
+let huella: string | undefined;
+const huellaLocal = () => (huella ??= huellaHerramienta());
 
 export interface EstadoWeb {
   web: Web;
@@ -18,6 +23,8 @@ export interface EstadoWeb {
   conReglas?: Resumen; // el Cliente Torpe repetido con el panel propuesto
   reglas: number;
   instalar: boolean;
+  /** ¿La copia del Guardián de la web es la de este ordenador? (undefined si no tiene Guardián) */
+  alDia?: boolean;
   frase: string;
   detalle: string;
   tono: Tono;
@@ -53,6 +60,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
     try {
       e.repo = await estadoRepo(web.repo);
       if (conHistorial && e.repo.guardianInstalado) e.pasos = await historial(web.repo);
+      if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
     } catch (err: any) {
       e.errorGitHub = token() ? `No se pudo leer GitHub (${err.message})` : "Sin token de GitHub: solo se ven los datos locales";
     }

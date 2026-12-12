@@ -36,6 +36,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 | Componente | Dónde | Qué es |
 |---|---|---|
 | Alerta `.alerta` | Mis webs | El cambio frenado, con fondo rojo muy suave y «Ver el cambio» |
+| Alerta suave `.alerta-suave` | Ficha | Algo pendiente que no es urgente (Guardián sin actualizar): borde fino, sin fondo, punto ámbar y un botón |
 | Tira `.tira` | Mis webs | Un trazo por cambio revisado, del más viejo al más nuevo (10 como mucho) |
 | **La puerta** `.puerta` | Detalle de un cambio | A la izquierda lo que hizo el cliente; en medio, la puerta; a la derecha, la web. Lo frenado se queda fuera y lo publicado pasa. Código en `puerta.ts` |
 | Lista y detalle `.doble` | Historial | Cambios a la izquierda y el elegido a la derecha. En el móvil, uno u otro |
