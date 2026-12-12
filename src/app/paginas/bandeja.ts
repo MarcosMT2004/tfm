@@ -3,7 +3,7 @@ import { pendientes, type Pendiente } from "../bandeja.js";
 import { estadoWeb } from "../estado.js";
 import { avisoMinutos, minutosDelMes } from "../minutos.js";
 import { leerWebs } from "../registro.js";
-import { cuando, html, pagina, punto, vacio, type Tono } from "../vista.js";
+import { cuando, html, mayuscula, pagina, punto, vacio, type Tono } from "../vista.js";
 
 const GRUPOS: [Pendiente["urgencia"], string, Tono][] = [
   [1, "Ahora", "mal"],
@@ -31,7 +31,7 @@ export async function bandeja(): Promise<string> {
         const grupo = ps.filter((p) => p.urgencia === u);
         return grupo.length
           ? html`<h2 class="grupo-titulo">${titulo}</h2><ul class="fallos">${grupo.map(
-              (p) => html`<li class="fallo">${punto(tono)}<div class="fallo-frase"><strong>${p.web.nombre}:</strong> ${p.que}${p.fecha ? html` <span class="nota">(${cuando(p.fecha)})</span>` : ""}</div><div class="fallo-solucion"><strong>Qué hacer:</strong> ${p.hacer}. <a href="${p.enlace}">Ir</a></div></li>`,
+              (p) => html`<li class="fallo">${punto(tono)}<div class="fallo-frase"><strong>${p.web.nombre}:</strong> ${p.que}${p.fecha ? html` <span class="nota">(${cuando(p.fecha)})</span>` : ""}</div><div class="fallo-solucion"><strong>Qué hacer:</strong> ${mayuscula(p.hacer)}. <a href="${p.enlace}">Ir</a></div></li>`,
             )}</ul>`
           : "";
       })}`,

@@ -58,6 +58,9 @@ export function haceCuanto(iso: string | number | undefined, ahora = Date.now())
 }
 
 /** Números a la española: 3,8 en vez de 3.8. */
+/** Primera letra en mayúscula (los avisos del Guardián vienen en minúscula para poder ir detrás de «:»). */
+export const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** «1 frenado», «4 frenados»: el número con la palabra bien puesta. */
 export const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 

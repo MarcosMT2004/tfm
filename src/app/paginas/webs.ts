@@ -15,7 +15,7 @@ import { pendientes } from "../bandeja.js";
 import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { puerta, tira } from "../puerta.js";
-import { chip, crudo, cuando, cuantos, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
+import { chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Experimento del TFM" };
 
@@ -325,9 +325,9 @@ function detalleCambio(w: Web, p: Paso): Html {
       <p class="nota">${p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p>
       ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
-      ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${a.hacer}.</p></div>`)}
+      ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p></div>`)}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
-      ${p.error ? html`<div class="aviso"><p><strong>Qué ha pasado:</strong> ${p.error.que}.</p><p><strong>Qué hacer:</strong> ${p.error.hacer}.</p></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
+      ${p.error ? html`<div class="aviso"><p><strong>Qué ha pasado:</strong> ${p.error.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
         ${p.estado === "frenado" && r ? html`<a class="boton boton-principal" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
         ${r?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}"><button type="submit" class="boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
