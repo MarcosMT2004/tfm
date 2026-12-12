@@ -35,8 +35,9 @@ function frena(carpeta: string, orden: string): boolean {
 }
 
 /** Los valores de un campo («photos.alt») en una entrada, con el nombre que les da el panel. */
-function valores(datos: any, f: ArchivoDeDatos, nombres: string[]): Valor[] {
-  let actuales: Valor[] = [{ donde: f.etiqueta, valor: datos }];
+export function valoresDeCampo(datos: any, f: ArchivoDeDatos, nombres: string[]): Valor[] {
+  // un archivo que es una lista entera (noticias.json = [ … ]): se empieza por cada elemento
+  let actuales: Valor[] = Array.isArray(datos) ? datos.map((x, n) => ({ donde: `${f.etiqueta} (nº ${n + 1})`, valor: x })) : [{ donde: f.etiqueta, valor: datos }];
   let defs: CampoPanel[] | undefined = f.campos;
   for (const [i, nombre] of nombres.entries()) {
     const def: CampoPanel | undefined = defs?.find((d) => d.name === nombre);
@@ -81,7 +82,7 @@ function incumple(p: Pista, v: Valor, archivo: string, carpeta: string, todas: {
     }
     case "unico": {
       if (x === undefined || x === null || x === "") return undefined;
-      const otra = todas.find((o) => o.archivo !== archivo && valores(o.datos, o.f, p.nombres).some((w) => JSON.stringify(w.valor) === JSON.stringify(x)));
+      const otra = todas.find((o) => o.archivo !== archivo && valoresDeCampo(o.datos, o.f, p.nombres).some((w) => JSON.stringify(w.valor) === JSON.stringify(x)));
       return otra ? { que: `pone ${corto(x)}, que ya usa ${otra.f.etiqueta}; la web no admite dos iguales`, hacer: "pon otro que no se repita" } : undefined;
     }
     case "maxsize": {
@@ -118,9 +119,9 @@ export function avisosDelComprobador(antes: string, despues: string, construir: 
         // «maxsize» vale para todos los campos de foto de la entrada; el resto, para su campo
         const campos = p.clave === "maxsize" ? e.f.campos.filter((d) => d.type === "image").map((d) => [d.name]) : [p.nombres];
         for (const nombres of campos) {
-          const vistos = valores(e.datos, e.f, nombres);
+          const vistos = valoresDeCampo(e.datos, e.f, nombres);
           const antesE = publicada.get(e.archivo);
-          const valoresAntes = antesE ? valores(antesE.datos, antesE.f, nombres) : [];
+          const valoresAntes = antesE ? valoresDeCampo(antesE.datos, antesE.f, nombres) : [];
           const antesMal = new Set(valoresAntes.filter((w) => incumple({ ...p, nombres }, w, e.archivo, antes, [...publicada.values()], dif.medios)).map((w) => w.donde));
           const sinTocar = new Set(valoresAntes.map((w) => `${w.donde}|${JSON.stringify(w.valor)}`));
           for (const w of vistos) {
