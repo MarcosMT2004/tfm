@@ -76,3 +76,19 @@ test("cuantos: el número con la palabra en singular o plural («1 frenado», «
   assert.equal(cuantos(0, "frenado", "frenados"), "0 frenados");
   assert.equal(cuantos(4, "fallo más", "fallos más"), "4 fallos más");
 });
+
+test("ficha: las cifras de fallos llevan a «Fallos y reglas» (sin un enlace suelto debajo)", async () => {
+  const { modoSinInternet } = await import("./github.js");
+  const antes = modoSinInternet();
+  modoSinInternet(true); // no hace falta GitHub: la web del experimento tiene sus resultados en el disco
+  const s = crearServidor().listen(0, "127.0.0.1");
+  await new Promise((ok) => s.once("listening", ok));
+  try {
+    const h = await (await fetch(`http://127.0.0.1:${(s.address() as AddressInfo).port}/web/ajat-mairie`)).text();
+    assert.match(h, /<a class="cifra cifra-enlace" href="\/web\/ajat-mairie\/informe">/);
+    assert.doesNotMatch(h, /<p><a href="\/web\/ajat-mairie\/informe">Ver los fallos y las reglas<\/a><\/p>/);
+  } finally {
+    s.close();
+    modoSinInternet(antes);
+  }
+});
