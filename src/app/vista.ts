@@ -1,6 +1,7 @@
 // Piezas comunes de las pantallas: la plantilla de la página, escapar texto, fechas y un Markdown mínimo.
 // Las pantallas se generan en el servidor como texto HTML: no hace falta ningún framework.
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { leerWebs } from "./registro.js";
 
 /** Escapa un texto para meterlo en HTML. Todo lo que viene de fuera (GitHub, informes) pasa por aquí. */
@@ -142,7 +143,29 @@ export interface Pagina {
 }
 
 /** El último estado conocido de cada web, para el menú lateral. Lo rellena estadoWeb(). */
-export const ultimoTono = new Map<string, Tono>();
+// Se guarda también en disco: así, nada más arrancar la app, el menú ya sale con los puntos de color en
+// cualquier pantalla (antes salían huecos hasta abrir Mis webs).
+export const ARCHIVO_TONOS = join("datos", "cache", "tonos.json");
+export const ultimoTono = new Map<string, Tono>(leerTonos());
+function leerTonos(): [string, Tono][] {
+  try {
+    return existsSync(ARCHIVO_TONOS) ? Object.entries(JSON.parse(readFileSync(ARCHIVO_TONOS, "utf-8"))) : [];
+  } catch {
+    return []; // archivo roto: se empieza de cero
+  }
+}
+/** Apunta (o borra, con undefined) el último estado de una web y lo guarda si ha cambiado. */
+export function apuntarTono(id: string, tono: Tono | undefined) {
+  if (ultimoTono.get(id) === tono) return;
+  if (tono) ultimoTono.set(id, tono);
+  else ultimoTono.delete(id);
+  try {
+    mkdirSync(dirname(ARCHIVO_TONOS), { recursive: true });
+    writeFileSync(ARCHIVO_TONOS, JSON.stringify(Object.fromEntries(ultimoTono)));
+  } catch {
+    /* si no se puede guardar, el menú sigue funcionando con lo de memoria */
+  }
+}
 
 const icono = (d: string) => `<svg class="icono" viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
 

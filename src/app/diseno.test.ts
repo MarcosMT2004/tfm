@@ -123,3 +123,15 @@ test("agruparAvisos: el mismo aviso en varias páginas sale una vez, con los sit
   assert.equal(g[1].que, "hay código");
   assert.equal(agruparAvisos([a("uno (x)")])[0].que, "uno (x)");
 });
+
+test("menú lateral: el último estado de cada web se guarda en disco (tras arrancar, los puntos ya salen de color)", async () => {
+  const { apuntarTono, ARCHIVO_TONOS, ultimoTono } = await import("./vista.js");
+  const { readFileSync } = await import("node:fs");
+  apuntarTono("web-de-prueba-tonos", "mal");
+  try {
+    assert.equal(ultimoTono.get("web-de-prueba-tonos"), "mal");
+    assert.equal(JSON.parse(readFileSync(ARCHIVO_TONOS, "utf-8"))["web-de-prueba-tonos"], "mal");
+  } finally {
+    apuntarTono("web-de-prueba-tonos", undefined);
+  }
+});
