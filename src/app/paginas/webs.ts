@@ -154,10 +154,9 @@ export async function resumenWeb(w: Web): Promise<string> {
     "resumen",
     html`
       <div class="cifras">
-        ${r ? cifrasFallos(r.rompenRealistas, e.conReglas?.rompenRealistas, e.reglas, e.reglasSinPoner).map(([n, t]) => html`<div class="cifra"><b>${n}</b><span>${t}</span></div>`) : ""}
-        ${e.repo?.guardianInstalado ? html`<div class="cifra"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}${evolucion(cambios)}</span></div>` : ""}
+        ${r ? cifrasFallos(r.rompenRealistas, e.conReglas?.rompenRealistas, e.reglas, e.reglasSinPoner).map(([n, t]) => html`<a class="cifra cifra-enlace" href="/web/${w.id}/informe"><b>${n}</b><span>${t}</span></a>`) : ""}
+        ${e.repo?.guardianInstalado ? html`<a class="cifra cifra-enlace" href="/web/${w.id}/historial"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}${evolucion(cambios)}</span></a>` : ""}
       </div>
-      ${r ? html`<p><a href="/web/${w.id}/informe">Ver los fallos y las reglas</a></p>` : ""}
       ${avisoVersion(e)}
       ${e.ramasViejas?.length ? html`<section class="alerta alerta-suave" id="ramas"><div><p class="alerta-estado">${punto("acento")}Ramas viejas en GitHub</p><p>${e.ramasViejas.join(", ")}: de propuestas que ya aceptaste o cerraste. No molestan, pero ensucian.</p></div><form method="post" action="/web/${w.id}/ramas"><button class="boton" type="submit">Borrarlas</button></form></section>` : ""}
       ${tusCambios(w)}
