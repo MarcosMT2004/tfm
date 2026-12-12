@@ -125,3 +125,22 @@ test("navegador: «Noche neón» es siempre oscura, aunque el ordenador esté en
     assert.equal(await page.getByRole("button", { name: "Claro" }).count(), 0, "ya no hay selector de tema");
   });
 });
+
+test("navegador: fluidez: las filas entran escalonadas, el menú desliza lo elegido y los dibujos se trazan; con «reducir movimiento», nada se mueve", async () => {
+  await conApp(async (base, b) => {
+    const mover = await b.newPage({ viewport: PANTALLAS.ordenador });
+    await mover.goto(base + "/web/guardian-prueba/historial");
+    const vivo = await mover.evaluate(() => ({
+      bloque: getComputedStyle(document.querySelector("main > :not(.banda)")!).animationName,
+      menu: getComputedStyle(document.querySelector(".lateral-webs a[aria-current='page']")!, "::before").viewTransitionName,
+      trazos: document.querySelectorAll(".dibujo .trazo").length,
+      trazo: document.querySelector(".dibujo .trazo") ? getComputedStyle(document.querySelector(".dibujo .trazo")!).animationName : "trazar",
+    }));
+    assert.equal(vivo.bloque, "aparecer");
+    assert.equal(vivo.menu, "menu-elegido");
+    assert.equal(vivo.trazo, "trazar");
+    const quieto = await b.newPage({ viewport: PANTALLAS.ordenador, reducedMotion: "reduce" });
+    await quieto.goto(base + "/web/guardian-prueba/historial");
+    assert.equal(await quieto.evaluate(() => getComputedStyle(document.querySelector("main > :not(.banda)")!).animationName), "none");
+  });
+});

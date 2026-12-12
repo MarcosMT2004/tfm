@@ -195,7 +195,10 @@ const dibujos = new Map<Dibujo, string>();
 function dibujo(nombre: Dibujo): Html {
   if (!dibujos.has(nombre)) {
     const svg = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "estatico", "dibujos", `${nombre}.svg`), "utf8");
-    dibujos.set(nombre, svg.trim().replace("<svg ", '<svg class="dibujo" aria-hidden="true" focusable="false" '));
+    // Las rayas seguidas llevan class="trazo" y pathLength="1" para que el CSS las dibuje solas al abrir
+    // (fluidez, 12-12-2026); las de puntos (stroke-dasharray) solo aparecen, porque su trazo ya es discontinuo.
+    const trazos = svg.replace(/<path (?![^>]*stroke-dasharray)/g, '<path class="trazo" pathLength="1" ');
+    dibujos.set(nombre, trazos.trim().replace("<svg ", '<svg class="dibujo" aria-hidden="true" focusable="false" '));
   }
   return crudo(dibujos.get(nombre)!);
 }
