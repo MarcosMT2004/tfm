@@ -26,7 +26,7 @@ export async function bandeja(): Promise<string> {
         <form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form>
       </div></div>
       ${aviso ? html`<h2 class="grupo-titulo">GitHub</h2><ul class="fallos"><li class="fallo">${punto("aviso")}<div class="fallo-frase">${aviso}. Si se acaban, el Guardián deja de revisar hasta el mes que viene.</div><div class="fallo-solucion"><strong>Qué hacer:</strong> no lances comprobaciones sin necesidad y mira qué gasta más. <a href="/cifras#minutos">Ver</a></div></li></ul>` : ""}
-      ${ps.length || aviso ? "" : vacio("Nada pendiente", "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo.")}
+      ${ps.length || aviso ? "" : vacio("Nada pendiente", "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo.", undefined, "nada-pendiente")}
       ${GRUPOS.map(([u, titulo, tono]) => {
         const grupo = ps.filter((p) => p.urgencia === u);
         return grupo.length

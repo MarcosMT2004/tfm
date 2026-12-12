@@ -48,7 +48,7 @@ export async function misWebs(): Promise<string> {
           </div>
           ${tipo === "prueba" || (tipo === "cliente" && !grupos.some(([t]) => t === "prueba")) ? (recientes.length ? html`<h2 class="grupo-titulo">Últimos cambios</h2><ul class="lista-cambios">${recientes.map(({ e, p }) => filaCambio(e.web, p, e.web.nombre))}</ul>` : "") : ""}`,
       )}
-      ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"])}
+      ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"], "sin-webs")}
       ${ajenas ? html`<p class="nota tras-lista">Las ${ajenas} webs del experimento del TFM están en <a href="/cifras#experimento">Resultados</a>. ¿Primera vez? <a href="/como-funciona">Cómo funciona</a>.</p>` : html`<p class="nota tras-lista"><a href="/como-funciona">Cómo funciona</a></p>`}`,
   });
 }
@@ -367,10 +367,10 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
           : e.errorGitHub
             ? ""
             : filtro === "frenados"
-              ? vacio("Ningún cambio frenado", "Todo lo que ha cambiado el cliente ha pasado la revisión.", [base, "Ver lo del cliente"])
+              ? vacio("Ningún cambio frenado", "Todo lo que ha cambiado el cliente ha pasado la revisión.", [base, "Ver lo del cliente"], "nada-pendiente")
               : filtro === "tuyos" || filtro === "todo"
-                ? vacio("Todavía no hay cambios", "Cuando tú o el cliente cambiéis la web, aparecerá aquí.")
-                : vacio("El cliente todavía no ha cambiado nada", "Cuando edite su web desde el panel, aquí verás si el cambio pasó o se frenó. Lo que cambias tú está en «Tuyos».", [`${base}?ver=tuyos`, "Ver lo tuyo"])
+                ? vacio("Todavía no hay cambios", "Cuando tú o el cliente cambiéis la web, aparecerá aquí.", undefined, "sin-cambios")
+                : vacio("El cliente todavía no ha cambiado nada", "Cuando edite su web desde el panel, aquí verás si el cambio pasó o se frenó. Lo que cambias tú está en «Tuyos».", [`${base}?ver=tuyos`, "Ver lo tuyo"], "sin-cambios")
       }`,
     `Historial · ${w.nombre}`,
   );

@@ -1,5 +1,7 @@
 # Cliente Torpe + Guardián
 
+![Cliente Torpe + Guardián: tu web no se rompe aunque la edites tú](docs/portada.png)
+
 Trabajo de Fin de Máster en Ingeniería del Software.
 
 Un sistema que evita que una web se rompa cuando el cliente la edita desde su panel:

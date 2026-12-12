@@ -61,7 +61,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
       ${aprendidoAhora !== undefined ? html`<p class="aviso-caja">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. La próxima vez que pases el Cliente Torpe con «--aprendido», probará ese valor en todos los campos del mismo tipo de todas las webs."}</p>` : ""}
       ${
         !webs.length
-          ? vacio("No hay ninguna copia donde probar", "Las pruebas se hacen en una copia de la web, y en este ordenador no hay ninguna. Al añadir una web se hace sola.", ["/anadir", "Añadir web"])
+          ? vacio("No hay ninguna copia donde probar", "Las pruebas se hacen en una copia de la web, y en este ordenador no hay ninguna. Al añadir una web se hace sola.", ["/anadir", "Añadir web"], "sin-copia")
           : html`
         <form class="formulario" method="get" action="/probar">
           <div class="campo">
@@ -92,7 +92,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
           <div><button class="boton boton-principal" type="submit">Revisar con el Guardián</button></div>
         </form>`
             : w
-              ? vacio("Esta web no tiene copia aquí", "Vuelve a añadirla para hacer su copia de prueba en este ordenador.", ["/anadir", "Añadir web"])
+              ? vacio("Esta web no tiene copia aquí", "Vuelve a añadirla para hacer su copia de prueba en este ordenador.", ["/anadir", "Añadir web"], "sin-copia")
               : ""
         }`
       }
