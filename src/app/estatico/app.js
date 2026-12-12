@@ -2,6 +2,22 @@
 // Se carga en la cabecera, antes de pintar, para que el logo y el paso entre pantallas empiecen a tiempo.
 const QUIETO = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Tema elegido a mano (pie del menú): «auto» sigue al sistema. Se pone antes de pintar, para que no parpadee.
+const temaGuardado = () => localStorage.getItem("tema") || "auto";
+const ponerTema = (t) => {
+  if (t === "auto") delete document.documentElement.dataset.tema;
+  else document.documentElement.dataset.tema = t;
+  document.querySelectorAll(".tema button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tema === t)));
+};
+ponerTema(temaGuardado());
+addEventListener("DOMContentLoaded", () => ponerTema(temaGuardado()));
+addEventListener("click", (e) => {
+  const b = e.target.closest?.(".tema button");
+  if (!b) return;
+  localStorage.setItem("tema", b.dataset.tema);
+  ponerTema(b.dataset.tema);
+});
+
 // La entrada del logo se ve una vez por sesión, no en cada pantalla.
 if (!sessionStorage.getItem("entrada")) {
   sessionStorage.setItem("entrada", "1");

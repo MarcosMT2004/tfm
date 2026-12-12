@@ -21,8 +21,9 @@
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
 }
+/* Oscuro: si el sistema lo pide (salvo que se elija «Claro») o si se elige «Oscuro» en el pie del menú */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     --fondo: #17181b;
     --suelo: #0f1012;
     --texto: #eceef1;
@@ -37,6 +38,21 @@
     color-scheme: dark;
   }
 }
+:root[data-tema="oscuro"] {
+  --fondo: #17181b;
+  --suelo: #0f1012;
+  --texto: #eceef1;
+  --suave: #a0a6b1;
+  --linea: #292c32;
+  --linea-fuerte: #3f444d;
+  --control: #737984;
+  --bien: #6fcf97;
+  --mal: #ff8a80;
+  --aviso: #e6b450;
+  --mal-fondo: #2a1817;
+  color-scheme: dark;
+}
+:root[data-tema="claro"] { color-scheme: light; }
 
 /* Base */
 * { box-sizing: border-box; min-width: 0; }
@@ -553,6 +569,12 @@ html:has(.barra-envio) { scroll-padding-bottom: 96px; }
 .revisando { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; color: var(--texto); font-weight: 500; }
 .revisando .punto { background: var(--texto); animation: latido 1.2s ease-in-out infinite; }
 
+/* Elegir el tema (pie del menú): tres botones pequeños juntos; el elegido, marcado */
+.tema { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--linea); border-radius: var(--radio); width: fit-content; }
+.tema button { font: inherit; font-size: 12px; color: var(--suave); background: none; border: 0; border-radius: 6px; min-height: 28px; padding: 0 10px; cursor: pointer; transition: background-color .15s, color .15s; }
+.tema button:hover { color: var(--texto); }
+.tema button[aria-pressed="true"] { color: var(--texto); background: color-mix(in srgb, var(--texto) 8%, transparent); font-weight: 500; }
+
 /* Detalles de sistema: selección y barras de desplazamiento con los grises de la app */
 ::selection { background: color-mix(in srgb, var(--texto) 15%, transparent); }
 html { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; }
@@ -610,6 +632,7 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
   .menu a[aria-current]::before { transform: none; }
   .todo-bien { margin: 0 -20px; padding: 14px 20px; }
   .cifra-enlace { display: grid; }
+  .tema button { min-height: 44px; padding: 0 16px; font-size: 13px; }
   .barra { grid-template-columns: 96px minmax(0, 1fr) minmax(40px, max-content); }
   .cifra-enlace::after { top: 50%; right: 20px; margin-top: -11px; opacity: 1; transform: none; }
   /* Filtros del historial: en una fila que se desliza, con «Actualizar» al final */

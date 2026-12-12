@@ -234,7 +234,7 @@ export function pagina(p: Pagina): string {
   <a class="marca" href="/">${LOGO.trim()}Guardián</a>
   <nav class="menu" aria-label="Principal">${MENU.map(([s, href, t, ico]) => `<a href="${href}"${s === p.seccion && !p.webId ? ' aria-current="page"' : s === p.seccion ? ' aria-current="true"' : ""}>${ico}${t}</a>`).join("")}</nav>
   ${menuWebs(p.webId)}
-  <div class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a></div>
+  <div class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a><div class="tema" role="group" aria-label="Tema"><button type="button" data-tema="auto">Auto</button><button type="button" data-tema="claro">Claro</button><button type="button" data-tema="oscuro">Oscuro</button></div></div>
 </header>
 <main id="contenido">
 <!--edad-->
