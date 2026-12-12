@@ -3,17 +3,17 @@
 Leer antes de tocar cualquier pantalla de la app. Si el diseño cambia, se cambia primero aquí y después el código.
 
 ## Qué se busca
-Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «que parezca un producto profesional», al nivel de Linear, Vercel o Stripe. Entre dos propuestas eligió la **A (Puesto de control) con la puerta de la B**. El 12-12-2026 pidió más: «mejorarla gráficamente, meterle efectos y hacerla más premium». Entre «Luz y profundidad» y **«Noche neón»** eligió la segunda: negro para contrastar y un solo color de marca, el lima neón.
+Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «que parezca un producto profesional», al nivel de Linear, Vercel o Stripe. Entre dos propuestas eligió la **A (Puesto de control) con la puerta de la B**. El 12-12-2026 pidió más: «mejorarla gráficamente, meterle efectos y hacerla más premium». Entre «Luz y profundidad» y **«Noche neón»** eligió la segunda: negro para contrastar y un solo color de marca, el lima neón. Ese mismo día: «me gusta el color, pero le falta profesionalidad, parece muy IA». Se quitaron todos los brillos, degradados, la cuadrícula y la luz que seguía al ratón: **lo profesional es la contención**.
 
 ## Reglas
 1. **Lo importante, en 3 segundos.** Si hay un cambio frenado, es lo primero de «Mis webs», con su botón. Lo del experimento va al final.
 2. **Palabras normales.** «Fallos posibles», «con reglas», «frenado». Los nombres internos (Cliente Torpe, realistas, causas) solo donde se explican o dentro de «Datos técnicos».
 3. **Lo técnico, plegado.** Tablas completas, rutas y configuración van en un desplegable. No se borra: hace falta para la memoria.
-4. **Un color de marca y tres de estado.** El lima neón (`--neon`) es la marca: logo, botón principal, lo marcado en el menú y las pestañas, la primera cifra y las barras de los gráficos. Brilla solo sobre lo oscuro; nunca como texto largo. Verde bien, ámbar aviso y rojo frenado dicen solo el estado y llevan siempre su palabra al lado; el lima es más amarillo que el verde de «bien» para no confundirlos.
-5. **Profundidad con mesura.** Un panel que flota (borde fino, brillo arriba, sombra honda) y dentro rayas finas; solo las cifras grandes van en tarjeta. Los brillos (halo del logo, del botón principal, de los puntos de estado y de las barras) son suaves: realzan, no deslumbran.
+4. **Un color de marca y tres de estado.** El lima neón (`--neon`) es la marca y se usa poco: logo, botón principal, raya de la pestaña elegida, barras de los gráficos y el foco del teclado. Lo elegido en el menú va en gris claro, no en lima. Brilla solo sobre lo oscuro; nunca como texto largo. Verde bien, ámbar aviso y rojo frenado dicen solo el estado y llevan siempre su palabra al lado; el lima es más amarillo que el verde de «bien» para no confundirlos.
+5. **Plano y con rayas de 1 px.** Sin brillos (halos, `text-shadow`, sombras de color), sin degradados, sin cuadrículas ni luces de fondo y sin efectos que sigan al ratón: es lo que hace que una app «parezca hecha con IA». Un solo panel con borde; las cifras son celdas separadas por rayas, no tarjetas. Títulos de grupo y cabeceras de tabla en mayúsculas pequeñas (12 px, gris). Números con `tabular-nums`. Botones de 36 px (44 en pantallas táctiles), radio 6.
 
 ## Armazón
-- **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con el punto de su último estado. A la derecha, el panel oscuro con borde y esquinas de 16 px. Detrás, una luz lima arriba a la izquierda y una cuadrícula muy tenue que se apaga hacia abajo.
+- **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con el punto de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.
 - **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales). Las dos barras son fijas y translúcidas (el contenido pasa por debajo, desenfocado) y el apartado elegido lleva una raya arriba. En la ficha, las pestañas se quedan justo debajo del logo. Las pestañas y los filtros que no caben se deslizan de lado y se difuminan en el borde.
 - **Cabecera de pantalla** (`.banda`): título a la izquierda, acciones a la derecha, raya debajo. Un botón principal por pantalla.
 
@@ -23,7 +23,7 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Uso (variable) | Color |
 |---|---|
 | Marca `--neon` / su fondo suave `--neon-suave` | `#c5ff3d` / lima al 8 % |
-| Panel `--fondo` | `#111316` (degradado a `#0f1114`) |
+| Panel `--fondo` | `#111316` |
 | Alrededor `--suelo` | `#08090b` |
 | Texto `--texto` / secundario `--suave` | `#eef0f3` / `#9298a3` |
 | Rayas `--linea` / `--linea-fuerte` | `#1f2228` / `#2e323a` |
@@ -57,7 +57,7 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Ejemplos `.ejemplos` | Probar | Píldoras suaves (44 px de alto) que rellenan el valor con un cambio raro típico; no compiten con el botón principal |
 
 ## Logo
-Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color: lima neón con un halo suave (en la pestaña, un lima algo más oscuro si el navegador está en claro). Nunca con degradado, sombra ni caja.
+Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color: lima neón, sin halo (en la pestaña, un lima algo más oscuro si el navegador está en claro). Nunca con degradado, sombra ni caja.
 
 ## Menú
 Webs, Pendiente, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú. (El selector de tema Auto/Claro/Oscuro se quitó el 12-12-2026: con «Noche neón» solo hay tema oscuro.)
@@ -65,14 +65,13 @@ Webs, Pendiente, Probar y Resultados. «Añadir web» es un botón dentro de Web
 
 ## Movimiento
 Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pantalla. Corto: 0,1 a 0,5 s (hasta 0,9 s en gráfico, cifras, puerta y entrada del logo).
-- **Clics:** sale una onda del punto pulsado y el botón se hunde (93 %) y rebota. Al enviar, gira un aro y no se puede pulsar dos veces.
+- **Clics:** sale una onda muy tenue del punto pulsado y el botón se hunde un poco (97 %). Al enviar, gira un aro y no se puede pulsar dos veces.
 - **La puerta:** al abrir un cambio, el punto va hacia la puerta: si está frenado, se queda a este lado; si no, la cruza.
 - **Pestañas:** la raya crece al pasar el ratón y viaja al apartado elegido. En la ficha, al bajar, la cabecera se esconde y las pestañas se quedan arriba. Entre pantallas, fundido; el menú no se mueve.
 - **Desplegables:** se abren deslizándose y la flecha gira.
 - **Abrir una web:** su nombre viaja desde la lista hasta el título de la ficha.
 - **Cifras:** suben hasta su número. **Barras:** crecen al abrir.
-- **Entrar en una pantalla:** las filas, las cifras y las barras asoman una detrás de otra (40 ms entre cada una).
-- **Pasar el ratón:** por filas y cifras, una luz lima suave sigue al puntero y la fila marca una raya lima a la izquierda; el botón principal brilla más.
+- **Pasar el ratón:** filas y cifras con enlace se aclaran apenas (3 % de blanco). Nada más.
 - **Logo (está vivo, a petición de Marcos):** el cuerpo respira despacio entre las formas 6 y 8 (9 s); la pupila sigue al ratón, parpadea cada 3-8 s y, si no hay ratón, mira a su alrededor. Al pulsarlo parpadea; mientras la app trabaja, va y viene; al abrir la app, el arco sube y cae la pupila (una vez por sesión).
 - **Actualizar:** aviso corto «Actualizado» abajo.
 - **Novedades (12-12):** la app pregunta a GitHub cada minuto (`/novedades`). Con cambios frenados, el título de la pestaña empieza por «(1)». Si llega algo nuevo, aviso abajo «Hay cambios nuevos en tus webs» con «Ver»; se queda hasta pulsarlo (nada se recarga solo).

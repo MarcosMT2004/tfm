@@ -478,73 +478,85 @@ details summary:hover { color: var(--texto); }
 
 /* Ronda 5, mejora 9: al imprimir, solo el contenido (sin menú, pestañas ni botones) */
 
-/* ── Noche neón: luz, profundidad y brillo ───────────────────────────────────────────── */
-/* fondo: una luz lima arriba a la izquierda y una cuadrícula muy tenue que se apaga hacia abajo */
-body { background: radial-gradient(700px 420px at 12% -10%, rgba(197, 255, 61, .13), transparent 60%), var(--suelo); }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image: linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
-  background-size: 32px 32px; mask: radial-gradient(circle at 20% 0%, #000, transparent 70%); }
-/* el panel flota: borde fino, brillo arriba y sombra honda */
-main { background: linear-gradient(180deg, #131519, #0f1114); border: 1px solid #1d2026; border-radius: 16px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 30px 60px -30px rgba(0, 0, 0, .8); }
-.banda { background: rgba(17, 19, 22, .72); backdrop-filter: blur(14px); }
-h1 { font-size: 26px; letter-spacing: -.025em; }
-/* marca */
+/* ── Noche neón, versión sobria ─────────────────────────────────────────────────────────
+   Lo profesional es la contención: superficies planas, rayas de 1 px, una sola luz de marca y
+   ningún brillo. El lima se usa poco (botón principal, logo, pestaña elegida, barras y foco); si
+   está en todas partes deja de decir nada. Nada de halos, degradados, cuadrícula ni luz que sigue
+   al ratón: eso es lo que hace que una app «parezca hecha con IA». */
+body { background: var(--suelo); }
+main { background: var(--fondo); border: 1px solid var(--linea); border-radius: 12px; box-shadow: none; }
+.banda { background: color-mix(in srgb, var(--fondo) 85%, transparent); backdrop-filter: blur(12px); }
+
+/* Tipografía: escala corta y titulares equilibrados; números de ancho fijo para que no bailen */
+h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 15px; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
+h3 { text-wrap: balance; }
+p, li, dd, .subtitulo, .nota { text-wrap: pretty; }
+.num, .cifra b, .tabla td, .web-fallos, .barra-valor, .grafico-cifras, time { font-variant-numeric: tabular-nums; }
+.grupo-titulo, .tabla th, .lateral-webs p, .leyenda { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--control); }
+.tabla th { padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
+
+/* Menú: lo elegido se marca con un gris más claro, como en Linear; el icono y el texto, en blanco */
+.menu a, .lateral-webs a { color: var(--suave); border-radius: 6px; transition: background-color .12s, color .12s; }
+.menu a:hover, .lateral-webs a:hover { background: color-mix(in srgb, var(--texto) 5%, transparent); color: var(--texto); }
+.menu a[aria-current="page"], .lateral-webs a[aria-current="page"] { background: color-mix(in srgb, var(--texto) 8%, transparent); color: var(--texto); box-shadow: none; }
+.menu a[aria-current="page"] .icono { color: var(--texto); }
+.pie { font-size: 12px; color: var(--control); line-height: 1.45; }
+.pestanas a[aria-current="page"]::after { background: var(--neon); box-shadow: none; height: 2px; }
 .marca .c { fill: var(--neon); }
-.marca svg { filter: drop-shadow(0 0 10px rgba(197, 255, 61, .5)); }
-.menu a[aria-current="page"] { background: var(--neon-suave); color: #fff; box-shadow: inset 2px 0 var(--neon); }
-.menu a[aria-current="page"] .icono { color: var(--neon); }
-.pestanas a[aria-current="page"]::after { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
-/* botones */
-.boton { border-radius: 10px; }
-.boton-principal { background: var(--neon); color: #0a0b0d; border-color: var(--neon); font-weight: 600;
-  box-shadow: 0 0 0 1px rgba(197, 255, 61, .4), 0 0 24px -4px rgba(197, 255, 61, .55); transition: box-shadow .25s, background-color .15s, transform .5s var(--muelle); }
-.boton-principal:hover { background: #d4ff6a; box-shadow: 0 0 0 1px rgba(197, 255, 61, .6), 0 0 34px -2px rgba(197, 255, 61, .7); }
+
+/* Botones: planos, 32-36 px de alto visual (44 de zona de pulsación en el móvil), radio 6 */
+.boton { border-radius: 6px; min-height: 36px; padding: 0 14px; font-size: 14px; border-color: var(--linea-fuerte); background: transparent;
+  transition: background-color .12s, border-color .12s, color .12s, transform .12s; }
+.boton:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); border-color: var(--linea-fuerte); }
+.boton:active, .pestanas a:active, .filtros a:active, details summary:active { transform: scale(.97); }
+.boton-principal { background: var(--neon); color: #0a0b0d; border-color: var(--neon); font-weight: 600; box-shadow: none; }
+.boton-principal:hover { background: #d4ff6a; border-color: #d4ff6a; box-shadow: none; }
 .boton-principal[aria-busy="true"]::after { border-color: #0a0b0d; border-right-color: transparent; }
-/* cifras: tarjetas con la primera en lima */
-.cifra { border-radius: 12px; padding: 18px 20px; background: linear-gradient(180deg, #16191d, #111316);
-  box-shadow: 0 0 0 1px var(--linea), 0 1px 0 rgba(255, 255, 255, .04) inset; }
-.cifras { gap: 12px; padding: 20px 24px; border-bottom: 0; }
-.cifra + .cifra { border-left: 0; }
-.cifra b { font-size: 46px; letter-spacing: -.04em; color: #fff; text-shadow: 0 0 28px rgba(197, 255, 61, .25); }
-.cifra:first-child b { color: var(--neon); }
-.cifra b { white-space: nowrap; }
-@media (max-width: 860px) { .cifra b { font-size: 38px; } .boton { white-space: normal; text-align: center; } }
-/* filas: al pasar el ratón, raya lima a la izquierda y una luz que sigue al puntero (app.js pone --mx y --my) */
-.web, .lista-cambios a, .cifra, .doble-lista a { --mx: -999px; --my: -999px; }
-.web:hover, .lista-cambios a:hover, .doble-lista a:hover {
-  background: radial-gradient(260px circle at var(--mx) var(--my), rgba(197, 255, 61, .07), transparent 70%), #16191d;
-  box-shadow: inset 2px 0 var(--neon); }
-.cifra:hover { background: radial-gradient(220px circle at var(--mx) var(--my), rgba(197, 255, 61, .08), transparent 70%), linear-gradient(180deg, #16191d, #111316); }
-/* estados con brillo */
-.punto-bien { box-shadow: 0 0 10px rgba(111, 220, 154, .7); }
-.punto-mal { box-shadow: 0 0 10px rgba(255, 123, 114, .7); }
-.punto-aviso { box-shadow: 0 0 10px rgba(242, 193, 78, .6); }
-.tira i { box-shadow: 0 0 6px currentColor; }
-.alerta { border-radius: 14px; background: linear-gradient(135deg, #24130f, #1b0f0d);
-  box-shadow: 0 0 0 1px rgba(255, 123, 114, .25), 0 0 40px -20px rgba(255, 123, 114, .6); }
-/* barras de neón */
-.barra-doble i, .barra-relleno { background: linear-gradient(90deg, #7fae1f, var(--neon)); border-radius: 6px; box-shadow: 0 0 12px -2px rgba(197, 255, 61, .5); }
-.barra-doble .con-reglas, .leyenda .con-reglas { background: #2a2e35; box-shadow: none; }
-.leyenda i { background: var(--neon); }
-/* las filas entran una detrás de otra al abrir la pantalla */
-@keyframes asomar-fila { from { opacity: 0; transform: translateY(6px); } }
-.tablero > *, .lista-cambios > *, .doble-lista li, .grafico li, .cifra { animation: asomar-fila .5s var(--suavidad) both; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(2) { animation-delay: 40ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(3) { animation-delay: 80ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(4) { animation-delay: 120ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(5) { animation-delay: 160ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(6) { animation-delay: 200ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(7) { animation-delay: 240ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(8) { animation-delay: 280ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(9) { animation-delay: 320ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(10) { animation-delay: 360ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(11) { animation-delay: 400ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(12) { animation-delay: 440ms; }
-:is(.tablero, .lista-cambios, .doble-lista ul, .grafico, .cifras) > :nth-child(13) { animation-delay: 480ms; }
-@media (prefers-reduced-motion: reduce) {
-  .tablero > *, .lista-cambios > *, .doble-lista li, .grafico li, .cifra { animation: none; }
-}
+.onda { opacity: .08; }
+:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+::selection { background: rgba(197, 255, 61, .25); color: #fff; }
+
+/* Cifras: una fila de celdas separadas por rayas, no tarjetas; el número en blanco */
+.cifras { gap: 0; padding: 0; border-bottom: 1px solid var(--linea); }
+.cifra { background: none; border-radius: 0; box-shadow: none; padding: 20px 32px; }
+.cifra + .cifra { border-left: 1px solid var(--linea); }
+.cifra b { font-size: 30px; font-weight: 600; letter-spacing: -.03em; color: var(--texto); text-shadow: none; white-space: nowrap; }
+.cifra span { font-size: 13px; }
+a.cifra, .cifra-enlace { transition: background-color .12s; }
+a.cifra:hover, .cifra-enlace:hover { background: color-mix(in srgb, var(--texto) 3%, transparent); }
+
+/* Filas: al pasar el ratón, un gris apenas más claro */
+.web:hover, .lista-cambios a:hover, .doble-lista a:hover { background: color-mix(in srgb, var(--texto) 3%, transparent); box-shadow: none; }
+.doble-lista a[aria-current] { background: color-mix(in srgb, var(--texto) 6%, transparent); }
+
+/* Estados: puntos planos de 8 px; la tira, más fina */
+.punto { box-shadow: none; }
+.tira i { width: 4px; height: 16px; border-radius: 1px; box-shadow: none; }
+
+/* Avisos: fondo apenas teñido y raya de 1 px del color del estado (sin degradado ni halo) */
+.alerta { border-radius: 0; background: color-mix(in srgb, var(--mal) 7%, var(--fondo)); box-shadow: none; border-bottom: 1px solid color-mix(in srgb, var(--mal) 25%, var(--linea)); }
+.alerta-suave { border-radius: 8px; background: none; border: 1px solid var(--linea); }
+.alerta h2 { font-size: 17px; }
+
+/* Barras: lima plano, finas; «con reglas» en gris; sin brillo */
+.barra-doble i, .barra-relleno { background: var(--neon); border-radius: 2px; box-shadow: none; }
+.barra-doble .con-reglas, .leyenda .con-reglas { background: var(--linea-fuerte); }
+.leyenda i { background: var(--neon); border-radius: 2px; }
+.barra-azar .barra-relleno { background: var(--control); }
+.barra-doble { height: 6px; }
+.grafico .barra-doble, .barra-pista { height: 8px; }
+.barra-pista { border-radius: 2px; background: color-mix(in srgb, var(--texto) 6%, transparent); }
+
+/* Código y tablas */
+code { font-size: .88em; background: color-mix(in srgb, var(--texto) 7%, transparent); padding: 1px 5px; border-radius: 4px; }
+pre code { background: none; padding: 0; }
+
+/* Barras de desplazamiento discretas */
+* { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; }
+
+@media (pointer: coarse) { .boton { min-height: 44px; } }
+@media (max-width: 860px) { .cifra b { font-size: 26px; } .cifra { padding: 16px 20px; } .boton { min-height: 44px; white-space: normal; text-align: center; } }
 
 @media print {
   body { display: block; background: #fff; color: #000; padding: 0; }
