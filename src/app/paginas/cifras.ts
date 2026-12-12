@@ -67,6 +67,7 @@ export async function cifras(): Promise<string> {
       ${minutos ? html`<h2 class="grupo-titulo" id="minutos">Minutos de GitHub este mes</h2>
       <p class="nota">Lo que gastan el Guardián, las publicaciones y las comprobaciones (${MINUTOS_GRATIS.toLocaleString("es-ES")} gratis al mes en repositorios privados). Es una cuenta aproximada.</p>
       <div class="barra"><span>Gastado</span><div class="barra-pista"><div class="barra-relleno${minutos.total >= MINUTOS_GRATIS * 0.8 ? " barra-aviso" : ""}" style="width:${Math.min(100, (minutos.total / MINUTOS_GRATIS) * 100)}%"></div></div><span class="barra-valor">${minutos.total.toLocaleString("es-ES")}</span></div>
+      ${minutos.porRepo.some((r) => r.publico) ? html`<p class="nota">No gastan (son públicos): ${minutos.porRepo.filter((r) => r.publico).map((r) => r.repo.split("/")[1]).join(", ")}. Lo que gastaron cuando eran privados sigue contando en GitHub hasta fin de mes.</p>` : ""}
       <ul class="lista-simple">${minutos.porRepo.filter((r) => r.total).map((r) => html`<li><strong>${r.repo.split("/")[1]}</strong>: ${r.total} min <span class="nota">(${Object.entries(r.porFlujo).map(([f, n]) => `${f} ${n}`).join(", ")})</span></li>`)}</ul>` : ""}
 
       <details class="plegado"><summary>Tabla completa por web</summary>
