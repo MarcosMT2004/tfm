@@ -52,6 +52,7 @@ jobs:
   sincronizar:
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5 # límite: si algo se cuelga, no gasta los minutos del mes
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,6 +75,7 @@ jobs:
   esperar:
     if: github.ref_name == 'contenido'
     runs-on: ubuntu-latest
+    timeout-minutes: 10 # límite: si algo se cuelga, no gasta los minutos del mes
     outputs:
       ultimo: ${{ steps.mirar.outputs.ultimo }}
     steps:
@@ -95,6 +97,7 @@ jobs:
     needs: esperar
     if: github.ref_name == 'contenido' && needs.esperar.outputs.ultimo == 'si'
     runs-on: ubuntu-latest
+    timeout-minutes: 20 # límite: si algo se cuelga, no gasta los minutos del mes
     env:
       CORREO_SERVIDOR: ${{ secrets.CORREO_SERVIDOR }}
     steps:
