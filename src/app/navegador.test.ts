@@ -1,0 +1,73 @@
+// Idea 8 de la ronda 4: pruebas de la app en un navegador de verdad (Playwright), en móvil y ordenador.
+// Sin conexión con GitHub (se apunta a una dirección que no responde): así la prueba sale igual siempre
+// y se comprueba de paso que la app aguanta sin GitHub.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
+import { chromium, type Browser } from "playwright";
+
+process.env.GITHUB_API = "http://127.0.0.1:9"; // nada escucha ahí: GitHub «no responde»
+process.env.GITHUB_TOKEN = "ghp_sinconexion";
+
+const PANTALLAS = { movil: { width: 390, height: 844 }, ordenador: { width: 1366, height: 900 } };
+const PAGINAS = ["/", "/pendiente", "/web/victorcorts", "/web/victorcorts/informe", "/web/guardian-prueba", "/web/guardian-prueba/historial", "/probar", "/cifras", "/anadir"];
+
+async function conApp(f: (base: string, b: Browser) => Promise<void>) {
+  const { crearServidor } = await import("./servidor.js");
+  const s = crearServidor().listen(0, "127.0.0.1");
+  await new Promise((ok) => s.once("listening", ok));
+  let b: Browser | undefined;
+  try {
+    b = await chromium.launch();
+    await f(`http://127.0.0.1:${(s.address() as AddressInfo).port}`, b);
+  } finally {
+    await b?.close();
+    s.close();
+  }
+}
+
+test("navegador: cada pantalla abre, tiene título y no se sale de lado ni da errores, en móvil y ordenador", async () => {
+  await conApp(async (base, b) => {
+    for (const [nombre, viewport] of Object.entries(PANTALLAS)) {
+      const ctx = await b.newContext({ viewport });
+      for (const ruta of PAGINAS) {
+        const page = await ctx.newPage();
+        const errores: string[] = [];
+        page.on("pageerror", (e) => errores.push(e.message));
+        const r = await page.goto(base + ruta);
+        assert.equal(r?.status(), 200, `${ruta} en ${nombre}`);
+        assert.equal(await page.locator("h1").count(), 1, `${ruta} en ${nombre}: un solo título`);
+        const sale = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(sale <= 1, `${ruta} en ${nombre}: se sale ${sale} px de lado`);
+        assert.deepEqual(errores, [], `${ruta} en ${nombre}: errores de JavaScript`);
+        await page.close();
+      }
+      await ctx.close();
+    }
+  });
+});
+
+test("navegador: se llega a «Pendiente» desde el menú y a las reglas desde la ficha, y se pueden elegir", async () => {
+  await conApp(async (base, b) => {
+    const page = await b.newPage({ viewport: PANTALLAS.ordenador });
+    await page.goto(base + "/");
+    await page.getByRole("link", { name: "Pendiente" }).click();
+    await page.waitForURL(/\/pendiente$/);
+    await page.goto(base + "/web/victorcorts");
+    await page.getByRole("link", { name: "Fallos y reglas" }).click();
+    await page.waitForURL(/\/informe$/);
+    const casillas = page.locator('input[type="checkbox"][name^="r"]');
+    assert.ok((await casillas.count()) > 5, "una casilla por regla");
+    await casillas.first().uncheck();
+    assert.equal(await casillas.first().isChecked(), false);
+  });
+});
+
+test("navegador: con el teclado, lo primero es «Ir al contenido»", async () => {
+  await conApp(async (base, b) => {
+    const page = await b.newPage();
+    await page.goto(base + "/");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Ir al contenido");
+  });
+});
