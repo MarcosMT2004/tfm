@@ -60,8 +60,20 @@ function salidaDe(output: string): string {
   return sinFinal.startsWith(".") ? sinFinal : "/" + sinFinal.replace(/^\/+/, "");
 }
 
+/** Lee el texto de .pages.yml igual que Pages CMS: con js-yaml en modo «json», donde una clave repetida
+ *  no es un error y gana la última. Con el YAML estricto, el Guardián se caía en una web real (estudio,
+ *  ampliación 1) que tenía «content:» dos veces y cuyo panel funcionaba sin problema. */
+export function textoDelPanel(texto: string): any {
+  return YAML.parse(texto, { uniqueKeys: false });
+}
+
+/** Lee el archivo .pages.yml de una carpeta (ver textoDelPanel). */
+export function archivoDelPanel(ruta: string): any {
+  return textoDelPanel(readFileSync(ruta, "utf-8"));
+}
+
 export function leerPanel(carpeta: string, archivoPanel: string): Panel {
-  const panel = YAML.parse(readFileSync(join(carpeta, archivoPanel), "utf-8"));
+  const panel = archivoDelPanel(join(carpeta, archivoPanel));
   const limpia = (p: string) => p.replace(/^\/+|\/+$/g, "");
   const listaMedios = (Array.isArray(panel.media) ? panel.media : panel.media ? [panel.media] : []).map((m: any) =>
     typeof m === "string" ? { name: "", input: limpia(m), output: "/" + limpia(m) } : { name: m.name ?? "", input: limpia(m.input), output: salidaDe(m.output ?? m.input) },

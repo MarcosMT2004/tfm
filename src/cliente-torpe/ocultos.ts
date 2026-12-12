@@ -10,6 +10,7 @@ import { join } from "node:path";
 import YAML from "yaml";
 import { formatoDe, leerDatos } from "./datos.js";
 import { CampoPanel } from "./panel.js";
+import { archivoDelPanel } from "./panel.js";
 
 export interface DatoSinCampo {
   seccion: string; // la sección del panel («Páginas»)
@@ -21,7 +22,7 @@ const limpia = (p: string) => String(p).replace(/^\/+|\/+$/g, "");
 
 /** ¿Pages CMS conserva lo que no está en el panel? Solo con «settings.content.merge: true». */
 export function guardaTodo(carpeta: string, archivoPanel: string): boolean {
-  const panel = YAML.parse(readFileSync(join(carpeta, archivoPanel), "utf-8"));
+  const panel = archivoDelPanel(join(carpeta, archivoPanel));
   return panel?.settings?.content?.merge === true;
 }
 
@@ -44,7 +45,7 @@ export function clavesSinCampo(datos: any, defs: CampoPanel[], prefijo = ""): st
 
 /** Todo lo que hay en los datos de la web y el panel no describe: lo que Pages CMS borraría al guardar. */
 export function datosSinCampo(carpeta: string, archivoPanel: string): DatoSinCampo[] {
-  const panel = YAML.parse(readFileSync(join(carpeta, archivoPanel), "utf-8"));
+  const panel = archivoDelPanel(join(carpeta, archivoPanel));
   const salida: DatoSinCampo[] = [];
   for (const entrada of panel.content ?? []) {
     const seccion = entrada.label ?? entrada.name;

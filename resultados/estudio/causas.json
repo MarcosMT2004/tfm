@@ -1,0 +1,50 @@
+{
+  "fecha": "2026-12-12",
+  "que": "Ampliación 1, parte 2: los cambios del panel que rompieron una web que publicaba bien, uno a uno (sin nombres de webs)",
+  "casos": 107,
+  "webs": 43,
+  "grupos": {
+    "fuera-cancelado": 13,
+    "fuera-no-se-reproduce": 22,
+    "fuera-tiempo": 9,
+    "contenido-reproducido": 17,
+    "sin-saber": 16,
+    "contenido-por-registro": 2,
+    "fuera-a-la-vez": 25,
+    "fuera-configuracion": 2,
+    "fuera-plataforma": 1
+  },
+  "segundosDesdeElCambioAnterior_mediana": {
+    "contenido-por-registro": 246,
+    "fuera-plataforma": 7,
+    "sin-saber": 98,
+    "fuera-a-la-vez": 8,
+    "fuera-no-se-reproduce": 54,
+    "fuera-tiempo": 8,
+    "fuera-configuracion": 46122,
+    "fuera-cancelado": 24,
+    "contenido-reproducido": 163
+  },
+  "contenido": {
+    "casos": 19,
+    "webs": 12,
+    "causas": {
+      "campo obligatorio para la web pero opcional en el panel": 8,
+      "el editor estropea codigo de la web dentro del texto": 3,
+      "foto borrada o mal enlazada": 2,
+      "falta un dato que la pagina da por hecho": 2,
+      "revision propia de la web": 2,
+      "nombre que tiene que coincidir con otra entrada": 1,
+      "recurso de fuera que no existe": 1
+    }
+  },
+  "guardian": {
+    "casos": 17,
+    "frenados": 17,
+    "avisoConcretoAntes": 8,
+    "avisoTecnicoAntes": 1,
+    "avisoGenericoAntes": 8,
+    "avisoConcretoDespues": 17,
+    "segundosMediana": 23
+  }
+}

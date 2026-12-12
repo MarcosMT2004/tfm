@@ -14,6 +14,7 @@ import { construir, servir } from "./detector.js";
 import { cambiarDatos } from "./mutaciones.js";
 import { Campo, CampoPanel, leerPanel, rutaTexto } from "./panel.js";
 import type { Estilo } from "./css.js";
+import { archivoDelPanel } from "./panel.js";
 
 // ---------- Partes sin navegador (con pruebas) ----------
 
@@ -185,7 +186,7 @@ async function main() {
   rmSync(dir, { recursive: true, force: true });
   cpSync(copia, dir, { recursive: true, verbatimSymlinks: true, filter: (s) => !s.includes("node_modules") });
   if (existsSync(join(copia, "node_modules"))) symlinkSync(join(copia, "node_modules"), join(dir, "node_modules"));
-  const panelYaml = YAML.parse(readFileSync(join(copia, cfg.panel), "utf-8"));
+  const panelYaml = archivoDelPanel(join(copia, cfg.panel));
   const { campos } = leerPanel(copia, cfg.panel);
   const t0 = Date.now();
 

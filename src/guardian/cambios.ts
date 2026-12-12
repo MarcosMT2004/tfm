@@ -5,6 +5,7 @@ import { join } from "node:path";
 import YAML from "yaml";
 import { Formato, formatoDe, leerDatos } from "../cliente-torpe/datos.js";
 import { CampoPanel, leerPanel, Medio, Ruta } from "../cliente-torpe/panel.js";
+import { archivoDelPanel } from "../cliente-torpe/panel.js";
 
 export interface ArchivoDeDatos {
   archivo: string;
@@ -37,7 +38,7 @@ const limpia = (p: string) => String(p).replace(/^\/+|\/+$/g, "");
 
 /** Todos los archivos que edita el panel: los «file» y cada entrada de cada colección. */
 export function archivosDelPanel(carpeta: string, archivoPanel: string): ArchivoDeDatos[] {
-  const panel = YAML.parse(readFileSync(join(carpeta, archivoPanel), "utf-8"));
+  const panel = archivoDelPanel(join(carpeta, archivoPanel));
   const salida: ArchivoDeDatos[] = [];
   for (const entrada of panel.content ?? []) {
     const nombre = entrada.label ?? entrada.name;

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import YAML from "yaml";
 import { formatoDe, leerDatos } from "./datos.js";
 import type { CampoPanel, Ruta } from "./panel.js";
+import { archivoDelPanel } from "./panel.js";
 
 export const MIN_EJEMPLOS = 3; // con menos, cualquier «regla» es casualidad
 // Holgura fija, además del margen: con 3 títulos de 17 a 20 letras, uno de 32 es normal (caso ajat-titulo)
@@ -32,7 +33,7 @@ const TEXTOS = ["string", "text"];
  * primera foto que para la décima.
  */
 export function valoresDelContenido(carpeta: string, archivoPanel: string): Map<string, ValoresDeCampo> {
-  const panel = YAML.parse(readFileSync(join(carpeta, archivoPanel), "utf-8"));
+  const panel = archivoDelPanel(join(carpeta, archivoPanel));
   const limpia = (p: string) => String(p).replace(/^\/+|\/+$/g, "");
   const salida = new Map<string, ValoresDeCampo>();
   for (const [n, entrada] of (panel.content ?? []).entries()) {
