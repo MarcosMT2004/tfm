@@ -12,11 +12,13 @@ async function probar(css: string, html: string) {
   writeFileSync(join(d, "estilo.css"), css);
   writeFileSync(join(d, "index.html"), `<link rel="stylesheet" href="estilo.css"><body style="margin:0">${html}</body>`);
   const { server, url } = await servir(d);
-  const browser = await chromium.launch();
+  // el servidor se cierra pase lo que pase: si se quedara abierto, la prueba no terminaría nunca
+  let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
   try {
+    browser = await chromium.launch();
     return (await mirarEnNavegador(browser, url, ["index.html"])).filter((p) => p.tipo === "se-sale");
   } finally {
-    await browser.close();
+    await browser?.close();
     server.close();
   }
 }

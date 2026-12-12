@@ -15,7 +15,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # algunas pruebas abren un navegador de verdad (Playwright)
+      - name: Navegador
+        run: npx playwright install --with-deps chromium
       - name: Tipos
         run: npm run typecheck
       - name: Pruebas
+        timeout-minutes: 15
         run: npm test

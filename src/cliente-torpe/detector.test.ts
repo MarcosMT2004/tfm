@@ -27,12 +27,14 @@ test("mirarEnNavegador: una foto que pone el JavaScript al abrirse (y carga tard
   const d = mkdtempSync(join(tmpdir(), "web-js-"));
   writeFileSync(join(d, "index.html"), `<p>Hola</p><div style="height:5000px"></div><script>const i = document.createElement("img"); i.loading = "lazy"; i.src = "img/no-esta.jpg"; document.body.append(i);</script>`);
   const { server, url } = await servir(d);
-  const browser = await chromium.launch();
+  // el servidor se cierra pase lo que pase: si se quedara abierto, la prueba no terminaría nunca
+  let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
   try {
+    browser = await chromium.launch();
     const ps = await mirarEnNavegador(browser, url, ["index.html"]);
     assert.ok(ps.some((p) => p.tipo === "recurso-roto" && p.detalle.includes("img/no-esta.jpg")), JSON.stringify(ps));
   } finally {
-    await browser.close();
+    await browser?.close();
     server.close();
   }
 });
