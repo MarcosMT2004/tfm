@@ -167,7 +167,9 @@ export function comprobacionesRapidas(dif: Diferencias, despues: string, conEsqu
     const textos = dif.archivos.map((f) => ({ f, texto: readFileSync(join(despues, f.archivo), "utf-8") }));
     for (const foto of dif.fotosBorradas) {
       const nombre = foto.split("/").pop()!;
-      const usan = textos.filter(({ texto }) => texto.includes(nombre)).map(({ f }) => f.etiqueta);
+      // el nombre entero, no dentro de otro: borrar «1.jpg» no afecta a «obra-1.jpg»
+      const usado = new RegExp(`(^|[/"'\\s(=:])${nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|["'\\s)?#,])`, "m");
+      const usan = textos.filter(({ texto }) => usado.test(texto)).map(({ f }) => f.etiqueta);
       if (usan.length)
         avisos.push({ grave: true, donde: usan.join(", "), que: `se ha borrado la foto «${nombre}», pero se sigue usando ahí`, hacer: "elige otra foto en ese campo o recupera la borrada" });
     }
