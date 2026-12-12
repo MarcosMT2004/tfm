@@ -32,3 +32,15 @@ test("avisos: si la otra versión ya está al día, o el cambio no toca datos, n
   assert.deepEqual(avisosDeIdiomas([{ etiqueta: "x", archivo: "content/es/horario.md", ruta: ["body"], antes: "De 9:30 a 14:00", despues: "De 10:00 a 14:00" }], ["content/es/horario.md", "content/en/horario.md"], leer), []);
   assert.deepEqual(avisosDeIdiomas([{ etiqueta: "x", archivo: "content/es/horario.md", ruta: ["body"], antes: "Hola", despues: "Hola a todos" }], ["content/es/horario.md", "content/en/horario.md"], () => ({ body: "Hi" })), []);
 });
+
+test("avisosDeIdiomas: el dato viejo «10» no se confunde con «100» o «2010» en la otra versión", () => {
+  const cambios = [{ etiqueta: "Horario", archivo: "content/es/inicio.json", ruta: ["horario"], antes: "Abrimos a las 10", despues: "Abrimos a las 11" }];
+  const otra = { horario: "We open at 11, since 2010, 100 seats" };
+  assert.deepEqual(avisosDeIdiomas(cambios, ["content/es/inicio.json", "content/en/inicio.json"], () => otra), []);
+});
+
+test("avisosDeIdiomas: un precio con decimales («12.50») que sigue en la otra versión sí se avisa", () => {
+  const cambios = [{ etiqueta: "Precio", archivo: "content/es/inicio.json", ruta: ["precio"], antes: "Menú: 12.50 €", despues: "Menú: 13.50 €" }];
+  const otra = { precio: "Menu: 12.50 €" };
+  assert.equal(avisosDeIdiomas(cambios, ["content/es/inicio.json", "content/en/inicio.json"], () => otra).length, 1);
+});
