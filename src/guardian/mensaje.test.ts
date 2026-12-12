@@ -56,3 +56,9 @@ test("errores de Astro 7 (Zod 4) traducidos a palabras normales", () => {
     "email: no es un correo electrónico válido",
   ]);
 });
+
+test("en el correo, «Qué hacer:» empieza en mayúscula", () => {
+  const a = { grave: true, donde: "Inicio › Título", que: "se sale de la pantalla", hacer: "acórtalo" };
+  const m = escribirMensaje({ nombreWeb: "w", cambios: [], entradasNuevas: [], entradasBorradas: [], fotosNuevas: [], fotosBorradas: [], avisos: [a], problemas: [], log: "" });
+  assert.match(m.texto, /\*\*Qué hacer:\*\* Acórtalo\./);
+});
