@@ -48,7 +48,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 | Barras `.barra-doble` | Resultados, Mis webs | Gris: hoy. Tinta: con reglas. Siempre con el número al lado |
 | Estados `.estado-vacio`, `.estado-error` | Todas | Qué pasa, qué significa y un botón para seguir. Vacío: marco de rayas discontinuas («aquí irá algo»). Error: borde rojo suave con raya roja a la izquierda |
 | Carga | Todas | Pasados 0,3 s, una raya recorre lo alto y, en vez de lo anterior, formas grises donde irá el contenido (esqueleto). En los botones, un aro. Casi nunca se ve: las pantallas salen con lo guardado y se ponen al día por detrás |
-| Datos viejos `.edad-datos` | Todas | Raya fina arriba si lo que se ve tiene más de 10 min («Datos de GitHub de hace…»), o «Modo sin internet» |
+| Datos viejos `.edad-datos` | Todas | Raya fina arriba si lo que se ve tiene más de 10 min («Datos de GitHub de hace…»), o «Modo sin internet». Con `.edad-reiniciar`: «Hay una versión nueva de la app» si se bajó código con la app abierta (version.ts) |
 | Resultado de probar `.resultado-prueba` | Probar | Primero el veredicto («El Guardián lo frenaría», «Se publicaría») con la puerta y los avisos, como en el historial; el correo y el registro, plegados. Mientras revisa, un punto que late |
 | Ejemplos `.ejemplos` | Probar | Píldoras suaves (44 px de alto) que rellenan el valor con un cambio raro típico; no compiten con el botón principal |
 
