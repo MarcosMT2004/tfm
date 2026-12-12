@@ -184,6 +184,35 @@ El Guardián compara las páginas generadas antes y después del cambio:
 - **Informe del mes** (`src/app/mensual.ts`, `/web/<id>/mensual` en la app) y flujo `plantillas/deshacer.yml` para deshacer el último cambio del cliente.
 - **Datos personales** (`src/guardian/personales.ts`): el Guardián avisa, sin frenar, de DNI o NIE, IBAN, teléfonos y correos nuevos en los textos (salvo en los campos de contacto).
 
+## Cambios reales de clientes en GitHub (ampliación 1)
+
+`src/estudio/` busca en GitHub cambios hechos con Pages CMS («(via Pages CMS)») y mira si la web se
+publicó después. Solo repositorios públicos y solo lectura; los datos en crudo quedan en `datos/estudio/`
+(no se suben). Tarda horas por el límite de búsquedas de GitHub.
+
+```bash
+npm run estudio -- --desde 2026-01 --hasta 2026-12 --webs 150 --cambios 40 [--por-dia]
+```
+
+Resultado (2026-12-11): entre el 6,5 % y el 8,7 % de los cambios con dato no se publican, y entre 25 y 86
+cambios del cliente rompen una web que iba bien (`resultados/estudio/resumen*.json`).
+
+## Tercera ronda: lo que no rompe la web pero sale mal
+
+Todo son **avisos**: el cambio se publica, pero el cliente sabe qué mirar.
+
+- **¿Se ve el cambio?** (`src/guardian/visible.ts`): borradores, fechas futuras, entradas nuevas sin desmarcar y entradas que desaparecen.
+- **Terceros y cookies** (`src/guardian/terceros.ts`): vídeos, mapas o scripts de otras empresas que entran con lo que pega el cliente (propone youtube-nocookie, etc.).
+- **Caracteres invisibles** (`src/guardian/invisibles.ts`): lo que se pega de Word o WhatsApp; un campo que parece lleno y saldrá vacío.
+- **Borrados sin querer** (`src/guardian/borrados.ts`) e **idiomas desincronizados** (`src/guardian/idiomas.ts`).
+- **Fotos recortadas** (`src/cliente-torpe/recorte.ts` y `avisosDeForma` en `fotos.ts`): cuánto se pierde con `object-fit: cover`, o si la foto nueva tiene otra forma que la anterior. Para medir las webs: `npx tsx src/cliente-torpe/medir-recortes.ts webs/<web>.json:webs-de-prueba/<copia>`.
+- **Regla CSS culpable** (`src/cliente-torpe/localizar.ts`): cuando algo se sale, prueba arreglos de una línea y dice qué regla lo provoca. Solo lo propone.
+- **Capturas antes y después** (`src/guardian/capturas.ts`, `--capturas <carpeta>`): del móvil, en la parte de la página donde está el cambio; la plantilla las adjunta al correo.
+- **Una revisión por sesión** (`ESPERA_MINUTOS` en `plantillas/guardian.yml`): espera a que el cliente deje de guardar y revisa solo lo último.
+- Con los cambios reales de un repositorio: `npx tsx src/guardian/evaluar-historial.ts --repo ../WebVictorCorts` (cuenta avisos falsos).
+
+Al cambiar la herramienta, hay que volver a copiarla en cada web (`.guardian/herramienta`, con `npm run preparar`).
+
 ## Reglas
 
 - Nunca se prueba sobre webs publicadas: siempre en copias.
