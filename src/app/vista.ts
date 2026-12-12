@@ -58,6 +58,9 @@ export function haceCuanto(iso: string | number | undefined, ahora = Date.now())
 }
 
 /** Números a la española: 3,8 en vez de 3.8. */
+/** «1 frenado», «4 frenados»: el número con la palabra bien puesta. */
+export const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
 export const num = (n: number, decimales = 1) => n.toLocaleString("es-ES", { maximumFractionDigits: decimales });
 
 export function duracion(seg: number | undefined): string {

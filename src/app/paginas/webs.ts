@@ -15,7 +15,7 @@ import { pendientes } from "../bandeja.js";
 import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { puerta, tira } from "../puerta.js";
-import { chip, crudo, cuando, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
+import { chip, crudo, cuando, cuantos, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Experimento del TFM" };
 
@@ -216,7 +216,7 @@ export async function informeWeb(w: Web): Promise<string> {
       <h2 style="margin-top:0">Qué puede romper el cliente</h2>
       <p class="nota">${punto("mal")} Grave: la web no se publica o queda rota. &nbsp; ${punto("aviso")} Leve: se ve mal, pero se publica.</p>
       ${realistas.length ? html`<ul class="fallos">${realistas.map(filaFallo)}</ul>` : html`<p class="vacio">Ningún cambio que el panel deja guardar rompe la web.</p>`}
-      ${otros.length ? html`<details class="plegado" style="margin-top:8px"><summary>${otros.length} fallos más que el panel ya impide</summary><ul class="fallos">${otros.map(filaFallo)}</ul></details>` : ""}
+      ${otros.length ? html`<details class="plegado" style="margin-top:8px"><summary>${cuantos(otros.length, "fallo más", "fallos más")} que el panel ya impide</summary><ul class="fallos">${otros.map(filaFallo)}</ul></details>` : ""}
       ${
         reglas
           ? html`
@@ -359,7 +359,7 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
         elegido
           ? html`<div class="doble${pedido ? " doble-elegido" : ""}">
         <div class="doble-lista">
-          <p class="nota">${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cambios.filter((p) => p.estado.startsWith("publicado")).length} publicados y ${cambios.filter((p) => p.estado === "frenado").length} frenados.</p>
+          <p class="nota">${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cuantos(cambios.filter((p) => p.estado.startsWith("publicado")).length, "publicado", "publicados")} y ${cuantos(cambios.filter((p) => p.estado === "frenado").length, "frenado", "frenados")}.</p>
           ${porDias(pasos).map(([dia, delDia]) => html`<h2 class="dia">${dia}</h2><ul>${delDia.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${etiqueta(p)}<span class="fila-que">${p.estado === "sincronizado" ? "Marcos cambió la web" : dondeCambio(p)}</span><span class="nota" title="${fecha(p.fecha)}">${hora(p.fecha)}</span></a></li>`)}</ul>`)}
         </div>
         <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${detalleCambio(w, elegido)}</div>

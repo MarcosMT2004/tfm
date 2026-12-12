@@ -5,7 +5,7 @@ import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import type { Paso } from "../github.js";
 import { puerta } from "../puerta.js";
 import { leerWebs } from "../registro.js";
-import { html, pagina } from "../vista.js";
+import { cuantos, html, pagina } from "../vista.js";
 
 /** Los casos de prueba del Guardián (resultados/guardian/README.md): cuántos acierta de cuántos. */
 export function casosGuardian(): { aciertos: number; total: number } {
@@ -41,7 +41,7 @@ export async function comoFunciona(): Promise<string> {
       <ol class="como como-grande">
         <li><strong>1. Probar</strong>Antes de entregar la web, el Cliente Torpe prueba en una copia los cambios raros que podría hacer el cliente: textos larguísimos, decimales, fotos de móvil…<span class="como-cifra"><b>${probados.toLocaleString("es-ES")}</b> cambios probados en ${medidas.length} webs</span></li>
         <li><strong>2. Poner reglas</strong>Con lo que rompe la web se preparan reglas para su panel, y el cliente ya no puede guardar eso.<span class="como-cifra"><b>${evita} %</b> de los fallos evitados (${hoy} → ${luego})</span></li>
-        <li><strong>3. Vigilar</strong>Lo que las reglas no pueden impedir lo frena el Guardián: revisa cada cambio antes de publicarlo y, si rompe algo, la web sigue igual y se avisa al cliente.<span class="como-cifra"><b>${aciertos} de ${total}</b> casos de prueba acertados${reales.length ? html`, ${reales.length} cambios reales revisados` : ""}</span></li>
+        <li><strong>3. Vigilar</strong>Lo que las reglas no pueden impedir lo frena el Guardián: revisa cada cambio antes de publicarlo y, si rompe algo, la web sigue igual y se avisa al cliente.<span class="como-cifra"><b>${aciertos} de ${total}</b> casos de prueba acertados${reales.length ? html`, ${cuantos(reales.length, "cambio real revisado", "cambios reales revisados")}` : ""}</span></li>
       </ol>
       <h2>La puerta</h2>
       <p class="nota">Cada cambio del cliente pasa por el Guardián. Si rompe algo, se queda fuera y la web no cambia.</p>

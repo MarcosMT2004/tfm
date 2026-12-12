@@ -69,3 +69,10 @@ test("página que no existe: se puede volver", async () => {
     s.close();
   }
 });
+
+test("cuantos: el número con la palabra en singular o plural («1 frenado», «4 publicados»)", async () => {
+  const { cuantos } = await import("./vista.js");
+  assert.equal(cuantos(1, "frenado", "frenados"), "1 frenado");
+  assert.equal(cuantos(0, "frenado", "frenados"), "0 frenados");
+  assert.equal(cuantos(4, "fallo más", "fallos más"), "4 fallos más");
+});
