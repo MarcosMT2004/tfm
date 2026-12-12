@@ -13,14 +13,16 @@ import { join } from "node:path";
 import type { Aviso } from "./comprobaciones.js";
 
 // Solo lo que se CARGA al abrir la página; un enlace normal (<a href>) no manda nada a nadie.
-const CARGA = /<(iframe|script|img|source|video|audio|embed|link)\b[^>]*?\s(?:src|href|data-src)\s*=\s*["']([^"']+)["'][^>]*>/gi;
+// La dirección puede ir entre comillas o sin ellas (el HTML comprimido las quita: src=https://…).
+const CARGA = /<(iframe|script|img|source|video|audio|embed|link)\b[^>]*?\s(?:src|href|data-src)\s*=\s*(?:["']([^"']+)["']|([^\s"'>]+))[^>]*>/gi;
 
 /** Dominios de fuera de los que la página carga algo, ordenados y sin repetir. */
 export function sitiosDeFuera(html: string): string[] {
   const sitios = new Set<string>();
   for (const m of html.matchAll(CARGA)) {
-    const [etiqueta, tipo, url] = m;
-    if (tipo.toLowerCase() === "link" && !/rel\s*=\s*["'][^"']*(stylesheet|preload|icon)/i.test(etiqueta)) continue;
+    const [etiqueta, tipo, conComillas, sinComillas] = m;
+    const url = conComillas ?? sinComillas;
+    if (tipo.toLowerCase() === "link" && !/rel\s*=\s*["']?[^"'>]*?(stylesheet|preload|icon)/i.test(etiqueta)) continue;
     const r = /^(?:https?:)?\/\/([^/?#:]+)/i.exec(url.trim());
     if (r) sitios.add(r[1].toLowerCase());
   }

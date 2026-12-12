@@ -37,3 +37,11 @@ test("avisos: un sitio desconocido también avisa, sin campo concreto si no se s
   assert.equal(avisos[0].general, true);
   assert.match(avisos[0].que, /widgets\.raro\.io/);
 });
+
+test("sitiosDeFuera: también con el HTML comprimido, sin comillas en las direcciones (<iframe src=https://…>)", () => {
+  assert.deepEqual(sitiosDeFuera("<p>Mira:<iframe width=560 src=https://www.youtube.com/embed/abc allowfullscreen></iframe>"), ["www.youtube.com"]);
+});
+
+test("sitiosDeFuera: una hoja de estilos de fuera sin comillas (<link rel=stylesheet href=…>) también cuenta", () => {
+  assert.deepEqual(sitiosDeFuera("<link rel=stylesheet href=https://fonts.googleapis.com/css2?family=Inter><link rel=canonical href=https://ejemplo.org/>"), ["fonts.googleapis.com"]);
+});
