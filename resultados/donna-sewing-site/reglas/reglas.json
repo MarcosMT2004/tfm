@@ -1,0 +1,296 @@
+{
+  "reglas": [
+    {
+      "campo": "about.title",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^[^<>]*$",
+      "mensaje": "No uses los signos < ni >",
+      "porque": "si se pega código, algo se sale de la pantalla",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.siteName",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "siteName"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^[^<>]*$",
+      "mensaje": "No uses los signos < ni >",
+      "porque": "si se pega código, algo se sale de la pantalla",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.heroTitle",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "heroTitle"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^[^<>]*$",
+      "mensaje": "No uses los signos < ni >",
+      "porque": "si se pega código, algo se sale de la pantalla",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.socialLinks",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "socialLinks"
+        ]
+      },
+      "clave": "list.min",
+      "valor": 1,
+      "porque": "si la lista se queda vacía, la publicación se cae",
+      "origen": "prueba"
+    },
+    {
+      "campo": "about.body",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "body"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{49})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 48 letras seguidas",
+      "porque": "una palabra o enlace de más de 48 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "about.eyebrow",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "eyebrow"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 37 letras seguidas",
+      "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.heroEyebrow",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "heroEyebrow"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{38})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 37 letras seguidas",
+      "porque": "una palabra o enlace de más de 37 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "about.title",
+      "defRuta": {
+        "entrada": 2,
+        "nombres": [
+          "title"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{18})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 17 letras seguidas",
+      "porque": "una palabra o enlace de más de 17 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.heroText",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "heroText"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{41})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 40 letras seguidas",
+      "porque": "una palabra o enlace de más de 40 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.heroTitle",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "heroTitle"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{18})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 17 letras seguidas",
+      "porque": "una palabra o enlace de más de 17 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.siteDescription",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "siteDescription"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{43})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 42 letras seguidas",
+      "porque": "una palabra o enlace de más de 42 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.siteName",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "siteName"
+        ]
+      },
+      "clave": "pattern",
+      "valor": "^(?![\\s\\S]*\\S{27})[\\s\\S]*$",
+      "mensaje": "Ninguna palabra de más de 26 letras seguidas",
+      "porque": "una palabra o enlace de más de 26 letras seguidas se sale de la pantalla en el móvil",
+      "origen": "prueba"
+    },
+    {
+      "campo": "site.siteName",
+      "defRuta": {
+        "entrada": 3,
+        "nombres": [
+          "siteName"
+        ]
+      },
+      "clave": "maxlength",
+      "valor": 38,
+      "porque": "con más de 38 letras, algo se sale de la pantalla",
+      "origen": "prueba"
+    }
+  ],
+  "notas": [
+    {
+      "campo": "sample-project.cover",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "sample-project.cover",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "sample-post.cover",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "sample-post.cover",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "about.title",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "about.eyebrow",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "about.portrait",
+      "que": "si se sube un archivo de texto con nombre de foto, la publicación se cae",
+      "arreglo": "Guardián: abrir cada foto subida antes de publicar (el panel solo mira la extensión)"
+    },
+    {
+      "campo": "about.portrait",
+      "que": "si se borra una foto que aún se usa, la publicación se cae",
+      "arreglo": "Guardián: comprobar antes de publicar que todas las fotos existen"
+    },
+    {
+      "campo": "about.body",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "site.siteName",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "site.siteDescription",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "site.heroEyebrow",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "site.heroTitle",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "site.heroText",
+      "que": "pega desde Word una frase con espacios que no dejan partir la línea: algo se sale de la pantalla",
+      "arreglo": "revisar a mano"
+    },
+    {
+      "campo": "about.body",
+      "que": "las palabras largas se salen de la pantalla (a partir de 49 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "about.eyebrow",
+      "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.heroEyebrow",
+      "que": "las palabras largas se salen de la pantalla (a partir de 38 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "about.title",
+      "que": "las palabras largas se salen de la pantalla (a partir de 18 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.heroText",
+      "que": "las palabras largas se salen de la pantalla (a partir de 41 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.heroTitle",
+      "que": "las palabras largas se salen de la pantalla (a partir de 18 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.siteDescription",
+      "que": "las palabras largas se salen de la pantalla (a partir de 43 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    },
+    {
+      "campo": "site.siteName",
+      "que": "las palabras largas se salen de la pantalla (a partir de 27 letras)",
+      "arreglo": "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche"
+    }
+  ]
+}
