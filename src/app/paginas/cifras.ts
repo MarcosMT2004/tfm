@@ -57,16 +57,16 @@ export async function cifras(): Promise<string> {
           : vacio("Todavía no hay resultados", "Cuando una web pase la revisión completa, aquí verás cuántos fallos evitan sus reglas.", ["/anadir", "Añadir web"])
       }
 
-      ${ajenas.length ? html`<h2 class="grupo-titulo" id="experimento">Webs del experimento</h2>
+      ${ajenas.length ? html`<h2 id="experimento">Webs del experimento</h2>
       <p class="nota">Webs de otras personas (con licencia libre) en las que se probó el Cliente Torpe. No son clientes: el Guardián no las vigila.</p>
       <div class="tablero">
         <div class="web-cabecera" aria-hidden="true"><span>Web</span><span>Estado</span><span></span><span>Fallos: sin reglas → con reglas</span><span></span></div>
         ${ajenas.map((e) => filaWeb(e))}
       </div>` : ""}
 
-      ${minutos ? html`<h2 class="grupo-titulo" id="minutos">Minutos de GitHub este mes</h2>
+      ${minutos ? html`<h2 id="minutos">Minutos de GitHub este mes</h2>
       <p class="nota">Lo que gastan el Guardián, las publicaciones y las comprobaciones (${MINUTOS_GRATIS.toLocaleString("es-ES")} gratis al mes en repositorios privados). Es una cuenta aproximada.</p>
-      <div class="barra"><span>Gastado</span><div class="barra-pista"><div class="barra-relleno${minutos.total >= MINUTOS_GRATIS * 0.8 ? " barra-aviso" : ""}" style="width:${Math.min(100, (minutos.total / MINUTOS_GRATIS) * 100)}%"></div></div><span class="barra-valor">${minutos.total.toLocaleString("es-ES")}</span></div>
+      <div class="barra"><span>Gastado</span><div class="barra-pista barra-con-tope"><div class="barra-relleno${minutos.total >= MINUTOS_GRATIS * 0.8 ? " barra-aviso" : ""}" style="width:${Math.min(100, (minutos.total / MINUTOS_GRATIS) * 100)}%"></div></div><span class="barra-valor">${minutos.total.toLocaleString("es-ES")} <span class="nota">de ${MINUTOS_GRATIS.toLocaleString("es-ES")}</span></span></div>
       ${minutos.porRepo.some((r) => r.publico) ? html`<p class="nota">No gastan (son públicos): ${minutos.porRepo.filter((r) => r.publico).map((r) => r.repo.split("/")[1]).join(", ")}. Lo que gastaron cuando eran privados sigue contando en GitHub hasta fin de mes.</p>` : ""}
       <ul class="lista-simple">${minutos.porRepo.filter((r) => r.total).map((r) => html`<li><strong>${r.repo.split("/")[1]}</strong>: ${r.total} min <span class="nota">(${Object.entries(r.porFlujo).map(([f, n]) => `${f} ${n}`).join(", ")})</span></li>`)}</ul>` : ""}
 

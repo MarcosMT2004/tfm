@@ -526,6 +526,13 @@ details summary:hover { color: var(--texto); }
 .cifra-enlace::after { content: "→"; position: absolute; top: 24px; right: 24px; color: var(--suave); opacity: 0; transform: translateX(-4px); transition: opacity .15s, transform .25s var(--suavidad); }
 .cifra-enlace:hover::after, .cifra-enlace:focus-visible::after { opacity: 1; transform: none; }
 
+/* Barras: la cifra de la derecha puede ser «120 de 2.000» */
+.barra { grid-template-columns: 200px minmax(0, 1fr) minmax(90px, max-content); }
+.barra-valor .nota { font-weight: 400; }
+/* Cuando la barra es una parte de un total (minutos del mes), se ve el total en gris claro */
+.barra-con-tope { background: color-mix(in srgb, var(--texto) 6%, transparent); border-radius: 3px; }
+.barra-con-tope .barra-relleno { border-radius: 3px; }
+
 /* Detalles de sistema: selección y barras de desplazamiento con los grises de la app */
 ::selection { background: color-mix(in srgb, var(--texto) 15%, transparent); }
 html { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; }
@@ -583,6 +590,7 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
   .menu a[aria-current]::before { transform: none; }
   .todo-bien { margin: 0 -20px; padding: 14px 20px; }
   .cifra-enlace { display: grid; }
+  .barra { grid-template-columns: 96px minmax(0, 1fr) minmax(40px, max-content); }
   .cifra-enlace::after { top: 50%; right: 20px; margin-top: -11px; opacity: 1; transform: none; }
   /* Filtros del historial: en una fila que se desliza, con «Actualizar» al final */
   .filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; margin-left: -20px; margin-right: -20px; padding: 0 20px; }
