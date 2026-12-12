@@ -14,7 +14,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 
 ## Armazón
 - **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con el punto de su último estado. A la derecha, un panel blanco con borde y esquinas de 12 px.
-- **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales).
+- **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales). Las dos barras son fijas y translúcidas (el contenido pasa por debajo, desenfocado) y el apartado elegido lleva una raya arriba. En la ficha, las pestañas se quedan justo debajo del logo. Las pestañas y los filtros que no caben se deslizan de lado y se difuminan en el borde.
 - **Cabecera de pantalla** (`.banda`): título a la izquierda, acciones a la derecha, raya debajo. Un botón principal por pantalla.
 
 ## Colores
@@ -28,25 +28,28 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 | Fondo de algo frenado `--mal-fondo` | `#fdf1f0` | `#2a1817` |
 
 ## Letra y espacio
-- Solo **IBM Plex Sans** (licencia OFL; trazos rectos: a Marcos le gustan las formas redondeadas, pero no las letras), dentro de la app (funciona sin internet). Texto 15 px, mínimo 13; h1 22, h2 17; el cambio frenado y el detalle, 22-24; cifras 34. Peso 600 en títulos y cifras.
+- Solo **IBM Plex Sans** (licencia OFL; trazos rectos: a Marcos le gustan las formas redondeadas, pero no las letras), dentro de la app (funciona sin internet). Texto 15 px, mínimo 13 (12 solo en los rótulos de día del historial); h1 24 (con −0,02 em), h2 17; el cambio frenado y el detalle, 22-24; cifras 34. Peso 600 en títulos y cifras.
 - Espaciados: 4, 8, 12, 16, 24, 32 y 48 px. El panel lleva 32 px a los lados (20 en el móvil).
 - Esquinas: 6 px en detalles, 8 en botones y campos, 10 en bloques, 12 en el panel.
 
 ## Componentes
 | Componente | Dónde | Qué es |
 |---|---|---|
-| Alerta `.alerta` | Mis webs | El cambio frenado, con fondo rojo muy suave y «Ver el cambio» |
+| Alerta `.alerta` | Mis webs | El cambio frenado, con fondo rojo muy suave y «Ver el cambio». El cuándo («· hace 25 min») va más suave que el qué |
+| Fila de estado `.todo-bien` | Mis webs | «Todo en orden» o «Hay 3 cosas que mejorar»: una fila de lado a lado con su raya debajo, como la alerta |
+| Rótulo `.grupo-titulo` | Mis webs, Pendiente | Clientes, Pruebas, Ahora…: 13 px, 600, gris. Los títulos de sección de verdad son h2 (17 px, tinta) |
 | Alerta suave `.alerta-suave` | Ficha | Algo pendiente que no es urgente (Guardián sin actualizar): borde fino, sin fondo, punto ámbar y un botón |
 | Veredicto `.veredicto` | Detalle de un cambio | «¿Acertó el Guardián?» con dos botones; el elegido queda marcado (`aria-pressed`) |
 | Tira `.tira` | Mis webs | Un trazo por cambio revisado, del más viejo al más nuevo (10 como mucho) |
 | **La puerta** `.puerta` | Detalle de un cambio | A la izquierda lo que hizo el cliente; en medio, la puerta; a la derecha, la web. Lo frenado se queda fuera y lo publicado pasa. Código en `puerta.ts` |
 | Lista y detalle `.doble` | Historial | Cambios a la izquierda, agrupados por día («Hoy», «Ayer», «9 dic»; `.dia`), y el elegido a la derecha. En el móvil, uno u otro. Por defecto, solo lo del cliente; lo de Marcos, en «Tuyos» |
-| Cifras `.cifras` | Ficha, Resultados | Tres como mucho, separadas por rayas |
+| Cifras `.cifras` | Ficha, Resultados | Tres como mucho, separadas por rayas. En la ficha cada cifra lleva a su pestaña (`.cifra-enlace`): al pasar el ratón se tiñe y sale «→» |
+| Botón fijo `.barra-envio` | Fallos y reglas | «Proponer las elegidas» se queda abajo, translúcido, mientras bajas por la lista de reglas |
 | Barras `.barra-doble` | Resultados, Mis webs | Gris: hoy. Tinta: con reglas. Siempre con el número al lado |
-| Estados `.estado-vacio`, `.estado-error` | Todas | Qué pasa, qué significa y un botón para seguir |
+| Estados `.estado-vacio`, `.estado-error` | Todas | Qué pasa, qué significa y un botón para seguir. Vacío: marco de rayas discontinuas («aquí irá algo»). Error: borde rojo suave con raya roja a la izquierda |
 | Carga | Todas | Pasados 0,3 s, una raya recorre lo alto y, en vez de lo anterior, formas grises donde irá el contenido (esqueleto). En los botones, un aro. Casi nunca se ve: las pantallas salen con lo guardado y se ponen al día por detrás |
 | Datos viejos `.edad-datos` | Todas | Raya fina arriba si lo que se ve tiene más de 10 min («Datos de GitHub de hace…»), o «Modo sin internet» |
-| Ejemplos `.ejemplos` | Probar | Botones pequeños (44 px de alto) que rellenan el valor con un cambio raro típico |
+| Ejemplos `.ejemplos` | Probar | Píldoras suaves (44 px de alto) que rellenan el valor con un cambio raro típico; no compiten con el botón principal |
 
 ## Logo
 Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color; cambia solo en modo oscuro. Nunca con degradado, sombra ni caja.
@@ -67,6 +70,17 @@ Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pant
 - **Actualizar:** aviso corto «Actualizado» abajo.
 - **Novedades (12-12):** la app pregunta a GitHub cada minuto (`/novedades`). Con cambios frenados, el título de la pestaña empieza por «(1)». Si llega algo nuevo, aviso abajo «Hay cambios nuevos en tus webs» con «Ver»; se queda hasta pulsarlo (nada se recarga solo).
 Sin librerías. Nada que se mueva solo en bucle (salvo el logo y mientras algo está en curso) ni aparezca al bajar la página. Con «reducir movimiento», el logo se queda quieto con la forma mezclada.
+
+## Pulido (12-12-2026)
+Marcos pidió que se viera «mejor, pero respetando que es minimalista». Nada de color nuevo ni de tarjetas: solo jerarquía, aire y detalles de producto (referencias: Linear, Vercel, Stripe).
+- **Una sola escala de títulos:** h1 24, h2 17 en todas las pantallas (antes, Resultados mezclaba rótulos pequeños con títulos), rótulos 13 en gris.
+- **Campos:** flecha propia en las listas, casillas de 18 px y un halo suave al escribir (además del borde de tinta).
+- **Botones secundarios:** al pasar el ratón se tiñen un 4 %; el borde no se vuelve negro.
+- **Tablas:** filas más bajas, se marcan al pasar el ratón; en las reglas, la regla no se parte y el porqué va en gris.
+- **Listas del texto:** guion fino gris en vez del punto.
+- **Sistema:** selección y barras de desplazamiento con los grises de la app; con barras fijas, lo que se enfoca con el teclado no queda debajo (`scroll-padding`).
+- **Textos:** singular y plural bien («1 frenado»), y «Qué hacer:» siempre empieza en mayúscula.
+- **Comprobado:** 0 avisos de axe-core en 14 pantallas (claro, oscuro, ordenador y móvil) y sin desborde lateral.
 
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
