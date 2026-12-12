@@ -8,7 +8,7 @@
 //
 // Sin IA: solo reglas sencillas sobre los valores, explicadas una a una en tipoDe().
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import YAML from "yaml";
 
 export interface CampoInferido {
@@ -77,6 +77,30 @@ function seParecen(objetos: unknown[]): boolean {
   return comunes.length * 2 >= Math.max(...claves.map((c) => c.length), 1);
 }
 
+const CODIGO = /\.(astro|[cm]?[jt]sx?|svelte|vue)$/;
+const NO_SON_DATOS = /(^|\/)(package(-lock)?|tsconfig[\w.-]*|jsconfig|composer)\.json$/;
+
+/** Archivos JSON o YAML que el código de la web (src/) importa: «import x from "../../business.json"». */
+function datosImportados(web: string): string[] {
+  const salida = new Set<string>();
+  const ver = (rel: string) => {
+    const abs = join(web, rel);
+    if (!existsSync(abs)) return;
+    for (const e of readdirSync(abs, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name.startsWith(".")) continue;
+      const r = `${rel}/${e.name}`;
+      if (e.isDirectory()) ver(r);
+      else if (CODIGO.test(e.name))
+        for (const m of readFileSync(join(web, r), "utf-8").matchAll(/from\s+["'](\.{1,2}\/[^"']+\.(?:json|ya?ml))["']/g)) {
+          const destino = posix.normalize(posix.join(posix.dirname(r), m[1]));
+          if (!destino.startsWith("..") && !NO_SON_DATOS.test(destino) && existsSync(join(web, destino))) salida.add(destino);
+        }
+    }
+  };
+  ver("src");
+  return [...salida].sort();
+}
+
 const CARPETAS_DATOS = ["datos", "data", "_data", "src/data", "src/_data", "content", "src/content"];
 const CARPETAS_FOTOS = ["img/subidas", "img", "images", "assets/images", "public/images", "src/assets/images", "media"];
 
@@ -122,17 +146,22 @@ export function inferirPanel(web: string): string {
       if (esColeccion && f.endsWith(".json")) continue;
       const r = `${rel}/${f}`;
       if (statSync(join(web, r)).isDirectory()) recorrer(r);
-      else if (/\.(json|ya?ml)$/.test(f)) {
-        const texto = readFileSync(join(web, r), "utf-8");
-        const datos = leer(() => (f.endsWith(".json") ? JSON.parse(texto) : YAML.parse(texto)));
-        const nombre = f.replace(/\.\w+$/, "");
-        const base = { name: nombre, label: etiqueta(nombre), type: "file", path: r, format: f.endsWith(".json") ? "json" : "yaml" };
-        if (Array.isArray(datos) && datos.every((x) => x && typeof x === "object")) content.push({ ...base, list: true, fields: camposDe(datos) });
-        else if (datos && typeof datos === "object" && !Array.isArray(datos)) content.push({ ...base, fields: camposDe([datos]) });
-      }
+      else if (/\.(json|ya?ml)$/.test(f)) archivo(r);
     }
   };
+  // un archivo de datos (JSON o YAML): una lista de fichas, o una ficha con sus campos
+  const archivo = (r: string) => {
+    const texto = readFileSync(join(web, r), "utf-8");
+    const datos = leer(() => (r.endsWith(".json") ? JSON.parse(texto) : YAML.parse(texto)));
+    const nombre = r.split("/").pop()!.replace(/\.\w+$/, "");
+    const base = { name: nombre, label: etiqueta(nombre), type: "file", path: r, format: r.endsWith(".json") ? "json" : "yaml" };
+    if (Array.isArray(datos) && datos.every((x) => x && typeof x === "object")) content.push({ ...base, list: true, fields: camposDe(datos) });
+    else if (datos && typeof datos === "object" && !Array.isArray(datos)) content.push({ ...base, fields: camposDe([datos]) });
+  };
   for (const c of CARPETAS_DATOS) recorrer(c);
+  // y los que importa el código de la web aunque estén en otro sitio (business.json en la raíz)
+  const vistos = new Set(content.map((c) => String(c.path)));
+  for (const r of datosImportados(web)) if (![...vistos].some((v) => r === v || r.startsWith(v + "/"))) archivo(r);
   const fotos = CARPETAS_FOTOS.find((c) => existsSync(join(web, c)));
   const panel = { ...(fotos ? { media: { input: fotos, output: "/" + fotos } } : {}), content };
   return "# Panel creado por la app del Guardián a partir de los datos de la web. Revisa las etiquetas antes de usarlo.\n" + YAML.stringify(panel, { lineWidth: 0 });
