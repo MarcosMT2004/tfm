@@ -195,7 +195,7 @@ npm run estudio -- --desde 2026-01 --hasta 2026-12 --webs 150 --cambios 40 [--po
 ```
 
 Resultado (2026-12-11): entre el 6,5 % y el 8,7 % de los cambios con dato no se publican, y entre 25 y 86
-cambios del cliente rompen una web que iba bien (`resultados/estudio/resumen*.json`).
+cambios del cliente rompen una web que iba bien: entre el 1,2 % y el 3,6 % de los cambios hechos con la web funcionando (`resultados/estudio/resumen*.json`).
 
 ## Tercera ronda: lo que no rompe la web pero sale mal
 
