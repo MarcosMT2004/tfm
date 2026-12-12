@@ -242,7 +242,10 @@ document.addEventListener("click", (e) => {
   const ajustar = () => {
     const banda = document.querySelector(".banda:has(.pestanas)");
     const pestanas = banda?.querySelector(".pestanas");
-    if (banda && pestanas) banda.style.top = `${pestanas.offsetHeight - banda.offsetHeight}px`;
+    // en el móvil la barra del logo también se queda arriba: las pestañas van justo debajo
+    const marca = document.querySelector(".marca");
+    const arriba = marca && getComputedStyle(marca).position === "sticky" ? marca.offsetHeight : 0;
+    if (banda && pestanas) banda.style.top = `${arriba + pestanas.offsetHeight - banda.offsetHeight}px`;
   };
   addEventListener("DOMContentLoaded", ajustar);
   addEventListener("resize", ajustar);
