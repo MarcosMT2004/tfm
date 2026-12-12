@@ -6,7 +6,7 @@ import { ejecucionesDe, EstadoRepo, estadoRepo, historial, leerArchivo, Paso, ra
 import { estadoPublicacion, mirarWebPublicada, type TipoPublicacion } from "./publicado.js";
 import { leerResumen, leerReglas } from "./explicar.js";
 import type { Web } from "./registro.js";
-import { haceCuanto, ultimoTono, type Tono } from "./vista.js";
+import { apuntarTono, haceCuanto, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
 import { huellaHerramienta, versionAlDia } from "./instalar.js";
@@ -105,7 +105,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
   else if (reg?.nuevos.length)
     (e.pendientesExtra ??= []).push({ urgencia: 2, que: `Tu último cambio de código la hace más frágil: ${fraseComparacion(reg).replace(/^Desde el cambio, /, "")}`, hacer: "Mira qué campos y ajusta el CSS o el panel", enlace: `/web/${web.id}`, fecha: reg.cuando });
   Object.assign(e, frase(e));
-  if (conHistorial) ultimoTono.set(web.id, e.tono); // para el punto del menú lateral
+  if (conHistorial) apuntarTono(web.id, e.tono); // para el punto del menú lateral
   return e;
 }
 
