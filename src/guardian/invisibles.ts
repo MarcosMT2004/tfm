@@ -15,6 +15,17 @@ const TIPOS: { nombre: string; patron: RegExp }[] = [
 /** Espacios duros (U+00A0, U+202F) que unen al menos tres palabras seguidas: así la línea no se parte. */
 const ESPACIOS_DUROS_SEGUIDOS = /\S+(?:[  ]\S+){3,}/g;
 
+/** Cómo se dice en plural cada tipo («3 espacios de ancho cero»). */
+const PLURAL: Record<string, string> = {
+  "espacio de ancho cero": "espacios de ancho cero",
+  "guion invisible": "guiones invisibles",
+  "marca invisible de Word (BOM)": "marcas invisibles de Word (BOM)",
+  "control de dirección del texto": "controles de dirección del texto",
+  "carácter de control": "caracteres de control",
+  "espacio que no deja partir la línea": "espacios que no dejan partir la línea",
+};
+const contar = (h: { nombre: string; cuantos: number }) => `${h.cuantos} ${h.cuantos === 1 ? h.nombre : PLURAL[h.nombre] ?? h.nombre}`;
+
 export function invisibles(texto: string): { nombre: string; cuantos: number }[] {
   const res: { nombre: string; cuantos: number }[] = [];
   for (const t of TIPOS) {
@@ -51,7 +62,7 @@ export function avisosDeInvisibles(cambios: { etiqueta: string; despues: any }[]
     avisos.push({
       grave: false,
       donde: c.etiqueta,
-      que: `trae caracteres que no se ven (${hay.map((h) => `${h.cuantos} ${h.nombre}`).join(", ")}), seguramente de copiar y pegar desde Word, WhatsApp o el correo; pueden hacer que el texto se salga en el móvil o se vea raro`,
+      que: `trae caracteres que no se ven (${hay.map(contar).join(", ")}), seguramente de copiar y pegar desde Word, WhatsApp o el correo; pueden hacer que el texto se salga en el móvil o se vea raro`,
       hacer: "pega el texto sin formato (Ctrl+Mayús+V) o escríbelo a mano",
     });
   }

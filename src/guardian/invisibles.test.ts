@@ -35,3 +35,8 @@ test("avisos: texto con invisibles → aviso con qué hay y qué hacer; sin invi
   assert.match(a[0].que, /espacio de ancho cero/);
   assert.match(a[0].hacer, /escribe|pega/i);
 });
+
+test("el aviso dice bien los plurales («10 espacios que no dejan partir la línea»)", () => {
+  const a = avisosDeInvisibles([{ etiqueta: "Título", antes: "Hola", despues: "Exposición colectiva de pintura" } as any]);
+  assert.match(a[0].que, /3 espacios que no dejan partir la línea/);
+});
