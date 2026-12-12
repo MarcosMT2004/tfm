@@ -89,6 +89,10 @@ export class Banco {
   async cerrar() {
     for (const t of this.trabajos) t.server.close();
     await this.browser?.close();
+    // cada copia de trabajo es la web entera (con node_modules): si no se borran, llenan el disco.
+    // La base se queda, porque el Guardián la sigue leyendo después.
+    for (const t of this.trabajos) rmSync(t.carpeta, { recursive: true, force: true });
+    this.trabajos = [];
   }
 
   private coger(): Promise<Trabajo> {
