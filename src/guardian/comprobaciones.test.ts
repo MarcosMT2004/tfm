@@ -58,3 +58,18 @@ test("comprobacionesRapidas: una referencia rota dentro de un archivo que es una
   assert.equal(avisos.length, 1);
   assert.match(avisos[0].que, /apunta a «pepe», que no existe/);
 });
+
+test("comprobacionesRapidas: si la carpeta de la colección a la que apunta no existe, no se sabe qué hay: no frena", () => {
+  // web de la olimpiada: el panel dice «src/content/authors», pero los autores están en authors.yml
+  const carpeta = mkdtempSync(join(tmpdir(), "comprobar-"));
+  mkdirSync(join(carpeta, "datos"));
+  writeFileSync(join(carpeta, "datos/post.json"), JSON.stringify({ titulo: "Hola", autor: "rodrigo" }));
+  writeFileSync(join(carpeta, ".pages.yml"), "content:\n  - name: autores\n    type: collection\n    path: src/content/authors\n");
+  const campos = [{ name: "titulo", type: "string" }, { name: "autor", type: "reference", options: { collection: "autores" } }] as any;
+  const dif: Diferencias = {
+    archivos: [{ archivo: "datos/post.json", formato: "json", campos, etiqueta: "Post" }],
+    cambios: [{ archivo: "datos/post.json", formato: "json", ruta: ["titulo"], etiqueta: "Post › titulo", antes: "Hola", despues: "Adiós" }],
+    entradasNuevas: [], entradasBorradas: [], fotosNuevas: [], fotosBorradas: [], medios: [],
+  };
+  assert.deepEqual(comprobacionesRapidas(dif, carpeta), []);
+});

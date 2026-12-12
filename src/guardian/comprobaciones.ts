@@ -141,7 +141,8 @@ function referenciasRotas(dif: Diferencias, despues: string, archivoPanel: strin
     const datos = leerDatos(join(despues, f.archivo), f.formato);
     referencias(datos, f.campos, f.etiqueta, (d, v, etiqueta) => {
       const dir = colecciones.get((d as any).options?.collection);
-      if (!dir) return;
+      // si la carpeta no existe (p. ej. los autores están en un solo archivo), no se sabe qué hay: no se avisa
+      if (!dir || !existsSync(join(despues, dir))) return;
       const existen = new Set(nombres(dir));
       for (const x of (Array.isArray(v) ? v : [v]).filter((x) => typeof x === "string" && x)) {
         const clave = x.split("/").pop()!.replace(/\.\w+$/, "");
