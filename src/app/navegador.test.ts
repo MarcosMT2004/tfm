@@ -94,8 +94,9 @@ test("navegador: la pantalla pregunta sola por novedades y no falla sin GitHub",
     const page = await b.newPage();
     const pedidas: string[] = [];
     page.on("request", (q) => pedidas.push(new URL(q.url()).pathname));
-    await page.goto(base + "/");
-    await page.waitForResponse((x) => x.url().endsWith("/novedades"));
+    // se espera a la vez que se abre: app.js pregunta nada más cargar, y la respuesta puede llegar antes
+    // de que acabe goto() (entonces esperar después no la veía y la prueba fallaba de vez en cuando)
+    await Promise.all([page.waitForResponse((x) => x.url().endsWith("/novedades")), page.goto(base + "/")]);
     assert.ok(pedidas.includes("/novedades"));
   });
 });
