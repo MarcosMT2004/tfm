@@ -10,7 +10,7 @@ process.env.GITHUB_API = "http://127.0.0.1:9"; // nada escucha ahí: GitHub «no
 process.env.GITHUB_TOKEN = "ghp_sinconexion";
 
 const PANTALLAS = { movil: { width: 390, height: 844 }, ordenador: { width: 1366, height: 900 } };
-const PAGINAS = ["/", "/pendiente", "/web/victorcorts", "/web/victorcorts/informe", "/web/guardian-prueba", "/web/guardian-prueba/historial", "/probar", "/cifras", "/anadir"];
+const PAGINAS = ["/", "/como-funciona", "/pendiente", "/web/victorcorts", "/web/victorcorts/informe", "/web/guardian-prueba", "/web/guardian-prueba/historial", "/probar", "/cifras", "/anadir"];
 
 async function conApp(f: (base: string, b: Browser) => Promise<void>) {
   const { crearServidor } = await import("./servidor.js");
@@ -82,5 +82,35 @@ test("navegador: en el móvil, el menú de abajo cabe en una sola fila", async (
       assert.equal(new Set(alturas).size, 1, `${width} px: todos a la misma altura (${alturas})`);
       await page.close();
     }
+  });
+});
+
+test("navegador: la pantalla pregunta sola por novedades y no falla sin GitHub", async () => {
+  await conApp(async (base, b) => {
+    const r = await fetch(base + "/novedades");
+    assert.equal(r.headers.get("content-type"), "application/json; charset=utf-8");
+    const n = await r.json();
+    assert.equal(typeof n.frenados, "number");
+    const page = await b.newPage();
+    const pedidas: string[] = [];
+    page.on("request", (q) => pedidas.push(new URL(q.url()).pathname));
+    await page.goto(base + "/");
+    await page.waitForResponse((x) => x.url().endsWith("/novedades"));
+    assert.ok(pedidas.includes("/novedades"));
+  });
+});
+
+test("navegador: Mis webs es solo para trabajar (el experimento está en Resultados) y lleva a «Cómo funciona»", async () => {
+  await conApp(async (base, b) => {
+    const page = await b.newPage({ viewport: PANTALLAS.ordenador });
+    await page.goto(base + "/");
+    assert.equal(await page.getByText("Mairie d'Ajat").count(), 0, "las webs del experimento no salen en Mis webs");
+    await page.getByRole("link", { name: "Resultados", exact: true }).first().click();
+    await page.waitForURL(/\/cifras$/);
+    assert.ok((await page.getByRole("link", { name: "Mairie d'Ajat" }).count()) > 0, "en Resultados sí, con enlace");
+    await page.goto(base + "/");
+    await page.getByRole("link", { name: "Cómo funciona" }).click();
+    await page.waitForURL(/\/como-funciona$/);
+    assert.equal(await page.locator(".puerta").count(), 2, "un cambio frenado y uno publicado, de ejemplo");
   });
 });

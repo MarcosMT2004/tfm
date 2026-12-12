@@ -11,8 +11,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { guardarToken, vaciarCache } from "./github.js";
 import { paginaToken } from "./paginas/token.js";
-import { buscarWeb } from "./registro.js";
-import { estadoWeb } from "./estado.js";
+import { buscarWeb, leerWebs } from "./registro.js";
+import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, pagina, vacio } from "./vista.js";
 import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerGuardian, proponerReglas, resumenWeb } from "./paginas/webs.js";
@@ -20,6 +20,7 @@ import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/an
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
+import { comoFunciona } from "./paginas/como.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { formularioProbar, probar } from "./paginas/probar.js";
@@ -27,7 +28,7 @@ import { formularioProbar, probar } from "./paginas/probar.js";
 const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
-type Respuesta = { estado?: number; html?: string; redirigir?: string };
+type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string };
 type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
 
 const conWeb = (f: (w: NonNullable<ReturnType<typeof buscarWeb>>, m: RegExpMatchArray, url: URL) => Promise<string | undefined> | string | undefined) => async (m: RegExpMatchArray, _req: IncomingMessage, url: URL) => {
@@ -102,6 +103,9 @@ const RUTAS: Ruta[] = [
   ],
   [/^\/cifras$/, "GET", async () => ({ html: await cifras() })],
   [/^\/pendiente$/, "GET", async () => ({ html: await bandeja() })],
+  [/^\/como-funciona$/, "GET", async () => ({ html: await comoFunciona() })],
+  // mejora 7: lo que la pantalla pregunta sola cada minuto (frenados y si ha llegado algo nuevo)
+  [/^\/novedades$/, "GET", async () => ({ json: novedades(await Promise.all(leerWebs().filter((w) => w.repo).map((w) => estadoWeb(w)))) })],
   [
     /^\/aprender$/,
     "POST",
@@ -185,6 +189,7 @@ export function crearServidor() {
         const r = await f(m, req, url);
         if (!r) break;
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
+        if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));
         res.writeHead(r.estado ?? 200, { "Content-Type": "text/html; charset=utf-8" });
         return void res.end(r.html);
       }

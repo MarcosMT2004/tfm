@@ -43,6 +43,16 @@ export interface EstadoWeb {
 /** Los cambios del cliente (rama contenido) que el Guardián ya terminó de revisar. */
 export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && !["en-curso", "sin-cambios", "agrupado"].includes(p.estado));
 
+/**
+ * Lo que la app mira sola cada minuto (mejora 7): cuántos cambios frenados hay sin arreglar y una «firma»
+ * con el último paso de cada web. Si la firma cambia, ha llegado algo nuevo y la pantalla avisa.
+ */
+export function novedades(estados: Pick<EstadoWeb, "web" | "pasos">[]): { frenados: number; firma: string } {
+  const frenados = estados.filter((e) => cambiosDelCliente(e.pasos)[0]?.estado === "frenado").length;
+  const firma = estados.map((e) => `${e.web.id}:${e.pasos[0]?.id ?? 0}:${e.pasos[0]?.estado ?? ""}`).join(",");
+  return { frenados, firma };
+}
+
 /** Las webs cuyo último cambio está frenado: es lo primero que hay que mirar. */
 export const frenadosAhora = (estados: EstadoWeb[]) =>
   estados.flatMap((e) => {

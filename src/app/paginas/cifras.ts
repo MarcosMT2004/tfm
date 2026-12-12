@@ -5,13 +5,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { leerWebs } from "../registro.js";
 import { chip, html, num, pagina, vacio } from "../vista.js";
-import { barraDoble } from "./webs.js";
+import { barraDoble, filaWeb } from "./webs.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { leerMarcas, usoReal } from "../uso-real.js";
 
 export async function cifras(): Promise<string> {
   const estados = await Promise.all(leerWebs().map((w) => estadoWeb(w)));
   const conInforme = estados.filter((e) => e.resumen);
+  const ajenas = estados.filter((e) => e.web.tipo === "ajena");
   const suma = (f: (e: (typeof conInforme)[number]) => number) => conInforme.reduce((s, e) => s + f(e), 0);
   const causasRealistas = (e: (typeof conInforme)[number]) => e.resumen!.causas.filter((c) => c.realista).length;
   const conGuardian = estados.filter((e) => e.repo?.guardianInstalado);
@@ -53,6 +54,13 @@ export async function cifras(): Promise<string> {
         <ul class="grafico">${medidas.map((e) => html`<li title="${e.web.nombre}: ${e.resumen!.rompenRealistas} fallos hoy, ${e.conReglas!.rompenRealistas} con las reglas"><span>${corto(e.web.nombre)}</span>${barraDoble(e.resumen!.rompenRealistas, e.conReglas!.rompenRealistas, tope)}<span class="grafico-cifras"><span class="solo-lector">de </span>${e.resumen!.rompenRealistas} <span aria-hidden="true">→</span><span class="solo-lector"> a </span> <b>${e.conReglas!.rompenRealistas}</b></span></li>`)}</ul>`
           : vacio("Todavía no hay resultados", "Cuando una web pase la revisión completa, aquí verás cuántos fallos evitan sus reglas.", ["/anadir", "Añadir web"])
       }
+
+      ${ajenas.length ? html`<h2 class="grupo-titulo" id="experimento">Webs del experimento</h2>
+      <p class="nota">Webs de otras personas (con licencia libre) en las que se probó el Cliente Torpe. No son clientes: el Guardián no las vigila.</p>
+      <div class="tablero">
+        <div class="web-cabecera" aria-hidden="true"><span>Web</span><span>Estado</span><span></span><span>Fallos: sin reglas → con reglas</span><span></span></div>
+        ${ajenas.map((e) => filaWeb(e))}
+      </div>` : ""}
 
       <details class="plegado"><summary>Tabla completa por web</summary>
       <div class="envoltura-tabla"><table class="tabla">

@@ -51,6 +51,7 @@ Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: u
 
 ## Menú
 Webs, Pendiente, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú.
+«Mis webs» es para trabajar: clientes y pruebas. Las webs del experimento del TFM están en Resultados («Webs del experimento»). «Cómo funciona» (`/como-funciona`) no va en el menú: se enlaza al pie de Mis webs; son los tres pasos con su cifra real y la puerta con un ejemplo frenado y otro publicado, para explicarlo en un minuto (por ejemplo, al tribunal).
 
 ## Movimiento
 Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pantalla. Corto: 0,1 a 0,5 s (hasta 0,9 s en gráfico, cifras, puerta y entrada del logo).
@@ -62,6 +63,7 @@ Sutil y siempre como respuesta a algo: un clic, pasar el ratón o abrir una pant
 - **Cifras:** suben hasta su número. **Barras:** crecen al abrir.
 - **Logo (está vivo, a petición de Marcos):** el cuerpo respira despacio entre las formas 6 y 8 (9 s); la pupila sigue al ratón, parpadea cada 3-8 s y, si no hay ratón, mira a su alrededor. Al pulsarlo parpadea; mientras la app trabaja, va y viene; al abrir la app, el arco sube y cae la pupila (una vez por sesión).
 - **Actualizar:** aviso corto «Actualizado» abajo.
+- **Novedades (12-12):** la app pregunta a GitHub cada minuto (`/novedades`). Con cambios frenados, el título de la pestaña empieza por «(1)». Si llega algo nuevo, aviso abajo «Hay cambios nuevos en tus webs» con «Ver»; se queda hasta pulsarlo (nada se recarga solo).
 Sin librerías. Nada que se mueva solo en bucle (salvo el logo y mientras algo está en curso) ni aparezca al bajar la página. Con «reducir movimiento», el logo se queda quieto con la forma mezclada.
 
 ## Comprobar siempre

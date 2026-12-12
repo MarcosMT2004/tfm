@@ -152,6 +152,15 @@ JavaScript y que no existen (recurso roto), aunque carguen tarde («lazy»).
 - **Uso real** (`src/app/uso-real.ts`): en cada cambio frenado o con avisos, «¿Acertó el Guardián?»; la precisión sale en «Resultados». Las marcas van a `datos/veredictos.jsonl`.
 - **Pruebas con navegador** (`src/app/navegador.test.ts`) y **nota SUS** (`npx tsx src/sus.ts r1 … r10`).
 
+## App: pulido del 12-12
+
+- **Solo lo que usa el Guardián va a cada web** (`dependencias()` en `src/app/instalar.ts`): se siguen los `import` desde `src/guardian/main.ts`; 34 archivos en vez de 133, sin la app ni las pruebas. Un cambio en una pantalla ya no deja «viejo» al Guardián de las webs.
+- **Historial:** por defecto, lo del cliente, agrupado por días; lo de Marcos en «Tuyos». Un guardado que el Guardián revisó junto con el siguiente sale «Revisado con el siguiente» (antes salía «Publicado»). Si GitHub falla al leer un aviso, no se guarda en la caché y se reintenta.
+- **Ficha:** «18 de 44 reglas puestas en su panel» en vez de dar por puestas todas.
+- **Novedades:** la pantalla pregunta a `/novedades` cada minuto; con frenados, la pestaña dice «(1)»; si llega algo nuevo, lo avisa.
+- **Mis webs** solo con clientes y pruebas; el experimento, en Resultados. **Cómo funciona** (`/como-funciona`): los tres pasos con sus cifras y la puerta de ejemplo.
+- El menú del móvil cabe en una fila; el token pide escritura en Contents, Pull requests, Actions y Workflows.
+
 ## Reglas sacadas del contenido (ampliación 6)
 
 `src/cliente-torpe/contenido.ts` aprende de lo que ya hay puesto en cada campo, en todas las entradas y en todos los elementos de las listas:

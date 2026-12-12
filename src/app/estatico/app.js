@@ -164,3 +164,36 @@ function aviso(texto) {
   setTimeout(() => (d.dataset.fuera = ""), 2400);
   setTimeout(() => d.remove(), 2700);
 }
+
+// Mejora 7: la app mira GitHub sola cada minuto. Si hay cambios frenados, lo dice el título de la pestaña
+// («(1) Mis webs»); si ha llegado algo nuevo desde que se abrió la pantalla, un aviso ofrece verlo.
+(() => {
+  const titulo = document.title;
+  let firma;
+  let avisado = false;
+  async function mirar() {
+    try {
+      const r = await fetch("/novedades", { headers: { Accept: "application/json" } });
+      if (!r.ok) return;
+      const n = await r.json();
+      document.title = n.frenados ? `(${n.frenados}) ${titulo}` : titulo;
+      if (firma === undefined) firma = n.firma;
+      else if (n.firma !== firma && !avisado) {
+        avisado = true;
+        avisoNovedad();
+      }
+    } catch {
+      /* sin conexión: se vuelve a intentar en el siguiente minuto */
+    }
+  }
+  function avisoNovedad() {
+    const d = document.createElement("div");
+    d.className = "toast toast-novedad";
+    d.setAttribute("role", "status");
+    d.innerHTML = '<span>Hay cambios nuevos en tus webs.</span> <button type="button" class="boton">Ver</button>';
+    d.querySelector("button").addEventListener("click", () => location.reload());
+    document.body.append(d);
+  }
+  mirar();
+  setInterval(mirar, 60 * 1000);
+})();

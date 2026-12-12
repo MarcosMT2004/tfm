@@ -21,7 +21,9 @@ const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Prueb
 export async function misWebs(): Promise<string> {
   const webs = leerWebs();
   const estados = await Promise.all(webs.map((w) => estadoWeb(w)));
-  const grupos = (["cliente", "prueba", "ajena"] as const).map((t) => [t, estados.filter((e) => e.web.tipo === t)] as const).filter(([, es]) => es.length);
+  // las webs del experimento (ajenas) van en Resultados: Mis webs es para trabajar
+  const ajenas = estados.filter((e) => e.web.tipo === "ajena").length;
+  const grupos = (["cliente", "prueba"] as const).map((t) => [t, estados.filter((e) => e.web.tipo === t)] as const).filter(([, es]) => es.length);
   const errorGitHub = estados.find((e) => e.errorGitHub)?.errorGitHub;
   const recientes = cambiosRecientes(estados, 5);
   return pagina({
@@ -39,18 +41,13 @@ export async function misWebs(): Promise<string> {
         ([tipo, es]) => html`
           <h2 class="grupo-titulo">${TIPOS[tipo]}</h2>
           <div class="tablero">
-            <div class="web-cabecera" aria-hidden="true"><span>Web</span><span>Estado</span><span>${tipo === "ajena" ? "" : "Cambios"}</span><span>Fallos: hoy y con reglas</span><span></span></div>
+            <div class="web-cabecera" aria-hidden="true"><span>Web</span><span>Estado</span><span>Cambios</span><span>Fallos: sin reglas → con reglas</span><span></span></div>
             ${es.map((e) => filaWeb(e))}
           </div>
           ${tipo === "prueba" || (tipo === "cliente" && !grupos.some(([t]) => t === "prueba")) ? (recientes.length ? html`<h2 class="grupo-titulo">Últimos cambios</h2><ul class="lista-cambios">${recientes.map(({ e, p }) => filaCambio(e.web, p, e.web.nombre))}</ul>` : "") : ""}`,
       )}
       ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"])}
-      <h2 class="grupo-titulo">Cómo funciona</h2>
-      <ol class="como">
-        <li><strong>1. Probar</strong>Antes de entregar una web, se prueban en una copia cientos de cambios que podría hacer el cliente.</li>
-        <li><strong>2. Poner reglas</strong>Con los fallos encontrados se preparan reglas para su panel, y ya no puede guardar lo que la rompe.</li>
-        <li><strong>3. Vigilar</strong>El Guardián revisa cada cambio antes de publicarlo. Si falla, la web sigue igual y se avisa al cliente.</li>
-      </ol>`,
+      ${ajenas ? html`<p class="nota tras-lista">Las ${ajenas} webs del experimento del TFM están en <a href="/cifras#experimento">Resultados</a>. ¿Primera vez? <a href="/como-funciona">Cómo funciona</a>.</p>` : html`<p class="nota tras-lista"><a href="/como-funciona">Cómo funciona</a></p>`}`,
   });
 }
 
@@ -87,7 +84,7 @@ export function barraDoble(hoy: number, conReglas: number | undefined, tope: num
   return html`<span class="barra-doble" aria-hidden="true"><i style="width:${ancho(hoy)}"></i>${conReglas ? html`<i class="con-reglas" style="width:${ancho(conReglas)}"></i>` : ""}</span>`;
 }
 
-function filaWeb(e: EstadoWeb): Html {
+export function filaWeb(e: EstadoWeb): Html {
   return html`
     <a class="web" href="/web/${e.web.id}">
       <span class="web-nombre">${e.web.nombre}</span>

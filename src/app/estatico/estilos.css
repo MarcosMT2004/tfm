@@ -457,3 +457,13 @@ details summary:hover { color: var(--texto); }
 
 /* ¿Acertó el Guardián? (idea 7): dos botones pequeños bajo el detalle de un cambio */
 .veredicto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--linea); }
+
+/* Mejora 7: aviso de cambios nuevos (se queda hasta que se pulsa «Ver») */
+.toast-novedad::before { display: none; }
+.toast-novedad { padding: 6px 6px 6px 18px; }
+.toast-novedad .boton { min-height: 44px; padding: 4px 16px; background: var(--fondo); color: var(--texto); border-color: transparent; }
+
+/* Mejora 8: «Cómo funciona», los tres pasos con su cifra */
+.como-grande { margin: 24px 0 8px; }
+.como-cifra { display: block; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--suave); font-size: 13px; }
+.como-cifra b { display: block; color: var(--texto); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
