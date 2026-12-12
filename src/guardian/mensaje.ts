@@ -147,6 +147,9 @@ function sinRepetir(avisos: Aviso[]): Aviso[] {
   });
 }
 
+// «Qué hacer: Pon…»: los avisos guardan «hacer» en minúscula; en el correo va tras los dos puntos, en mayúscula
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entradasNuevas: string[]; entradasBorradas: string[]; fotosNuevas: string[]; fotosBorradas: string[]; avisos: Aviso[]; problemas: Problema[]; log: string }): { texto: string; bloquea: boolean; avisos: Aviso[] } {
   const avisos = sinRepetir(o.avisos);
   const graves = avisos.filter((a) => a.grave);
@@ -160,9 +163,9 @@ export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entra
   if (bloquea) l.push(`# ⛔ Tu cambio en ${o.nombreWeb} no se ha publicado`, "", "La web sigue como estaba. Esto es lo que hay que arreglar:", "");
   else if (leves.length) l.push(`# ⚠️ Tu cambio en ${o.nombreWeb} se ha publicado, pero mira esto`, "");
   else l.push(`# ✅ Tu cambio en ${o.nombreWeb} está bien`, "", "Se puede publicar.", "");
-  for (const a of mostrarGraves) l.push(`- **${a.donde}:** ${a.que}. **Qué hacer:** ${a.hacer}.`);
+  for (const a of mostrarGraves) l.push(`- **${a.donde}:** ${a.que}. **Qué hacer:** ${mayuscula(a.hacer)}.`);
   if (bloquea && leves.length) l.push("", "Además:", "");
-  for (const a of leves) l.push(`- **${a.donde}:** ${a.que}. **Qué hacer:** ${a.hacer}.`);
+  for (const a of leves) l.push(`- **${a.donde}:** ${a.que}. **Qué hacer:** ${mayuscula(a.hacer)}.`);
   l.push("", "## Lo que has cambiado", "");
   for (const c of o.cambios.slice(0, 30)) {
     const [a, d] = cambioCorto(c.antes, c.despues);
