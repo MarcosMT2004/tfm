@@ -29,3 +29,30 @@ test("si ya se avisa de que la foto nueva tiene otra forma, no se repite el avis
   const m = escribirMensaje({ nombreWeb: "w", cambios: [], entradasNuevas: [], entradasBorradas: [], fotosNuevas: [], fotosBorradas: [], avisos: [forma, recorte], problemas: [], log: "" });
   assert.equal(m.avisos.length, 1);
 });
+
+// Astro 7 usa Zod 4, que escribe los errores de otra forma que Zod 3 (comprobado en node_modules/zod/v4/locales/en.js)
+test("errores de Astro 7 (Zod 4) traducidos a palabras normales", () => {
+  const log = [
+    "[InvalidContentEntryDataError] noticias → hola data does not match collection schema.",
+    "",
+    "  title**: **title: Invalid input: expected string, received undefined",
+    "  summary**: **summary: Too big: expected string to have <=160 characters",
+    "  tags**: **tags: Too small: expected array to have >=1 items",
+    "  order**: **order: Too small: expected number to be >=1",
+    "  status**: **status: Invalid option: expected one of \"open\"|\"closed\"",
+    "  url**: **url: Invalid URL",
+    "  email**: **email: Invalid email address",
+    "",
+    "  Hint:",
+  ].join("\n");
+  const textos = avisosDelDetector([{ tipo: "frenado", firma: "frenado", detalle: "" }], log, []).map((a) => `${a.donde}: ${a.que}`);
+  assert.deepEqual(textos, [
+    "title: es obligatorio y está vacío",
+    "summary: es demasiado largo (máximo 160 letras)",
+    "tags: necesita al menos 1 elementos",
+    "order: tiene que ser 1 o más",
+    "status: no es una de las opciones permitidas",
+    "url: no es una dirección web válida (tiene que empezar por https://)",
+    "email: no es un correo electrónico válido",
+  ]);
+});
