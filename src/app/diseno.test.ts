@@ -92,3 +92,10 @@ test("ficha: las cifras de fallos llevan a «Fallos y reglas» (sin un enlace su
     modoSinInternet(antes);
   }
 });
+
+test("mayuscula: «Qué hacer: Pon…» empieza siempre en mayúscula, venga como venga del Guardián", async () => {
+  const { mayuscula } = await import("./vista.js");
+  assert.equal(mayuscula("pon espacios"), "Pon espacios");
+  assert.equal(mayuscula("«Título» corto"), "«Título» corto");
+  assert.equal(mayuscula(""), "");
+});
