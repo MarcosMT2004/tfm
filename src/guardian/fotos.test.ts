@@ -129,3 +129,25 @@ test("cambiar una portada por otra con la misma forma no avisa", () => {
   const cambio = { archivo: "datos.json", formato: "json", ruta: ["foto"], etiqueta: "Inicio › Foto", antes: "a.png", despues: "b.png" } as any;
   assert.equal(avisosDeForma([cambio], antes, despues).length, 0);
 });
+
+test("una foto del móvil guardada de lado (giro 6) cuenta con su forma real, vertical, al compararla", () => {
+  // los píxeles están en 4032 × 3024 (apaisada), pero el móvil la enseña vertical (giro 6)
+  const antes = mkdtempSync(join(tmpdir(), "forma-antes-"));
+  const despues = mkdtempSync(join(tmpdir(), "forma-despues-"));
+  pngDeMentira(join(antes, "portada.png"), 1600, 900);
+  writeFileSync(join(despues, "movil.jpg"), jpg({ ancho: 4032, alto: 3024, giro: 6 }));
+  const cambio = { archivo: "datos.json", formato: "json", ruta: ["foto"], etiqueta: "Inicio › Foto", antes: "portada.png", despues: "movil.jpg" } as any;
+  const a = avisosDeForma([cambio], antes, despues);
+  assert.equal(a.length, 1);
+  assert.match(a[0].que, /es vertical/);
+});
+
+test("una foto con los datos EXIF cortados (el móvil o un programa los dejó a medias) se lee igual, sin romper el Guardián", () => {
+  // APP1 «Exif» con solo 4 bytes de TIFF: no hay ni la posición de la primera tabla
+  const roto = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x0c]), Buffer.from("Exif\0\0II*\0", "binary"), Buffer.from([0xff, 0xd9])]);
+  const dir = guardar("rota.jpg", roto);
+  const f = leerFoto(join(dir, "rota.jpg"));
+  assert.equal(f.formato, "jpg");
+  assert.equal(f.giro, 1);
+  assert.equal(f.gps, false);
+});
