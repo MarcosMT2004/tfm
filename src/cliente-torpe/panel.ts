@@ -50,11 +50,21 @@ export function rutaTexto(c: { archivo: string; ruta: Ruta }): string {
   return nombre + c.ruta.map((p) => (typeof p === "number" ? `[${p}]` : `.${p}`)).join("");
 }
 
+/**
+ * Cómo se escribe la ruta de una foto en los datos. Lo normal es desde la raíz («/img»), pero en Astro se
+ * usa una relativa a la entrada («../../assets/images»): esa se deja tal cual (con «/» delante, Astro no
+ * encuentra la foto y la web no se publica).
+ */
+function salidaDe(output: string): string {
+  const sinFinal = String(output).replace(/\/+$/, "");
+  return sinFinal.startsWith(".") ? sinFinal : "/" + sinFinal.replace(/^\/+/, "");
+}
+
 export function leerPanel(carpeta: string, archivoPanel: string): Panel {
   const panel = YAML.parse(readFileSync(join(carpeta, archivoPanel), "utf-8"));
   const limpia = (p: string) => p.replace(/^\/+|\/+$/g, "");
   const listaMedios = (Array.isArray(panel.media) ? panel.media : panel.media ? [panel.media] : []).map((m: any) =>
-    typeof m === "string" ? { name: "", input: limpia(m), output: "/" + limpia(m) } : { name: m.name ?? "", input: limpia(m.input), output: "/" + limpia(m.output ?? m.input) },
+    typeof m === "string" ? { name: "", input: limpia(m), output: "/" + limpia(m) } : { name: m.name ?? "", input: limpia(m.input), output: salidaDe(m.output ?? m.input) },
   );
   const medioPorDefecto: Medio = listaMedios[0] ?? { input: "img", output: "/img" };
   const medios = new Map<string, Medio>(listaMedios.map((m: any) => [m.name, m]));

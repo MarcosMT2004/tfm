@@ -14,3 +14,11 @@ test("leerPanel: en un archivo que es una lista entera («list: true» en la ent
   writeFileSync(join(d, ".pages.yml"), "content:\n  - name: noticias\n    type: file\n    path: datos/noticias.json\n    list: true\n    fields:\n      - { name: titulo, type: string }\n      - { name: foto, type: image }\n");
   assert.deepEqual(leerPanel(d, ".pages.yml").campos.map((c) => c.ruta), [[0, "titulo"], [0, "foto"]]);
 });
+
+test("leerPanel: una salida de fotos relativa («../../assets/images», la que usa Astro) se deja tal cual, sin «/» delante", () => {
+  // como el taller de costura: con «/../../assets/images/x.png» Astro no encuentra la foto y no publica
+  const d = mkdtempSync(join(tmpdir(), "panel-"));
+  writeFileSync(join(d, "a.json"), "{}");
+  writeFileSync(join(d, ".pages.yml"), "media:\n  input: src/assets/images\n  output: ../../assets/images\ncontent:\n  - name: a\n    type: file\n    path: a.json\n    fields:\n      - { name: foto, type: image }\n");
+  assert.deepEqual(leerPanel(d, ".pages.yml").medios, [{ name: "", input: "src/assets/images", output: "../../assets/images" }]);
+});
