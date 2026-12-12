@@ -26,6 +26,7 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Panel `--fondo` | `#111316` |
 | Alrededor `--suelo` | `#08090b` |
 | Texto `--texto` / secundario `--suave` | `#eef0f3` / `#9298a3` |
+| Texto pequeño gris (rótulos, pie del menú) `--rotulo` | `#80868f` (5:1; `--control` solo para bordes, no llega a 4,5:1) |
 | Rayas `--linea` / `--linea-fuerte` | `#1f2228` / `#2e323a` |
 | Bien / aviso / mal | `#6fdc9a` / `#f2c14e` / `#ff7b72` |
 | Fondo de algo frenado `--mal-fondo` | `#24130f` |
@@ -42,6 +43,7 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Alerta `.alerta` | Mis webs | El cambio frenado, con fondo rojo muy suave y «Ver el cambio». El cuándo («· hace 25 min») va más suave que el qué |
 | Fila de estado `.todo-bien` | Mis webs | «Todo en orden» o «Hay 3 cosas que mejorar»: una fila de lado a lado con su raya debajo, como la alerta |
 | Rótulo `.grupo-titulo` | Mis webs, Pendiente | Clientes, Pruebas, Ahora…: 13 px, 600, gris. Los títulos de sección de verdad son h2 (17 px, tinta) |
+| Web sin leer `.alerta-linea` | Mis webs | Si GitHub falla en una sola web: una línea con cuál, por qué en palabras normales y «Ver»; el cambio frenado de las demás se sigue viendo. Si fallan todas, el error grande |
 | Alerta suave `.alerta-suave` | Ficha | Algo pendiente que no es urgente (Guardián sin actualizar): borde fino, sin fondo, punto ámbar y un botón |
 | Veredicto `.veredicto` | Detalle de un cambio | «¿Acertó el Guardián?» con dos botones; el elegido queda marcado (`aria-pressed`) |
 | Tira `.tira` | Mis webs | Un trazo por cambio revisado, del más viejo al más nuevo (10 como mucho) |
