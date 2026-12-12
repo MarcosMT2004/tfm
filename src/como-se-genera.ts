@@ -1,6 +1,7 @@
 // Averigua cómo se genera una web a partir de sus archivos (lo usa «npm run preparar»).
-// Hay tres tipos:
+// Hay cuatro tipos:
 //   - con «npm run build» (Astro, Eleventy…): se usa eso, con sus comprobaciones propias delante;
+//   - con Jekyll (tiene _config.yml): lo que GitHub Pages hace solo al subir cambios; sale en _site;
 //   - con un programa de Python (como Víctor, build/build.py): se usa ese programa;
 //   - de HTML ya hecho (como Tierra Llana): el panel guarda datos (JSON…) y la página los lee al abrirse.
 //     No hay nada que generar: se prueba la carpeta tal cual («construir» vacío).
@@ -21,6 +22,15 @@ export function comoSeGenera(copia: string): ComoSeGenera {
     const previas = Object.keys(scripts).filter((s) => /^(check|validate|lint)[:-]?(content|data|contenido)/i.test(s));
     const construir = [...previas.map((s) => `npm run ${s}`), "npm run build"].join(" && ");
     return { construir, nota: previas.length ? `Antes de generar se pasan sus comprobaciones propias: ${previas.join(", ")}.` : "Se genera con «npm run build»." };
+  }
+  // Jekyll va antes que «HTML ya hecho»: su index.html lleva {{ … }} que hay que generar
+  if (existsSync(join(copia, "_config.yml"))) {
+    const gemfile = existsSync(join(copia, "Gemfile"));
+    return {
+      construir: gemfile ? "bundle exec jekyll build" : "jekyll build",
+      salida: "_site",
+      nota: `Se genera con Jekyll (como hace GitHub Pages)${gemfile ? ", con las versiones de su Gemfile" : ""}. Hace falta tener Jekyll instalado.`,
+    };
   }
   const py = ["build/build.py", "build.py", "generar.py", "scripts/build.py"].find((f) => existsSync(join(copia, f)));
   if (py) return { construir: `{python} ${py}`, nota: `Se genera con el programa de Python «${py}».` };
