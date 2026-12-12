@@ -75,7 +75,11 @@ export function leerPanel(carpeta: string, archivoPanel: string): Panel {
     archivos.push({ archivo, formato });
     const datos = leerDatos(join(carpeta, archivo), formato);
     const medio = (def: CampoPanel) => medios.get(def.options?.media ?? "") ?? medioPorDefecto;
-    recorrer(archivo, formato, entrada.fields ?? [], datos, [], campos, medio, { entrada: nEntrada as number, nombres: [] });
+    // un archivo que es una lista entera («list: true» en la entrada, como datos/noticias.json): se baja
+    // a su primer elemento, como en las listas de dentro (si no, el cambio iría a la lista y no se vería)
+    const enLista = entrada.list && Array.isArray(datos);
+    if (enLista && !datos.length) continue;
+    recorrer(archivo, formato, entrada.fields ?? [], enLista ? datos[0] : datos, enLista ? [0] : [], campos, medio, { entrada: nEntrada as number, nombres: [] });
   }
   return { campos, archivos, medios: listaMedios.length ? listaMedios : [medioPorDefecto] };
 }
