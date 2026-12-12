@@ -36,16 +36,6 @@ addEventListener("click", (e) => {
 });
 addEventListener("submit", (e) => !e.defaultPrevented && cargando());
 
-// Noche neón: una luz suave sigue al ratón por encima de las filas y las tarjetas de cifras.
-if (!QUIETO)
-  addEventListener("pointermove", (e) => {
-    const el = e.target.closest?.(".web, .lista-cambios a, .cifra, .doble-lista a");
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", e.clientX - r.left + "px");
-    el.style.setProperty("--my", e.clientY - r.top + "px");
-  }, { passive: true });
-
 // Onda al pulsar, desde el punto exacto.
 addEventListener("pointerdown", (e) => {
   const el = e.target.closest?.(".boton, .web, .opcion");

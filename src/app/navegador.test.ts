@@ -51,7 +51,7 @@ test("navegador: se llega a «Pendiente» desde el menú y a las reglas desde la
   await conApp(async (base, b) => {
     const page = await b.newPage({ viewport: PANTALLAS.ordenador });
     await page.goto(base + "/");
-    await page.getByRole("link", { name: "Pendiente" }).click();
+    await page.getByRole("link", { name: "Pendiente", exact: true }).click();
     await page.waitForURL(/\/pendiente$/);
     await page.goto(base + "/web/victorcorts");
     await page.getByRole("link", { name: "Fallos y reglas" }).click();
