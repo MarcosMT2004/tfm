@@ -141,7 +141,7 @@ JavaScript y que no existen (recurso roto), aunque carguen tarde («lazy»).
 
 ## App: ronda 4 (para usarla de verdad con clientes)
 
-- **Instalar y actualizar el Guardián con un botón** (`src/app/instalar.ts`): la app abre una *pull request* en la web; nunca escribe directamente. Cada web lleva `.guardian/version.json` con la huella de su herramienta y la app avisa si está vieja. El token necesita permiso de escritura en «Contents» y «Pull requests».
+- **Instalar y actualizar el Guardián con un botón** (`src/app/instalar.ts`): la app abre una *pull request* en la web; nunca escribe directamente. Cada web lleva `.guardian/version.json` con la huella de su herramienta y la app avisa si está vieja. El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» (este último porque se cambian los archivos de `.github/workflows`).
 - **Pendiente** (`src/app/bandeja.ts`, `/pendiente`): lo que necesita a Marcos en todas las webs, por urgencia.
 - **Repasar mi último cambio** (`src/cliente-torpe/regresion.ts`, `src/app/repasar.ts`): Cliente Torpe sobre la versión de hoy y comparación con la anterior. Dice si la web ya se rompe sola, qué campos se rompen ahora y cuáles ya no.
   `npx tsx src/cliente-torpe/regresion.ts --antes resultados/<a> --despues resultados/<b>`

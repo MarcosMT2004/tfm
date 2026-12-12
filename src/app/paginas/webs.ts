@@ -462,7 +462,7 @@ export async function proponerGuardian(w: Web): Promise<string> {
   } catch (err: any) {
     const sinPermiso = err instanceof ErrorGitHub && (err.estado === 403 || err.estado === 401 || err.estado === 404);
     cuerpo = sinPermiso
-      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio. Crea uno nuevo con esos permisos y guárdalo.", ["/token", "Cambiar el token"], err.message)
+      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio. Crea uno nuevo con esos permisos y guárdalo.", ["/token", "Cambiar el token"], err.message)
       : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}`, "Volver"]);
   }
   return ficha(e, e.repo?.guardianInstalado ? "resumen" : "instalar", cuerpo, `Guardián · ${w.nombre}`);
@@ -528,7 +528,7 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
   } catch (err: any) {
     const sinPermiso = err instanceof ErrorGitHub && [401, 403, 404].includes(err.estado);
     cuerpo = sinPermiso
-      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], err.message)
+      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio.", ["/token", "Cambiar el token"], err.message)
       : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}/informe`, "Volver"]);
   }
   return ficha(e, "informe", cuerpo, `Reglas · ${w.nombre}`);

@@ -4,7 +4,7 @@ import { ARCHIVO_TOKEN, token } from "../github.js";
 import { html, pagina } from "../vista.js";
 
 const ENLACE =
-  "https://github.com/settings/personal-access-tokens/new?name=App%20del%20Guardi%C3%A1n&description=Solo%20lectura%20para%20la%20app%20del%20TFM&actions=read&contents=read&metadata=read&expires_in=365";
+  "https://github.com/settings/personal-access-tokens/new?name=App%20del%20Guardi%C3%A1n&description=App%20del%20TFM%3A%20lee%20y%20propone%20cambios%20con%20pull%20requests&actions=write&contents=write&pull_requests=write&workflows=write&metadata=read&expires_in=365";
 
 export function paginaToken(mensaje?: { bien?: string; error?: string }): string {
   const t = token();
@@ -14,7 +14,7 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }): string
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
         <h1>Conexión con GitHub</h1>
-        <p class="subtitulo">Sirve para ver los cambios de tus clientes. La app solo lee, no puede cambiar nada.</p>
+        <p class="subtitulo">Sirve para ver los cambios de tus clientes y proponer arreglos. La app nunca cambia una web directamente: abre una pull request que aceptas tú.</p>
       </div></div></div>
       ${mensaje?.bien ? html`<p class="aviso-caja">${mensaje.bien} <a href="/">Ir a Mis webs</a></p>` : ""}
       ${mensaje?.error ? html`<p class="error">${mensaje.error}</p>` : ""}
@@ -24,7 +24,7 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }): string
           <ol class="lista-pasos">
             <li>Abre <a href="${ENLACE}" target="_blank" rel="noopener">esta página de GitHub</a> (ya viene rellena).</li>
             <li>En «Repository access» elige <strong>All repositories</strong>.</li>
-            <li>Comprueba que en «Permissions» salen <strong>Actions</strong> y <strong>Contents</strong> como <strong>Read-only</strong>.</li>
+            <li>Comprueba que en «Permissions» salen <strong>Actions</strong>, <strong>Contents</strong>, <strong>Pull requests</strong> y <strong>Workflows</strong> como <strong>Read and write</strong>. Con solo lectura, la app enseña todo pero no puede proponer instalaciones, actualizaciones ni reglas.</li>
             <li>Pulsa <strong>Generate token</strong> y copia el texto que empieza por <code>github_pat_</code>.</li>
           </ol>
         </div>

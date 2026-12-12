@@ -195,7 +195,7 @@ async function resultadoDelRegistro(repo: string, id: number): Promise<Resultado
 // ---------- Escribir (solo con pull requests) ----------
 // La app no cambia nunca una web directamente: deja los cambios en una rama nueva y abre una pull
 // request. Marcos la mira en GitHub y decide si la acepta. Hace falta un token con permiso para
-// «Contents» y «Pull requests» de escritura.
+// «Contents», «Pull requests» y «Workflows» de escritura (Workflows hace falta para cambiar .github/workflows).
 
 async function enviar(ruta: string, metodo: "POST" | "PATCH", cuerpo: unknown): Promise<any> {
   const t = token();
