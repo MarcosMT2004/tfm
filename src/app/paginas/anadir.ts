@@ -7,7 +7,9 @@ import { basename, resolve } from "node:path";
 import { token } from "../github.js";
 import { guardarWeb, idDesde, leerWebs, repoDesde, TipoWeb } from "../registro.js";
 import { enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
-import { chip, duracion, fecha, html, markdown, pagina, punto } from "../vista.js";
+import { chip, duracion, fecha, html, Html, markdown, mayuscula, pagina, punto, type Tono } from "../vista.js";
+import { puerta } from "../puerta.js";
+import { agruparAvisos } from "../aviso.js";
 import { leerAviso } from "./probar.js";
 
 export function formularioAnadir(error?: string, valores: Record<string, string> = {}): string {
@@ -70,6 +72,30 @@ export function resultadoDe(t: Tarea): Resultado | undefined {
   return existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
 }
 
+// «Probar un cambio»: el resultado se cuenta como en el historial (la puerta y los avisos), y lo demás
+// (el correo que recibiría el cliente y el registro) se pliega. Lo primero que se ve es el veredicto.
+const VEREDICTO: Record<Resultado["veredicto"], [titulo: string, estado: string, tono: Tono]> = {
+  frenado: ["El Guardián lo frenaría", "No pasa", "mal"],
+  "publicado-con-avisos": ["Se publicaría, con avisos", "Pasa con avisos", "aviso"],
+  publicado: ["Se publicaría", "Pasa", "bien"],
+  "sin-cambios": ["No cambia nada de la web", "Sin cambios", "neutro"],
+};
+
+export function resultadoPrueba(r: Resultado, avisoMd: string): Html {
+  const [titulo, estado, tono] = VEREDICTO[r.veredicto] ?? VEREDICTO.publicado;
+  // puerta() dibuja un cambio del historial: se le pasa el resultado con la forma de un «paso»
+  const comoPaso = { id: 0, url: "", fecha: r.fecha, rama: "contenido", titulo: "", autor: "", estado: r.veredicto, resultado: r };
+  const avisos = agruparAvisos(r.avisos).sort((a, b) => Number(b.grave) - Number(a.grave));
+  return html`
+    <section class="resultado-prueba detalle">
+      <span class="etiqueta">${punto(tono)}${chip(estado, tono)}</span>
+      <h2>${titulo}</h2>
+      ${puerta(comoPaso)}
+      ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p></div>`)}
+      <details class="plegado"><summary>Lo que recibiría el cliente</summary><div class="correo"><div class="correo-cuerpo">${markdown(avisoMd)}</div></div></details>
+    </section>`;
+}
+
 function estadoChip(t: Tarea) {
   return t.estado === "bien" ? chip("Terminada", "bien") : t.estado === "mal" ? chip("Con error", "mal") : chip("En curso", "acento");
 }
@@ -114,6 +140,8 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
   return { tarea };
 }
 
+const consola = (t: Tarea) => html`<div class="consola" ${t.estado === "en-curso" ? html`data-tarea="${t.id}"` : ""}>${t.lineas.map((l) => (l.startsWith("== ") ? html`<div class="titulo-paso">${l}</div>` : html`<div>${l}</div>`))}</div>`;
+
 export function paginaTarea(id: string): string | undefined {
   const t = tarea(id);
   if (!t) return undefined;
@@ -132,8 +160,9 @@ export function paginaTarea(id: string): string | undefined {
       ${t.estado === "bien" && !t.aviso ? html`<a class="boton boton-principal" href="/web/${t.webId}">Ver la web</a>` : ""}
       ${t.aviso ? html`<div class="acciones">${frenado(t) ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a></div>` : ""}
       </div></div>
-      ${t.estado !== "en-curso" && leerAviso(t.aviso) ? html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>` : ""}
+      ${t.estado !== "en-curso" && leerAviso(t.aviso) ? (resultadoDe(t) ? resultadoPrueba(resultadoDe(t)!, leerAviso(t.aviso)!) : html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>`) : ""}
+      ${esPrueba && t.estado === "en-curso" ? html`<p class="revisando">${punto("acento")}El Guardián está revisando el cambio en una copia de la web. Suele tardar menos de un minuto.</p>` : ""}
       <ol class="pasos" ${t.pasos.length === 1 ? html`hidden` : ""}>${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>
-      <div class="consola" ${t.estado === "en-curso" ? html`data-tarea="${t.id}"` : ""}>${t.lineas.map((l) => (l.startsWith("== ") ? html`<div class="titulo-paso">${l}</div>` : html`<div>${l}</div>`))}</div>`,
+      ${esPrueba && t.estado === "bien" && resultadoDe(t) ? html`<details class="plegado"><summary>Registro completo</summary>${consola(t)}</details>` : consola(t)}`,
   });
 }

@@ -16,6 +16,7 @@ import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { puerta, tira } from "../puerta.js";
 import { chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
+import { agruparAvisos } from "../aviso.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Experimento del TFM" };
 
@@ -316,7 +317,7 @@ function filaCambio(w: Web, p: Paso, nombre?: string): Html {
 /** El detalle de un cambio: qué pasó, qué hay que hacer y la puerta. */
 function detalleCambio(w: Web, p: Paso): Html {
   const r = p.resultado;
-  const avisos = [...(r?.avisos ?? [])].sort((a, b) => Number(b.grave) - Number(a.grave));
+  const avisos = agruparAvisos(r?.avisos ?? []).sort((a, b) => Number(b.grave) - Number(a.grave));
   const sueltos = r ? [...r.nuevas.map((x) => `Nuevo: ${x}`), ...r.borradas.map((x) => `Borrado: ${x}`), ...r.fotosNuevas.map((x) => `Foto subida: ${x.split("/").pop()}`), ...r.fotosBorradas.map((x) => `Foto borrada: ${x.split("/").pop()}`)] : [];
   return html`
     <article class="detalle">
