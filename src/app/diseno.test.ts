@@ -135,3 +135,17 @@ test("menú lateral: el último estado de cada web se guarda en disco (tras arra
     apuntarTono("web-de-prueba-tonos", undefined);
   }
 });
+
+test("letra: la app usa Figtree (elegida por Marcos el 12-12-2026) y la sirve ella misma, sin internet", async () => {
+  assert.match(pagina({ titulo: "x", seccion: "webs", cuerpo: html`` }), /\/estatico\/fuentes\/figtree\.woff2/);
+  const s = crearServidor().listen(0, "127.0.0.1");
+  await new Promise((ok) => s.once("listening", ok));
+  try {
+    const base = `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
+    const css = await (await fetch(`${base}/estatico/estilos.css`)).text();
+    assert.match(css, /font-family: "Figtree"/);
+    assert.equal((await fetch(`${base}/estatico/fuentes/figtree.woff2`)).status, 200);
+  } finally {
+    s.close();
+  }
+});

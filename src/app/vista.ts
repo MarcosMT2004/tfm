@@ -238,7 +238,7 @@ export function pagina(p: Pagina): string {
 <title>${esc(p.titulo)} · Guardián</title>
 <link rel="icon" href="/estatico/icono.svg" type="image/svg+xml">
 <meta name="theme-color" content="#08090b">
-<link rel="preload" href="/estatico/fuentes/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/estatico/fuentes/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estatico/estilos.css">
 <link rel="expect" href="#contenido" blocking="render">
 <script src="/estatico/app.js"></script>
