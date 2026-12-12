@@ -223,12 +223,12 @@ export async function informeWeb(w: Web): Promise<string> {
         <h2>Reglas propuestas para el panel</h2>
         <p class="nota">Con ellas, el propio panel no deja guardar lo que rompe la web. Elige las que quieras: se propone el nuevo <code>.pages.yml</code> con una <em>pull request</em> que aceptas en GitHub.${panel.deLaWeb ? "" : " (Se compara con el panel de la copia de prueba.)"}</p>
         <form method="post" action="/web/${w.id}/reglas">
-        ${faltan.length ? html`<div class="envoltura-tabla"><table class="tabla tabla-apilada">
+        ${faltan.length ? html`<div class="envoltura-tabla"><table class="tabla tabla-apilada tabla-reglas">
           <thead><tr><th><span class="solo-lector">Elegir</span></th><th>Campo</th><th>Regla</th><th>Por qué</th></tr></thead>
           <tbody>${faltan.map(({ g, veces, indices, k }) => html`<tr><td><input type="checkbox" name="r${k}" value="${indices.join(",")}" aria-label="Poner esta regla" checked></td><td><strong>${campoLegible(g.campo)}</strong>${veces > 1 ? html` <span class="nota">(en ${veces} sitios)</span>` : ""}</td><td>${reglaLegible(g)}</td><td>${g.porque}</td></tr>`)}</tbody>
         </table></div>` : ""}
         ${puestas.length ? html`<details class="plegado"><summary>${puestas.length} ${puestas.length === 1 ? "regla ya está" : "reglas ya están"} en el panel de la web</summary><ul class="lista-simple">${puestas.map(({ g, veces }) => html`<li>${chip("puesta", "bien")} <strong>${campoLegible(g.campo)}</strong>${veces > 1 ? ` (en ${veces} sitios)` : ""}: ${reglaLegible(g)}</li>`)}</ul></details>` : ""}
-        ${!faltan.length ? html`<p>${punto("bien")}Todas las reglas propuestas están ya en el panel.</p>` : w.repo && w.tipo !== "ajena" ? html`<p><button class="boton boton-principal" type="submit">Proponer las elegidas</button> <span class="nota">${panel.puestas.filter(Boolean).length} de ${reglas.reglas.length} ya están en el panel de la web.</span></p>` : html`<p class="nota">Es una web del experimento: no se proponen cambios en su repositorio.</p>`}
+        ${!faltan.length ? html`<p>${punto("bien")}Todas las reglas propuestas están ya en el panel.</p>` : w.repo && w.tipo !== "ajena" ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit">Proponer las elegidas</button> <span class="nota">${panel.puestas.filter(Boolean).length} de ${reglas.reglas.length} ya están en el panel de la web.</span></p>` : html`<p class="nota">Es una web del experimento: no se proponen cambios en su repositorio.</p>`}
         </form>
         ${
           reglas.notas.length
