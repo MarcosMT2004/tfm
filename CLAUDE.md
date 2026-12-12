@@ -60,4 +60,4 @@ Si una skill no aparece, dilo en vez de hacer como si la usaras.
 
 ## Diseño de la app
 Sigue `src/app/DESIGN.md` (si cambia el diseño, primero ese archivo). Minimalista, serio y fácil de
-entender; letra IBM Plex Sans; animaciones sutiles en los clics; el logo no se cambia.
+entender; letra Figtree; animaciones sutiles en los clics; el logo no se cambia.

@@ -32,7 +32,7 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Texto sobre el lima (botón principal) | `#0a0b0d` |
 
 ## Letra y espacio
-- Solo **IBM Plex Sans** (licencia OFL; trazos rectos: a Marcos le gustan las formas redondeadas, pero no las letras), dentro de la app (funciona sin internet). Texto 15 px, mínimo 13 (12 solo en los rótulos de día del historial); h1 24 (con −0,02 em), h2 17; el cambio frenado y el detalle, 22-24; cifras 34. Peso 600 en títulos y cifras.
+- Solo **Figtree** (licencia OFL), dentro de la app (funciona sin internet). La eligió Marcos el 12-12-2026 entre Figtree, Geist e Inter: IBM Plex Sans se veía técnica y rígida junto a los dibujos hechos a mano y el arco redondo del logo. Solo el juego latino (el castellano entero); lo que falte, como la flecha →, sale con la letra del sistema. Texto 15 px, mínimo 13 (12 solo en los rótulos de día del historial); h1 24 (con −0,02 em), h2 17; el cambio frenado y el detalle, 22-24; cifras 34. Peso 600 en títulos y cifras.
 - Espaciados: 4, 8, 12, 16, 24, 32 y 48 px. El panel lleva 32 px a los lados (20 en el móvil).
 - Esquinas: 6 px en detalles, 8 en botones y campos, 10 en bloques, 12 en el panel.
 
