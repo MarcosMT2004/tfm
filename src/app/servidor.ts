@@ -20,6 +20,7 @@ import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/an
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
+import { repasar } from "./repasar.js";
 import { formularioProbar, probar } from "./paginas/probar.js";
 
 const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
@@ -54,6 +55,12 @@ const RUTAS: Ruta[] = [
     },
   ],
   [/^\/web\/([\w-]+)\/guardian$/, "POST", conWeb((w) => proponerGuardian(w))],
+  [/^\/web\/([\w-]+)\/repasar$/, "POST", (m) => {
+    const w = buscarWeb(m[1]);
+    if (!w) return undefined;
+    const r = repasar(w);
+    return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: pagina({ titulo: "Repasar", cuerpo: fallo("No se puede repasar", r.error!, [`/web/${w.id}`, "Volver"]) }) };
+  }],
   [/^\/web\/([\w-]+)\/instalar$/, "GET", conWeb((w) => (w.resultados ? instalarWeb(w) : undefined))],
   [/^\/anadir$/, "GET", () => ({ html: formularioAnadir() })],
   [

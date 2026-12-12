@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { avisoAResultado, avisoDelRegistro } from "./aviso.js";
 import { leerZip } from "./zip.js";
 import { ARCHIVO_VERSION, entradasDelArbol, type VersionGuardian } from "./instalar.js";
+import type { EjecucionPublicar } from "./publicado.js";
 import type { Resultado } from "../guardian/resultado.js";
 
 // GITHUB_API solo se cambia en las pruebas, para hablar con un GitHub de mentira
@@ -105,6 +106,8 @@ export interface EstadoRepo {
   ramaContenido: boolean;
   /** Versión de la herramienta que lleva la web (.guardian/version.json); null si no la apunta. */
   version?: VersionGuardian | null;
+  /** La dirección de la web publicada, si está puesta en GitHub («Website» del repositorio). */
+  web?: string;
 }
 
 export async function estadoRepo(repo: string): Promise<EstadoRepo> {
@@ -115,7 +118,7 @@ export async function estadoRepo(repo: string): Promise<EstadoRepo> {
     const v = await leerArchivo(repo, ARCHIVO_VERSION).catch(() => undefined);
     version = v ? JSON.parse(v) : null;
   }
-  return { repo, url: r.html_url, privado: r.private, ramaPrincipal: r.default_branch, guardianInstalado, ramaContenido, version };
+  return { repo, url: r.html_url, privado: r.private, ramaPrincipal: r.default_branch, guardianInstalado, ramaContenido, version, web: r.homepage || undefined };
 }
 
 /** Un cambio que pasó por el Guardián, tal como lo enseña el historial. */
@@ -257,4 +260,10 @@ export async function abrirPullRequest(
     if (abiertas[0]) return abiertas[0].html_url;
     throw e;
   }
+}
+
+/** Las últimas ejecuciones de un flujo de la web en main (idea 4: ¿se ha publicado?). */
+export async function ejecucionesDe(repo: string, flujo: string): Promise<EjecucionPublicar[]> {
+  const d = await pedirConCache(`/repos/${repo}/actions/workflows/${flujo}/runs?branch=main&per_page=10`, 30);
+  return (d.workflow_runs as any[]).map((r) => ({ creada: r.created_at, status: r.status, conclusion: r.conclusion, url: r.html_url }));
 }

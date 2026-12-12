@@ -19,6 +19,8 @@ export interface Web {
   copia?: string;
   nota?: string;
   anadida?: string;
+  /** Dirección de la web publicada (si no, se usa la que tenga puesta el repositorio en GitHub). */
+  url?: string;
 }
 
 const ARCHIVO = "datos/webs.json";

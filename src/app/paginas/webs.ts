@@ -9,6 +9,8 @@ import { archivosParaActualizar, archivosParaInstalar, CARPETA_HERRAMIENTA, vers
 import { leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { pendientes } from "../bandeja.js";
+import { leerRegresion } from "../repasar.js";
+import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { puerta, tira } from "../puerta.js";
 import { chip, crudo, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
 
@@ -139,6 +141,7 @@ export async function resumenWeb(w: Web): Promise<string> {
       </div>
       ${r ? html`<p><a href="/web/${w.id}/informe">Ver los fallos y las reglas</a></p>` : ""}
       ${avisoVersion(e)}
+      ${tusCambios(w)}
       ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0])}` : ""}
       ${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
       <details class="plegado"><summary>Datos técnicos</summary>
@@ -150,6 +153,8 @@ export async function resumenWeb(w: Web): Promise<string> {
                 <dt>Instalado</dt><dd>${si(e.repo.guardianInstalado)}</dd>
                 <dt>Rama «contenido»</dt><dd>${si(e.repo.ramaContenido, "Existe", "No existe")}</dd>
                 <dt>El panel guarda en</dt><dd>${e.repo.ramaPrincipal === "contenido" ? chip("contenido (pasa por el Guardián)", "bien") : chip(`${e.repo.ramaPrincipal} (no pasa por el Guardián)`, e.repo.guardianInstalado ? "aviso" : "neutro")}</dd>
+                ${e.publicacion && e.publicacion.tipo !== "nada" ? html`<dt>Última publicación</dt><dd>${chip(...PUBLICACION[e.publicacion.tipo])}${e.publicacion.url ? html` <a href="${e.publicacion.url}">ver</a>` : ""}</dd>` : ""}
+                ${e.publicacion?.web ? html`<dt>La web en internet</dt><dd><a href="${e.publicacion.web}">${e.publicacion.web}</a> ${e.publicacion.responde ? chip(e.publicacion.alDia === false ? "responde, pero no es la versión de main" : "responde", e.publicacion.alDia === false ? "aviso" : "bien") : chip("no responde", "mal")}</dd>` : ""}
                 <dt>Repositorio</dt><dd><a href="${e.repo.url}">${w.repo}</a> ${e.repo.privado ? chip("privado") : chip("público")}</dd>
               </dl>`
             : html`<p class="nota">${e.errorGitHub ?? "Esta web no tiene repositorio en GitHub apuntado."}</p>`
@@ -456,3 +461,22 @@ function otrosPendientes(estados: EstadoWeb[]): Html {
   const n = pendientes(estados).filter((p) => p.urgencia > 1).length;
   return n ? html`<p class="todo-bien">${punto("aviso")}<span>${n === 1 ? "Hay 1 cosa" : `Hay ${n} cosas`} que mejorar en tus webs. <a href="/pendiente">Ver lo pendiente</a></span></p>` : html``;
 }
+
+/** Idea 3 (ronda 4): el último repaso de los cambios de Marcos y el botón para repasar. */
+function tusCambios(w: Web): Html {
+  if (!w.repo || !w.config || !w.resultados) return html``;
+  const r = leerRegresion(w);
+  const lista = (t: string, xs: { campo: string; rotura: string }[]) => (xs.length ? html`<p class="nota" style="margin:8px 0 0">${t}</p><ul>${xs.slice(0, 8).map((x) => html`<li><code>${x.campo}</code> (${ROTURAS[x.rotura] ?? x.rotura})</li>`)}${xs.length > 8 ? html`<li>y ${xs.length - 8} más</li>` : ""}</ul>` : "");
+  return html`<h2>Tus cambios en la web</h2>
+    <div class="caja">
+      ${r ? html`<p>${punto(r.nuevos.length ? "aviso" : "bien")}<strong>${fraseComparacion(r)}</strong> <span class="nota">Repasado ${haceCuanto(r.cuando)}.</span></p>
+        ${lista("Se rompen ahora y antes no:", r.nuevos)}${lista("Ya no se rompen:", r.arreglados)}
+        ${r.mismasPruebas ? "" : html`<p class="nota">Ojo: las dos pasadas no probaron los mismos cambios raros (el Cliente Torpe ha aprendido casos nuevos); lo justo es volver a preparar la web.</p>`}`
+      : html`<p class="nota">Cuando cambies el código de la web (no el contenido), repásala: el Cliente Torpe prueba la versión de hoy y te dice si algún campo aguanta menos que antes.</p>`}
+      <form method="post" action="/web/${w.id}/repasar"><button class="boton" type="submit">Repasar mi último cambio</button></form>
+    </div>`;
+}
+
+const ROTURAS: Record<string, string> = { "se-sale": "se sale de la pantalla", "no-publica": "la web no se genera", "recurso-roto": "foto o archivo que no existe", despliegue: "no se puede subir", "error-js": "error en la página", "texto-tecnico": "sale texto técnico", frenado: "la web lo frena" };
+
+const PUBLICACION: Record<string, [string, Tono]> = { bien: ["terminó bien", "bien"], "en-curso": ["en curso", "acento"], fallo: ["falló: el cambio no está en internet", "mal"], "no-empezo": ["no ha empezado", "mal"], nada: ["", "neutro"] };

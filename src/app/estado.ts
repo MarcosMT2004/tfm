@@ -1,14 +1,17 @@
 // El estado de una web en una frase, juntando lo que dice GitHub (¿está el Guardián?, ¿qué pasó con el
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { EstadoRepo, estadoRepo, historial, Paso, token } from "./github.js";
+import { ejecucionesDe, EstadoRepo, estadoRepo, historial, leerArchivo, Paso, token } from "./github.js";
+import { estadoPublicacion, mirarWebPublicada, type TipoPublicacion } from "./publicado.js";
 import { leerResumen, leerReglas } from "./explicar.js";
 import type { Web } from "./registro.js";
 import { haceCuanto, ultimoTono, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
 import { huellaHerramienta, versionAlDia } from "./instalar.js";
+import { leerRegresion } from "./repasar.js";
+import { fraseComparacion } from "../cliente-torpe/regresion.js";
 
 // la huella de la herramienta de este ordenador se calcula una vez por arranque de la app
 let huella: string | undefined;
@@ -25,6 +28,8 @@ export interface EstadoWeb {
   instalar: boolean;
   /** ¿La copia del Guardián de la web es la de este ordenador? (undefined si no tiene Guardián) */
   alDia?: boolean;
+  /** Idea 4: cómo fue la publicación tras el último cambio publicado, y si la web en internet responde. */
+  publicacion?: { tipo: TipoPublicacion; url?: string; web?: string; responde?: boolean; alDia?: boolean };
   /** Pendientes que añaden otras comprobaciones (publicación fallida, más frágil…), para la bandeja. */
   pendientesExtra?: Omit<import("./bandeja.js").Pendiente, "web">[];
   frase: string;
@@ -63,10 +68,19 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
       e.repo = await estadoRepo(web.repo);
       if (conHistorial && e.repo.guardianInstalado) e.pasos = await historial(web.repo);
       if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
+      if (conHistorial && e.repo.guardianInstalado) e.publicacion = await publicacion(web, e);
     } catch (err: any) {
       e.errorGitHub = token() ? `No se pudo leer GitHub (${err.message})` : "Sin token de GitHub: solo se ven los datos locales";
     }
   }
+  const pub = e.publicacion;
+  if (pub?.tipo === "fallo" || pub?.tipo === "no-empezo")
+    (e.pendientesExtra ??= []).push({ urgencia: 1, que: pub.tipo === "fallo" ? "El Guardián dio por bueno el último cambio, pero la publicación falló: no está en internet" : "El último cambio pasó el Guardián, pero no ha empezado ninguna publicación", hacer: "Mira el registro de la publicación en GitHub y vuelve a lanzarla", enlace: pub.url ?? `/web/${web.id}` });
+  if (pub?.web && pub.responde === false) (e.pendientesExtra ??= []).push({ urgencia: 1, que: `La web no responde en ${pub.web}`, hacer: "Mira el alojamiento (Cloudflare, GitHub Pages…)", enlace: pub.web });
+  // idea 3 (ronda 4): si al repasar un cambio de Marcos la web aguanta menos, va a «Pendiente»
+  const reg = leerRegresion(web);
+  if (reg?.nuevos.length)
+    (e.pendientesExtra ??= []).push({ urgencia: 2, que: `Tu último cambio de código la hace más frágil: ${fraseComparacion(reg).replace(/^Desde el cambio, /, "")}`, hacer: "Mira qué campos y ajusta el CSS o el panel", enlace: `/web/${web.id}`, fecha: reg.cuando });
   Object.assign(e, frase(e));
   if (conHistorial) ultimoTono.set(web.id, e.tono); // para el punto del menú lateral
   return e;
@@ -92,3 +106,20 @@ function frase(e: EstadoWeb): Pick<EstadoWeb, "frase" | "detalle" | "tono"> {
   return { frase: "Guardián activo", detalle: publicado ? `Último cambio publicado ${haceCuanto(publicado.fecha)}` : "Todavía no ha revisado ningún cambio del cliente", tono: "bien" };
 }
 
+
+/** Idea 4 (ronda 4): ¿llegó a internet el último cambio que pasó el Guardián? */
+async function publicacion(web: Web, e: EstadoWeb): Promise<EstadoWeb["publicacion"]> {
+  const repo = web.repo!;
+  const flujo = (await leerArchivo(repo, ".github/workflows/guardian.yml").catch(() => undefined))?.match(/^\s*FLUJO_PUBLICAR:\s*"([^"]+)"/m)?.[1];
+  const r: NonNullable<EstadoWeb["publicacion"]> = { tipo: "nada" };
+  if (flujo) Object.assign(r, estadoPublicacion(e.pasos, await ejecucionesDe(repo, flujo).catch(() => [])));
+  const url = web.url ?? e.repo?.web;
+  if (url) {
+    // si la web se publica tal cual desde la raíz del repositorio, su portada tiene que ser la de main
+    const salida = web.config && existsSync(web.config) ? JSON.parse(readFileSync(web.config, "utf-8")).salida : undefined;
+    const portada = salida === "." ? await leerArchivo(repo, "index.html").catch(() => undefined) : undefined;
+    const m = await mirarWebPublicada(url, portada);
+    Object.assign(r, { web: url, responde: m.responde, alDia: m.alDia });
+  }
+  return r;
+}
