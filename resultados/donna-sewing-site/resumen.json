@@ -1,0 +1,502 @@
+{
+  "version": 1,
+  "web": "donna-sewing-site",
+  "copia": "donna-sewing-site",
+  "fecha": "2026-12-12T15:07:27.140Z",
+  "campos": 38,
+  "probados": 301,
+  "realistas": 210,
+  "rompen": 93,
+  "rompenRealistas": 30,
+  "minutos": 20.7,
+  "causas": [
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.title",
+        "about.eyebrow",
+        "site.siteName",
+        "site.heroEyebrow",
+        "site.heroTitle"
+      ],
+      "camposRealistas": [
+        "about.title",
+        "about.eyebrow",
+        "site.siteName",
+        "site.heroEyebrow",
+        "site.heroTitle"
+      ],
+      "ejemplo": "about.title · correo-largo",
+      "detalle": "1200px fuera de la pantalla · about/index.html · «foto /_astro/sample-portrait.CIjXVZEO_ydr00.svg»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.title",
+        "about.eyebrow",
+        "site.siteName",
+        "site.heroEyebrow",
+        "site.heroTitle"
+      ],
+      "camposRealistas": [
+        "about.title",
+        "about.eyebrow",
+        "site.siteName",
+        "site.heroEyebrow",
+        "site.heroTitle"
+      ],
+      "ejemplo": "about.title · pegado-de-word",
+      "detalle": "867px fuera de la pantalla · about/index.html · «foto /_astro/sample-portrait.CIjXVZEO_ydr00.svg»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "sample-project.cover",
+        "sample-post.cover",
+        "about.portrait"
+      ],
+      "camposRealistas": [
+        "sample-project.cover",
+        "sample-post.cover",
+        "about.portrait"
+      ],
+      "ejemplo": "sample-project.cover · foto-borrada",
+      "detalle": "  Stack trace:     at PluginContextImpl.handler (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-3/node_modules/astro/dist/content/vite-plugin-content-assets.js:34:13)     at async plugin.<computed> (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-3/node_modules/rolldow"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-no-es-imagen",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "sample-project.cover",
+        "sample-post.cover",
+        "about.portrait"
+      ],
+      "camposRealistas": [
+        "sample-project.cover",
+        "sample-post.cover",
+        "about.portrait"
+      ],
+      "ejemplo": "sample-project.cover · sube-no-es-imagen",
+      "detalle": "    at imageMetadata (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-1/node_modules/astro/dist/assets/utils/metadata.js:16:9)     at async LoadPluginContextImpl.handler (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-1/node_modules/astro/dist/assets/vite-plugin-assets"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.title",
+        "site.siteName",
+        "site.heroTitle"
+      ],
+      "camposRealistas": [
+        "about.title",
+        "site.siteName",
+        "site.heroTitle"
+      ],
+      "ejemplo": "about.title · palabra-sin-espacios",
+      "detalle": "380px fuera de la pantalla · about/index.html · «foto /_astro/sample-portrait.CIjXVZEO_ydr00.svg»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "codigo-html",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.title",
+        "site.siteName",
+        "site.heroTitle"
+      ],
+      "camposRealistas": [
+        "about.title",
+        "site.siteName",
+        "site.heroTitle"
+      ],
+      "ejemplo": "about.title · codigo-html",
+      "detalle": "6px fuera de la pantalla · about/index.html · «foto /_astro/sample-portrait.CIjXVZEO_ydr00.svg»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "site.siteDescription",
+        "site.heroText"
+      ],
+      "camposRealistas": [
+        "site.siteDescription",
+        "site.heroText"
+      ],
+      "ejemplo": "site.siteDescription · correo-largo",
+      "detalle": "174px fuera de la pantalla · index.html · «© 2026 That's Sew Donna»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "site.siteDescription",
+        "site.heroText"
+      ],
+      "camposRealistas": [
+        "site.siteDescription",
+        "site.heroText"
+      ],
+      "ejemplo": "site.siteDescription · pegado-de-word",
+      "detalle": "137px fuera de la pantalla · index.html · «© 2026 That's Sew Donna»"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.body"
+      ],
+      "camposRealistas": [
+        "about.body"
+      ],
+      "ejemplo": "about.body · correo-largo",
+      "detalle": "195px fuera de la pantalla · about/index.html · «foto /_astro/sample-portrait.CIjXVZEO_ydr00.svg»"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "about.body"
+      ],
+      "camposRealistas": [
+        "about.body"
+      ],
+      "ejemplo": "about.body · pegado-de-word",
+      "detalle": "75px fuera de la pantalla · about/index.html · «foto /_astro/sample-portrait.CIjXVZEO_ydr00.svg»"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "larguisimo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "site.siteName"
+      ],
+      "camposRealistas": [
+        "site.siteName"
+      ],
+      "ejemplo": "site.siteName · larguisimo",
+      "detalle": "2809px fuera de la pantalla · index.html · «Exposición colectiva en la sala municipal de cultura con obras de gran formato E»"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "quitar-lista",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "site.socialLinks"
+      ],
+      "camposRealistas": [
+        "site.socialLinks"
+      ],
+      "ejemplo": "site.socialLinks · quitar-lista",
+      "detalle": "    at renderStreamToString (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/dist/.prerender/chunks/server_BkgM3Iuf.mjs:1879:8)     at async renderPage (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/dist/.prerender/chunks/server_BkgM3Iuf.mjs:2530:10)     at async "
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.title",
+        "sample-project.coverAlt",
+        "sample-project.itemType",
+        "sample-project.pattern",
+        "sample-project.designer",
+        "sample-post.title",
+        "sample-post.coverAlt",
+        "about.title",
+        "about.eyebrow",
+        "about.portraitAlt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.title · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.title",
+        "sample-project.coverAlt",
+        "sample-project.itemType",
+        "sample-project.pattern",
+        "sample-project.designer",
+        "sample-post.title",
+        "sample-post.coverAlt",
+        "about.title",
+        "about.eyebrow",
+        "about.portraitAlt"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.title · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.title",
+        "sample-project.coverAlt",
+        "sample-project.itemType",
+        "sample-post.title",
+        "sample-post.coverAlt",
+        "about.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.title · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "site.siteName",
+        "site.heroEyebrow",
+        "site.heroTitle",
+        "site.email",
+        "site.socialLinks[0].label"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "site.siteName · nulo",
+      "detalle": "- 1 error - 0 warnings - 0 hints"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "site.siteName",
+        "site.heroEyebrow",
+        "site.heroTitle",
+        "site.email",
+        "site.socialLinks[0].label"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "site.siteName · numero",
+      "detalle": "- 1 error - 0 warnings - 0 hints"
+    },
+    {
+      "tipoCampo": "boolean",
+      "cambio": "texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.featured",
+        "sample-project.draft",
+        "sample-post.featured",
+        "sample-post.draft"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.featured · texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.summary",
+        "sample-project.fabric",
+        "sample-post.summary"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.summary · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.summary",
+        "sample-project.fabric",
+        "sample-post.summary"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.summary · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.publishDate",
+        "sample-post.publishDate"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.publishDate · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "fecha-texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.publishDate",
+        "sample-post.publishDate"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.publishDate · fecha-texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.summary",
+        "sample-post.summary"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.summary · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.cover",
+        "sample-post.cover"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.cover · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-3/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "site.siteDescription",
+        "site.heroText"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "site.siteDescription · nulo",
+      "detalle": "- 1 error - 0 warnings - 0 hints"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "site.siteDescription",
+        "site.heroText"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "site.siteDescription · numero",
+      "detalle": "- 1 error - 0 warnings - 0 hints"
+    },
+    {
+      "tipoCampo": "select",
+      "cambio": "opcion-rara",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.status"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.status · opcion-rara",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-1/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "entrada-vacia",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "sample-project.gallery"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "sample-project.gallery · entrada-vacia",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-0/node_modules/astro/dist/content/utils.js:83:22)     at async eval (/home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:231:6)"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "codigo-html",
+      "rotura": "recurso-roto",
+      "realista": false,
+      "campos": [
+        "about.body"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "about.body · codigo-html",
+      "detalle": "about/index.html → about/x"
+    },
+    {
+      "tipoCampo": "rich-text",
+      "cambio": "codigo-html",
+      "rotura": "ejecuta-codigo",
+      "realista": false,
+      "campos": [
+        "about.body"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "about.body · codigo-html",
+      "detalle": "aviso «1»"
+    },
+    {
+      "tipoCampo": "object",
+      "cambio": "entrada-vacia",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "site.socialLinks"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "site.socialLinks · entrada-vacia",
+      "detalle": "    at AstroComponentInstance.init (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-3/dist/.prerender/chunks/server_BkgM3Iuf.mjs:1601:27)     at renderStreamToString (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-3/dist/.prerender/chunks/server_BkgM3Iuf.mjs:1879:8)   "
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "site.socialLinks[0].label"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "site.socialLinks[0].label · vaciar",
+      "detalle": "    at AstroComponentInstance.init (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-3/dist/.prerender/chunks/server_BkgM3Iuf.mjs:1601:27)     at renderStreamToString (file:///home/user/tfm/resultados/tmp/donna-sewing-site/trabajo-3/dist/.prerender/chunks/server_BkgM3Iuf.mjs:1879:8)   "
+    }
+  ]
+}
