@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { leerWebs } from "../registro.js";
 import { MINUTOS_GRATIS, minutosDelMes } from "../minutos.js";
-import { chip, html, num, pagina, vacio } from "../vista.js";
+import { chip, cuantos, html, num, pagina, vacio } from "../vista.js";
 import { barraDoble, filaWeb } from "./webs.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { leerMarcas, usoReal } from "../uso-real.js";
@@ -105,7 +105,7 @@ export async function cifras(): Promise<string> {
 
       <h2>El Guardián en marcha</h2>
       <div class="cifras">
-        <div class="cifra"><b>${pasos.length}</b><span>cambios revisados, en ${conGuardian.length} webs</span></div>
+        <div class="cifra"><b>${pasos.length}</b><span>${pasos.length === 1 ? "cambio revisado" : "cambios revisados"}, en ${cuantos(conGuardian.length, "web", "webs")}</span></div>
         <div class="cifra"><b>${frenados}</b><span>frenados; ${publicados} publicados</span></div>
         <div class="cifra"><b>${mediana ? `${num(mediana / 60)} min` : "—"}</b><span>por cambio, normalmente (mediana)</span></div>
       </div>
