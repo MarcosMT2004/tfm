@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { diferencias } from "./cambios.js";
+import { cambioCorto, diferencias } from "./cambios.js";
 
 const PANEL = `content:
   - name: noticias
@@ -34,4 +34,19 @@ test("diferencias: en un archivo que es una lista entera («list: true», como T
   assert.equal(cambios[0].etiqueta, "Novedades (nº 1) › Foto");
   assert.deepEqual(cambios[0].ruta, [0, "foto"]);
   assert.equal(cambios[0].def?.type, "image");
+});
+
+test("cambioCorto: en un texto largo enseña el trozo donde cambia, no el principio (que es igual)", () => {
+  const antes = "Durante tres días las asociaciones mostrarán y venderán sus productos en la plaza mayor del pueblo.";
+  const despues = "Durante tres días las asociaciones mostrarán y venderán sus productos en la plaza nueva del pueblo.";
+  const [a, d] = cambioCorto(antes, despues);
+  assert.notEqual(a, d);
+  assert.match(a, /mayor/);
+  assert.match(d, /nueva/);
+  assert.match(a, /^«…/);
+});
+
+test("cambioCorto: los textos cortos y los que no son texto salen como siempre", () => {
+  assert.deepEqual(cambioCorto("600 123 456", "600 123 457"), ["«600 123 456»", "«600 123 457»"]);
+  assert.deepEqual(cambioCorto(undefined, 3), ["(nada)", "«3»"]);
 });

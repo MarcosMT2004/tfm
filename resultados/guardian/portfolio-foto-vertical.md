@@ -1,5 +1,6 @@
 # ⚠️ Tu cambio en Photography portfolio (mason2048, MIT) se ha publicado, pero mira esto
 
+- **专题影集 «coast-and-night» › 专题封面:** la foto nueva es vertical y la que había era apaisada: en ese hueco se cortará cerca del 63 % de la foto (o se verá deformada). **Qué hacer:** usa una foto apaisada como la anterior, o recórtala con esa forma antes de subirla.
 - **专题影集 «coast-and-night» › 专题封面:** la foto vertical-qH9erTsm-640w.jpeg sale muy recortada: no se ve el 63 % de la foto. **Qué hacer:** usa una foto con la misma forma que el hueco (normalmente apaisada) o recórtala antes de subirla.
 - **专题影集 «coast-and-night» › 专题封面:** la foto vertical-qH9erTsm-640w.jpeg sale muy recortada: no se ve el 62 % de la foto. **Qué hacer:** usa una foto con la misma forma que el hueco (normalmente apaisada) o recórtala antes de subirla.
 - **专题影集 «coast-and-night» › 专题封面:** la foto vertical-qH9erTsm-640w.jpeg sale muy recortada: no se ve el 65 % de la foto. **Qué hacer:** usa una foto con la misma forma que el hueco (normalmente apaisada) o recórtala antes de subirla.

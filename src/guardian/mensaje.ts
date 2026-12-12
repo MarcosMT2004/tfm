@@ -1,7 +1,7 @@
 // Traduce lo que encuentra el detector a avisos para el cliente, y escribe el mensaje final.
 import { Problema } from "../cliente-torpe/detector.js";
 import { Aviso } from "./comprobaciones.js";
-import { Cambio, corto } from "./cambios.js";
+import { Cambio, cambioCorto } from "./cambios.js";
 
 /** Tipos de problema que impiden publicar: la web no sale, o sale con algo peligroso o roto. */
 export const GRAVES = new Set(["no-publica", "frenado", "despliegue", "ejecuta-codigo", "recurso-roto", "no-carga"]);
@@ -142,7 +142,10 @@ export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entra
   if (bloquea && leves.length) l.push("", "Además:", "");
   for (const a of leves) l.push(`- **${a.donde}:** ${a.que}. **Qué hacer:** ${a.hacer}.`);
   l.push("", "## Lo que has cambiado", "");
-  for (const c of o.cambios.slice(0, 30)) l.push(`- ${c.etiqueta}: ${corto(c.antes)} → ${corto(c.despues)}`);
+  for (const c of o.cambios.slice(0, 30)) {
+    const [a, d] = cambioCorto(c.antes, c.despues);
+    l.push(`- ${c.etiqueta}: ${a} → ${d}`);
+  }
   if (o.cambios.length > 30) l.push(`- … y ${o.cambios.length - 30} cambios más`);
   for (const e of o.entradasNuevas) l.push(`- Nuevo: ${e}`);
   for (const e of o.entradasBorradas) l.push(`- Borrado: ${e}`);

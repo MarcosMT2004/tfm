@@ -4,4 +4,4 @@
 
 ## Lo que has cambiado
 
-- Noticias «feria-de-productos-amazonicos» › Texto: «Durante tres días las asociaciones mostrarán y venderán s…» → «Durante tres días las asociaciones mostrarán y venderán s…»
+- Noticias «feria-de-productos-amazonicos» › Texto: «…una visita al stand.» → «…una visita al stand. <iframe width="560" height="315" s…»

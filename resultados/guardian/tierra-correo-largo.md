@@ -6,7 +6,7 @@
 
 ## Lo que has cambiado
 
-- Camisetas y precios › Precio con envío a España (por ejemplo «20 €»): «20 €» → «informacion.asociacion.productores@federaciondeasociacion…»
+- Camisetas y precios › Precio con envío a España (por ejemplo «20 €»): «20 €» → «informacion.asociacion.productores@federaciondeasociaci…»
 
 <details><summary>Detalles técnicos (para Marcos)</summary>
 

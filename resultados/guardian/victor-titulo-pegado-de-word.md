@@ -5,7 +5,7 @@
 
 ## Lo que has cambiado
 
-- Portada y Conóceme › Título de «Conóceme» (parte normal): «La curiosidad infantil» → «Exposición colectiva de pintura y fotografía en la sala d…»
+- Portada y Conóceme › Título de «Conóceme» (parte normal): «La curiosidad infantil» → «Exposición colectiva de pintura y fotografía en la sala…»
 
 <details><summary>Detalles técnicos (para Marcos)</summary>
 

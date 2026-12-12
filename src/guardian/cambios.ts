@@ -140,3 +140,18 @@ export function corto(v: any): string {
   const una = t.replace(/\s+/g, " ").trim();
   return una.length > 60 ? `«${una.slice(0, 57)}…»` : `«${una}»`;
 }
+
+/**
+ * Antes y después en pocas letras. Si los dos son textos largos, se enseña el trozo donde empiezan a
+ * ser distintos (con un poco de lo de antes para situarse): el principio suele ser igual y no dice nada.
+ */
+export function cambioCorto(antes: any, despues: any): [string, string] {
+  if (typeof antes !== "string" || typeof despues !== "string") return [corto(antes), corto(despues)];
+  const a = antes.replace(/\s+/g, " ").trim(), d = despues.replace(/\s+/g, " ").trim();
+  if (a.length <= 60 && d.length <= 60) return [corto(a), corto(d)];
+  let igual = 0;
+  while (igual < a.length && igual < d.length && a[igual] === d[igual]) igual++;
+  const desde = Math.max(0, igual - 20);
+  const trozo = (t: string) => `«${desde ? "…" : ""}${t.slice(desde, desde + 55)}${t.length > desde + 55 ? "…" : ""}»`;
+  return [trozo(a), trozo(d)];
+}

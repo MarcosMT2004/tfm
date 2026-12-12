@@ -4,4 +4,4 @@
 
 ## Lo que has cambiado
 
-- Noticias «feria-de-productos-amazonicos» › Texto: «Durante tres días las asociaciones mostrarán y venderán s…» → «Nos vemos en la feria.»
+- Noticias «feria-de-productos-amazonicos» › Texto: «Durante tres días las asociaciones mostrarán y venderán…» → «Nos vemos en la feria.»
