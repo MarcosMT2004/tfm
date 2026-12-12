@@ -12,7 +12,8 @@
   --suave: #9298a3;
   --linea: #1f2228;
   --linea-fuerte: #2e323a;
-  --control: #6b717c;
+  --control: #6b717c; /* bordes de campos y botones (no para texto: no llega a 4,5:1) */
+  --rotulo: #80868f; /* texto pequeño gris (rótulos, pie): 5:1 sobre el panel (pulido 12-12) */
   --bien: #6fdc9a;
   --mal: #ff7b72;
   --aviso: #f2c14e;
@@ -495,7 +496,7 @@ h2 { font-size: 15px; font-weight: 600; letter-spacing: -.005em; text-wrap: bala
 h3 { text-wrap: balance; }
 p, li, dd, .subtitulo, .nota { text-wrap: pretty; }
 .num, .cifra b, .tabla td, .web-fallos, .barra-valor, .grafico-cifras, time { font-variant-numeric: tabular-nums; }
-.grupo-titulo, .tabla th, .lateral-webs p, .leyenda { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--control); }
+.grupo-titulo, .tabla th, .lateral-webs p, .leyenda { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--rotulo); }
 .tabla th { padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
 
 /* Menú: lo elegido se marca con un gris más claro, como en Linear; el icono y el texto, en blanco */
@@ -503,7 +504,7 @@ p, li, dd, .subtitulo, .nota { text-wrap: pretty; }
 .menu a:hover, .lateral-webs a:hover { background: color-mix(in srgb, var(--texto) 5%, transparent); color: var(--texto); }
 .menu a[aria-current="page"], .lateral-webs a[aria-current="page"] { background: color-mix(in srgb, var(--texto) 8%, transparent); color: var(--texto); box-shadow: none; }
 .menu a[aria-current="page"] .icono { color: var(--texto); }
-.pie { font-size: 12px; color: var(--control); line-height: 1.45; }
+.pie { font-size: 12px; color: var(--rotulo); line-height: 1.45; }
 .pestanas a[aria-current="page"]::after { background: var(--neon); box-shadow: none; height: 2px; }
 .marca .c { fill: var(--neon); }
 
@@ -645,7 +646,7 @@ p > .boton + .nota, p > .boton + span, .acciones + .nota { margin-left: 12px; }
 /* Listas dentro del texto: un guion fino en vez del punto gordo */
 :where(main ul:not([class])) { padding-left: 20px; }
 :where(main ul:not([class])) > li { margin: 4px 0; }
-:where(main ul:not([class])) > li::marker { content: "–  "; color: var(--control); }
+:where(main ul:not([class])) > li::marker { content: "–  "; color: var(--rotulo); }
 .doble-lista ul > li::marker { content: none; }
 
 /* Estados vacíos: con un marco de rayas finas para que se lean como «aquí irá algo» */
@@ -763,3 +764,11 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
   .alerta .punto-mal, .estado-web .punto-mal { animation: latir-una 1.1s .35s ease-out; }
   @keyframes latir-una { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mal) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
 }
+
+/* Pulido 12-12 (tarde): una web que no se pudo leer en GitHub, en una línea, sin tapar lo demás */
+.alerta-linea { display: flex; gap: 10px; align-items: baseline; padding: 14px 20px; color: var(--suave); }
+.alerta-linea strong { color: var(--texto); font-weight: 600; }
+.alerta-linea a { margin-left: auto; white-space: nowrap; }
+.cambio-no-esta { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--linea); border-radius: 6px; }
+/* En el móvil, la pregunta va encima y los dos botones juntos debajo (antes, «No era un fallo» caía solo en otra línea) */
+@media (max-width: 520px) { .veredicto-pregunta { flex-basis: 100%; } }
