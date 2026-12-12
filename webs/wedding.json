@@ -1,0 +1,10 @@
+{
+  "nombre": "wedding",
+  "construir": "jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html"
+  ],
+  "limiteArchivoMB": 100
+}
