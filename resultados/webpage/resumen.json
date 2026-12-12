@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "web": "webpage",
+  "copia": "webpage",
+  "fecha": "2026-12-12T13:53:57.987Z",
+  "campos": 12,
+  "probados": 79,
+  "realistas": 59,
+  "rompen": 30,
+  "rompenRealistas": 11,
+  "minutos": 8.3,
+  "causas": [
+    {
+      "tipoCampo": "image",
+      "cambio": "foto-borrada",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "first-post.heroImage",
+        "first-project.heroImage"
+      ],
+      "camposRealistas": [
+        "first-post.heroImage",
+        "first-project.heroImage"
+      ],
+      "ejemplo": "first-post.heroImage · foto-borrada",
+      "detalle": "  Stack trace:     at PluginContextImpl.handler (file:///home/user/tfm/resultados/tmp/webpage/trabajo-3/node_modules/astro/dist/content/vite-plugin-content-assets.js:42:19)     at async plugin.<computed> (file:///home/user/tfm/resultados/tmp/webpage/trabajo-3/node_modules/rolldown/dist/shared/bindin"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-no-es-imagen",
+      "rotura": "no-publica",
+      "realista": true,
+      "campos": [
+        "first-post.heroImage",
+        "first-project.heroImage"
+      ],
+      "camposRealistas": [
+        "first-post.heroImage",
+        "first-project.heroImage"
+      ],
+      "ejemplo": "first-post.heroImage · sube-no-es-imagen",
+      "detalle": "    at imageMetadata (file:///home/user/tfm/resultados/tmp/webpage/trabajo-2/node_modules/astro/dist/assets/utils/metadata.js:8:11)     at async LoadPluginContextImpl.handler (file:///home/user/tfm/resultados/tmp/webpage/trabajo-2/node_modules/astro/dist/assets/vite-plugin-assets.js:281:33)     at a"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "first-post.title"
+      ],
+      "camposRealistas": [
+        "first-post.title"
+      ],
+      "ejemplo": "first-post.title · correo-largo",
+      "detalle": "997px fuera de la pantalla · blog/first-post/index.html · «El sitio tiene un score de accesibilidad de 100 en Lighthouse, lo que significa »"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "palabra-sin-espacios",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "first-post.title"
+      ],
+      "camposRealistas": [
+        "first-post.title"
+      ],
+      "ejemplo": "first-post.title · palabra-sin-espacios",
+      "detalle": "287px fuera de la pantalla · blog/first-post/index.html · «El sitio tiene un score de accesibilidad de 100 en Lighthouse, lo que significa »"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "first-post.title"
+      ],
+      "camposRealistas": [
+        "first-post.title"
+      ],
+      "ejemplo": "first-post.title · pegado-de-word",
+      "detalle": "680px fuera de la pantalla · blog/first-post/index.html · «El sitio tiene un score de accesibilidad de 100 en Lighthouse, lo que significa »"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "correo-largo",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "first-post.description"
+      ],
+      "camposRealistas": [
+        "first-post.description"
+      ],
+      "ejemplo": "first-post.description · correo-largo",
+      "detalle": "255px fuera de la pantalla · blog/index.html · «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "pegado-de-word",
+      "rotura": "se-sale",
+      "realista": true,
+      "campos": [
+        "first-post.description"
+      ],
+      "camposRealistas": [
+        "first-post.description"
+      ],
+      "ejemplo": "first-post.description · pegado-de-word",
+      "detalle": "115px fuera de la pantalla · blog/index.html · «Exposición colectiva de pintura y fotografía en la sala de cultura»"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-alargada",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "first-post.heroImage"
+      ],
+      "camposRealistas": [
+        "first-post.heroImage"
+      ],
+      "ejemplo": "first-post.heroImage · sube-alargada",
+      "detalle": "/_astro/torpe-alargada.CulxXEbo_96YEy.webp · se corta el 99 % de la foto · blog/index.html"
+    },
+    {
+      "tipoCampo": "image",
+      "cambio": "sube-vertical",
+      "rotura": "foto-recortada",
+      "realista": true,
+      "campos": [
+        "first-post.heroImage"
+      ],
+      "camposRealistas": [
+        "first-post.heroImage"
+      ],
+      "ejemplo": "first-post.heroImage · sube-vertical",
+      "detalle": "/_astro/torpe-vertical.DleUIbBK_Z2u6j8b.webp · se corta el 65 % de la foto · blog/index.html"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "fecha-texto",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "first-post.pubDate",
+        "first-post.updatedDate",
+        "first-project.pubDate",
+        "first-project.updatedDate"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.pubDate · fecha-texto",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/webpage/trabajo-3/node_modules/astro/dist/content/utils.js:121:9)     at async eval (/home/user/tfm/resultados/tmp/webpage/trabajo-3/node_modules/astro/dist/content/loaders/glob.js:225:13)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "first-post.title",
+        "first-project.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.title · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/webpage/trabajo-1/node_modules/astro/dist/content/utils.js:121:9)     at async eval (/home/user/tfm/resultados/tmp/webpage/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:225:13)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "first-post.title",
+        "first-project.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.title · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/webpage/trabajo-0/node_modules/astro/dist/content/utils.js:121:9)     at async eval (/home/user/tfm/resultados/tmp/webpage/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:225:13)"
+    },
+    {
+      "tipoCampo": "string",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "first-post.title",
+        "first-project.title"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.title · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/webpage/trabajo-2/node_modules/astro/dist/content/utils.js:121:9)     at async eval (/home/user/tfm/resultados/tmp/webpage/trabajo-2/node_modules/astro/dist/content/loaders/glob.js:225:13)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "first-post.description",
+        "first-project.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.description · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/webpage/trabajo-0/node_modules/astro/dist/content/utils.js:121:9)     at async eval (/home/user/tfm/resultados/tmp/webpage/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:225:13)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "nulo",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "first-post.description",
+        "first-project.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.description · nulo",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/webpage/trabajo-0/node_modules/astro/dist/content/utils.js:121:9)     at async eval (/home/user/tfm/resultados/tmp/webpage/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:225:13)"
+    },
+    {
+      "tipoCampo": "text",
+      "cambio": "numero",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "first-post.description",
+        "first-project.description"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.description · numero",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/webpage/trabajo-0/node_modules/astro/dist/content/utils.js:121:9)     at async eval (/home/user/tfm/resultados/tmp/webpage/trabajo-0/node_modules/astro/dist/content/loaders/glob.js:225:13)"
+    },
+    {
+      "tipoCampo": "date",
+      "cambio": "vaciar",
+      "rotura": "frenado",
+      "realista": false,
+      "campos": [
+        "first-post.pubDate",
+        "first-project.pubDate"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.pubDate · vaciar",
+      "detalle": "  Stack trace:     at getEntryData (/home/user/tfm/resultados/tmp/webpage/trabajo-1/node_modules/astro/dist/content/utils.js:121:9)     at async eval (/home/user/tfm/resultados/tmp/webpage/trabajo-1/node_modules/astro/dist/content/loaders/glob.js:225:13)"
+    },
+    {
+      "tipoCampo": "string[]",
+      "cambio": "valor-raro",
+      "rotura": "no-publica",
+      "realista": false,
+      "campos": [
+        "first-post.tags"
+      ],
+      "camposRealistas": [],
+      "ejemplo": "first-post.tags · valor-raro",
+      "detalle": "    at file:///home/user/tfm/resultados/tmp/webpage/trabajo-2/dist/.prerender/prerender-entry.CR9X1830.mjs:2102:36     at file:///home/user/tfm/resultados/tmp/webpage/trabajo-2/dist/.prerender/prerender-entry.CR9X1830.mjs:2102:19     at findPathItemByKey (file:///home/user/tfm/resultados/tmp/webpage"
+    }
+  ]
+}

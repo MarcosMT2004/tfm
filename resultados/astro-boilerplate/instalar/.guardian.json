@@ -1,0 +1,8 @@
+{
+  "nombre": "astro-boilerplate",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": ".",
+  "paginas": [],
+  "limiteArchivoMB": 100
+}
