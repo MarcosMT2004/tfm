@@ -33,17 +33,19 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Texto sobre el lima (botón principal) | `#0a0b0d` |
 
 ## Letra y espacio
-- Solo **Figtree** (licencia OFL), dentro de la app (funciona sin internet). La eligió Marcos el 12-12-2026 entre Figtree, Geist e Inter: IBM Plex Sans se veía técnica y rígida junto a los dibujos hechos a mano y el arco redondo del logo. Solo el juego latino (el castellano entero); lo que falte, como la flecha →, sale con la letra del sistema. Texto 15 px, mínimo 13 (12 solo en los rótulos de día del historial); h1 24 (con −0,02 em), h2 17; el cambio frenado y el detalle, 22-24; cifras 34. Peso 600 en títulos y cifras.
+- **Tres letras, todas OFL y servidas por la app (sin internet):** **Bricolage Grotesque** en títulos, nombres de web, logo y cifras (la eligió Marcos el 13-12-2026 entre Bricolage, Instrument Sans y Schibsted Grotesk: algo irregular y con carácter, como el logo; con Figtree sola la app se sentía «muy default»); **Figtree** en el texto (12-12-2026); **Geist Mono** en el código y los repositorios. Solo el juego latino. Texto 15 px, mínimo 13; h1 26 (−0,03 em, peso 650), h2 17; cifras del resumen 26. Peso 600 en títulos y cifras.
 - Espaciados: 4, 8, 12, 16, 24, 32 y 48 px. El panel lleva 32 px a los lados (20 en el móvil).
 - Esquinas: 6 px en detalles, 8 en botones y campos, 10 en bloques, 12 en el panel.
 
 ## Componentes
 | Componente | Dónde | Qué es |
 |---|---|---|
-| Icono de estado `punto()` | Toda la app | En vez de puntos de color (13-12-2026: a Marcos le parecían «muy default»): círculo con ✓ (bien), círculo lleno con barra de prohibido el paso (frenado), medio lleno (aviso), de rayas (neutro), de puntitos (sin estado aún). Cada estado tiene forma propia, no solo color |
+| Iconos propios `iconos.ts` | Toda la app | Todos salen del arco del logo y de una bola (el cambio). Los de catálogo (bandeja, matraz, escudo) a Marcos le parecían «muy IA». Menú: Webs, el arco; Pendiente, el arco con una bola arriba; Probar, el contorno del arco con la bola dentro; Resultados, tres arcos que suben. Se distinguen a 16 px |
+| Icono de estado `punto()` | Toda la app | La historia de la puerta: publicado, la bola ha cruzado (dentro del arco); frenado, puerta cerrada y la bola fuera; aviso, la bola en el umbral; neutro, el arco de rayas; sin estado aún, de puntitos. Forma propia, no solo color |
+| «Todo en orden» | Mis webs | El logo con su pupila (el Guardián vigilando) en verde, sobre un círculo verde muy suave |
 | Etiqueta de estado `.estado` | Filas, ficha, cambios | Icono y texto dentro de una cápsula con borde y fondo del color del estado muy suaves (como Vercel o Sentry) |
 | Inicial `.inicial` | Filas, menú, ficha | La primera letra de la web en un cuadradito gris (28 px; 20 en el menú; 34 en el título), para reconocerla de un vistazo |
-| Resumen `.resumen-estado` | Mis webs, si no hay frenados | Escudo verde, «Todo en orden» y tres cifras a la derecha: webs vigiladas, cambios de esta semana y lo pendiente (enlace). Como un panel de monitores (Better Stack) |
+| Resumen `.resumen-estado` | Mis webs, si no hay frenados | El logo en verde, «Todo en orden» y tres cifras a la derecha: webs vigiladas, cambios de esta semana y lo pendiente (enlace). Como un panel de monitores (Better Stack) |
 | Tira de 20 | Mis webs | Siempre 20 huecos: los vacíos en gris, los cambios en verde, ámbar o rojo, lo más nuevo a la derecha (como el historial de un monitor) |
 | Alerta `.alerta` | Mis webs | El cambio frenado, con fondo rojo muy suave y «Ver el cambio». El cuándo («· hace 25 min») va más suave que el qué |
 | Fila de estado `.todo-bien` | Mis webs | «Todo en orden» o «Hay 3 cosas que mejorar»: una fila de lado a lado con su raya debajo, como la alerta |

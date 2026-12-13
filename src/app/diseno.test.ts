@@ -136,15 +136,18 @@ test("menú lateral: el último estado de cada web se guarda en disco (tras arra
   }
 });
 
-test("letra: la app usa Figtree (elegida por Marcos el 12-12-2026) y la sirve ella misma, sin internet", async () => {
-  assert.match(pagina({ titulo: "x", seccion: "webs", cuerpo: html`` }), /\/estatico\/fuentes\/figtree\.woff2/);
+test("letras: Bricolage Grotesque en títulos y cifras (la eligió Marcos el 13-12-2026), Figtree en el texto y Geist Mono en el código; todas servidas por la app, sin internet", async () => {
+  const p = pagina({ titulo: "x", seccion: "webs", cuerpo: html`` });
+  assert.match(p, /\/estatico\/fuentes\/bricolage-grotesque\.woff2/);
   const s = crearServidor().listen(0, "127.0.0.1");
   await new Promise((ok) => s.once("listening", ok));
   try {
     const base = `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
     const css = await (await fetch(`${base}/estatico/estilos.css`)).text();
-    assert.match(css, /font-family: "Figtree"/);
-    assert.equal((await fetch(`${base}/estatico/fuentes/figtree.woff2`)).status, 200);
+    for (const [familia, archivo] of [["Figtree", "figtree"], ["Bricolage Grotesque", "bricolage-grotesque"], ["Geist Mono", "geist-mono"]]) {
+      assert.match(css, new RegExp(`font-family: "${familia}"`));
+      assert.equal((await fetch(`${base}/estatico/fuentes/${archivo}.woff2`)).status, 200, archivo);
+    }
   } finally {
     s.close();
   }
@@ -189,4 +192,23 @@ test("Mis webs: si todo va bien, un resumen arriba con las webs vigiladas, los c
   assert.match(h, /<b>2<\/b>\s*cambios esta semana/);
   assert.match(h, /href="\/pendiente"><b>8<\/b>\s*por mejorar/);
   assert.match(h, /data-avisos/, "el botón de avisos del ordenador sigue estando");
+});
+
+test("iconos del menú: salen del arco del logo y cada uno tiene su dibujo", async () => {
+  const { ARCO } = await import("./iconos.js");
+  const h = pagina({ titulo: "x", seccion: "webs", cuerpo: html`` });
+  const menu = h.slice(h.indexOf('<nav class="menu"'), h.indexOf("</nav>", h.indexOf('<nav class="menu"')));
+  const iconos = menu.match(/<svg class="icono"[^]*?<\/svg>/g) ?? [];
+  assert.equal(iconos.length, 4);
+  assert.equal(new Set(iconos).size, 4, "cuatro dibujos distintos");
+  assert.ok(iconos.some((i) => i.includes(ARCO.slice(0, 40))), "usan el arco del logo");
+});
+
+test("«Todo en orden» lleva el logo (el Guardián vigilando), no un escudo de catálogo", async () => {
+  const { resumenDelDia } = await import("./paginas/webs.js");
+  const { ARCO } = await import("./iconos.js");
+  const a: EstadoWeb = { ...web("a", []), repo: { guardianInstalado: true } as EstadoWeb["repo"] };
+  const h = String(resumenDelDia([a]));
+  assert.ok(h.includes(ARCO.slice(0, 40)));
+  assert.doesNotMatch(h, /M12 3l7 3/);
 });

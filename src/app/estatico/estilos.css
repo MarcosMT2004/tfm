@@ -4,6 +4,10 @@
 /* Figtree (OFL), elegida por Marcos el 12-12-2026: redondeada como el logo y los dibujos. Solo letras latinas;
    lo que no tenga (p. ej. la flecha →) sale con la letra del sistema. */
 @font-face { font-family: "Figtree"; src: url("/estatico/fuentes/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+/* Bricolage Grotesque (OFL), elegida por Marcos el 13-12-2026 para títulos y cifras: algo irregular, con carácter,
+   como el logo. Geist Mono (OFL) para el código y los repositorios. Las dos servidas por la app (sin internet). */
+@font-face { font-family: "Bricolage Grotesque"; src: url("/estatico/fuentes/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/estatico/fuentes/geist-mono.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
 
 :root {
   --fondo: #111316;
@@ -23,7 +27,7 @@
   --radio: 8px;
   --suavidad: cubic-bezier(.2, .8, .2, 1);
   --muelle: linear(0, .37 8%, .9 18%, 1.09 27%, 1.1 31%, 1.02 45%, .985 55%, 1);
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --mono: "Geist Mono", ui-monospace, Consolas, monospace;
   color-scheme: dark;
 }
 
@@ -84,7 +88,7 @@ body { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 1
 .menu a:active, .lateral-webs a:active { transform: scale(.97); transition-duration: .08s; }
 .menu a[aria-current], .lateral-webs a[aria-current="page"] { color: var(--texto); }
 .menu a[aria-current="page"], .lateral-webs a[aria-current="page"] { background: color-mix(in srgb, var(--texto) 8%, transparent); }
-.icono { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.icono { width: 16px; height: 16px; flex: none; fill: currentColor; }
 .lateral-webs p { font-size: 13px; color: var(--suave); margin: 0; padding: 0 10px 6px; }
 .lateral-webs a { font-size: 14px; }
 .lateral-webs a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -604,6 +608,17 @@ pre code { background: none; padding: 0; }
   .resumen-cifras dt { text-align: left; }
   .web-nombre small { display: none; }
 }
+
+/* Letra de títulos y cifras: Bricolage Grotesque; código: Geist Mono */
+:root { --titulos: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; }
+h1, h2, h3, .marca, .cifra b, .resumen-cifras b, .titulo-web, .web-nombre > span:last-child, .alerta h2 { font-family: var(--titulos); }
+h1 { font-size: 26px; font-weight: 650; letter-spacing: -.03em; }
+.resumen-estado h2 { font-size: 19px; }
+.resumen-cifras b { font-size: 26px; }
+.marca { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.web-nombre > span:last-child { font-weight: 600; font-size: 15.5px; }
+.web-nombre small { font-family: var(--mono); }
+.icono-orden { display: block; }
 
 @media print {
   body { display: block; background: #fff; color: #000; padding: 0; }
