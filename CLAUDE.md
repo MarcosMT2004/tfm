@@ -60,4 +60,4 @@ Si una skill no aparece, dilo en vez de hacer como si la usaras.
 
 ## Diseño de la app
 Sigue `src/app/DESIGN.md` (si cambia el diseño, primero ese archivo). Minimalista, serio y fácil de
-entender; letra Figtree; animaciones sutiles en los clics; el logo no se cambia.
+entender; letras Bricolage Grotesque (títulos y cifras), Figtree (texto) y Geist Mono (código); iconos propios hechos con el arco del logo (`src/app/iconos.ts`); animaciones sutiles en los clics; el logo no se cambia.

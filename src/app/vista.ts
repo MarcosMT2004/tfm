@@ -1,5 +1,6 @@
 // Piezas comunes de las pantallas: la plantilla de la página, escapar texto, fechas y un Markdown mínimo.
 // Las pantallas se generan en el servidor como texto HTML: no hace falta ningún framework.
+import { DIBUJOS_ESTADO, ICONOS_MENU } from "./iconos.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,20 +81,11 @@ export function chip(texto: string, tono: Tono = "neutro") {
 }
 
 /**
- * El estado de algo, como un icono pequeño con forma propia (no solo color, para quien no distingue colores):
- * bien, un círculo con ✓; frenado, un círculo con una barra (prohibido el paso); aviso, medio lleno («a medias»);
- * neutro, un círculo de rayas; hueco (aún sin estado), de puntitos. Se pinta con el color del estado (CSS).
+ * El estado de algo, como un icono pequeño con forma propia (no solo color, para quien no distingue colores).
+ * Los dibujos salen del arco del logo (iconos.ts). Se pinta con el color del estado (CSS).
  */
-const ICONOS: Record<Tono | "hueco", string> = {
-  bien: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.3 8.3l1.8 1.8 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
-  mal: '<path fill="currentColor" fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zM4.6 7.1h6.8v1.8H4.6z"/>',
-  aviso: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M8 3.5a4.5 4.5 0 0 1 0 9z"/>',
-  neutro: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2.2"/>',
-  acento: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/>',
-  hueco: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray=".1 2.6" stroke-linecap="round"/>',
-};
 export function punto(tono: Tono | "hueco") {
-  return crudo(`<svg class="punto punto-${tono}" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">${ICONOS[tono]}</svg>`);
+  return crudo(`<svg class="punto punto-${tono}" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">${DIBUJOS_ESTADO[tono]}</svg>`);
 }
 
 /** La inicial de una web en un cuadradito, para reconocerla de un vistazo (como los proyectos de Vercel). */
@@ -186,14 +178,13 @@ export function apuntarTono(id: string, tono: Tono | undefined) {
   }
 }
 
-const icono = (d: string) => `<svg class="icono" viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
 
 // [sección, dirección, nombre, icono]
 const MENU: [Pagina["seccion"], string, string, string][] = [
-  ["webs", "/", "Webs", icono('<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/>')],
-  ["pendiente", "/pendiente", "Pendiente", icono('<path d="M2 9h3l1 2h4l1-2h3M2 9l2-6h8l2 6v4H2z"/>')],
-  ["probar", "/probar", "Probar", icono('<path d="M6 2v4L2.8 12.2A1.200 1.200 0 0 0 3.900 14h8.200a1.200 1.200 0 0 0 1.100-1.800L10 6V2M5 2h6"/>')],
-  ["cifras", "/cifras", "Resultados", icono('<path d="M3 13V8M8 13V3M13 13V6"/>')],
+  ["webs", "/", "Webs", ICONOS_MENU.webs],
+  ["pendiente", "/pendiente", "Pendiente", ICONOS_MENU.pendiente],
+  ["probar", "/probar", "Probar", ICONOS_MENU.probar],
+  ["cifras", "/cifras", "Resultados", ICONOS_MENU.cifras],
 ];
 
 function menuWebs(actual?: string): Html {
@@ -260,6 +251,7 @@ export function pagina(p: Pagina): string {
 <link rel="icon" href="/estatico/icono.svg" type="image/svg+xml">
 <meta name="theme-color" content="#08090b">
 <link rel="preload" href="/estatico/fuentes/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/estatico/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estatico/estilos.css">
 <link rel="expect" href="#contenido" blocking="render">
 <script src="/estatico/app.js"></script>

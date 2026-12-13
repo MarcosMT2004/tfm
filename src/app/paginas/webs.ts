@@ -17,6 +17,7 @@ import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { puerta, tira } from "../puerta.js";
 import { chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, inicial, markdown, num, pagina, punto, type Tono, vacio } from "../vista.js";
 import { agruparAvisos } from "../aviso.js";
+import { ICONO_ORDEN } from "../iconos.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Experimento del TFM" };
 
@@ -98,7 +99,7 @@ export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0): Html {
   if (!vigiladas) return html``;
   const semana = estados.flatMap((e) => cambiosDelCliente(e.pasos)).filter((p) => Date.now() - Date.parse(p.fecha) < 7 * 864e5).length;
   return html`<section class="resumen-estado">
-    <span class="resumen-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+    <span class="resumen-icono" aria-hidden="true">${crudo(ICONO_ORDEN)}</span>
     <div><h2>Todo en orden</h2><p>Ningún cambio frenado sin arreglar. <span data-avisos></span></p></div>
     <dl class="resumen-cifras">
       <div><dt><b>${vigiladas}</b> ${vigiladas === 1 ? "web vigilada" : "webs vigiladas"}</dt></div>
