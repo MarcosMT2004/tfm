@@ -563,7 +563,7 @@ pre code { background: none; padding: 0; }
 * { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; }
 
 @media (pointer: coarse) { .boton { min-height: 44px; } }
-@media (max-width: 860px) { .cifra b { font-size: 26px; } .cifra { padding: 16px 20px; } .boton { min-height: 44px; white-space: normal; text-align: center; } }
+@media (max-width: 860px) { .cifra b { font-size: 26px; } .cifra { padding: 16px 20px; } .boton { min-height: 44px; text-align: center; } }
 
 /* ── 13-12-2026: estilo de panel de monitores (Vercel, Better Stack, Linear) ─────────── */
 /* La inicial de cada web en un cuadradito */
@@ -619,6 +619,36 @@ h1 { font-size: 26px; font-weight: 650; letter-spacing: -.03em; }
 .web-nombre > span:last-child { font-weight: 600; font-size: 15.5px; }
 .web-nombre small { font-family: var(--mono); }
 .icono-orden { display: block; }
+
+/* 13-12-2026: consejos de diseño del Obsidian (Webs/Consejos de diseño web.md), los que faltaban */
+/* Alturas de pantalla con dvh: 100vh falla en Safari del iPhone (la barra de direcciones tapa el final) */
+body { min-height: 100dvh; }
+.lateral { height: 100dvh; overscroll-behavior: contain; }
+/* Tocar rápido dos veces no hace zoom; los enlaces a #ancla no quedan pegados al borde */
+a, button, summary, label, .boton { touch-action: manipulation; }
+[id] { scroll-margin-top: 24px; }
+/* Textos: sin palabras sueltas al final de párrafo */
+p, li, .nota, dd { text-wrap: pretty; }
+/* Modo oscuro: la profundidad no sale de sombras (casi no se ven), sino de una raya clara arriba */
+main { box-shadow: inset 0 1px 0 rgb(255 255 255 / .04); }
+.toast { box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35); }
+/* Esquinas concéntricas: radio de dentro = radio de fuera − relleno (12 − 6 = 6) */
+.toast-novedad { border-radius: 12px; }
+.toast-novedad .boton { border-radius: 6px; }
+/* En tablas, el lima rebajado: el lima entero queda para lo que se pulsa (60-30-10) */
+.web .barra-doble i:not(.con-reglas) { background: color-mix(in oklch, var(--neon) 62%, var(--fondo)); }
+/* Botones: el texto centrado de verdad (sin el hueco de los acentos arriba) y nunca en dos líneas */
+.boton { text-box: trim-both cap alphabetic; white-space: nowrap; }
+/* Móvil: campos a 16 px (si no, el iPhone hace zoom al tocarlos) */
+@media (pointer: coarse) { .campo input, .campo select, .campo textarea { font-size: 16px; } }
+/* Móvil: los efectos de ratón no se quedan pegados después de tocar */
+@media (hover: none) {
+  .web:hover .web-ir { transform: none; color: var(--suave); }
+  .pestanas a:hover::after { transform: scaleX(0); }
+  .pestanas a[aria-current="page"]:hover::after { transform: scaleX(1); }
+  .cifra-enlace:hover::after { opacity: 0; }
+  .menu a:hover:not([aria-current]), .lateral-webs a:hover:not([aria-current]), .web:hover, .lista-cambios a:hover, .cifra-enlace:hover, a.cifra:hover { background: none; }
+}
 
 @media print {
   body { display: block; background: #fff; color: #000; padding: 0; }
@@ -817,7 +847,7 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
   .dibujo path:not(.trazo) { animation: aparecer .6s .8s var(--suavidad) backwards; }
   .dibujo .ojo { transform-box: fill-box; transform-origin: center; animation: brotar .5s 1.15s var(--muelle) backwards; }
   @keyframes trazar { to { stroke-dashoffset: 0; } }
-  @keyframes brotar { from { transform: scale(0); } }
+  @keyframes brotar { from { transform: scale(.5); opacity: 0; } }
 
   /* Un cambio frenado: su punto rojo late una vez al abrir, para que se vea */
   .alerta .punto-mal, .estado-web .punto-mal { animation: latir-una 1.1s .35s ease-out; }

@@ -161,8 +161,15 @@ function aviso(texto) {
   d.setAttribute("role", "status");
   document.body.append(d);
   d.textContent = texto;
-  setTimeout(() => (d.dataset.fuera = ""), 2400);
-  setTimeout(() => d.remove(), 2700);
+  // se va a los 2,4 s, pero el tiempo se para con el ratón encima o con la pestaña oculta (si no, no da tiempo a leerlo)
+  let queda = 2400, desde = Date.now(), reloj;
+  const seguir = () => { desde = Date.now(); reloj = setTimeout(irse, queda); };
+  const parar = () => { clearTimeout(reloj); queda = Math.max(queda - (Date.now() - desde), 600); };
+  const irse = () => { if (document.hidden || d.matches(":hover")) return; d.dataset.fuera = ""; setTimeout(() => d.remove(), 300); };
+  d.addEventListener("mouseenter", parar);
+  d.addEventListener("mouseleave", seguir);
+  document.addEventListener("visibilitychange", () => (document.hidden ? parar() : seguir()));
+  seguir();
 }
 
 // Mejora 7: la app mira GitHub sola cada minuto. Si hay cambios frenados, lo dice el título de la pestaña
@@ -223,7 +230,7 @@ document.addEventListener("click", (e) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "boton boton-chico";
-    b.textContent = "Avisarme en el ordenador si se frena algo";
+    b.textContent = "Avisarme si se frena algo";
     b.addEventListener("click", async () => {
       const r = await Notification.requestPermission();
       b.replaceWith(Object.assign(document.createElement("span"), { className: "nota", textContent: r === "granted" ? "Listo: te avisará aunque la pestaña esté detrás." : "Sin permiso: solo verás el aviso en la pestaña." }));
