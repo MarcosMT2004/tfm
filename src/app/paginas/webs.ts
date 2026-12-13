@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
-import { archivosParaActualizar, archivosParaInstalar, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
+import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
 import { arreglosLocalizados, bloqueCss, hojaPrincipal } from "../arreglo-css.js";
 import { leerMarcas } from "../uso-real.js";
@@ -587,6 +587,10 @@ export async function proponerGuardian(w: Web): Promise<string> {
     const instalado = e.repo?.guardianInstalado;
     if (!instalado && !e.instalar) throw new Error("Primero hay que preparar la web (Añadir web) para tener sus archivos de instalación.");
     const archivos = instalado ? archivosParaActualizar((await leerArchivo(w.repo, ".github/workflows/guardian.yml", "main", true)) ?? "") : archivosParaInstalar(join(w.resultados!, "instalar"), ".", !(await leerArchivo(w.repo, ".pages.yml", "main", true)));
+    // si la web tiene lista de lo que no se publica (se publica desde la raíz), que no publique lo del Guardián
+    const ignorar = await leerArchivo(w.repo, ".assetsignore", "main", true);
+    const ignorarNuevo = ignorar === undefined ? undefined : assetsIgnoreConGuardian(ignorar);
+    if (ignorarNuevo) archivos.set(".assetsignore", Buffer.from(ignorarNuevo));
     const v = versionLocal();
     const url = await abrirPullRequest(w.repo, {
       rama: instalado ? "guardian-actualizar" : "guardian-instalar",

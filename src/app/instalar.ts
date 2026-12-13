@@ -101,6 +101,18 @@ export function entradasDelArbol(nuevos: Map<string, Buffer>, remotos: string[],
   return [...poner, ...borrar];
 }
 
+/**
+ * En las webs que se publican desde la raíz del repositorio (Víctor, en Cloudflare), lo del Guardián no se
+ * debe publicar: se añade a la lista de lo que no se publica («.assetsignore»). Devuelve el texto nuevo,
+ * o undefined si ya estaba todo.
+ */
+export function assetsIgnoreConGuardian(texto: string): string | undefined {
+  const lineas = texto.split(/\r?\n/).map((l) => l.trim());
+  const faltan = [".guardian", ".guardian.json"].filter((x) => !lineas.includes(x) && !lineas.includes(`/${x}`));
+  if (!faltan.length) return undefined;
+  return (texto.endsWith("\n") || !texto ? texto : texto + "\n") + faltan.join("\n") + "\n";
+}
+
 /** Los archivos de la herramienta tal como van dentro de la web, más su versión. */
 export function herramientaParaLaWeb(raiz = "."): Map<string, Buffer> {
   const salida = new Map<string, Buffer>();
@@ -117,7 +129,7 @@ export function archivosParaInstalar(carpetaInstalar: string, raiz = ".", conPan
   const salida = new Map<string, Buffer>();
   // si la web no tenía panel, va el que se creó con sus datos (idea 6), ya con las reglas
   if (conPanel && existsSync(join(carpetaInstalar, ".pages.yml"))) salida.set(".pages.yml", readFileSync(join(carpetaInstalar, ".pages.yml")));
-  for (const f of [".guardian.json", ".github/workflows/guardian.yml"]) if (existsSync(join(carpetaInstalar, f))) salida.set(f, readFileSync(join(carpetaInstalar, f)));
+  for (const f of [".guardian.json", ".github/workflows/guardian.yml", ".assetsignore"]) if (existsSync(join(carpetaInstalar, f))) salida.set(f, readFileSync(join(carpetaInstalar, f)));
   salida.set(".github/workflows/deshacer.yml", readFileSync(join(raiz, "plantillas/deshacer.yml")));
   for (const [r, d] of herramientaParaLaWeb(raiz)) salida.set(r, d);
   return salida;
