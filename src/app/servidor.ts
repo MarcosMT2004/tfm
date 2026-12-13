@@ -66,6 +66,9 @@ const RUTAS: Ruta[] = [
     const v = await formulario(req);
     // solo «si» o «no»: un envío vacío o raro no debe contar como falsa alarma en las cifras del TFM
     if (v.acierto !== "si" && v.acierto !== "no") return { estado: 400, html: pagina({ titulo: "Respuesta no válida", cuerpo: fallo("No se ha apuntado nada", "Elige «Sí, era un fallo» o «No era un fallo».", [`/web/${w.id}/historial?cambio=${m[2]}`, "Volver al cambio"]) }) };
+    // solo cambios que están en el historial de esa web y que el Guardián frenó o avisó (los que cuentan)
+    const paso = (await estadoWeb(w)).pasos.find((x) => x.id === Number(m[2]));
+    if (!paso || !["frenado", "publicado-con-avisos"].includes(paso.estado)) return { estado: 404, html: pagina({ titulo: "Cambio no encontrado", cuerpo: fallo("No se ha apuntado nada", "Ese cambio no está en el historial de esta web (o el Guardián no lo frenó ni avisó).", [`/web/${w.id}/historial`, "Volver al historial"]) }) };
     marcar({ web: w.id, paso: Number(m[2]), acierto: v.acierto === "si" });
     return { redirigir: `/web/${w.id}/historial?cambio=${m[2]}` };
   }],

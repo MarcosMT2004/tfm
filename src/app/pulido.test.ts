@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
+import { existsSync, readFileSync } from "node:fs";
 import { crearServidor } from "./servidor.js";
 import { avisoGitHub, explicarErrorGitHub, type EstadoWeb } from "./estado.js";
 import { ErrorGitHub } from "./github.js";
@@ -43,6 +44,17 @@ test("servidor: «¿Acertó el Guardián?» sin respuesta válida no apunta nada
     const raro = await fetch(`${base}/web/federacion-kit/veredicto/1`, { method: "POST", body: new URLSearchParams({ acierto: "quizá" }), redirect: "manual" });
     assert.equal(raro.status, 400);
   });
+});
+
+test("servidor: «¿Acertó el Guardián?» no deja marcar un cambio que no está en el historial de esa web", async () => {
+  const archivo = "datos/veredictos.jsonl";
+  const antes = existsSync(archivo) ? readFileSync(archivo, "utf-8") : undefined;
+  await conServidor(async (base) => {
+    const r = await fetch(`${base}/web/federacion-kit/veredicto/999999`, { method: "POST", body: new URLSearchParams({ acierto: "no" }), redirect: "manual" });
+    assert.equal(r.status, 404);
+  });
+  // y no se ha apuntado nada
+  assert.equal(existsSync(archivo) ? readFileSync(archivo, "utf-8") : undefined, antes);
 });
 
 test("explicarErrorGitHub: dice en palabras normales qué pasa y qué hacer", () => {
