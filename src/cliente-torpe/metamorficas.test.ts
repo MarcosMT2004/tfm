@@ -1,7 +1,7 @@
 // Pruebas de la ampliación 5 (npm test): relaciones que siempre se cumplen, sin decidir «a ojo» qué está roto.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contar, textoVisible, textosDe, violaDuplicar, violaIntercambiar } from "./metamorficas.js";
+import { contar, todasLasPosiciones, textoVisible, textosDe, violaDuplicar, violaIntercambiar } from "./metamorficas.js";
 
 test("textoVisible: quita etiquetas, scripts y estilos, y traduce los &amp;", () => {
   assert.equal(textoVisible('<p>Il <b>muro</b> &amp; otros</p><script>var x="Il muro"</script><style>.a{}</style><img alt="Il muro">'), "Il muro & otros");
@@ -38,4 +38,12 @@ test("textoVisible: traduce también las letras escritas con número (&#233; →
 
 test("textoVisible: un número de letra imposible (&#99999999;) no rompe nada: se deja tal cual", () => {
   assert.equal(textoVisible("<p>a &#99999999; b</p>"), "a &#99999999; b");
+});
+
+test("todasLasPosiciones: una lista dentro de otra se prueba en cada elemento de fuera, no solo en el primero", () => {
+  // en Víctor, «salta el primero» estaba en las series de mosaico, que no son la primera serie: se escapaba
+  const datos = { series: [{ obras: [1, 2] }, { obras: [1] }, { obras: [1, 2, 3] }], bloques: [{ proyectos: [{ fotos: [1, 2] }, { fotos: [1, 2] }] }] };
+  assert.deepEqual(todasLasPosiciones(datos, ["series", 0, "obras"]), [["series", 0, "obras"], ["series", 1, "obras"], ["series", 2, "obras"]]);
+  assert.deepEqual(todasLasPosiciones(datos, ["bloques", 0, "proyectos", 0, "fotos"]), [["bloques", 0, "proyectos", 0, "fotos"], ["bloques", 0, "proyectos", 1, "fotos"]]);
+  assert.deepEqual(todasLasPosiciones(datos, ["series"]), [["series"]]);
 });
