@@ -17,7 +17,7 @@ import { Banco } from "../cliente-torpe/banco.js";
 import { corto, diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
-import { avisosDeFotos, avisosDeForma } from "./fotos.js";
+import { avisosDeFotos, avisosDeForma, fotosConUbicacion } from "./fotos.js";
 import { avisosDePersonales } from "./personales.js";
 import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par } from "./redirecciones.js";
 import { paginasHtml } from "../cliente-torpe/metamorficas.js";
@@ -90,6 +90,7 @@ async function main() {
   let pares: Par[] = [];
   let textoDespues = ""; // texto visible de la web con el cambio (para «¿se ve el cambio?»)
   let htmlDespues: string[] = [];
+  let gpsDespues = -1; // fotos de la web generada que llevan la ubicación (-1: no se ha podido mirar)
   const copiaDespues = resolve("resultados/tmp/guardian-capturas-web"); // HTML de la web con el cambio (para los terceros que entran)
   const r = await banco.probar((carpeta) => {
     // se pone el contenido nuevo: archivos de datos y fotos, tal como los dejó el panel
@@ -104,6 +105,7 @@ async function main() {
     // páginas que cambian de dirección o desaparecen (enlaces ya compartidos que darían error)
     if (dif.entradasNuevas.length || dif.entradasBorradas.length || dif.cambios.length) pares = emparejar(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(join(carpeta, cfg.salida)));
     textoDespues = [...paginasHtml(join(carpeta, cfg.salida)).values()].join(" ");
+    gpsDespues = fotosConUbicacion(join(carpeta, cfg.salida));
     htmlDespues = htmlDeLaWeb(join(carpeta, cfg.salida));
     // copia de la web generada con el cambio, para las capturas (la carpeta de trabajo se repone después)
     if (capturas) {
@@ -115,6 +117,11 @@ async function main() {
   // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
   const problemas = r.problemas;
   avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios, dif.archivos));
+  // Ubicación GPS de una foto subida: si la web generada no tiene más fotos con ubicación que la publicada,
+  // es que la web la quita al rehacer las fotos y el aviso sobra (Ampliación 4). En webs que publican las
+  // fotos tal cual (sin generar, o desde la raíz), la foto llega con su ubicación y el aviso se queda.
+  if (gpsDespues >= 0 && gpsDespues <= fotosConUbicacion(join(banco.base, cfg.salida)))
+    for (let i = avisos.length - 1; i >= 0; i--) if (/ubicación GPS/.test(avisos[i].que)) avisos.splice(i, 1);
   // Si la web no se ha podido generar, no hay páginas nuevas con las que comparar: sin esto, cada página
   // salía como «ya no existe» (hasta 120 avisos falsos en un caso real del estudio, Evidencias 23).
   if (problemas.some((p) => ["no-publica", "frenado"].includes(p.tipo))) pares = [];

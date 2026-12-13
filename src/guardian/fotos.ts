@@ -4,7 +4,7 @@
 //   - fotos guardadas de lado (el móvil apunta el giro en vez de girar los píxeles)
 //   - fotos enormes, recién sacadas de la cámara, que hacen la web lenta
 // Se leen solo las cabeceras del archivo, a mano y sin librerías: es lo que el tribunal puede seguir.
-import { closeSync, openSync, readdirSync, readSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Aviso } from "./comprobaciones.js";
 import type { Cambio } from "./cambios.js";
@@ -106,6 +106,26 @@ export function avisosDeFotos(fotosNuevas: string[], carpeta: string): Aviso[] {
 }
 
 const ES_FOTO = /\.(jpe?g|png|webp|gif|avif)$/i;
+
+/**
+ * Cuántas fotos JPG de una carpeta (la web ya generada) llevan todavía la ubicación GPS. Muchas webs
+ * (Astro, Eleventy Image) rehacen las fotos al generar y la quitan: entonces el aviso sobra (Ampliación 4,
+ * medido con fuga-gps.ts). Sin node_modules ni carpetas ocultas, que no se publican.
+ */
+export function fotosConUbicacion(dir: string): number {
+  if (!existsSync(dir)) return 0;
+  let n = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const r = join(dir, e.name);
+    if (e.isDirectory()) n += e.name === "node_modules" || e.name.startsWith(".") ? 0 : fotosConUbicacion(r);
+    else if (/\.jpe?g$/i.test(e.name)) {
+      try {
+        if (leerFoto(r).gps) n++;
+      } catch {}
+    }
+  }
+  return n;
+}
 
 /** Todas las fotos de la carpeta de la web, por nombre de archivo (sin node_modules ni carpetas ocultas). */
 function fotosPorNombre(carpeta: string): Map<string, string> {
