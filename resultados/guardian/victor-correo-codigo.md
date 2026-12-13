@@ -2,16 +2,16 @@
 
 La web sigue como estaba. Esto es lo que hay que arreglar:
 
-- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (aviso-legal.html → x). **Qué hacer:** vuelve a elegir la foto o el archivo.
-- **Portada y Conóceme › Correo de contacto:** hay un texto que la página ejecuta como si fuera código (suele pasar al pegar algo con < y >). **Qué hacer:** quita los signos < y > o escribe el texto a mano en vez de pegarlo.
-- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (carteleria.html → x). **Qué hacer:** vuelve a elegir la foto o el archivo.
-- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (fotografia.html → x). **Qué hacer:** vuelve a elegir la foto o el archivo.
-- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (index.html → x). **Qué hacer:** vuelve a elegir la foto o el archivo.
-- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (pintura.html → x). **Qué hacer:** vuelve a elegir la foto o el archivo.
+- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (aviso-legal.html → x). **Qué hacer:** Vuelve a elegir la foto o el archivo.
+- **Portada y Conóceme › Correo de contacto:** hay un texto que la página ejecuta como si fuera código (suele pasar al pegar algo con < y >). **Qué hacer:** Quita los signos < y > o escribe el texto a mano en vez de pegarlo.
+- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (carteleria.html → x). **Qué hacer:** Vuelve a elegir la foto o el archivo.
+- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (fotografia.html → x). **Qué hacer:** Vuelve a elegir la foto o el archivo.
+- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (index.html → x). **Qué hacer:** Vuelve a elegir la foto o el archivo.
+- **Portada y Conóceme › Correo de contacto:** una página enlaza una foto o archivo que no existe (pintura.html → x). **Qué hacer:** Vuelve a elegir la foto o el archivo.
 
 ## Lo que has cambiado
 
-- Portada y Conóceme › Correo de contacto: «cliente@ejemplo.com» → «hola@x.com<img src=x onerror="alert(1)">»
+- Portada y Conóceme › Correo de contacto: «victorcortss@gmail.com» → «hola@x.com<img src=x onerror="alert(1)">»
 
 <details><summary>Detalles técnicos (para Marcos)</summary>
 
