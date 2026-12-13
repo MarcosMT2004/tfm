@@ -149,3 +149,44 @@ test("letra: la app usa Figtree (elegida por Marcos el 12-12-2026) y la sirve el
     s.close();
   }
 });
+
+// ── 13-12-2026: iconos de estado en vez de puntos, inicial y repositorio de cada web, resumen arriba ──
+test("punto: cada estado es un icono con forma propia (no solo color), que el lector de pantalla se salta", async () => {
+  const { punto } = await import("./vista.js");
+  const bien = String(punto("bien")), mal = String(punto("mal")), aviso = String(punto("aviso")), neutro = String(punto("neutro"));
+  for (const h of [bien, mal, aviso, neutro]) { assert.match(h, /^<svg class="punto punto-/); assert.match(h, /aria-hidden="true"/); }
+  assert.equal(new Set([bien, mal, aviso, neutro].map((h) => h.replace(/class="[^"]*"/, ""))).size, 4, "cuatro dibujos distintos");
+  assert.match(String(punto("hueco")), /punto-hueco/);
+});
+
+test("tira: siempre 20 huecos (como un monitor de webs); los que no tienen cambio, vacíos", () => {
+  const h = String(tira([paso(2, "frenado", "2026-12-11"), paso(1, "publicado", "2026-12-10")]));
+  assert.equal(h.match(/<i /g)?.length, 20);
+  assert.equal(h.match(/tira-hueco/g)?.length, 18);
+  assert.match(h, /tira-hueco.*tira-bien.*tira-mal/s, "los vacíos a la izquierda, lo más nuevo a la derecha");
+  const vacia = String(tira([]));
+  assert.equal(vacia.match(/tira-hueco/g)?.length, 20);
+  assert.match(vacia, /aria-label="Sin cambios todavía"/);
+});
+
+test("fila de una web: su inicial, su repositorio de GitHub y el estado en una etiqueta", async () => {
+  const { filaWeb } = await import("./paginas/webs.js");
+  const e: EstadoWeb = { ...web("victorcorts", []), web: { id: "victorcorts", nombre: "Víctor Corts", tipo: "cliente", repo: "Ana/WebVictor" }, frase: "Guardián activo" };
+  const h = String(filaWeb(e));
+  assert.match(h, /<span class="inicial" aria-hidden="true">V<\/span>/);
+  assert.match(h, /Ana\/WebVictor/);
+  assert.match(h, /class="estado estado-bien"><svg class="punto punto-bien"[^]*Guardián activo<\/span>/);
+});
+
+test("Mis webs: si todo va bien, un resumen arriba con las webs vigiladas, los cambios de la semana y lo pendiente", async () => {
+  const { resumenDelDia } = await import("./paginas/webs.js");
+  const hace = (dias: number) => new Date(Date.now() - dias * 864e5).toISOString();
+  const a: EstadoWeb = { ...web("a", [paso(3, "publicado", hace(1)), paso(2, "publicado", hace(3)), paso(1, "frenado", hace(20))]), repo: { guardianInstalado: true } as EstadoWeb["repo"] };
+  const h = String(resumenDelDia([a], 8));
+  assert.match(h, /class="resumen-estado"/);
+  assert.match(h, /Todo en orden/);
+  assert.match(h, /<b>1<\/b>\s*web vigilada/);
+  assert.match(h, /<b>2<\/b>\s*cambios esta semana/);
+  assert.match(h, /href="\/pendiente"><b>8<\/b>\s*por mejorar/);
+  assert.match(h, /data-avisos/, "el botón de avisos del ordenador sigue estando");
+});

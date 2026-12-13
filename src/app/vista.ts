@@ -79,8 +79,26 @@ export function chip(texto: string, tono: Tono = "neutro") {
   return html`<span class="chip chip-${tono}">${texto}</span>`;
 }
 
-export function punto(tono: Tono) {
-  return html`<span class="punto punto-${tono}" aria-hidden="true"></span>`;
+/**
+ * El estado de algo, como un icono pequeño con forma propia (no solo color, para quien no distingue colores):
+ * bien, un círculo con ✓; frenado, un círculo con una barra (prohibido el paso); aviso, medio lleno («a medias»);
+ * neutro, un círculo de rayas; hueco (aún sin estado), de puntitos. Se pinta con el color del estado (CSS).
+ */
+const ICONOS: Record<Tono | "hueco", string> = {
+  bien: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.3 8.3l1.8 1.8 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  mal: '<path fill="currentColor" fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zM4.6 7.1h6.8v1.8H4.6z"/>',
+  aviso: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M8 3.5a4.5 4.5 0 0 1 0 9z"/>',
+  neutro: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2.2"/>',
+  acento: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/>',
+  hueco: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray=".1 2.6" stroke-linecap="round"/>',
+};
+export function punto(tono: Tono | "hueco") {
+  return crudo(`<svg class="punto punto-${tono}" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">${ICONOS[tono]}</svg>`);
+}
+
+/** La inicial de una web en un cuadradito, para reconocerla de un vistazo (como los proyectos de Vercel). */
+export function inicial(nombre: string) {
+  return html`<span class="inicial" aria-hidden="true">${[...nombre.trim()][0]?.toUpperCase() ?? "?"}</span>`;
 }
 
 /** Markdown mínimo: títulos, listas, negrita, código, enlaces, párrafos y bloques <details>. Escapa todo. */
@@ -183,7 +201,7 @@ function menuWebs(actual?: string): Html {
   if (!webs.length) return html``;
   return html`<nav class="lateral-webs" aria-label="Tus webs"><p>Tus webs</p>${webs.map((w) => {
     const tono = ultimoTono.get(w.id);
-    return html`<a href="/web/${w.id}"${crudo(w.id === actual ? ' aria-current="page"' : "")}${crudo(tono === "mal" ? ' title="Último cambio frenado"' : "")}>${tono ? punto(tono) : html`<span class="punto punto-hueco" aria-hidden="true"></span>`}<span>${w.nombre}</span></a>`;
+    return html`<a href="/web/${w.id}"${crudo(w.id === actual ? ' aria-current="page"' : "")}${crudo(tono === "mal" ? ' title="Último cambio frenado"' : "")}>${inicial(w.nombre)}<span>${w.nombre}</span>${punto(tono ?? "hueco")}</a>`;
   })}</nav>`;
 }
 
