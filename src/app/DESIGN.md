@@ -13,7 +13,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 5. **Plano y con rayas de 1 px.** Sin brillos (halos, `text-shadow`, sombras de color), sin degradados, sin cuadrículas ni luces de fondo y sin efectos que sigan al ratón: es lo que hace que una app «parezca hecha con IA». Un solo panel con borde; las cifras son celdas separadas por rayas, no tarjetas. Títulos de grupo y cabeceras de tabla en mayúsculas pequeñas (12 px, gris). Números con `tabular-nums`. Botones de 36 px (44 en pantallas táctiles), radio 6.
 
 ## Armazón
-- **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con el punto de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.
+- **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con su inicial y, a la derecha, el icono de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.
 - **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales). Las dos barras son fijas y translúcidas (el contenido pasa por debajo, desenfocado) y el apartado elegido lleva una raya arriba. En la ficha, las pestañas se quedan justo debajo del logo. Las pestañas y los filtros que no caben se deslizan de lado y se difuminan en el borde.
 - **Cabecera de pantalla** (`.banda`): título a la izquierda, acciones a la derecha, raya debajo. Un botón principal por pantalla.
 
@@ -40,11 +40,16 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 ## Componentes
 | Componente | Dónde | Qué es |
 |---|---|---|
+| Icono de estado `punto()` | Toda la app | En vez de puntos de color (13-12-2026: a Marcos le parecían «muy default»): círculo con ✓ (bien), círculo lleno con barra de prohibido el paso (frenado), medio lleno (aviso), de rayas (neutro), de puntitos (sin estado aún). Cada estado tiene forma propia, no solo color |
+| Etiqueta de estado `.estado` | Filas, ficha, cambios | Icono y texto dentro de una cápsula con borde y fondo del color del estado muy suaves (como Vercel o Sentry) |
+| Inicial `.inicial` | Filas, menú, ficha | La primera letra de la web en un cuadradito gris (28 px; 20 en el menú; 34 en el título), para reconocerla de un vistazo |
+| Resumen `.resumen-estado` | Mis webs, si no hay frenados | Escudo verde, «Todo en orden» y tres cifras a la derecha: webs vigiladas, cambios de esta semana y lo pendiente (enlace). Como un panel de monitores (Better Stack) |
+| Tira de 20 | Mis webs | Siempre 20 huecos: los vacíos en gris, los cambios en verde, ámbar o rojo, lo más nuevo a la derecha (como el historial de un monitor) |
 | Alerta `.alerta` | Mis webs | El cambio frenado, con fondo rojo muy suave y «Ver el cambio». El cuándo («· hace 25 min») va más suave que el qué |
 | Fila de estado `.todo-bien` | Mis webs | «Todo en orden» o «Hay 3 cosas que mejorar»: una fila de lado a lado con su raya debajo, como la alerta |
 | Rótulo `.grupo-titulo` | Mis webs, Pendiente | Clientes, Pruebas, Ahora…: 13 px, 600, gris. Los títulos de sección de verdad son h2 (17 px, tinta) |
 | Web sin leer `.alerta-linea` | Mis webs | Si GitHub falla en una sola web: una línea con cuál, por qué en palabras normales y «Ver»; el cambio frenado de las demás se sigue viendo. Si fallan todas, el error grande |
-| Alerta suave `.alerta-suave` | Ficha | Algo pendiente que no es urgente (Guardián sin actualizar): borde fino, sin fondo, punto ámbar y un botón |
+| Alerta suave `.alerta-suave` | Ficha | Algo pendiente que no es urgente (Guardián sin actualizar): borde fino, sin fondo, icono ámbar y un botón |
 | Veredicto `.veredicto` | Detalle de un cambio | «¿Acertó el Guardián?» con dos botones; el elegido queda marcado (`aria-pressed`) |
 | Tira `.tira` | Mis webs | Un trazo por cambio revisado, del más viejo al más nuevo (10 como mucho) |
 | **La puerta** `.puerta` | Detalle de un cambio | A la izquierda lo que hizo el cliente; en medio, la puerta; a la derecha, la web. Lo frenado se queda fuera y lo publicado pasa. Código en `puerta.ts` |

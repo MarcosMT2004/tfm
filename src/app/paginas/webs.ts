@@ -15,7 +15,7 @@ import { pendientes } from "../bandeja.js";
 import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { puerta, tira } from "../puerta.js";
-import { chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, markdown, num, pagina, punto, Tono, vacio } from "../vista.js";
+import { chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, inicial, markdown, num, pagina, punto, type Tono, vacio } from "../vista.js";
 import { agruparAvisos } from "../aviso.js";
 
 const TIPOS: Record<Web["tipo"], string> = { cliente: "Clientes", prueba: "Pruebas", ajena: "Experimento del TFM" };
@@ -37,8 +37,8 @@ export async function misWebs(): Promise<string> {
         <div class="acciones"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
       </div></div>
       ${avisoDeGitHub(gh)}
-      ${gh.tipo === "todas" || gh.tipo === "sin-token" ? "" : resumenDelDia(estados)}
-      ${otrosPendientes(estados)}
+      ${gh.tipo === "todas" || gh.tipo === "sin-token" ? "" : resumenDelDia(estados, porMejorar(estados))}
+      ${frenadosAhora(estados).length ? otrosPendientes(estados) : ""}
       ${grupos.map(
         ([tipo, es]) => html`
           <h2 class="grupo-titulo">${TIPOS[tipo]}</h2>
@@ -67,8 +67,21 @@ function avisoDeGitHub(gh: ReturnType<typeof avisoGitHub>): Html {
   )}`;
 }
 
-/** Lo primero que se ve: los cambios frenados o, si no hay, que todo va bien. */
-function resumenDelDia(estados: EstadoWeb[]): Html {
+/** El estado en una etiqueta («● Guardián activo»), como Vercel o Sentry. */
+export function estado(tono: Tono, texto: string): Html {
+  return html`<span class="estado estado-${tono}">${punto(tono)}${texto}</span>`;
+}
+
+/** Cuántas cosas hay en la bandeja de pendientes que no son un cambio frenado. */
+function porMejorar(estados: EstadoWeb[]): number {
+  return pendientes(estados).filter((p) => p.urgencia > 1).length;
+}
+
+/**
+ * Lo primero que se ve: los cambios frenados o, si no hay, un resumen como el de un panel de monitores
+ * (Better Stack): «Todo en orden» y tres cifras (webs vigiladas, cambios de esta semana y lo pendiente).
+ */
+export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0): Html {
   const frenados = frenadosAhora(estados);
   const vigiladas = estados.filter((e) => e.repo?.guardianInstalado).length;
   if (frenados.length)
@@ -83,7 +96,16 @@ function resumenDelDia(estados: EstadoWeb[]): Html {
       </section>`,
     )}`;
   if (!vigiladas) return html``;
-  return html`<p class="todo-bien">${punto("bien")}<span><strong>Todo en orden.</strong> El Guardián vigila ${vigiladas} ${vigiladas === 1 ? "web" : "webs"} y no hay ningún cambio frenado sin arreglar.</span> <span data-avisos></span></p>`;
+  const semana = estados.flatMap((e) => cambiosDelCliente(e.pasos)).filter((p) => Date.now() - Date.parse(p.fecha) < 7 * 864e5).length;
+  return html`<section class="resumen-estado">
+    <span class="resumen-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+    <div><h2>Todo en orden</h2><p>Ningún cambio frenado sin arreglar. <span data-avisos></span></p></div>
+    <dl class="resumen-cifras">
+      <div><dt><b>${vigiladas}</b> ${vigiladas === 1 ? "web vigilada" : "webs vigiladas"}</dt></div>
+      <div><dt><b>${semana}</b> ${semana === 1 ? "cambio esta semana" : "cambios esta semana"}</dt></div>
+      ${pendientesN ? html`<div><dt><a href="/pendiente"><b>${pendientesN}</b> por mejorar</a></dt></div>` : ""}
+    </dl>
+  </section>`;
 }
 
 /** «58 → 0»: lo que el cliente puede romper hoy y lo que quedaría con las reglas. */
@@ -103,8 +125,8 @@ export function barraDoble(hoy: number, conReglas: number | undefined, tope: num
 export function filaWeb(e: EstadoWeb): Html {
   return html`
     <a class="web" href="/web/${e.web.id}">
-      <span class="web-nombre">${e.web.nombre}</span>
-      <span class="web-estado estado-web">${punto(e.tono)}${e.frase}</span>
+      <span class="web-nombre">${inicial(e.web.nombre)}<span>${e.web.nombre}${e.web.repo ? html`<small>${e.web.repo}</small>` : ""}</span></span>
+      <span class="web-estado">${estado(e.tono, e.frase)}</span>
       <span class="web-tira">${e.repo?.guardianInstalado ? tira(cambiosDelCliente(e.pasos)) : ""}</span>
       <span class="web-fallos">${fallosWeb(e)}</span>
       <span class="web-ir" aria-hidden="true">→</span>
@@ -129,8 +151,9 @@ export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: stri
       <div class="banda"><div class="migas"><a href="/">Mis webs</a> / ${w.nombre}</div>
       <div class="encabezado">
         <div>
-          <h1 class="titulo-web">${w.nombre}</h1>
-          <p class="subtitulo estado-web">${punto(e.tono)}<span><strong>${e.frase}.</strong>${e.tono === "mal" ? "" : html` ${e.detalle.replace(/\.$/, "")}.`}</span></p>
+          <h1 class="titulo-web">${inicial(w.nombre)}${w.nombre}</h1>
+          <p class="subtitulo estado-web">${estado(e.tono, e.frase)}${w.repo ? html`<a class="repo" href="https://github.com/${w.repo}">${w.repo}</a>` : ""}</p>
+          ${e.tono === "mal" ? "" : html`<p class="nota">${e.detalle.replace(/\.$/, "")}.</p>`}
         </div>
         ${w.copia || w.config ? html`<a class="boton" href="/probar?web=${w.id}">Probar un cambio</a>` : ""}
       </div>
@@ -321,7 +344,7 @@ function motivo(p: Paso): string {
   return a ? `${a.que[0].toUpperCase()}${a.que.slice(1)}.` : "";
 }
 
-const etiqueta = (p: Paso) => html`<span class="etiqueta">${punto(ESTADO_PASO[p.estado][1])}${chip(...ESTADO_PASO[p.estado])}</span>`;
+const etiqueta = (p: Paso) => html`<span class="etiqueta">${estado(ESTADO_PASO[p.estado][1], ESTADO_PASO[p.estado][0])}</span>`;
 
 /** Una línea de «Últimos cambios»: lleva al detalle. */
 function filaCambio(w: Web, p: Paso, nombre?: string): Html {

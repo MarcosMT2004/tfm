@@ -170,13 +170,14 @@ main > * { transition: opacity .2s; }
 .chip-bien { color: var(--bien); }
 .chip-mal { color: var(--mal); }
 .chip-aviso { color: var(--aviso); }
-.punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.punto-bien { background: var(--bien); }
-.punto-mal { background: var(--mal); }
-.punto-aviso { background: var(--aviso); }
-.punto-neutro { background: var(--linea-fuerte); }
-.punto-acento { background: var(--texto); }
-.punto-hueco { box-shadow: inset 0 0 0 1.5px var(--control); }
+/* Iconos de estado (vista.ts, punto()): cada estado con su forma; el color, del estado */
+.punto { display: inline-block; width: 14px; height: 14px; flex: none; vertical-align: -2px; }
+.punto-bien { color: var(--bien); }
+.punto-mal { color: var(--mal); }
+.punto-aviso { color: var(--aviso); }
+.punto-neutro { color: var(--rotulo); }
+.punto-acento { color: var(--neon); }
+.punto-hueco { color: var(--rotulo); }
 .etiqueta { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 
 /* Cifras */
@@ -534,7 +535,6 @@ a.cifra:hover, .cifra-enlace:hover { background: color-mix(in srgb, var(--texto)
 .doble-lista a[aria-current] { background: color-mix(in srgb, var(--texto) 6%, transparent); }
 
 /* Estados: puntos planos de 8 px; la tira, más fina */
-.punto { box-shadow: none; }
 .tira i { width: 4px; height: 16px; border-radius: 1px; box-shadow: none; }
 
 /* Avisos: fondo apenas teñido y raya de 1 px del color del estado (sin degradado ni halo) */
@@ -560,6 +560,50 @@ pre code { background: none; padding: 0; }
 
 @media (pointer: coarse) { .boton { min-height: 44px; } }
 @media (max-width: 860px) { .cifra b { font-size: 26px; } .cifra { padding: 16px 20px; } .boton { min-height: 44px; white-space: normal; text-align: center; } }
+
+/* ── 13-12-2026: estilo de panel de monitores (Vercel, Better Stack, Linear) ─────────── */
+/* La inicial de cada web en un cuadradito */
+.inicial { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 7px; background: #1b1e23; border: 1px solid var(--linea-fuerte); color: var(--texto); font-size: 13px; font-weight: 600; line-height: 1; }
+.lateral-webs .inicial { width: 20px; height: 20px; border-radius: 5px; font-size: 11px; }
+.lateral-webs a > span:not(.inicial) { flex: 1; }
+.titulo-web { display: flex; align-items: center; gap: 12px; }
+.titulo-web .inicial { width: 34px; height: 34px; border-radius: 8px; font-size: 16px; }
+/* Nombre y, debajo, el repositorio en letra de código */
+.web-nombre { display: flex; gap: 12px; align-items: center; font-weight: 600; }
+.web-nombre small { display: block; font: 400 12px/1.35 var(--mono); color: var(--rotulo, var(--suave)); overflow: hidden; text-overflow: ellipsis; }
+.web-nombre > span:last-child { min-width: 0; }
+/* El estado en una etiqueta */
+.estado { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 6px; border-radius: 999px; border: 1px solid; font-size: 13px; font-weight: 500; line-height: 1.5; white-space: nowrap; width: fit-content; }
+.estado .punto { width: 13px; height: 13px; vertical-align: 0; }
+.estado-bien { color: var(--bien); border-color: color-mix(in srgb, var(--bien) 30%, transparent); background: color-mix(in srgb, var(--bien) 8%, transparent); }
+.estado-mal { color: var(--mal); border-color: color-mix(in srgb, var(--mal) 32%, transparent); background: color-mix(in srgb, var(--mal) 9%, transparent); }
+.estado-aviso { color: var(--aviso); border-color: color-mix(in srgb, var(--aviso) 30%, transparent); background: color-mix(in srgb, var(--aviso) 8%, transparent); }
+.estado-neutro, .estado-acento { color: var(--suave); border-color: var(--linea-fuerte); }
+.etiqueta .estado { font-size: 12.5px; }
+.estado-web { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.repo { font: 12px var(--mono); color: var(--suave); text-decoration: none; }
+.repo:hover { color: var(--texto); }
+/* Tira de 20 huecos: los vacíos, en gris */
+.tira { gap: 2px; }
+.tira i { width: 4px; height: 20px; border-radius: 1.5px; }
+.tira .tira-hueco { background: var(--linea-fuerte); opacity: .55; }
+/* Resumen de arriba: escudo, frase y tres cifras */
+.resumen-estado { display: flex; align-items: center; gap: 16px; margin: 0 -32px; padding: 22px 32px; border-bottom: 1px solid var(--linea); }
+.resumen-icono { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; color: var(--bien); background: color-mix(in srgb, var(--bien) 12%, transparent); }
+.resumen-estado h2 { margin: 0; font-size: 17px; }
+.resumen-estado p { margin: 2px 0 0; color: var(--suave); font-size: 14px; }
+.resumen-cifras { display: flex; gap: 28px; margin: 0 0 0 auto; }
+.resumen-cifras dt { color: var(--suave); font-size: 13px; text-align: right; }
+.resumen-cifras b { display: block; color: var(--texto); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.resumen-cifras a { text-decoration: none; color: inherit; }
+.resumen-cifras a:hover b { color: var(--neon); }
+.banda:has(+ .resumen-estado) { margin-bottom: 0; }
+@media (max-width: 860px) {
+  .resumen-estado { display: grid; grid-template-columns: 40px minmax(0, 1fr); margin: 0 -20px; padding: 18px 20px; }
+  .resumen-cifras { grid-column: 1 / -1; margin: 4px 0 0; justify-content: space-between; }
+  .resumen-cifras dt { text-align: left; }
+  .web-nombre small { display: none; }
+}
 
 @media print {
   body { display: block; background: #fff; color: #000; padding: 0; }

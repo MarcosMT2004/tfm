@@ -5,7 +5,7 @@ import type { Paso } from "./github.js";
 import { html, Html } from "./vista.js";
 
 const MAX_CAMPOS = 6;
-const MAX_TIRA = 10;
+const MAX_TIRA = 20; // siempre 20 huecos, como el historial de un monitor de webs
 
 /** Lo frenado se queda a la izquierda de la puerta; lo publicado la cruza. */
 export function puerta(p: Paso): Html {
@@ -28,10 +28,11 @@ export function puerta(p: Paso): Html {
 
 /** Los últimos cambios de una web, del más viejo al más nuevo. Llegan del más nuevo al más viejo. */
 export function tira(cambios: Paso[]): Html {
-  if (!cambios.length) return html`<span class="tira tira-vacia">Sin cambios todavía</span>`;
+  const huecos = (k: number) => html`${Array.from({ length: k }, () => html`<i class="tira-hueco"></i>`)}`;
+  if (!cambios.length) return html`<span class="tira" role="img" aria-label="Sin cambios todavía" title="Sin cambios todavía">${huecos(MAX_TIRA)}</span>`;
   const n = cambios.length;
   const f = cambios.filter((p) => p.estado === "frenado").length;
   const texto = `${n} ${n === 1 ? "cambio revisado" : "cambios revisados"}, ${f} ${f === 1 ? "frenado" : "frenados"}`;
   const tono = (p: Paso) => (p.estado === "frenado" ? "mal" : p.estado === "publicado" ? "bien" : "aviso");
-  return html`<span class="tira" role="img" aria-label="${texto}" title="${texto}">${cambios.slice(0, MAX_TIRA).reverse().map((p) => html`<i class="tira-${tono(p)}"></i>`)}</span>`;
+  return html`<span class="tira" role="img" aria-label="${texto}" title="${texto}">${huecos(Math.max(0, MAX_TIRA - n))}${cambios.slice(0, MAX_TIRA).reverse().map((p) => html`<i class="tira-${tono(p)}"></i>`)}</span>`;
 }
