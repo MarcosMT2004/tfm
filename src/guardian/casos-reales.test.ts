@@ -12,28 +12,12 @@
 // de trabajo (así no comparten resultados/tmp/guardian y pueden ir a la vez). Unos 3 s por caso.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
+import { rmSync } from "node:fs";
+import { guardian, montar, type Archivos, type WebMinima } from "./casos-reales/montar.js";
 
-const AQUI = dirname(new URL(import.meta.url).pathname);
-const MAIN = join(AQUI, "main.ts");
-const DOBLES = join(AQUI, "casos-reales", "dobles");
-const TSX = pathToFileURL(createRequire(import.meta.url).resolve("tsx/esm")).href;
-
-type Archivos = Record<string, string>;
-interface Caso {
+interface Caso extends WebMinima {
   real: string; // qué pasó en la web real, en palabras (sin nombres)
   causa: string; // grupo de Evidencias 23
-  doble: string; // archivo de dobles/ que hace de generador
-  config: Archivos; // configuración del doble (esquema.json…)
-  panel: string; // .pages.yml
-  antes: Archivos; // la web publicada
-  cambio: Archivos; // lo que guarda el cliente desde el panel (archivo → contenido nuevo)
-  borrar?: string[]; // lo que borra el cliente desde el panel
   que: RegExp; // lo que tiene que decir el aviso grave
   donde?: RegExp; // dónde lo tiene que situar
 }
@@ -320,42 +304,6 @@ const CASOS: Caso[] = [
     que: /«ana perez» no existe en la web/,
   },
 ];
-
-/** Monta la web publicada y la versión con el cambio del cliente en una carpeta temporal. */
-function montar(c: Caso): string {
-  const dir = mkdtempSync(join(tmpdir(), "guardian-real-"));
-  const escribir = (base: string, archivos: Archivos) => {
-    for (const [ruta, texto] of Object.entries(archivos)) {
-      mkdirSync(dirname(join(base, ruta)), { recursive: true });
-      writeFileSync(join(base, ruta), texto, ruta.endsWith(".png") ? "latin1" : "utf-8");
-    }
-  };
-  const antes = join(dir, "antes");
-  escribir(antes, { ...c.antes, ...c.config, ".pages.yml": c.panel });
-  cpSync(DOBLES, join(antes, "dobles"), { recursive: true });
-  cpSync(antes, join(dir, "despues"), { recursive: true });
-  escribir(join(dir, "despues"), c.cambio);
-  for (const b of c.borrar ?? []) rmSync(join(dir, "despues", b));
-  writeFileSync(join(dir, "web.json"), JSON.stringify({ nombre: "Web de prueba", construir: `node dobles/${c.doble}`, panel: ".pages.yml", salida: "dist", paginas: ["index.html"], limiteArchivoMB: 100 }));
-  return dir;
-}
-
-/** Pasa el Guardián de verdad (main.ts) con la carpeta del caso como directorio de trabajo. */
-function guardian(dir: string): Promise<{ codigo: number | null; resultado: any; salida: string }> {
-  return new Promise((ok) => {
-    const p = spawn(process.execPath, ["--import", TSX, MAIN, "--web", "web.json", "--antes", "antes", "--despues", "despues", "--json", "resultado.json"], { cwd: dir });
-    let salida = "";
-    p.stdout.on("data", (d) => (salida += d));
-    p.stderr.on("data", (d) => (salida += d));
-    p.on("close", (codigo) => {
-      let resultado: any = null;
-      try {
-        resultado = JSON.parse(readFileSync(join(dir, "resultado.json"), "utf-8"));
-      } catch {}
-      ok({ codigo, resultado, salida });
-    });
-  });
-}
 
 test("casos reales: son 17, como en el estudio (Evidencias 23)", () => {
   assert.equal(CASOS.length, 17);

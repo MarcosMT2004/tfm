@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { avisosDeFotos, avisosDeForma, leerFoto } from "./fotos.js";
+import { avisosDeFotos, avisosDeForma, fotosConUbicacion, leerFoto } from "./fotos.js";
 import { conExif } from "../cliente-torpe/imagenes.js";
 
 /** Una entrada de la tabla EXIF (12 bytes, orden «II»): etiqueta, tipo, cuántos y valor. */
@@ -150,4 +150,15 @@ test("una foto con los datos EXIF cortados (el móvil o un programa los dejó a 
   assert.equal(f.formato, "jpg");
   assert.equal(f.giro, 1);
   assert.equal(f.gps, false);
+});
+
+test("fotosConUbicacion: cuenta las fotos de la web generada que aún llevan la ubicación (Ampliación 4: avisar solo si llega)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "salida-"));
+  mkdirSync(join(dir, "img"));
+  mkdirSync(join(dir, "node_modules"));
+  writeFileSync(join(dir, "img/con.jpg"), jpg({ gps: true }));
+  writeFileSync(join(dir, "img/sin.jpg"), jpg({ gps: false }));
+  writeFileSync(join(dir, "node_modules/otra.jpg"), jpg({ gps: true })); // no se publica
+  assert.equal(fotosConUbicacion(dir), 1);
+  assert.equal(fotosConUbicacion(join(dir, "no-existe")), 0);
 });
