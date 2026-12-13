@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ajustarFlujo, archivosHerramienta, entradasDelArbol, huellaHerramienta, versionAlDia } from "./instalar.js";
+import { ajustarFlujo, assetsIgnoreConGuardian, archivosHerramienta, entradasDelArbol, huellaHerramienta, versionAlDia } from "./instalar.js";
 
 // Una herramienta de mentira: el Guardián (src/guardian/main.ts) usa a.ts; la app no la usa el Guardián.
 function herramienta(texto: string, app = "app"): string {
@@ -63,4 +63,13 @@ test("entradasDelArbol: manda los archivos nuevos y borra los de la herramienta 
     [".guardian/herramienta/src/a.ts", "poner"],
     [".guardian/herramienta/src/viejo.ts", "borrar"],
   ]);
+});
+
+test("assetsIgnoreConGuardian: en webs que se publican desde la raíz, añade lo del Guardián a lo que no se publica (una vez)", () => {
+  // Víctor publica la raíz del repositorio en Cloudflare: sin esto, .guardian (con la herramienta) se publicaría
+  const nuevo = assetsIgnoreConGuardian("node_modules\n.git\n")!;
+  assert.equal(nuevo, "node_modules\n.git\n.guardian\n.guardian.json\n");
+  assert.equal(assetsIgnoreConGuardian(nuevo), undefined); // ya está: no hay que tocarlo
+  assert.equal(assetsIgnoreConGuardian("a\n.guardian\n"), "a\n.guardian\n.guardian.json\n");
+  assert.equal(assetsIgnoreConGuardian("sin salto"), "sin salto\n.guardian\n.guardian.json\n");
 });
