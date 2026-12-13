@@ -2,11 +2,11 @@
 
 La web sigue como estaba. Esto es lo que hay que arreglar:
 
-- **Novedades («Lo último») (nº 1) › Foto:** hay un archivo demasiado grande para el servidor (img/subidas/original.png (25.8 MB)). **Qué hacer:** sube una versión más pequeña.
+- **Novedades («Lo último») (nº 1) › Foto:** hay un archivo demasiado grande para el servidor (img/subidas/original.png (25.8 MB)). **Qué hacer:** Sube una versión más pequeña.
 
 Además:
 
-- **Foto subida «original.png»:** es enorme (3000 × 3000 píxeles, 25.8 MB) y hará la web lenta. **Qué hacer:** redúcela a unos 2000 píxeles de ancho antes de subirla.
+- **Foto subida «original.png»:** es enorme (3000 × 3000 píxeles, 25.8 MB) y hará la web lenta. **Qué hacer:** Redúcela a unos 2000 píxeles de ancho antes de subirla.
 
 ## Lo que has cambiado
 
