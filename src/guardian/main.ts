@@ -27,7 +27,7 @@ import { avisosDeVisibilidad } from "./visible.js";
 import { textoPintado } from "./texto-pintado.js";
 import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
-import { avisosDeIdiomas } from "./idiomas.js";
+import { avisosDeIdiomas, gemelosDelPanel } from "./idiomas.js";
 import { capturasAntesDespues, elegirPagina } from "./capturas.js";
 import { avisosDeTerceros, htmlDeLaWeb } from "./terceros.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
@@ -76,7 +76,8 @@ async function main() {
   avisos.push(...avisosDeBorrados(dif.cambios));
   // un dato (hora, precio, teléfono) cambiado en un idioma que sigue viejo en las otras versiones
   const formatoDe = new Map(dif.archivos.map((a) => [a.archivo, a.formato]));
-  avisos.push(...avisosDeIdiomas(dif.cambios, [...formatoDe.keys()], (f) => leerDatos(join(despues, f), formatoDe.get(f)!)));
+  // (también si cada idioma es un archivo distinto del panel con los mismos campos: gemelosDelPanel)
+  avisos.push(...avisosDeIdiomas(dif.cambios, [...formatoDe.keys()], (f) => leerDatos(join(despues, f), formatoDe.get(f)!), gemelosDelPanel(dif.archivos)));
   // valores muy distintos de los que ya hay en el mismo campo (aprendido del contenido publicado)
   avisos.push(...avisosDelContenido(antes, despues, dif, cfg.panel));
 
