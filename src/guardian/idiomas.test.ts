@@ -44,3 +44,85 @@ test("avisosDeIdiomas: un precio con decimales («12.50») que sigue en la otra 
   const otra = { precio: "Menu: 12.50 €" };
   assert.equal(avisosDeIdiomas(cambios, ["content/es/inicio.json", "content/en/inicio.json"], () => otra).length, 1);
 });
+
+// Caso real (web pública de un congreso, alemán e inglés, 2026-12-13): cada idioma es un archivo distinto
+// del panel (src/_data/site.json y src/en/en.json), con los MISMOS campos (en el .pages.yml, un ancla YAML
+// «&site_fields» que se repite), y el inglés metido dentro de un bloque «site». No hay carpeta por idioma
+// ni sufijo, así que antes no se veía que eran versiones del mismo contenido. Datos inventados.
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { diferencias } from "./cambios.js";
+import { gemelosDelPanel } from "./idiomas.js";
+import { leerDatos } from "../cliente-torpe/datos.js";
+
+const PANEL_CONGRESO = `content:
+  - name: site_de
+    label: Inhalte (DE)
+    type: file
+    path: src/_data/site.json
+    format: json
+    fields: &campos
+      - { name: title, label: Título, type: string }
+      - name: ponentes
+        label: Ponentes
+        type: object
+        list: true
+        fields:
+          - { name: nombre, label: Nombre, type: string }
+          - { name: hora, label: Hora, type: string }
+  - name: site_en
+    label: Inhalte (EN)
+    type: file
+    path: src/en/en.json
+    format: json
+    fields:
+      - name: site
+        label: Web
+        type: object
+        fields: *campos
+`;
+
+function congreso(horaDe: string, horaEn: string): string {
+  const d = mkdtempSync(join(tmpdir(), "congreso-"));
+  mkdirSync(join(d, "src/_data"), { recursive: true });
+  mkdirSync(join(d, "src/en"), { recursive: true });
+  writeFileSync(join(d, ".pages.yml"), PANEL_CONGRESO);
+  writeFileSync(join(d, "src/_data/site.json"), JSON.stringify({ title: "Kongress", ponentes: [{ nombre: "Ana", hora: "10:00" }, { nombre: "Luis", hora: horaDe }] }));
+  writeFileSync(join(d, "src/en/en.json"), JSON.stringify({ site: { title: "Congress", ponentes: [{ nombre: "Ana", hora: "10:00" }, { nombre: "Luis", hora: horaEn }] } }));
+  return d;
+}
+
+test("gemelosDelPanel: dos archivos del panel con los mismos campos son versiones del mismo contenido (también dentro de un bloque)", () => {
+  const antes = congreso("10:30", "10:30");
+  const { archivos } = diferencias(antes, antes, ".pages.yml");
+  const g = gemelosDelPanel(archivos);
+  assert.deepEqual(g.get("src/_data/site.json"), [{ archivo: "src/en/en.json", etiqueta: "Inhalte (EN)", quitar: [], poner: ["site"] }]);
+  assert.deepEqual(g.get("src/en/en.json"), [{ archivo: "src/_data/site.json", etiqueta: "Inhalte (DE)", quitar: ["site"], poner: [] }]);
+});
+
+test("avisos: cambia la hora de una ponencia en alemán y en inglés sigue la vieja → aviso (archivos distintos por idioma)", () => {
+  const antes = congreso("10:30", "10:30");
+  const despues = congreso("11:00", "10:30");
+  const dif = diferencias(antes, despues, ".pages.yml");
+  const leer = (f: string) => leerDatos(join(despues, f), "json");
+  const a = avisosDeIdiomas(dif.cambios, dif.archivos.map((x) => x.archivo), leer, gemelosDelPanel(dif.archivos));
+  assert.equal(a.length, 1);
+  assert.match(a[0].que, /«10:30»/);
+  assert.match(a[0].que, /Inhalte \(EN\)/);
+  // y al revés: si se cambia también en inglés, no hay nada que avisar
+  const bien = congreso("11:00", "11:00");
+  const dif2 = diferencias(antes, bien, ".pages.yml");
+  assert.equal(avisosDeIdiomas(dif2.cambios, dif2.archivos.map((x) => x.archivo), (f) => leerDatos(join(bien, f), "json"), gemelosDelPanel(dif2.archivos)).length, 0);
+});
+
+test("avisos: también dentro de una lista de textos que el panel cambia entera (párrafos del aviso legal, caso real)", () => {
+  const a = avisosDeIdiomas(
+    [{ etiqueta: "Inhalte (DE) › Impressum", archivo: "de.json", ruta: ["parrafos"], antes: ["Calle Mayor 15", "Tel. 600 000 001"], despues: ["Calle Mayor 17", "Tel. 600 000 001"] }],
+    ["de.json", "en.json"],
+    (f) => (f === "en.json" ? { parrafos: ["Main Street 15", "Phone 600 000 001"] } : {}),
+    new Map([["de.json", [{ archivo: "en.json", etiqueta: "Inhalte (EN)", quitar: [], poner: [] }]]]),
+  );
+  assert.equal(a.length, 1);
+  assert.match(a[0].que, /«15»/);
+});

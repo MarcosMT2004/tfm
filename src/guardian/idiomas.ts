@@ -3,6 +3,47 @@
 // pero la web se contradice. El Guardián mira los DATOS (horas, precios, fechas, teléfonos, números), que
 // son iguales en todos los idiomas, y avisa si el dato viejo sigue en otra versión. Sin traducir nada.
 import type { Aviso } from "./comprobaciones.js";
+import type { ArchivoDeDatos } from "./cambios.js";
+import type { CampoPanel } from "../cliente-torpe/panel.js";
+
+/** Otra versión de un archivo: dónde está, cómo se llama en el panel y cómo pasar una ruta de uno a otro
+ * (quitar el principio de la ruta de este archivo y poner el del otro: ["site"] si va dentro de un bloque). */
+export interface Gemelo {
+  archivo: string;
+  etiqueta: string;
+  quitar: (string | number)[];
+  poner: (string | number)[];
+}
+
+/** Dónde están, dentro de los campos de un archivo, unos campos iguales a «buscados» (ruta), si están. */
+function dondeEstan(campos: CampoPanel[], buscados: string, ruta: string[] = []): string[] | undefined {
+  if (JSON.stringify(campos) === buscados) return ruta;
+  for (const c of campos) if (c.type === "object" && !c.list && c.fields) {
+    const r = dondeEstan(c.fields, buscados, [...ruta, c.name]);
+    if (r) return r;
+  }
+  return undefined;
+}
+
+/**
+ * Archivos del panel que son el mismo contenido en otro idioma aunque no lo diga su nombre: tienen los
+ * mismos campos (en un .pages.yml suele ser un ancla YAML repetida), tal cual o dentro de un bloque.
+ * Solo «type: file»: las entradas de una colección tienen todas los mismos campos y no son traducciones.
+ */
+export function gemelosDelPanel(archivos: ArchivoDeDatos[]): Map<string, Gemelo[]> {
+  const sueltos = archivos.filter((a) => !/«/.test(a.etiqueta));
+  const salida = new Map<string, Gemelo[]>();
+  const anadir = (de: string, g: Gemelo) => salida.set(de, [...(salida.get(de) ?? []), g]);
+  for (const a of sueltos)
+    for (const b of sueltos) {
+      if (a === b || a.campos.length < 2) continue; // un solo campo igual no basta para decir que es una traducción
+      const ruta = dondeEstan(b.campos, JSON.stringify(a.campos));
+      if (!ruta) continue;
+      anadir(a.archivo, { archivo: b.archivo, etiqueta: b.etiqueta, quitar: [], poner: ruta });
+      if (ruta.length) anadir(b.archivo, { archivo: a.archivo, etiqueta: a.etiqueta, quitar: ruta, poner: [] });
+    }
+  return salida;
+}
 
 const IDIOMAS = ["es", "en", "ca", "va", "fr", "de", "it", "pt", "eu", "gl"];
 
@@ -36,19 +77,33 @@ export function datosClave(texto: string): string[] {
 
 const valorEn = (datos: any, ruta: (string | number)[]) => ruta.reduce((x, k) => (x == null ? undefined : x[k]), datos);
 
+type CambioDeTexto = { etiqueta: string; archivo: string; ruta: (string | number)[]; antes: any; despues: any };
+
+/** Los textos que cambian dentro de un cambio. Si el panel no describe una lista (párrafos, horarios), el
+ * cambio llega entero como una lista: se baja hasta cada texto que cambia, con su ruta. */
+function textosCambiados(c: CambioDeTexto): CambioDeTexto[] {
+  if (typeof c.antes === "string" && typeof c.despues === "string") return [c];
+  if (!c.antes || !c.despues || typeof c.antes !== "object" || typeof c.despues !== "object") return [];
+  return Object.keys(c.antes).flatMap((k) => textosCambiados({ ...c, ruta: [...c.ruta, Array.isArray(c.antes) ? Number(k) : k], antes: c.antes[k], despues: c.despues[k] }));
+}
+
 export function avisosDeIdiomas(
-  cambios: { etiqueta: string; archivo: string; ruta: (string | number)[]; antes: any; despues: any }[],
+  cambios: CambioDeTexto[],
   todos: string[], // todos los archivos de contenido de la web
   leer: (archivo: string) => any, // datos de un archivo en la versión nueva
+  gemelos: Map<string, Gemelo[]> = new Map(), // versiones que no se ven por el nombre (gemelosDelPanel)
 ): Aviso[] {
   const avisos: Aviso[] = [];
-  for (const c of cambios) {
-    if (typeof c.antes !== "string" || typeof c.despues !== "string") continue;
+  for (const c of cambios.flatMap(textosCambiados)) {
     const nuevos = new Set(datosClave(c.despues));
     const quitados = datosClave(c.antes).filter((d) => !nuevos.has(d));
     if (!quitados.length) continue; // el cambio no toca ningún dato
-    for (const otra of versionesEnOtrosIdiomas(c.archivo, todos)) {
-      const v = valorEn(leer(otra), c.ruta);
+    const porNombre: Gemelo[] = versionesEnOtrosIdiomas(c.archivo, todos).map((archivo) => ({ archivo, etiqueta: archivo, quitar: [], poner: [] }));
+    for (const g of [...porNombre, ...(gemelos.get(c.archivo) ?? [])]) {
+      // la misma ruta en el otro archivo (si va dentro de un bloque, se cambia el principio)
+      if (g.quitar.some((k, i) => c.ruta[i] !== k)) continue;
+      const otra = g.etiqueta;
+      const v = valorEn(leer(g.archivo), [...g.poner, ...c.ruta.slice(g.quitar.length)]);
       if (typeof v !== "string") continue;
       // se comparan datos enteros, no trozos: «10» no está en «100» ni en «2010»
       const enLaOtra = new Set(datosClave(v));
