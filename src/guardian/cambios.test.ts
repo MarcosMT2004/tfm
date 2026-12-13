@@ -50,3 +50,43 @@ test("cambioCorto: los textos cortos y los que no son texto salen como siempre",
   assert.deepEqual(cambioCorto("600 123 456", "600 123 457"), ["«600 123 456»", "«600 123 457»"]);
   assert.deepEqual(cambioCorto(undefined, 3), ["(nada)", "«3»"]);
 });
+
+const PANEL_PAGINAS = `content:
+  - name: paginas
+    label: Páginas
+    type: collection
+    path: paginas
+    format: yaml-frontmatter
+    fields:
+      - { name: title, label: Título, type: string }
+      - { name: body, label: Texto, type: rich-text }
+`;
+
+function webPaginas(paginas: Record<string, string>): string {
+  const d = mkdtempSync(join(tmpdir(), "renombrar-"));
+  mkdirSync(join(d, "paginas"));
+  writeFileSync(join(d, ".pages.yml"), PANEL_PAGINAS);
+  for (const [f, t] of Object.entries(paginas)) writeFileSync(join(d, "paginas", f), t);
+  return d;
+}
+
+test("diferencias: cambiar el nombre de una entrada (Rename en Pages CMS) no cuenta todos sus campos como nuevos", () => {
+  const entorno = "---\ntitle: Los alrededores\n---\nUn paseo por el pueblo.\n";
+  const otra = "---\ntitle: Contacto\n---\nEscríbenos.\n";
+  const antes = webPaginas({ "entorno.md": entorno, "contacto.md": otra });
+  const despues = webPaginas({ "alrededores.md": entorno, "contacto.md": otra });
+  const dif = diferencias(antes, despues, ".pages.yml");
+  assert.deepEqual(dif.renombradas, [{ de: "paginas/entorno.md", a: "paginas/alrededores.md" }]);
+  assert.equal(dif.cambios.length, 0); // mismo contenido: solo ha cambiado el nombre
+  // siguen como nueva y borrada (el archivo viejo hay que quitarlo de la copia al generar)
+  assert.deepEqual(dif.entradasNuevas, ["paginas/alrededores.md"]);
+  assert.deepEqual(dif.entradasBorradas, ["paginas/entorno.md"]);
+});
+
+test("diferencias: borrar una entrada y crear otra distinta no es cambiar el nombre", () => {
+  const antes = webPaginas({ "a.md": "---\ntitle: Fiestas de agosto\n---\nProgramación completa.\n" });
+  const despues = webPaginas({ "b.md": "---\ntitle: Horario de la piscina\n---\nDe 11 a 20 h.\n" });
+  const dif = diferencias(antes, despues, ".pages.yml");
+  assert.deepEqual(dif.renombradas, []);
+  assert.ok(dif.cambios.length >= 2);
+});

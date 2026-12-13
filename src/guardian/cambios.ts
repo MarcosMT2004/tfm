@@ -29,6 +29,7 @@ export interface Diferencias {
   cambios: Cambio[];
   entradasNuevas: string[];
   entradasBorradas: string[];
+  renombradas: { de: string; a: string }[]; // entradas a las que solo se ha cambiado el nombre (están también en nuevas y borradas)
   fotosNuevas: string[]; // rutas dentro de la web (assets/images/x.jpg)
   fotosBorradas: string[];
   medios: Medio[];
@@ -108,15 +109,46 @@ function comparar(a: any, b: any, defs: CampoPanel[] | undefined, def: CampoPane
   salida.push({ ...base, ruta, etiqueta, def, antes: a, despues: b });
 }
 
+/**
+ * Entradas a las que el cliente solo ha cambiado el nombre del archivo («Rename» en Pages CMS): una que
+ * desaparece y otra que aparece en la misma carpeta con los mismos datos. Si en esa carpeta solo se ha ido
+ * una y ha llegado una, basta con que se parezcan (la mitad de sus datos iguales): puede que además la editase.
+ */
+function buscarRenombradas(antes: string, despues: string, idas: ArchivoDeDatos[], nuevas: ArchivoDeDatos[]): { de: string; a: string }[] {
+  const salida: { de: string; a: string }[] = [];
+  const carpeta = (f: string) => f.split("/").slice(0, -1).join("/");
+  const usadas = new Set<string>();
+  for (const v of idas) {
+    const a = leerDatos(join(antes, v.archivo), v.formato) ?? {};
+    const mismas = nuevas.filter((n) => carpeta(n.archivo) === carpeta(v.archivo) && !usadas.has(n.archivo));
+    const datosDe = (n: ArchivoDeDatos) => leerDatos(join(despues, n.archivo), n.formato) ?? {};
+    let elegida = mismas.find((n) => JSON.stringify(datosDe(n)) === JSON.stringify(a));
+    if (!elegida && mismas.length === 1 && idas.filter((x) => carpeta(x.archivo) === carpeta(v.archivo)).length === 1) {
+      const b = datosDe(mismas[0]);
+      const claves = Object.keys(a);
+      const iguales = claves.filter((k) => JSON.stringify(a[k]) === JSON.stringify(b[k])).length;
+      if (claves.length && iguales * 2 >= claves.length) elegida = mismas[0];
+    }
+    if (elegida) {
+      usadas.add(elegida.archivo);
+      salida.push({ de: v.archivo, a: elegida.archivo });
+    }
+  }
+  return salida;
+}
+
 export function diferencias(antes: string, despues: string, archivoPanel: string): Diferencias {
   const archivosA = archivosDelPanel(antes, archivoPanel);
   const archivos = archivosDelPanel(despues, archivoPanel);
   const enA = new Set(archivosA.map((x) => x.archivo));
   const enB = new Set(archivos.map((x) => x.archivo));
   const cambios: Cambio[] = [];
+  const renombradas = buscarRenombradas(antes, despues, archivosA.filter((x) => !enB.has(x.archivo)), archivos.filter((x) => !enA.has(x.archivo)));
   for (const f of archivos) {
     const datosB = leerDatos(join(despues, f.archivo), f.formato);
-    const datosA = enA.has(f.archivo) ? leerDatos(join(antes, f.archivo), f.formato) : {};
+    // una entrada renombrada se compara con la de antes (si no, todos sus campos saldrían como nuevos)
+    const viejo = renombradas.find((r) => r.a === f.archivo)?.de;
+    const datosA = enA.has(f.archivo) ? leerDatos(join(antes, f.archivo), f.formato) : viejo ? leerDatos(join(antes, viejo), f.formato) : {};
     comparar(datosA, datosB, f.campos, undefined, [], f.etiqueta, { archivo: f.archivo, formato: f.formato }, cambios);
   }
   const medios = leerPanel(despues, archivoPanel).medios;
@@ -127,6 +159,7 @@ export function diferencias(antes: string, despues: string, archivoPanel: string
     cambios,
     entradasNuevas: [...enB].filter((x) => !enA.has(x)),
     entradasBorradas: [...enA].filter((x) => !enB.has(x)),
+    renombradas,
     fotosNuevas: [...subidasB].filter((x) => !subidasA.has(x)),
     fotosBorradas: [...subidasA].filter((x) => !subidasB.has(x)),
     medios,

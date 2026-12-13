@@ -17,6 +17,7 @@ function web(datos: object): { carpeta: string; dif: Diferencias } {
     cambios: [],
     entradasNuevas: [],
     entradasBorradas: [],
+    renombradas: [],
     fotosNuevas: [],
     fotosBorradas: ["img/1.jpg"],
     medios: [{ input: "img", output: "/img" }],
@@ -52,7 +53,7 @@ test("comprobacionesRapidas: una referencia rota dentro de un archivo que es una
   const dif: Diferencias = {
     archivos: [{ archivo: "datos/noticias.json", formato: "json", campos, etiqueta: "Noticias" }],
     cambios: [{ archivo: "datos/noticias.json", formato: "json", ruta: [1, "autor"], etiqueta: "Noticias (nº 2) › autor", antes: "ana", despues: "pepe" }],
-    entradasNuevas: [], entradasBorradas: [], fotosNuevas: [], fotosBorradas: [], medios: [],
+    entradasNuevas: [], entradasBorradas: [], renombradas: [], fotosNuevas: [], fotosBorradas: [], medios: [],
   };
   const avisos = comprobacionesRapidas(dif, carpeta);
   assert.equal(avisos.length, 1);
@@ -69,7 +70,7 @@ test("comprobacionesRapidas: si la carpeta de la colección a la que apunta no e
   const dif: Diferencias = {
     archivos: [{ archivo: "datos/post.json", formato: "json", campos, etiqueta: "Post" }],
     cambios: [{ archivo: "datos/post.json", formato: "json", ruta: ["titulo"], etiqueta: "Post › titulo", antes: "Hola", despues: "Adiós" }],
-    entradasNuevas: [], entradasBorradas: [], fotosNuevas: [], fotosBorradas: [], medios: [],
+    entradasNuevas: [], entradasBorradas: [], renombradas: [], fotosNuevas: [], fotosBorradas: [], medios: [],
   };
   assert.deepEqual(comprobacionesRapidas(dif, carpeta), []);
 });

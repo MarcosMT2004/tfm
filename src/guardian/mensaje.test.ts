@@ -68,3 +68,9 @@ test("errores de Astro 7: «mínimo 1 letra» es que está vacío o solo tiene e
   const [a] = avisosDelDetector([{ tipo: "frenado", firma: "frenado", detalle: "" }], log, []);
   assert.equal(a.que, "está vacío o solo tiene espacios, y no puede quedarse así");
 });
+
+test("escribirMensaje: una entrada renombrada sale como «Cambiado de nombre», no como nueva y borrada", () => {
+  const m = escribirMensaje({ nombreWeb: "Web", cambios: [], entradasNuevas: ["paginas/alrededores.md"], entradasBorradas: ["paginas/entorno.md"], renombradas: [{ de: "paginas/entorno.md", a: "paginas/alrededores.md" }], fotosNuevas: [], fotosBorradas: [], avisos: [], problemas: [], log: "" });
+  assert.match(m.texto, /Has cambiado el nombre: entorno → alrededores/);
+  assert.doesNotMatch(m.texto, /Nuevo:|Borrado:/);
+});

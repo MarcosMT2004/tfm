@@ -32,25 +32,25 @@
 
 ## Fallos distintos
 
-### no-publica: [31m! Invalid URL[39m
+### no-publica: ! Invalid URL
 
 - Lo provocan 6 cambios, en 1 campos. Tipos de cambio: solo-espacios, larguisimo, correo-largo, codigo-html, pegado-de-word, solo-invisible.
-- Ejemplo: `business.site · solo-espacios` (escribe solo espacios). Detalle: [31m[config][39m Astro found issue(s) with your configuration:  [31m! Invalid URL[39m
+- Ejemplo: `business.site · solo-espacios` (escribe solo espacios). Detalle: [config] Astro found issue(s) with your configuration:  ! Invalid URL
 
-### no-publica: [31m! [1msite[22m: Expected type [34m"string"[31m, received [34m"object"[
+### no-publica: ! site: Expected type "string", received "object"
 
 - Lo provocan 1 cambios, en 1 campos. Tipos de cambio: nulo.
-- Ejemplo: `business.site · nulo` (el campo queda guardado como «null»). Detalle: [31m[config][39m Astro found issue(s) with your configuration:  [31m! [1msite[22m: Expected type [34m"string"[31m, received [34m"object"[31m[39m
+- Ejemplo: `business.site · nulo` (el campo queda guardado como «null»). Detalle: [config] Astro found issue(s) with your configuration:  ! site: Expected type "string", received "object"
 
-### no-publica: [31m! [1msite[22m: Expected type [34m"string"[31m, received [34m"number"[
+### no-publica: ! site: Expected type "string", received "number"
 
 - Lo provocan 1 cambios, en 1 campos. Tipos de cambio: numero.
-- Ejemplo: `business.site · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [31m[config][39m Astro found issue(s) with your configuration:  [31m! [1msite[22m: Expected type [34m"string"[31m, received [34m"number"[31m[39m
+- Ejemplo: `business.site · numero` (escribe solo un número (2026) y se guarda como número). Detalle: [config] Astro found issue(s) with your configuration:  ! site: Expected type "string", received "number"
 
 ### no-publica: Invalid URL
 
 - Lo provocan 1 cambios, en 1 campos. Tipos de cambio: vaciar.
-- Ejemplo: `business.site · vaciar` (deja el campo vacío (Pages CMS lo borra del archivo)). Detalle:   [1mStack trace:[22m [2m    at new URL (node:internal/url:818:25)     at renderEndpoint (file:///C:/Users/marcu/TFM/resultados/tmp/astro-boilerplate-con-reglas/trabajo-0/dist/server/.prerender/chunks/sequence_B-A1NB5q.mjs:3351:31)[22m
+- Ejemplo: `business.site · vaciar` (deja el campo vacío (Pages CMS lo borra del archivo)). Detalle:   Stack trace:     at new URL (node:internal/url:818:25)     at renderEndpoint (file:///C:/Users/marcu/TFM/resultados/tmp/astro-boilerplate-con-reglas/trabajo-0/dist/server/.prerender/chunks/sequence_B-A1NB5q.mjs:3351:31)
 
 ### no-publica: Cannot destructure property «…» of «…» as it is undefined.
 

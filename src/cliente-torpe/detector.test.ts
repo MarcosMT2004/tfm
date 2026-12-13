@@ -12,6 +12,14 @@ test("construir: una web que no se genera (orden vacía) está lista al momento,
   assert.equal(r.ok, true);
 });
 
+test("construir: quita los colores de la consola del texto del error (salían como «[31m» en el informe)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "colores-"));
+  const r = await construir(dir, `node -e "console.error('\\x1b[31m! Invalid URL\\x1b[39m'); process.exit(1)"`);
+  assert.equal(r.ok, false);
+  assert.match(r.salida, /! Invalid URL/);
+  assert.doesNotMatch(r.salida, /\x1b|\[31m/);
+});
+
 test("paginasQueMirar: en una web que se genera, solo las páginas cuyo HTML ha cambiado", () => {
   const base = new Map([["index.html", "a"], ["b.html", "b"]]);
   const ahora = new Map([["index.html", "a"], ["b.html", "B"]]);
