@@ -31,11 +31,21 @@ const SOCIAL = { web: "webs/SocialTech.json", copia: "webs-de-prueba/SocialTech"
 const OLIMPIADA = { web: "webs/webpage.json", copia: "webs-de-prueba/webpage" };
 const NEGOCIO = { web: "webs/astro-boilerplate.json", copia: "webs-de-prueba/astro-boilerplate" };
 const BODA = { web: "webs/wedding.json", copia: "webs-de-prueba/wedding" };
+// 13-12: web en alemán e inglés (cada idioma, un archivo del panel con los mismos campos): caso de idiomas
+const CONGRESO = { web: "webs/trk26.json", copia: "webs-de-prueba/trk26" };
 const FLAMEL = { web: "webs/flamels-recipe.json", copia: "webs-de-prueba/flamels-recipe" };
 const ENVIRONS = "src/content/pages/decouvrir/environs.md";
 const NOTICIA = "src/content/actualites/ouverture-du-nouveau-site.md";
 
 const CASOS: Caso[] = [
+  { id: "congreso-hora-solo-aleman", ...CONGRESO, que: "cambia la hora de una ponencia en alemán y no en inglés", espera: "avisa", editar: (c) => cambiarDatos(c, "src/_data/site.json", "json", ["congress", "speakers", 1, "session"], () => "11:00") },
+  {
+    id: "congreso-hora-los-dos", ...CONGRESO, que: "cambia la hora de una ponencia en alemán y en inglés", espera: "publica",
+    editar: (c) => {
+      cambiarDatos(c, "src/_data/site.json", "json", ["congress", "speakers", 1, "session"], () => "11:00");
+      cambiarDatos(c, "src/en/en.json", "json", ["site", "congress", "speakers", 1, "session"], () => "11:00");
+    },
+  },
   { id: "ajat-titulo", ...AJAT, que: "cambia el título de «Les environs»", espera: "publica", editar: (c) => cambiarDatos(c, ENVIRONS, "yaml-frontmatter", ["title"], () => "Les environs d'Ajat et du causse") },
   { id: "ajat-foto-borrada", ...AJAT, que: "borra de la biblioteca una foto que se usa de portada", espera: "bloquea", editar: (c) => rmSync(join(c, "src/assets/images/causse-thenon.jpg")) },
   { id: "ajat-decimal", ...AJAT, que: "pone 5,5 en el orden de una gestión", espera: "bloquea", editar: (c) => cambiarDatos(c, "src/content/demarches/acte-naissance.md", "yaml-frontmatter", ["order"], () => 5.5) },

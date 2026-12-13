@@ -1,0 +1,11 @@
+{
+  "nombre": "Congreso por los derechos de los animales (tierrechtskongress/trk26, MIT)",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "output/site",
+  "paginas": [
+    "index.html",
+    "en/index.html"
+  ],
+  "limiteArchivoMB": 100
+}
