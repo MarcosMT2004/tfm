@@ -41,6 +41,16 @@ test("avisosDeRedirecciones: avisa sin frenar y dice si la redirección ya está
   assert.match(avisosDeRedirecciones(pares, false)[0].hacer, /\/obras\/azul\/ \/obras\/azul-2026\/ 301/);
 });
 
+test("avisosDeRedirecciones: una página que desaparece sin haber borrado nada se señala aparte (caso de Ajat: «draft» la oculta)", () => {
+  const pares = [{ de: "/mentions-legales/", a: undefined }];
+  const [a] = avisosDeRedirecciones(pares, false, false);
+  assert.equal(a.grave, false); // decidido por Marcos (2026-12-11): un dato oculto perdido solo avisa
+  assert.match(a.que, /ha desaparecido de la web aunque no has borrado nada/);
+  assert.match(a.hacer, /borrador|oculta/);
+  // si el cliente sí borró una entrada, es lo esperado: el aviso de siempre
+  assert.match(avisosDeRedirecciones(pares, false, true)[0].que, /^ya no existe/);
+});
+
 test("anadirRedirecciones: en GitHub Pages (sin «_redirects») deja una página que lleva a la nueva", () => {
   const dir = mkdtempSync(join(tmpdir(), "redir-gh-"));
   const nuevas = anadirRedirecciones(dir, "public/", [{ de: "/decouvrir/environs/", a: "/decouvrir/alentours/" }, { de: "/aviso.html", a: "/legal/" }]);

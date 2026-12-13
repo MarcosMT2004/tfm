@@ -183,7 +183,7 @@ function sinRepetir(avisos: Aviso[]): Aviso[] {
 // «Qué hacer: Pon…»: los avisos guardan «hacer» en minúscula; en el correo va tras los dos puntos, en mayúscula
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entradasNuevas: string[]; entradasBorradas: string[]; fotosNuevas: string[]; fotosBorradas: string[]; avisos: Aviso[]; problemas: Problema[]; log: string }): { texto: string; bloquea: boolean; avisos: Aviso[] } {
+export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entradasNuevas: string[]; entradasBorradas: string[]; renombradas?: { de: string; a: string }[]; fotosNuevas: string[]; fotosBorradas: string[]; avisos: Aviso[]; problemas: Problema[]; log: string }): { texto: string; bloquea: boolean; avisos: Aviso[] } {
   const avisos = sinRepetir(o.avisos);
   const graves = avisos.filter((a) => a.grave);
   const leves = avisos.filter((a) => !a.grave);
@@ -205,8 +205,11 @@ export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entra
     l.push(`- ${c.etiqueta}: ${a} → ${d}`);
   }
   if (o.cambios.length > 30) l.push(`- … y ${o.cambios.length - 30} cambios más`);
-  for (const e of o.entradasNuevas) l.push(`- Nuevo: ${e}`);
-  for (const e of o.entradasBorradas) l.push(`- Borrado: ${e}`);
+  const renombradas = o.renombradas ?? [];
+  const sinExtension = (f: string) => f.split("/").pop()!.replace(/\.\w+$/, "");
+  for (const r of renombradas) l.push(`- Has cambiado el nombre: ${sinExtension(r.de)} → ${sinExtension(r.a)}`);
+  for (const e of o.entradasNuevas.filter((x) => !renombradas.some((r) => r.a === x))) l.push(`- Nuevo: ${e}`);
+  for (const e of o.entradasBorradas.filter((x) => !renombradas.some((r) => r.de === x))) l.push(`- Borrado: ${e}`);
   for (const f of o.fotosNuevas) l.push(`- Foto o archivo subido: ${f.split("/").pop()}`);
   for (const f of o.fotosBorradas) l.push(`- Foto o archivo borrado: ${f.split("/").pop()}`);
   if (o.problemas.length) {

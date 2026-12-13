@@ -89,7 +89,9 @@ export function anadirRedirecciones(carpeta: string, archivo: string, pares: Par
 }
 
 /** Avisos leves: no se frena, porque cambiar el nombre o borrar una página puede ser a propósito. */
-export function avisosDeRedirecciones(pares: Par[], puestas: boolean): Aviso[] {
+/** «seBorroAlgo»: el cliente ha borrado alguna entrada. Si no, que desaparezca una página es raro (en Ajat,
+ * guardar la página legal le quitaba el dato oculto «draft: false» y la página dejaba de salir). */
+export function avisosDeRedirecciones(pares: Par[], puestas: boolean, seBorroAlgo = true): Aviso[] {
   return pares.map((p) =>
     p.a
       ? {
@@ -98,6 +100,8 @@ export function avisosDeRedirecciones(pares: Par[], puestas: boolean): Aviso[] {
           que: `ahora está en «${p.a}»: los enlaces a la dirección vieja que ya se compartieron (redes, WhatsApp, Google) darían error`,
           hacer: puestas ? "nada: ya se ha añadido una redirección de la dirección vieja a la nueva" : `pide a Marcos que redirija «${p.de}» a «${p.a}» (en «_redirects»: «${p.de} ${p.a} 301»), o vuelve a dejar el nombre como estaba`,
         }
-      : { grave: false, donde: `Página «${p.de}»`, que: "ya no existe: los enlaces que se compartieron a ella darán error", hacer: "si se borró sin querer, recupérala; si no, no hace falta nada" },
+      : seBorroAlgo
+        ? { grave: false, donde: `Página «${p.de}»`, que: "ya no existe: los enlaces que se compartieron a ella darán error", hacer: "si se borró sin querer, recupérala; si no, no hace falta nada" }
+        : { grave: false, donde: `Página «${p.de}»`, que: "ha desaparecido de la web aunque no has borrado nada", hacer: "mira si el cambio la ha ocultado sin querer (por ejemplo, marcada como borrador o con una fecha futura); si no lo ves, avisa a Marcos" },
   );
 }

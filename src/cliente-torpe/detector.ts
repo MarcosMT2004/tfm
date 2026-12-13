@@ -35,7 +35,8 @@ export function construir(carpeta: string, orden: string): Promise<{ ok: boolean
   if (!orden.trim()) return Promise.resolve({ ok: true, salida: "", ms: 0 });
   return new Promise((resolve) => {
     exec(orden, { cwd: carpeta, timeout: 300_000, maxBuffer: 50 * 1024 * 1024 }, (err, stdout, stderr) =>
-      resolve({ ok: !err, salida: stdout + stderr, ms: Date.now() - t }),
+      // sin los colores de la consola (\x1b[31m…): si no, ensucian el informe y los avisos
+      resolve({ ok: !err, salida: (stdout + stderr).replace(/\x1b\[[0-9;]*m/g, ""), ms: Date.now() - t }),
     );
   });
 }

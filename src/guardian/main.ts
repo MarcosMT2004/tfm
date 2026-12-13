@@ -143,9 +143,9 @@ async function main() {
   }
   // si la web tiene archivo de redirecciones, se añaden en la versión nueva (el flujo de GitHub lo sube)
   if (cfg.redirecciones) anadirRedirecciones(despues, cfg.redirecciones, pares);
-  avisos.push(...avisosDeRedirecciones(pares, !!cfg.redirecciones));
+  avisos.push(...avisosDeRedirecciones(pares, !!cfg.redirecciones, dif.entradasBorradas.length > 0));
 
-  const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos: sinRarosRepetidos(avisos), problemas, log: r.log });
+  const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, renombradas: dif.renombradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos: sinRarosRepetidos(avisos), problemas, log: r.log });
   // capturas del móvil antes y después de la página donde se ve el cambio (van adjuntas en el correo)
   if (capturas && existsSync(copiaDespues)) {
     try {
