@@ -106,6 +106,18 @@ function marcar(x: any, marca: string, defs: CampoPanel[]): string[] {
   return marcados;
 }
 
+/** Una ruta con posiciones de listas ([«series», 0, «obras»]) en todas las posiciones que hay en los datos:
+ * el panel da solo la del primer elemento, y un fallo puede estar en otro (Víctor: «salta el primero» solo
+ * en las series de mosaico, que no son la primera). */
+export function todasLasPosiciones(datos: any, ruta: (string | number)[], desde = 0): (string | number)[][] {
+  const i = ruta.findIndex((p, j) => j >= desde && typeof p === "number");
+  if (i < 0) return [ruta];
+  let lista: any = datos;
+  for (const p of ruta.slice(0, i)) lista = lista?.[p];
+  const n = Array.isArray(lista) ? lista.length : 0;
+  return Array.from({ length: n }, (_, k) => todasLasPosiciones(datos, [...ruta.slice(0, i), k, ...ruta.slice(i + 1)], i + 1)).flat();
+}
+
 async function main() {
   const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
   const cfg = leerConfig(arg("web")!);
@@ -117,10 +129,14 @@ async function main() {
   if (existsSync(join(copia, "node_modules"))) symlinkSync(join(copia, "node_modules"), join(dir, "node_modules"));
   const { campos } = leerPanel(copia, cfg.panel);
   // listas de bloques con 2 elementos o más (obras, proyectos, horarios…)
-  const listas = campos.filter((c) => c.def.type === "object" && c.def.list).map((c) => {
-    let v: any = leerDatos(join(copia, c.archivo), c.formato);
-    for (const p of c.ruta) v = v?.[p];
-    return { c, n: Array.isArray(v) ? v.length : 0 };
+  // (una lista dentro de otra, en cada elemento de fuera: todasLasPosiciones)
+  const listas = campos.filter((c) => c.def.type === "object" && c.def.list).flatMap((c) => {
+    const datos = leerDatos(join(copia, c.archivo), c.formato);
+    return todasLasPosiciones(datos, c.ruta).map((ruta) => {
+      let v: any = datos;
+      for (const p of ruta) v = v?.[p];
+      return { c: { ...c, ruta }, n: Array.isArray(v) ? v.length : 0 };
+    });
   }).filter((l) => l.n >= 2).slice(0, max);
   let ultimoError = "";
   const generar = async () => {
@@ -164,15 +180,20 @@ async function main() {
     }
     // solo cuentan los textos que la web enseña
     const propios = m0.filter((t) => total(partida, t) > 0);
-    if (!propios.length) {
+    const ajenos = [...m1, ...otros].filter((t) => total(partida, t) > 0);
+    if (!propios.length && !ajenos.length) {
       filas.push({ ...fila, resultado: "no se ve en la web" });
       continue;
     }
-    const ajenos = [...m1, ...otros].filter((t) => total(partida, t) > 0);
-    // 2. DUPLICAR el primero (se pone justo detrás, para que no quede fuera si la web enseña solo los primeros)
-    cambiar((l) => { marcarDos(l); l.splice(1, 0, structuredClone(l[0])); });
-    const dup = await generar();
-    fila.duplicar = dup ? violaDuplicar(partida, dup, propios, ajenos) : ["no se genera"];
+    // 2. DUPLICAR el primero (se pone justo detrás, para que no quede fuera si la web enseña solo los primeros).
+    // Si el primero no se ve pero los demás sí, no se puede duplicar, pero sí intercambiar: si la web se
+    // salta el primero, el segundo desaparece al pasar a primero (antes se daba por «no se ve en la web»).
+    if (propios.length) {
+      cambiar((l) => { marcarDos(l); l.splice(1, 0, structuredClone(l[0])); });
+      const dup = await generar();
+      fila.duplicar = dup ? violaDuplicar(partida, dup, propios, ajenos) : ["no se genera"];
+    } else fila.duplicar = [];
+    if (!propios.length) fila.primeroNoSeVe = true;
     // 3. INTERCAMBIAR los dos primeros
     cambiar((l) => { marcarDos(l); [l[0], l[1]] = [l[1], l[0]]; });
     const inter = await generar();
