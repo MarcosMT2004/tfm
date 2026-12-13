@@ -1,7 +1,7 @@
 // Traduce lo que encuentra el detector a avisos para el cliente, y escribe el mensaje final.
 import { Problema } from "../cliente-torpe/detector.js";
 import { Aviso } from "./comprobaciones.js";
-import { Cambio, cambioCorto } from "./cambios.js";
+import { ArchivoDeDatos, Cambio, cambioCorto } from "./cambios.js";
 import { explicarError } from "./errores.js";
 
 /** Tipos de problema que impiden publicar: la web no sale, o sale con algo peligroso o roto. */
@@ -76,22 +76,40 @@ function camposDeAstro(log: string): { campo: string; mensaje: string }[] {
 }
 
 /** Qué campo cambiado encaja con «documents.2» o «order», para decírselo al cliente con su nombre. */
-function campoCambiado(cambios: Cambio[], campoAstro: string): string {
+function campoCambiado(cambios: Cambio[], campoAstro: string): string | undefined {
   const partes = campoAstro.split(/[.\[\]]+/).filter(Boolean);
   const ultimo = partes.filter((p) => !/^\d+$/.test(p)).pop();
-  const c = cambios.find((x) => x.ruta.filter((p) => typeof p === "string").pop() === ultimo);
-  return c?.etiqueta ?? campoAstro;
+  return cambios.find((x) => x.ruta.filter((p) => typeof p === "string").pop() === ultimo)?.etiqueta;
 }
 
-export function avisosDelDetector(problemas: Problema[], log: string, cambios: Cambio[]): Aviso[] {
+/** La entrada que nombra Astro («notas → carpas data does not match…»), entre los archivos del panel. Así,
+ * cuando falta un dato que el cliente nunca rellenó (no está entre lo cambiado), se le puede decir dónde
+ * con los nombres del panel: «Notas «carpas» › Resumen» en vez de «summary» (8 de los 17 casos reales). */
+function entradaDeAstro(log: string, archivos: ArchivoDeDatos[]): ArchivoDeDatos | undefined {
+  const slug = log.match(/\S+ → (\S+) data does not match collection schema/)?.[1];
+  if (!slug) return undefined;
+  return archivos.find((a) => a.archivo.split("/").pop()!.replace(/\.\w+$/, "") === slug && a.etiqueta.endsWith(`«${slug}»`));
+}
+
+/** Nombre del panel de un campo de la entrada («summary» → «Resumen»), o el nombre tal cual si no está. */
+const etiquetaDe = (entrada: ArchivoDeDatos | undefined, campo: string) => entrada?.campos.find((d) => d.name === campo)?.label ?? campo;
+
+export function avisosDelDetector(problemas: Problema[], log: string, cambios: Cambio[], archivos: ArchivoDeDatos[] = []): Aviso[] {
   const avisos: Aviso[] = [];
   const general = cambios.length === 1 ? cambios[0].etiqueta : "los cambios de esta vez";
   for (const p of problemas) {
     switch (p.tipo) {
       case "frenado": {
         const campos = camposDeAstro(log);
-        if (campos.length) for (const c of campos) avisos.push({ grave: true, donde: campoCambiado(cambios, c.campo), que: c.mensaje, hacer: "corrígelo en el panel y guarda otra vez" });
-        else avisos.push({ grave: true, donde: general, general: true, que: "la web ha comprobado los datos y no los acepta", hacer: "revisa lo que has cambiado; si no ves el problema, avisa a Marcos" });
+        const entrada = entradaDeAstro(log, archivos);
+        for (const c of campos) {
+          // «Did not match union»: los datos que faltan, con su nombre del panel, y la entrada como sitio
+          const union = c.campo === "los datos de esta entrada";
+          const que = union && entrada ? c.mensaje.replace(/«(\w+)»/g, (_, k) => `«${etiquetaDe(entrada, k)}»`) : c.mensaje;
+          const donde = union ? entrada?.etiqueta ?? c.campo : campoCambiado(cambios, c.campo) ?? (entrada ? `${entrada.etiqueta} › ${etiquetaDe(entrada, c.campo.split(".")[0])}` : c.campo);
+          avisos.push({ grave: true, donde, que, hacer: "corrígelo en el panel y guarda otra vez" });
+        }
+        if (!campos.length) avisos.push({ grave: true, donde: general, general: true, que: "la web ha comprobado los datos y no los acepta", hacer: "revisa lo que has cambiado; si no ves el problema, avisa a Marcos" });
         break;
       }
       case "no-publica": {
