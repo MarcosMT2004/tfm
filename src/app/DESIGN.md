@@ -105,3 +105,6 @@ El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el 
 
 ## Comprobar siempre
 320, 390, 860, 1280 y 1920 px; sin desborde lateral; botones y entradas de 44 px; foco visible con teclado; contraste de 4,5 en textos; «reducir movimiento» respetado.
+
+## Consejos de diseño aplicados (13-12-2026)
+De la nota del Obsidian `Webs/Consejos de diseño web.md`, lo que faltaba: alturas con `100dvh`; `touch-action: manipulation`; campos a 16 px en el móvil; efectos de ratón anulados con `@media (hover: none)`; `overscroll-behavior: contain` en el menú; `scroll-margin-top`; `text-wrap: pretty` en párrafos; profundidad en oscuro con una raya clara arriba (no sombras grandes); esquinas concéntricas en el aviso con botón; el lima rebajado en las barras de la tabla (el lima entero, solo en lo que se pulsa); texto de botón centrado con `text-box` y sin saltar de línea; nada entra desde escala 0; los avisos que se van solos esperan con el ratón encima o la pestaña oculta.

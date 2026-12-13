@@ -1,6 +1,7 @@
 // Pruebas de las piezas del diseño: la puerta, la tira de cambios, lo que se enseña primero y el menú lateral.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import type { Paso } from "./github.js";
 import { cambiosRecientes, frenadosAhora, type EstadoWeb } from "./estado.js";
@@ -211,4 +212,24 @@ test("«Todo en orden» lleva el logo (el Guardián vigilando), no un escudo de 
   const h = String(resumenDelDia([a]));
   assert.ok(h.includes(ARCO.slice(0, 40)));
   assert.doesNotMatch(h, /M12 3l7 3/);
+});
+
+test("consejos de diseño del Obsidian (13-12-2026): móvil, ratón, profundidad y tablas", () => {
+  const css = readFileSync(new URL("./estatico/estilos.css", import.meta.url), "utf-8");
+  assert.match(css, /100dvh/, "alturas con dvh (100vh falla en Safari)");
+  assert.match(css, /touch-action: manipulation/, "tocar rápido no hace zoom");
+  assert.match(css, /@media \(pointer: coarse\)[^}]*input[^}]*font-size: 16px/, "campos a 16 px en el móvil (si no, el iPhone hace zoom)");
+  assert.match(css, /@media \(hover: none\)/, "los efectos de ratón no se quedan pegados en el móvil");
+  assert.match(css, /overscroll-behavior: contain/);
+  assert.match(css, /scroll-margin-top/);
+  assert.match(css, /text-wrap: pretty/);
+  assert.match(css, /\.web \.barra-doble i:not\(\.con-reglas\)[^}]*color-mix/, "en tablas, el lima rebajado");
+  assert.doesNotMatch(css, /brotar \{ from \{ transform: scale\(0\)/, "nada entra desde escala 0");
+});
+
+test("los avisos que se van solos esperan si el ratón está encima o la pestaña está oculta, y el botón de avisos no salta de línea", () => {
+  const js = readFileSync(new URL("./estatico/app.js", import.meta.url), "utf-8");
+  assert.match(js, /mouseenter/);
+  assert.match(js, /document\.hidden/);
+  assert.doesNotMatch(js, /Avisarme en el ordenador si se frena algo/);
 });
