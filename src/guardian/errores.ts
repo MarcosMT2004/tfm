@@ -8,7 +8,7 @@ export interface Explicacion {
   hacer: string;
 }
 
-/** Nombre del archivo al final de una ruta o dirección («…/gallery/IMG_4006-1.jpg» → «IMG_4006-1.jpg»). */
+/** Nombre del archivo al final de una ruta o dirección («…/fotos/foto-1.jpg» → «foto-1.jpg»). */
 const nombre = (ruta: string) => ruta.split(/[\\/]/).pop() ?? ruta;
 
 const REGLAS: { re: RegExp; explicar: (m: RegExpMatchArray) => Explicacion }[] = [
@@ -36,8 +36,9 @@ const REGLAS: { re: RegExp; explicar: (m: RegExpMatchArray) => Explicacion }[] =
     explicar: () => ({ que: "falta un dato que la página necesita en lo que has añadido o cambiado", hacer: "rellena todos los campos de lo nuevo (sobre todo teléfonos, enlaces y fotos) y guarda otra vez" }),
   },
   {
-    // La web tiene su propia revisión de datos y avisa con sus palabras: «harper.json: missing photo»
-    re: /^([\w.\/-]+\.(?:json|md|ya?ml|toml): [^\n]+)(?:\n([\w.\/-]+\.(?:json|md|ya?ml|toml): [^\n]+))?/m,
+    // La web tiene su propia revisión de datos y avisa con sus palabras: «rizada.json: missing photo»
+    // (a veces con lo que pone delante el lenguaje: «ValueError: primer-articulo.json: …» en Python)
+    re: /^(?:\w*Error: )?([\w.\/-]+\.(?:json|md|ya?ml|toml): [^\n]+)(?:\n(?:\w*Error: )?([\w.\/-]+\.(?:json|md|ya?ml|toml): [^\n]+))?/m,
     explicar: (m) => ({ que: `la web revisa sus datos y dice: «${[m[1], m[2]].filter(Boolean).join("; ")}»`, hacer: "revisa ese dato en el panel; si no se entiende, avisa a Marcos" }),
   },
 ];

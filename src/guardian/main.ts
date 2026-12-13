@@ -113,7 +113,10 @@ async function main() {
   await banco.cerrar();
   // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
   const problemas = r.problemas;
-  avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios));
+  avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios, dif.archivos));
+  // Si la web no se ha podido generar, no hay páginas nuevas con las que comparar: sin esto, cada página
+  // salía como «ya no existe» (hasta 120 avisos falsos en un caso real del estudio, Evidencias 23).
+  if (problemas.some((p) => ["no-publica", "frenado"].includes(p.tipo))) pares = [];
   // «¿se ve el cambio?»: solo si la web se ha generado bien (si no, ya hay un aviso más grave)
   if (textoDespues && !problemas.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo))) {
     // En una web sin paso de generar, el texto lo pone el JavaScript al abrirse: hay que mirarlo en el navegador
