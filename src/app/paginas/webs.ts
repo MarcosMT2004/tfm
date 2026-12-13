@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
+import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, seccionSalud } from "../salud.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
 import { arreglosLocalizados, bloqueCss, hojaPrincipal } from "../arreglo-css.js";
@@ -548,6 +549,21 @@ function agruparReglas(rs: Regla[]): { g: Regla; veces: number; indices: number[
 }
 
 /** Idea 5: el informe del mes para el cliente (y el botón de deshacer, que abre el flujo «deshacer» en GitHub). */
+/** «Salud de la web» para el informe del mes, si la web tiene su dirección apuntada en GitHub («Website»).
+ * Mira la portada: sus enlaces a otras webs, el candado y el dominio. Si no se puede, no dice nada. */
+async function saludDeLaWeb(direccion?: string): Promise<string> {
+  if (!direccion) return "";
+  try {
+    const portada = await (await fetch(direccion, { signal: AbortSignal.timeout(10_000) })).text();
+    const enlaces = enlacesDeFuera(portada, direccion).slice(0, 40);
+    const host = new URL(direccion).hostname;
+    const [rotos, certificado, dominio] = await Promise.all([comprobarEnlaces(enlaces), caducidadCertificado(host), caducidadDominio(host)]);
+    return "\n" + seccionSalud({ hoy: new Date(), certificado, dominio, rotos, mirados: enlaces.length });
+  } catch {
+    return "";
+  }
+}
+
 export async function mensualWeb(w: Web, mes?: string): Promise<string> {
   const e = await estadoWeb(w);
   const este = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : new Date().toISOString().slice(0, 7);
@@ -557,7 +573,7 @@ export async function mensualWeb(w: Web, mes?: string): Promise<string> {
     "historial",
     html`
       <p class="subtitulo no-imprimir" style="margin-bottom:20px">El resumen del mes que se le puede mandar al cliente. Sale del historial del Guardián.</p>
-      <div class="correo"><div class="correo-cuerpo">${markdown(informeMensual(w.nombre, este, e.pasos))}</div></div>
+      <div class="correo"><div class="correo-cuerpo">${markdown(informeMensual(w.nombre, este, e.pasos) + (await saludDeLaWeb(e.repo?.web)))}</div></div>
       ${deshacer ? html`<p class="no-imprimir" style="margin-top:16px"><a class="boton" href="${deshacer}">Deshacer el último cambio del cliente</a> <span class="subtitulo">Abre en GitHub el flujo «Deshacer» (pulsa «Run workflow»). El Guardián revisa la web otra vez.</span></p>` : ""}
       <p class="no-imprimir" style="margin-top:16px"><button type="button" class="boton" data-imprimir>Imprimir o guardar en PDF</button></p>
       <p class="no-imprimir" style="margin-top:16px"><a href="/web/${w.id}/historial">← Volver al historial</a></p>`,
