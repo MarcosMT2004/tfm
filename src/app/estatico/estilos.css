@@ -864,3 +864,11 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
 .cambio-no-esta { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--linea); border-radius: 6px; }
 /* En el móvil, la pregunta va encima y los dos botones juntos debajo (antes, «No era un fallo» caía solo en otra línea) */
 @media (max-width: 520px) { .veredicto-pregunta { flex-basis: 100%; } }
+
+/* Semáforo de «Mis webs» (segunda tanda, mejora 7): una luz por web con el porqué */
+.semaforo { margin: 8px 0 24px; }
+.semaforo ul > li::marker { content: none; }
+.semaforo ul { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.semaforo .luz { display: flex; gap: 10px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--linea-fuerte); border-radius: 10px; text-decoration: none; height: 100%; box-sizing: border-box; }
+.semaforo .luz .nota { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.semaforo .luz-rojo { border-color: var(--mal); }

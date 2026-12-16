@@ -8,7 +8,8 @@
       "config": "webs/victorcorts-actual-d2e78eb.json",
       "resultados": "resultados/victorcorts-actual-d2e78eb",
       "nota": "Web real de un cliente. Guardián activo desde el 11-12-2026.",
-      "copia": "webs-de-prueba/victorcorts-actual-d2e78eb"
+      "copia": "webs-de-prueba/victorcorts-actual-d2e78eb",
+      "url": "https://victorcorts.com/"
     },
     {
       "id": "tierra-llana",
@@ -18,7 +19,8 @@
       "config": "webs/tierra-llana.json",
       "resultados": "resultados/tierra-llana",
       "nota": "Web real de Marcos (HTML que lee datos/*.json, en Cloudflare). Guardián propuesto en la pull request #1 (12-12-2026), sin aceptar.",
-      "copia": "webs-de-prueba/tierra-llana"
+      "copia": "webs-de-prueba/tierra-llana",
+      "url": "https://tierrallanamadridejos.es/"
     },
     {
       "id": "guardian-prueba",
