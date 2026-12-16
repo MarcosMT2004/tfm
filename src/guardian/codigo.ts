@@ -98,21 +98,40 @@ export function frase(l: Limite, r: Revision): string {
 
 /** Vuelve a medir cada límite en el banco (ya preparado y con copias de trabajo abiertas). También lo usa
  * el Guardián al revés automático (mi-cambio.ts). */
+/** ¿Se rompe la web de `banco` si el campo del límite lleva un valor de tamaño n? (undefined si el panel no tiene ese campo) */
+export function rompeCon(banco: Banco, l: Limite, alProbar = () => {}): ((n: number) => Promise<boolean>) | undefined {
+  const c = banco.panel.campos.find((x) => rutaTexto(x) === l.regla.campo);
+  if (!c) return undefined;
+  return async (n: number) => {
+    alProbar();
+    const r = await banco.probar((carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, (actual) => valorDe(l, n, actual)));
+    return r.problemas.length > 0;
+  };
+}
+
 export async function revisarLimites(banco: Banco, limites: Limite[]): Promise<{ hechas: { l: Limite; r: Revision }[]; pruebas: number }> {
   let pruebas = 0;
   const revisiones = await Promise.all(
     limites.map(async (l) => {
-      const c = banco.panel.campos.find((x) => rutaTexto(x) === l.regla.campo);
-      if (!c) return undefined;
-      const rompe = async (n: number) => {
-        pruebas++;
-        const r = await banco.probar((carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, (actual) => valorDe(l, n, actual)));
-        return r.problemas.length > 0;
-      };
-      return { l, r: await revisarLimite(l, rompe) };
+      const rompe = rompeCon(banco, l, () => pruebas++);
+      return rompe ? { l, r: await revisarLimite(l, rompe) } : undefined;
     }),
   );
   return { hechas: revisiones.filter((x): x is { l: Limite; r: Revision } => !!x), pruebas };
+}
+
+/**
+ * ¿Lo que ha salido al volver a medir un límite lo trae este cambio de código, o ya pasaba con el código
+ * viejo? Lo que baja se cuenta siempre (es lo que rompe). Lo que sube o sobra solo si con el código viejo
+ * era distinto: una prueba más con la web vieja, en el punto justo. Sin esto, cada cambio repetía los mismos
+ * «ya no hace falta» aunque no tuvieran nada que ver con él (prueba en GitHub real, 2026-12-16).
+ */
+export async function loTraeTuCambio(l: Limite, r: Revision, rompeAntes: (n: number) => Promise<boolean>): Promise<boolean> {
+  if (r.estado === "baja") return true;
+  if (r.estado === "igual") return false;
+  if (l.tipo === "codigo") return rompeAntes(0); // antes el código pegado se ejecutaba
+  if (r.estado === "sobra") return rompeAntes(l.tope); // antes lo más largo sí rompía
+  return rompeAntes(l.valor! + 1); // sube: antes, pasar del límite ya rompía
 }
 
 async function main() {
