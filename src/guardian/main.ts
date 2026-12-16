@@ -30,6 +30,7 @@ import { avisosDeBorrados } from "./borrados.js";
 import { avisosDeIdiomas, gemelosDelPanel } from "./idiomas.js";
 import { capturasAntesDespues, elegirPagina } from "./capturas.js";
 import { compararCapturas } from "./comparar.js";
+import { avisosDeRendimiento, medirPagina } from "./rendimiento.js";
 import { avisosDeTerceros, htmlDeLaWeb } from "./terceros.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
@@ -182,12 +183,23 @@ async function main() {
   if (cfg.redirecciones) anadirRedirecciones(despues, cfg.redirecciones, pares);
   avisos.push(...avisosDeRedirecciones(pares, !!cfg.redirecciones, dif.entradasBorradas.length > 0));
 
+  // la página que se enseña en la vista previa: donde se ve el cambio
+  const paginaVista = capturas && existsSync(copiaDespues) ? elegirPagina(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(copiaDespues), dif.cambios) : undefined;
+  // velocidad y Google (segunda tanda, mejora 4): solo lo que empeora en esa página; no frena
+  if (paginaVista && !problemas.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo))) {
+    try {
+      const [ma, md] = [await medirPagina(join(banco.base, cfg.salida), paginaVista), await medirPagina(copiaDespues, paginaVista)];
+      avisos.push(...avisosDeRendimiento(ma, md, `/${paginaVista.replace(/index\.html$/, "")}`));
+    } catch (e) {
+      console.log(`(no se pudo medir la página: ${(e as Error).message})`);
+    }
+  }
   const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, renombradas: dif.renombradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos: sinRarosRepetidos(avisos), problemas, log: r.log });
   // capturas del móvil antes y después de la página donde se ve el cambio (van adjuntas en el correo)
   let vistaPrevia: number | undefined;
   if (capturas && existsSync(copiaDespues)) {
     try {
-      const pagina = elegirPagina(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(copiaDespues), dif.cambios);
+      const pagina = paginaVista!;
       const deTexto = dif.cambios.find((c) => typeof c.despues === "string" || typeof c.antes === "string") ?? {};
       const [pngAntes, pngDespues] = await capturasAntesDespues(join(banco.base, cfg.salida), copiaDespues, pagina, capturas, deTexto);
       m.texto += `\n📱 Van adjuntas dos capturas del móvil de la página «/${pagina.replace(/index\.html$/, "")}»: **antes.png** (como está ahora la web) y **despues.png** (con tu cambio).\n`;
