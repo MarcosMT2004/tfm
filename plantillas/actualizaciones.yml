@@ -1,0 +1,75 @@
+# Actualizaciones probadas solas (ronda 6, mejora 6): copia este archivo en la web del cliente como
+# .github/workflows/actualizaciones.yml, junto con .github/dependabot.yml.
+#
+# Cada mes Dependabot propone poner al día lo que se ha quedado viejo (acciones de GitHub, paquetes). Esa
+# propuesta la revisa el flujo «Revisar mi cambio» (el Guardián al revés), como cualquier cambio de código.
+# Si pasa, este flujo:
+#   1. la une a «main» (la web se publica como siempre),
+#   2. pone al día «contenido» (el panel del cliente lo ve) y
+#   3. lanza la publicación si la web se publica con otro flujo (FLUJO_PUBLICAR), porque lo que sube el
+#      token de GitHub no lanza otros flujos.
+# Si la propuesta toca .github/workflows/, GitHub no deja unirla con el token de la ejecución: se queda
+# abierta y la app la enseña en «Pendiente» para aceptarla con un clic. Si no pasa la revisión, también
+# se queda abierta, con el aviso en la revisión.
+name: Actualizaciones
+
+on:
+  workflow_run:
+    workflows: ["Revisar mi cambio"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+env:
+  FLUJO_PUBLICAR: "" # p. ej. publicar.yml (como en guardian.yml)
+
+concurrency:
+  group: guardian # el mismo que el Guardián: no se publican dos cosas a la vez
+  cancel-in-progress: false
+
+jobs:
+  unir:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # límite: si algo se cuelga, no gasta los minutos del mes
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Unir la actualización probada
+        id: unir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$PR" ]; then echo "No se encuentra la propuesta." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if gh api "repos/$REPO/pulls/$PR/files" --jq '.[].filename' | grep -q '^\.github/workflows/'; then
+            echo "La actualización #$PR ha pasado la revisión, pero toca los flujos de GitHub y el token de la ejecución no puede unirla: acéptala con un clic en GitHub (sale en «Pendiente» de la app)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash
+          echo "unida=si" >> "$GITHUB_OUTPUT"
+          echo "✅ Actualización #$PR probada y unida a main." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Poner al día «contenido» y publicar
+        if: steps.unir.outputs.unida == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          git fetch origin main contenido
+          git checkout -B contenido origin/contenido
+          git merge --no-edit origin/main
+          git push origin contenido
+          if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi

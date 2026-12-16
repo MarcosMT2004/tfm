@@ -506,3 +506,15 @@ export async function problemasDeLaVigilancia(ahora = new Date()): Promise<Probl
   if (!flujo && !vigilancia && !tokenCaduca) return [];
   return problemasDelVigilante({ ahora, vigilancia, flujoVigilar: flujo?.estado, caducaToken: tokenCaduca, urlFlujo: flujo?.url });
 }
+
+/** Los nombres de los archivos de la raíz de una rama (ronda 6: ¿la web usa npm o Python?). */
+export async function archivosDeLaRaiz(repo: string, rama = "main"): Promise<string[]> {
+  const l = await pedir(`/repos/${repo}/contents/?ref=${rama}`);
+  return (l as any[]).filter((x) => x.type === "file").map((x) => x.name as string);
+}
+
+/** Ronda 6, mejora 6: las propuestas abiertas de Dependabot (actualizaciones ya probadas o por probar). */
+export async function actualizacionesAbiertas(repo: string): Promise<{ numero: number; titulo: string; url: string; fecha: string }[]> {
+  const prs = await pedirConCache(`/repos/${repo}/pulls?state=open&per_page=50`, 300);
+  return (prs as any[]).filter((p) => p.user?.login === "dependabot[bot]").map((p) => ({ numero: p.number, titulo: p.title, url: p.html_url, fecha: p.created_at }));
+}
