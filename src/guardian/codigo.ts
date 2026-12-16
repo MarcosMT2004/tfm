@@ -122,13 +122,13 @@ export async function revisarLimites(banco: Banco, limites: Limite[]): Promise<{
 
 /**
  * ¿Lo que ha salido al volver a medir un límite lo trae este cambio de código, o ya pasaba con el código
- * viejo? Lo que baja se cuenta siempre (es lo que rompe). Lo que sube o sobra solo si con el código viejo
- * era distinto: una prueba más con la web vieja, en el punto justo. Sin esto, cada cambio repetía los mismos
+ * viejo? Se cuenta solo si con el código viejo era distinto: una prueba más con la web vieja, en el punto
+ * justo. Un límite que ya se quedaba corto antes no es culpa del cambio (no se frena por él, se avisa aparte). Sin esto, cada cambio repetía los mismos
  * «ya no hace falta» aunque no tuvieran nada que ver con él (prueba en GitHub real, 2026-12-16).
  */
 export async function loTraeTuCambio(l: Limite, r: Revision, rompeAntes: (n: number) => Promise<boolean>): Promise<boolean> {
-  if (r.estado === "baja") return true;
   if (r.estado === "igual") return false;
+  if (r.estado === "baja") return !(await rompeAntes(l.valor!)); // con el código viejo, el límite aguantaba
   if (l.tipo === "codigo") return rompeAntes(0); // antes el código pegado se ejecutaba
   if (r.estado === "sobra") return rompeAntes(l.tope); // antes lo más largo sí rompía
   return rompeAntes(l.valor! + 1); // sube: antes, pasar del límite ya rompía

@@ -14,7 +14,7 @@
 //      del panel que salían en la web y ya no salen (el cliente los editaría y no pasaría nada).
 //   3. Con --limites, vuelve a medir los límites que ya tiene el panel (codigo.ts, ampliación 2): si con el
 //      código nuevo un límite se queda corto, el cliente podría romper la web sin saltarse ninguna regla.
-//      Lo que sube o sobra solo se dice si con el código viejo era distinto (si no, no es cosa de este cambio).
+//      Solo frena o avisa si con el código viejo era distinto; lo que ya se quedaba corto se dice aparte, sin frenar.
 // Sale con código 1 si no se debe publicar.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -42,7 +42,8 @@ const limpia = (p: string) => String(p).replace(/^\/+|\/+$/g, "");
 /** De los archivos que han cambiado, los que son código (lo que toca Marcos), no datos ni fotos del panel. */
 export function archivosDeCodigo(cambiados: string[], archivosDeDatos: string[], carpetasDeFotos: string[]): string[] {
   const datos = new Set(archivosDeDatos);
-  return cambiados.filter((f) => !datos.has(f) && !carpetasDeFotos.some((c) => f.startsWith(limpia(c) + "/")));
+  // los flujos de GitHub (.github/) no forman parte de la web: no se generan ni se publican
+  return cambiados.filter((f) => !f.startsWith(".github/") && !datos.has(f) && !carpetasDeFotos.some((c) => f.startsWith(limpia(c) + "/")));
 }
 
 /** El panel con el código nuevo: ¿se puede leer y apunta a archivos que existen? */
@@ -265,29 +266,36 @@ async function main() {
         if (process.argv.includes("--limites")) {
           await banco.abrirTrabajos(4);
           const medidas = (await revisarLimites(banco, limitesDeReglas(reglasDelPanel(banco.panel)))).hechas;
-          // lo que sube o sobra se comprueba con el código viejo: si ya era así, no es cosa de este cambio
-          let hechas = medidas.filter((x) => ["baja", "igual"].includes(x.r.estado));
-          const dudosas = medidas.filter((x) => !["baja", "igual"].includes(x.r.estado));
+          const etiquetas = new Map(banco.panel.campos.map((c) => [rutaTexto(c), etiquetaDe(banco.panel, c, secciones.get(c.archivo) ?? c.archivo)]));
+          const yaCortos: typeof medidas = [];
+          // lo que baja, sube o sobra se comprueba con el código viejo: si ya era así, no es cosa de este cambio
+          let hechas = medidas.filter((x) => x.r.estado === "igual");
+          const dudosas = medidas.filter((x) => x.r.estado !== "igual");
           if (dudosas.length) {
             const otraVez = new Banco(cfg, antes, resolve("resultados/tmp/mi-cambio-antes"));
             await otraVez.preparar();
             await otraVez.abrirTrabajos(4);
             const nuevas = await Promise.all(dudosas.map(async (x) => {
               const rompeAntes = rompeCon(otraVez, x.l);
-              return !rompeAntes || (await loTraeTuCambio(x.l, x.r, rompeAntes)) ? x : undefined; // campo nuevo: sí es del cambio
+              if (!rompeAntes || (await loTraeTuCambio(x.l, x.r, rompeAntes))) return x; // campo nuevo: sí es del cambio
+              // ya se quedaba corto con el código publicado: no frena tu cambio, pero conviene saberlo
+              if (x.r.estado === "baja") yaCortos.push(x);
+              return undefined;
             }));
             await otraVez.cerrar();
             hechas = [...hechas, ...nuevas.filter((x): x is (typeof medidas)[number] => !!x)];
           }
-          const etiquetas = new Map(banco.panel.campos.map((c) => [rutaTexto(c), etiquetaDe(banco.panel, c, secciones.get(c.archivo) ?? c.archivo)]));
+          for (const { l, r } of yaCortos)
+            avisos.push({ grave: false, donde: etiquetas.get(l.regla.campo) ?? l.regla.campo, que: `el límite del panel ya se quedaba corto antes de tu cambio: ${frase(l, r).replace(/\*\*/g, "").replace("con tu cambio, ", "")}`, hacer: "cuando puedas, pon el panel de pages.actualizado.yml" });
           for (const { l, r } of hechas.filter((x) => x.r.estado !== "igual")) {
             // los que bajan van arriba, como aviso grave; aquí solo los que suben o sobran (para aflojar el panel)
             if (r.estado !== "baja") limites.push({ campo: etiquetas.get(l.regla.campo) ?? l.regla.campo, frase: frase(l, r) });
             if (r.estado === "baja") avisos.push({ grave: true, donde: etiquetas.get(l.regla.campo) ?? l.regla.campo, que: `el límite del panel se queda corto: ${frase(l, r).replace(/\*\*/g, "")}`, hacer: "pon el panel de pages.actualizado.yml" });
           }
-          if (hechas.some((x) => x.r.estado !== "igual")) {
-            const otras = reglasDelPanel(banco.panel).filter((x) => !hechas.some((h) => h.l.regla.campo === x.campo && h.l.regla.clave === x.clave));
-            pagesNuevo = aplicarReglas(readFileSync(join(despues, cfg.panel), "utf-8"), [...otras, ...hechas.map(({ l, r }) => reglaNueva(l, r)).filter((x): x is Regla => !!x)]);
+          const aPoner = [...hechas, ...yaCortos]; // el panel nuevo arregla también lo que ya se quedaba corto
+          if (aPoner.some((x) => x.r.estado !== "igual")) {
+            const otras = reglasDelPanel(banco.panel).filter((x) => !aPoner.some((h) => h.l.regla.campo === x.campo && h.l.regla.clave === x.clave));
+            pagesNuevo = aplicarReglas(readFileSync(join(despues, cfg.panel), "utf-8"), [...otras, ...aPoner.map(({ l, r }) => reglaNueva(l, r)).filter((x): x is Regla => !!x)]);
           }
         }
       }
