@@ -4,7 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
-import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, lanzarFlujo, leerArchivo, type Paso } from "../github.js";
+import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, type InformeVigilancia, lanzarFlujo, leerArchivo, type Paso, ultimaVigilancia } from "../github.js";
+import { type Luz, semaforo, TONO_LUZ } from "../semaforo.js";
 import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, seccionSalud } from "../salud.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
@@ -31,6 +32,7 @@ export async function misWebs(): Promise<string> {
   const grupos = (["cliente", "prueba"] as const).map((t) => [t, estados.filter((e) => e.web.tipo === t)] as const).filter(([, es]) => es.length);
   const gh = avisoGitHub(estados);
   const recientes = cambiosRecientes(estados, 5);
+  const vigilancia = await ultimaVigilancia().catch(() => undefined); // si GitHub no responde, sin vigilancia
   return pagina({
     titulo: "Mis webs",
     seccion: "webs",
@@ -40,6 +42,7 @@ export async function misWebs(): Promise<string> {
         <div class="acciones"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
       </div></div>
       ${avisoDeGitHub(gh)}
+      ${semaforoDeWebs(estados.filter((e) => e.web.tipo !== "ajena"), vigilancia)}
       ${gh.tipo === "todas" || gh.tipo === "sin-token" ? "" : resumenDelDia(estados, porMejorar(estados))}
       ${frenadosAhora(estados).length ? otrosPendientes(estados) : ""}
       ${grupos.map(
@@ -54,6 +57,20 @@ export async function misWebs(): Promise<string> {
       ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"], "sin-webs")}
       ${ajenas ? html`<p class="nota tras-lista">Las ${ajenas} webs del experimento del TFM están en <a href="/cifras#experimento">Resultados</a>. ¿Primera vez? <a href="/como-funciona">Cómo funciona</a>.</p>` : html`<p class="nota tras-lista"><a href="/como-funciona">Cómo funciona</a></p>`}`,
   });
+}
+
+/** Segunda tanda, mejora 7: una luz por web (verde, amarillo o rojo), con el porqué en una frase. */
+function semaforoDeWebs(estados: EstadoWeb[], vigilancia?: InformeVigilancia): Html {
+  if (!estados.length) return html``;
+  const NOMBRE: Record<Luz, string> = { verde: "Bien", amarillo: "Mirar", rojo: "Mal", gris: "Sin datos" };
+  return html`<section class="semaforo" aria-labelledby="semaforo-titulo">
+    <h2 class="grupo-titulo" id="semaforo-titulo">Semáforo</h2>
+    <ul>${estados.map((e) => {
+      const s = semaforo(e, vigilancia?.webs ?? []);
+      return html`<li><a href="/web/${e.web.id}" class="luz luz-${s.luz}">${punto(TONO_LUZ[s.luz])}<span><strong>${e.web.nombre}</strong><span class="solo-lector">: ${NOMBRE[s.luz]}.</span> <span class="nota">${mayuscula(s.porque)}</span></span></a></li>`;
+    })}</ul>
+    <p class="nota">${vigilancia ? html`La web publicada se vigila cada mañana; la última vez, ${cuando(vigilancia.fecha)}. <a href="${vigilancia.url}">Ver en GitHub</a>` : "La vigilancia diaria de las webs publicadas todavía no ha dejado ningún resultado."}</p>
+  </section>`;
 }
 
 /**
@@ -367,10 +384,10 @@ function detalleCambio(w: Web, p: Paso): Html {
       <p class="nota">${p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p>
       ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
-      ${r?.vistaPrevia !== undefined && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio${r.vistaPrevia ? ", con lo que cambia recuadrado en rojo" : ""}" loading="lazy"><figcaption class="nota">${r.vistaPrevia ? `Antes y después en el móvil. En rojo, lo que cambia (${r.vistaPrevia === 1 ? "1 sitio" : `${r.vistaPrevia} sitios`}).` : "Antes y después en el móvil: en esa pantalla no se ve ninguna diferencia."}</figcaption></figure>` : ""}
-      ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Abre una propuesta en GitHub con el arreglo; la web cambia cuando la aceptes.</span></form></section>` : ""}
+      ${r?.vistaPrevia !== undefined && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio${r.vistaPrevia ? ", con lo que cambia recuadrado en rojo" : ""}" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}
       ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p></div>`)}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
+      ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Abre una propuesta en GitHub con el arreglo; la web cambia cuando la aceptes.</span></form></section>` : ""}
       ${p.error ? html`<div class="aviso"><p><strong>Qué ha pasado:</strong> ${p.error.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
         ${p.estado === "frenado" && r ? html`<a class="boton boton-principal" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
@@ -564,7 +581,7 @@ export async function proponerArreglo(w: Web, id: number): Promise<string> {
  * y vuelve a pasar el Guardián. Se pide confirmar en esta página (sin ventanas emergentes).
  */
 export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
-  const e = await estadoWeb(w, false);
+  const e = await estadoWeb(w, !hasta); // para confirmar hace falta el historial (cuál es el último cambio)
   const ultimo = cambiosDelCliente(e.pasos)[0];
   let cuerpo: Html;
   if (!hasta)
