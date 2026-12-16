@@ -31,7 +31,7 @@ test("formularios: a dónde envía cada uno; sin dirección, lo envía la propia
 test("informeVigilancia: primero lo que falla; dice qué hacer en palabras normales", () => {
   const md = informeVigilancia(
     [
-      { nombre: "Panadería", url: BASE, paginas: 5, avisos: [], segundos: 3 },
+      { nombre: "Panadería", url: BASE, paginas: 5, mirado: { enlaces: 12, formularios: 1, candado: 80 }, avisos: [], segundos: 3 },
       { nombre: "Tienda", url: "https://tienda.example/", paginas: 1, avisos: [{ grave: true, que: "la portada no responde (error 503)" }, { grave: false, que: "un enlace a otra web ya no funciona: https://x.example/ (da error 404)" }], segundos: 4 },
     ],
     new Date("2026-12-17T06:00:00Z"),
@@ -39,7 +39,7 @@ test("informeVigilancia: primero lo que falla; dice qué hacer en palabras norma
   assert.match(md, /^# ⛔ 1 de 2 webs tienen algo mal/m);
   assert.ok(md.indexOf("Tienda") < md.indexOf("Panadería"), "la que falla va primero");
   assert.match(md, /- ⛔ La portada no responde \(error 503\)/);
-  assert.match(md, /✅ Panadería: todo bien \(5 páginas\)/);
+  assert.match(md, /✅ Panadería: todo bien \(5 páginas, 12 enlaces, 1 formulario, candado para 80 días\)/);
 });
 
 test("vigilarWeb: contra una web de mentira: página rota, formulario que no lleva a ningún sitio y lo que va bien", async () => {
@@ -60,6 +60,7 @@ test("vigilarWeb: contra una web de mentira: página rota, formulario que no lle
     assert.ok(graves.some((q) => /\/vieja.*error 404/.test(q)), graves.join(" | "));
     assert.ok(graves.some((q) => /formulario.*\/no-existe/.test(q)), graves.join(" | "));
     assert.equal(r.paginas, 2, "portada y carta (la vieja da error)");
+    assert.equal(r.mirado?.formularios, 1);
   } finally {
     server.close();
   }
