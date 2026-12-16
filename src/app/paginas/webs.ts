@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
-import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, type InformeVigilancia, lanzarFlujo, leerArchivo, type Paso, ultimaVigilancia } from "../github.js";
+import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, type InformeVigilancia, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { type Luz, semaforo, TONO_LUZ } from "../semaforo.js";
 import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, seccionSalud } from "../salud.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
@@ -33,6 +33,8 @@ export async function misWebs(): Promise<string> {
   const gh = avisoGitHub(estados);
   const recientes = cambiosRecientes(estados, 5);
   const vigilancia = await ultimaVigilancia().catch(() => undefined); // si GitHub no responde, sin vigilancia
+  // ronda 6, mejora 1: si la vigilancia o el token fallan, va arriba del todo (el resto está en Pendiente)
+  const vigilante = (await problemasDeLaVigilancia().catch(() => [])).filter((p) => p.urgencia === 1);
   return pagina({
     titulo: "Mis webs",
     seccion: "webs",
@@ -42,6 +44,7 @@ export async function misWebs(): Promise<string> {
         <div class="acciones"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
       </div></div>
       ${avisoDeGitHub(gh)}
+      ${vigilante.length ? html`<ul class="fallos">${vigilante.map((p) => html`<li class="fallo">${punto("mal")}<div class="fallo-frase">${p.que}</div><div class="fallo-solucion"><strong>Qué hacer:</strong> ${p.hacer}. <a href="${p.enlace}">Ir</a></div></li>`)}</ul>` : ""}
       ${semaforoDeWebs(estados.filter((e) => e.web.tipo !== "ajena"), vigilancia)}
       ${gh.tipo === "todas" || gh.tipo === "sin-token" ? "" : resumenDelDia(estados, porMejorar(estados))}
       ${frenadosAhora(estados).length ? otrosPendientes(estados) : ""}
