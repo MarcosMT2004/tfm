@@ -322,6 +322,7 @@ details summary:hover { color: var(--texto); }
 /* La puerta: lo que hizo el cliente a un lado, la web al otro. Lo frenado no pasa */
 .puerta { --color: var(--bien); display: grid; grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr); margin: 22px 0; padding: 22px 24px; border: 1px solid var(--linea); border-radius: 10px; }
 .puerta-frenado { --color: var(--mal); }
+.puerta-frenado.puerta-espera { --color: var(--aviso); } /* ronda 6: espera el visto bueno de Marcos */
 .puerta h3 { margin: 0 0 10px; font-size: 13px; font-weight: 500; color: var(--suave); letter-spacing: 0; }
 .puerta dl { margin: 0; display: grid; gap: 12px; }
 .puerta dt { font-size: 13px; color: var(--suave); overflow-wrap: anywhere; }

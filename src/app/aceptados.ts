@@ -11,7 +11,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-const ARCHIVO = "datos/aceptados.json";
+// GUARDIAN_ACEPTADOS solo se cambia en las pruebas, para no tocar el archivo de verdad
+const ARCHIVO_POR_DEFECTO = "datos/aceptados.json";
+const archivoAceptados = () => process.env.GUARDIAN_ACEPTADOS ?? ARCHIVO_POR_DEFECTO;
 
 export interface AvisoAceptable {
   grave: boolean;
@@ -24,7 +26,7 @@ export type Aceptados = Record<string, Record<string, { fecha: string }>>;
 
 export const firmaAviso = (a: Pick<AvisoAceptable, "donde" | "que">) => `${a.donde} · ${a.que}`;
 
-export function leerAceptados(archivo = ARCHIVO): Aceptados {
+export function leerAceptados(archivo = archivoAceptados()): Aceptados {
   if (!existsSync(archivo)) return {};
   try {
     return JSON.parse(readFileSync(archivo, "utf-8"));
@@ -38,26 +40,26 @@ function guardar(a: Aceptados, archivo: string) {
   writeFileSync(archivo, JSON.stringify(a, null, 2) + "\n");
 }
 
-export function aceptar(web: string, aviso: AvisoAceptable, archivo = ARCHIVO) {
+export function aceptar(web: string, aviso: AvisoAceptable, archivo = archivoAceptados()) {
   if (aviso.grave) throw new Error("Un aviso grave no se puede dar por bueno: la web se rompería");
   const a = leerAceptados(archivo);
   (a[web] ??= {})[firmaAviso(aviso)] = { fecha: new Date().toISOString() };
   guardar(a, archivo);
 }
 
-export function quitarAceptado(web: string, firma: string, archivo = ARCHIVO) {
+export function quitarAceptado(web: string, firma: string, archivo = archivoAceptados()) {
   const a = leerAceptados(archivo);
   if (!a[web]?.[firma]) return;
   delete a[web][firma];
   guardar(a, archivo);
 }
 
-export function estaAceptado(web: string, aviso: AvisoAceptable, archivo = ARCHIVO): boolean {
+export function estaAceptado(web: string, aviso: AvisoAceptable, archivo = archivoAceptados()): boolean {
   return !aviso.grave && !!leerAceptados(archivo)[web]?.[firmaAviso(aviso)];
 }
 
 /** Los avisos que siguen saliendo y los que Marcos ya dio por buenos en esa web. */
-export function separarAceptados<T extends AvisoAceptable>(web: string, avisos: T[], archivo = ARCHIVO): { siguen: T[]; aceptados: T[] } {
+export function separarAceptados<T extends AvisoAceptable>(web: string, avisos: T[], archivo = archivoAceptados()): { siguen: T[]; aceptados: T[] } {
   const delaWeb = leerAceptados(archivo)[web] ?? {};
   const aceptados = avisos.filter((a) => !a.grave && delaWeb[firmaAviso(a)]);
   return { siguen: avisos.filter((a) => !aceptados.includes(a)), aceptados };

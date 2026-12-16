@@ -4,5 +4,8 @@
   "panel": ".pages.yml",
   "salida": "dist",
   "paginas": ["index.html"],
-  "limiteArchivoMB": 25
+  "limiteArchivoMB": 25,
+  "frases": ["{{NOMBRE}}"],
+  "delicados": ["borrar-paginas"],
+  "marca": { "nombre": "Marcos Marín · Webs", "color": "#00463c" }
 }

@@ -202,7 +202,7 @@ export interface Paso {
   rama: string;
   titulo: string; // mensaje del commit («Update datos/fotografia.json (via Pages CMS)»)
   autor: string;
-  estado: "en-curso" | "publicado" | "publicado-con-avisos" | "frenado" | "sin-cambios" | "sincronizado" | "agrupado" | "error";
+  estado: "en-curso" | "publicado" | "publicado-con-avisos" | "frenado" | "sin-cambios" | "sincronizado" | "agrupado" | "error" | "esperando";
   resultado?: Resultado;
   /** Por qué no hay aviso: GitHub falló al leerlo (se reintenta) o ya no está (borrado a los 90 días o Guardián antiguo). */
   sinAviso?: "error" | "no-guardado";

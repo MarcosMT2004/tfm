@@ -20,6 +20,10 @@
 #   - Si la web se publica con otro flujo de GitHub Actions «on: push: main», ponlo en FLUJO_PUBLICAR: los
 #     cambios que sube este flujo con el token de GitHub no lanzan otros flujos, así que se lanza a mano.
 #     Ese flujo tiene que tener «workflow_dispatch».
+#   - Cambios delicados (ronda 6): con «delicados» en .guardian.json (p. ej. ["precio", "teléfono",
+#     "borrar-paginas"]), un cambio que toca eso y no rompe nada no se publica: espera el visto bueno de
+#     Marcos, que lo da con el botón de la app (lanza este flujo con «aprobado» = la huella del cambio). Si
+#     el cliente ha guardado algo más desde entonces, la huella no coincide y vuelve a esperar.
 #   - Para avisar por correo (decidido: al cliente, con copia oculta a Marcos): secretos CORREO_SERVIDOR,
 #     CORREO_USUARIO, CORREO_CLAVE (servidor SMTP que envía), CORREO_CLIENTE y CORREO_COPIA (Marcos).
 #     Sin CORREO_SERVIDOR no se manda nada y el aviso solo queda en GitHub.
@@ -28,7 +32,12 @@ name: Guardián
 on:
   push:
     branches: [contenido, main]
-  workflow_dispatch: # lo lanza el flujo «Deshacer» (plantillas/deshacer.yml)
+  workflow_dispatch: # lo lanza el flujo «Deshacer» (plantillas/deshacer.yml) y el botón «Publicar» de la app
+    inputs:
+      aprobado:
+        description: "Visto bueno de Marcos a un cambio delicado: la huella (sha) del cambio de «contenido» que ha visto"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -147,8 +156,16 @@ jobs:
         id: guardian
         run: |
           cd tfm
-          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json --capturas ../capturas --arreglo ../arreglo
+          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json --capturas ../capturas --arreglo ../arreglo $APROBADO
         continue-on-error: true
+        env:
+          # el visto bueno vale solo para el cambio que Marcos vio (la misma huella)
+          APROBADO: ${{ github.event_name == 'workflow_dispatch' && inputs.aprobado == github.sha && '--aprobado' || '' }}
+
+      - name: ¿Espera el visto bueno de Marcos?
+        id: veredicto
+        if: always()
+        run: echo "veredicto=$(jq -r '.veredicto // ""' resultado.json 2>/dev/null)" >> "$GITHUB_OUTPUT"
 
       - name: Aviso en el resumen
         if: always()
@@ -169,7 +186,7 @@ jobs:
           retention-days: 90
 
       - name: Publicar (pasar el cambio a main)
-        if: steps.guardian.outcome == 'success'
+        if: steps.guardian.outcome == 'success' && steps.veredicto.outputs.veredicto != 'esperando'
         run: |
           cd despues
           git config user.name "Guardián"

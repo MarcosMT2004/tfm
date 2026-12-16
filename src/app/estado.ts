@@ -158,6 +158,8 @@ function frase(e: EstadoWeb): Pick<EstadoWeb, "frase" | "detalle" | "tono"> {
     const motivo = ultimo.resultado?.avisos.find((a) => a.grave);
     return { frase: "Último cambio frenado", detalle: motivo ? `${motivo.donde}: ${motivo.que}` : ultimo.titulo, tono: "mal" };
   }
+  // ronda 6, mejora 5: un cambio delicado que espera el visto bueno de Marcos
+  if (ultimo?.estado === "esperando") return { frase: "Un cambio espera tu visto bueno", detalle: ultimo.resultado?.delicados?.[0] ?? ultimo.titulo, tono: "aviso" };
   if (panelEnMain) return { frase: "Guardián instalado", detalle: "Pero la rama principal es «main»: el panel guarda sin pasar por el Guardián", tono: "aviso" };
   const publicado = cambios.find((p) => p.estado.startsWith("publicado"));
   return { frase: "Guardián activo", detalle: publicado ? `Último cambio publicado ${haceCuanto(publicado.fecha)}` : "Todavía no ha revisado ningún cambio del cliente", tono: "bien" };
