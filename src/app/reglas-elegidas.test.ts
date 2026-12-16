@@ -39,3 +39,24 @@ test("aplicarElegidas: se ponen solo las elegidas, y se busca la sección por su
   assert.doesNotMatch(t, /maxsize/);
   assert.doesNotMatch(t.split("name: otra")[1].split("name: inicio")[0], /maxlength/);
 });
+
+test("reglasDeLaWeb y su pantalla: una web sin Cliente Torpe tiene ya reglas rápidas para decir sí o no", async () => {
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { crearWeb } = await import("../nueva-web.js");
+  const { reglasDeLaWeb, reglasRapidasWeb } = await import("./paginas/webs.js");
+  const copia = join(mkdtempSync(join(tmpdir(), "rapidas-app-")), "web");
+  crearWeb("Taller Ñandú", copia, ".");
+  // la plantilla ya trae sus límites; se quitan del panel para ver qué propone
+  const { writeFileSync, readFileSync } = await import("node:fs");
+  writeFileSync(join(copia, ".pages.yml"), readFileSync(join(copia, ".pages.yml"), "utf-8").replace(/\n\s+(required: true|options: \{ maxlength: \d+ \}|pattern: \{.*\}|list: \{ min: 1, max: 6 \})/g, (m, x) => (x.startsWith("list") ? "\n        list: true" : "")));
+  const web = { id: "taller", nombre: "Taller Ñandú", tipo: "prueba" as const, copia };
+  const reglas = reglasDeLaWeb(web);
+  assert.ok(reglas.length >= 10, `debería proponer reglas (${reglas.length})`);
+  assert.ok(reglas.every((r) => r.origen === "datos de la web"));
+  assert.ok(reglas.some((r) => r.campo === "inicio.enlace_contacto" && /https/.test(String(r.valor))));
+  const pagina = await reglasRapidasWeb(web);
+  assert.match(pagina, /Reglas de tu contenido/);
+  assert.match(pagina, /type="checkbox"/);
+});

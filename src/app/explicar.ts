@@ -212,7 +212,8 @@ export function reglaLegible(r: Pick<Regla, "clave" | "valor"> & Partial<Regla>)
     case "maxsize":
       return `Archivos de como mucho ${r.valor}`;
     case "pattern":
-      return "Con un formato fijo";
+      // el mensaje que verá el cliente en el panel («No uses los signos < ni >»), si lo hay
+      return r.mensaje ? r.mensaje.replace(/\.$/, "") : "Con un formato fijo";
     case "merge":
       return "Conservar al guardar los datos que el panel no muestra";
     default:

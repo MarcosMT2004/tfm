@@ -8,6 +8,7 @@ import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github
 import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, seccionSalud } from "../salud.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
+import { juntarReglas, reglasRapidas } from "../../cliente-torpe/reglas-rapidas.js";
 import { arreglosLocalizados, bloqueCss, hojaPrincipal } from "../arreglo-css.js";
 import { leerMarcas } from "../uso-real.js";
 import { leerWebs, Web } from "../registro.js";
@@ -135,13 +136,14 @@ export function filaWeb(e: EstadoWeb): Html {
     </a>`;
 }
 
-type Pestana = "resumen" | "informe" | "historial" | "instalar";
+type Pestana = "resumen" | "informe" | "reglas-rapidas" | "historial" | "instalar";
 
 export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: string): string {
   const w = e.web;
   const pestanas: [Pestana, string, boolean][] = [
     ["resumen", "Resumen", true],
     ["informe", "Fallos y reglas", !!e.resumen],
+    ["reglas-rapidas", "Reglas de tu contenido", !!w.copia],
     ["historial", "Historial", !!e.repo?.guardianInstalado],
     ["instalar", "Instalar el Guardián", e.instalar],
   ];
@@ -659,6 +661,61 @@ const ROTURAS: Record<string, string> = { "se-sale": "se sale de la pantalla", "
 
 const PUBLICACION: Record<string, [string, Tono]> = { bien: ["terminó bien", "bien"], "en-curso": ["en curso", "acento"], fallo: ["falló: el cambio no está en internet", "mal"], "no-empezo": ["no ha empezado", "mal"], nada: ["", "neutro"] };
 
+/**
+ * Mejora 2 (2026-12-16): todas las reglas de una web, en un orden fijo (las posiciones viajan en el formulario):
+ * primero las del Cliente Torpe (medidas rompiendo una copia) y detrás las rápidas (leídas del contenido, en
+ * segundos, reglas-rapidas.ts) que no repiten campo y tipo.
+ */
+export function reglasDeLaWeb(w: Web): Regla[] {
+  const medidas = w.resultados ? leerReglas(w.resultados)?.reglas ?? [] : [];
+  let rapidas: Regla[] = [];
+  try {
+    const panel = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")).panel ?? ".pages.yml" : ".pages.yml";
+    if (w.copia && existsSync(join(w.copia, panel))) rapidas = reglasRapidas(w.copia, panel);
+  } catch {
+    /* un panel o unos datos que no se pueden leer: sin reglas rápidas */
+  }
+  return juntarReglas(medidas, rapidas);
+}
+
+/** Pantalla «Reglas de tu contenido»: las reglas rápidas, por secciones del panel, para decir sí o no. */
+export async function reglasRapidasWeb(w: Web): Promise<string> {
+  const e = await estadoWeb(w, false);
+  const inicio = Date.now();
+  const reglas = reglasDeLaWeb(w);
+  const ms = Date.now() - inicio;
+  const panel = await panelActual(w, reglas);
+  const grupos = agruparReglas(reglas)
+    .filter(({ g, indices }) => g.origen === "datos de la web" && !indices.every((i) => panel.puestas[i]));
+  const secciones = new Map<string, typeof grupos>();
+  for (const x of grupos) {
+    // por archivo del panel («inicio», «pintura»): es como el cliente ve las secciones
+    const archivo = x.g.campo.split(/[.[]/)[0];
+    const s = archivo.charAt(0).toUpperCase() + archivo.slice(1).replace(/[-_]/g, " ");
+    if (!secciones.has(s)) secciones.set(s, []);
+    secciones.get(s)!.push(x);
+  }
+  const puede = !!w.repo && w.tipo !== "ajena";
+  return ficha(
+    e,
+    "reglas-rapidas",
+    html`
+      <p class="subtitulo" style="margin-bottom:24px">Leyendo el panel y lo que ya tiene escrito la web (${num(ms)} ms, sin generar nada), estas reglas evitarían los fallos más comunes: textos vacíos donde siempre hay algo, código pegado, palabras larguísimas, listas vacías o enormes. Son propuestas: di sí o no a cada una.</p>
+      ${
+        grupos.length
+          ? html`<form method="post" action="/web/${w.id}/reglas">
+        ${[...secciones].map(([s, xs]) => html`<details class="plegado" open><summary><strong>${s}</strong> · ${cuantos(xs.length, "regla", "reglas")}</summary>
+          <div class="envoltura-tabla"><table class="tabla tabla-apilada tabla-reglas"><thead><tr><th><span class="solo-lector">Sí</span></th><th>Campo</th><th>Regla</th><th>Por qué</th></tr></thead>
+          <tbody>${xs.map(({ g, veces, indices }) => html`<tr><td><input type="checkbox" name="r${indices[0]}" value="${indices.join(",")}" aria-label="Sí, poner esta regla" checked></td><td><strong>${campoLegible(g.campo)}</strong>${veces > 1 ? html` <span class="nota">(en ${veces} sitios)</span>` : ""}</td><td>${reglaLegible(g)}</td><td>${g.porque}</td></tr>`)}</tbody></table></div></details>`)}
+        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit">Proponer las marcadas</button> <span class="nota">Desmarca las que no quieras. Se propone el nuevo <code>.pages.yml</code> con una <em>pull request</em> que aceptas en GitHub.</span></p>` : html`<p class="nota">Es una web del experimento: no se proponen cambios en su repositorio.</p>`}
+        </form>`
+          : html`<p>${punto("bien")}El panel ya tiene todo lo que se ve en su contenido.</p>`
+      }
+      <p class="nota">Cuando el Cliente Torpe pruebe la web («Fallos y reglas»), sus reglas, medidas rompiendo una copia, mandan sobre estas.</p>`,
+    `Reglas de tu contenido · ${w.nombre}`,
+  );
+}
+
 /** Idea 5 (ronda 4): el panel que tiene ahora la web (en GitHub; si no, el de la copia) y qué reglas ya lleva. */
 async function panelActual(w: Web, reglas: Regla[], fresco = false): Promise<{ texto?: string; deLaWeb: boolean; puestas: boolean[] }> {
   let texto: string | undefined;
@@ -674,7 +731,7 @@ async function panelActual(w: Web, reglas: Regla[], fresco = false): Promise<{ t
 /** Propone el .pages.yml con las reglas elegidas y apunta la decisión. */
 export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<string> {
   const e = await estadoWeb(w, false);
-  const reglas = leerReglas(w.resultados!)?.reglas ?? [];
+  const reglas = reglasDeLaWeb(w); // las del Cliente Torpe y, detrás, las rápidas (mismo orden que en las pantallas)
   const panel = await panelActual(w, reglas, true); // al proponer, el panel de ahora mismo
   const yaPuestas = reglas.map((_, i) => i).filter((i) => panel.puestas[i]);
   const elegidas = elegidasTexto.flatMap((t) => t.split(",").map(Number)).filter((i) => Number.isInteger(i) && reglas[i] && !panel.puestas[i]);
@@ -686,7 +743,7 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
     const url = await abrirPullRequest(w.repo, {
       rama: "guardian-reglas",
       titulo: `Panel: ${elegidas.length} ${elegidas.length === 1 ? "regla nueva" : "reglas nuevas"} para que el cliente no rompa la web`,
-      cuerpo: ["Reglas elegidas en la app del Guardián. Cada una sale de un fallo que encontró el Cliente Torpe en una copia de la web:", "", ...elegidas.map((i) => `- \`${reglas[i].campo}\`: ${reglaLegible(reglas[i])} (${reglas[i].porque})`)].join("\n"),
+      cuerpo: ["Reglas elegidas en la app del Guardián. Las «medidas» salen de un fallo que encontró el Cliente Torpe en una copia de la web; las «de tu contenido», de lo que ya tiene escrito la web:", "", ...elegidas.map((i) => `- \`${reglas[i].campo}\`: ${reglaLegible(reglas[i])} (${reglas[i].origen === "datos de la web" ? "de tu contenido" : "medida"}: ${reglas[i].porque})`)].join("\n"),
       archivos: new Map([[".pages.yml", Buffer.from(aplicarElegidas(panel.texto, reglas, elegidas))]]),
     });
     cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.</strong> Revísala y acéptala en GitHub; el panel cambia cuando la aceptes.</p><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
