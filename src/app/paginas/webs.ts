@@ -367,6 +367,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       <p class="nota">${p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p>
       ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
+      ${r?.vistaPrevia !== undefined && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio${r.vistaPrevia ? ", con lo que cambia recuadrado en rojo" : ""}" loading="lazy"><figcaption class="nota">${r.vistaPrevia ? `Antes y después en el móvil. En rojo, lo que cambia (${r.vistaPrevia === 1 ? "1 sitio" : `${r.vistaPrevia} sitios`}).` : "Antes y después en el móvil: en esa pantalla no se ve ninguna diferencia."}</figcaption></figure>` : ""}
       ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p></div>`)}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
       ${p.error ? html`<div class="aviso"><p><strong>Qué ha pasado:</strong> ${p.error.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}

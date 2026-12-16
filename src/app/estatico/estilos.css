@@ -305,6 +305,9 @@ details summary:hover { color: var(--texto); }
 .detalle { max-width: 760px; }
 .detalle h2 { font-size: 22px; margin: 8px 0 6px; overflow-wrap: anywhere; }
 .detalle > .acciones { margin-top: 24px; }
+.vista-previa { margin: 16px 0; }
+.vista-previa img { display: block; max-width: 100%; height: auto; border: 1px solid var(--linea-fuerte); border-radius: 10px; }
+.vista-previa figcaption { margin-top: 6px; }
 .aviso { margin: 16px 0 0; }
 .aviso p { margin: 0 0 4px; overflow-wrap: anywhere; }
 .aviso strong { font-weight: 600; }

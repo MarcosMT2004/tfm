@@ -15,6 +15,8 @@ export interface Resultado {
   fotosBorradas: string[];
   avisos: { grave: boolean; donde: string; que: string; hacer: string }[];
   segundos: number;
+  /** Vista previa (segunda tanda, mejora 1): cuántos sitios cambian en comparacion.png. Solo si se pudo hacer. */
+  vistaPrevia?: number;
   /**
    * Los valores exactos que guardó el cliente cuando el cambio se frena (solo entonces). Sirven para que el
    * Cliente Torpe aprenda: el mismo valor se prueba después en todos los campos del mismo tipo de todas las

@@ -9,7 +9,7 @@ import { createServer, IncomingMessage, ServerResponse } from "node:http";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { borrarRamasViejas, edadDeLoServido, guardarToken, modoSinInternet, vaciarCache } from "./github.js";
+import { borrarRamasViejas, edadDeLoServido, guardarToken, imagenDelArtefacto, modoSinInternet, vaciarCache } from "./github.js";
 import { paginaToken } from "./paginas/token.js";
 import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
@@ -31,7 +31,7 @@ const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 const codigoCambiado = vigilarCodigo(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
-type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string };
+type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer };
 type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
 
 const conWeb = (f: (w: NonNullable<ReturnType<typeof buscarWeb>>, m: RegExpMatchArray, url: URL) => Promise<string | undefined> | string | undefined) => async (m: RegExpMatchArray, _req: IncomingMessage, url: URL) => {
@@ -46,6 +46,12 @@ const RUTAS: Ruta[] = [
   [/^\/web\/([\w-]+)$/, "GET", conWeb((w) => resumenWeb(w))],
   [/^\/web\/([\w-]+)\/informe$/, "GET", conWeb((w) => (w.resultados ? informeWeb(w) : undefined))],
   [/^\/web\/([\w-]+)\/reglas-rapidas$/, "GET", conWeb((w) => (w.copia ? reglasRapidasWeb(w) : undefined))],
+  // vista previa de un cambio (segunda tanda, mejora 1): las imágenes que dejó el Guardián en GitHub
+  [/^\/web\/([\w-]+)\/imagen\/(\d+)\/([\w-]+\.png)$/, "GET", async (m) => {
+    const w = buscarWeb(m[1]);
+    const png = w?.repo ? await imagenDelArtefacto(w.repo, Number(m[2]), m[3]).catch(() => undefined) : undefined;
+    return png ? { png } : undefined;
+  }],
   [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined, url.searchParams.get("cambio") ?? undefined))],
   [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],
   [/^\/web\/([\w-]+)\/mensual$/, "GET", conWeb((w, _m, url) => mensualWeb(w, url.searchParams.get("mes") ?? undefined))],
@@ -229,6 +235,7 @@ export function crearServidor() {
         const r = await f(m, req, url);
         if (!r) break;
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
+        if (r.png) return void res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "max-age=86400" }).end(r.png);
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));
         res.writeHead(r.estado ?? 200, { "Content-Type": "text/html; charset=utf-8" });
         return void res.end(r.html?.replace("<!--edad-->", (codigoCambiado() ? lineaReiniciar() : "") + (modoSinInternet() ? lineaSinInternet() : lineaEdad(edadDeLoServido()))));

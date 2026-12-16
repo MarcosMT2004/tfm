@@ -274,11 +274,33 @@ async function errorDe(repo: string, run: any): Promise<ErrorExplicado> {
   return explicarError(fallidos, tiempo);
 }
 
-async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {
+/** Los archivos del artefacto «guardian» de una ejecución (o undefined si no hay o caducó). */
+async function zipDelArtefacto(repo: string, id: number): Promise<Map<string, Buffer> | undefined> {
   const a = await pedir(`/repos/${repo}/actions/runs/${id}/artifacts`);
   const art = (a.artifacts as any[]).find((x) => x.name === "guardian" && !x.expired);
   if (!art) return undefined;
-  const zip = leerZip(await pedir(`/repos/${repo}/actions/artifacts/${art.id}/zip`, "binario"));
+  return leerZip(await pedir(`/repos/${repo}/actions/artifacts/${art.id}/zip`, "binario"));
+}
+
+/**
+ * Una imagen del artefacto de una ejecución (comparacion.png, panel.png…), guardada en disco: un artefacto
+ * no cambia nunca, así que solo se baja una vez (segunda tanda, mejora 1: la vista previa en la app).
+ */
+export async function imagenDelArtefacto(repo: string, id: number, nombre: string): Promise<Buffer | undefined> {
+  if (!/^[\w-]+\.png$/.test(nombre)) return undefined;
+  const archivo = join(CACHE_DIR, "artefactos", repo.replace("/", "__"), String(id), nombre);
+  if (existsSync(archivo)) return readFileSync(archivo);
+  const zip = await zipDelArtefacto(repo, id);
+  const png = zip?.get(nombre) ?? zip?.get(`capturas/${nombre}`);
+  if (!png) return undefined;
+  mkdirSync(join(archivo, ".."), { recursive: true });
+  writeFileSync(archivo, png);
+  return png;
+}
+
+async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {
+  const zip = await zipDelArtefacto(repo, id);
+  if (!zip) return undefined;
   const json = zip.get("resultado.json");
   if (json) return JSON.parse(json.toString("utf-8"));
   const md = zip.get("aviso.md");
