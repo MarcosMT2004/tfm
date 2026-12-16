@@ -1,7 +1,22 @@
 {
-  "nota": "Webs publicadas que vigila el flujo «Vigilar» cada mañana (solo direcciones públicas; se miran como un visitante).",
+  "nota": "Webs publicadas que vigila el flujo «Vigilar» cada mañana (solo direcciones públicas; se miran como un visitante). «frases»: lo que tiene que salir siempre en alguna página («tel:» = un botón de llamar). «repo»: para el semáforo del móvil.",
   "webs": [
-    { "nombre": "Víctor Corts", "url": "https://victorcorts.com/" },
-    { "nombre": "Tierra Llana", "url": "https://tierrallanamadridejos.es/" }
+    {
+      "nombre": "Víctor Corts",
+      "url": "https://victorcorts.com/",
+      "frases": [
+        "Víctor Corts",
+        "tel:"
+      ],
+      "repo": "MarcosMT2004/WebVictorCorts"
+    },
+    {
+      "nombre": "Tierra Llana",
+      "url": "https://tierrallanamadridejos.es/",
+      "frases": [
+        "Tierra Llana"
+      ],
+      "repo": "MarcosMT2004/WebTierraLlana"
+    }
   ]
 }
