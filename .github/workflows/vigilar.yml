@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: write # para mantener vivo este flujo (abajo)
 
 concurrency:
   group: vigilar
@@ -28,6 +29,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Ronda 6, mejora 1 (vigilar al vigilante): GitHub apaga solo los flujos programados de un repositorio
+      # público tras 60 días sin actividad, sin avisar. Volver a «activarlo» por la API cada día cuenta como
+      # actividad (lo mismo que hace la acción keepalive-workflow, sin commits de relleno). Si aun así se
+      # apaga, la app lo dice en «Pendiente» (src/app/vigilante.ts).
+      - name: Mantener viva la vigilancia
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/vigilar.yml/enable" || echo "No se pudo (no pasa nada hoy)"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Vigilar
         id: vigilar
         run: npx tsx src/vigilar/vigilar.ts --webs vigilar.json --informe informe.md --json vigilancia.json

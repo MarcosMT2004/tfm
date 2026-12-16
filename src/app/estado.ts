@@ -2,7 +2,8 @@
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ejecucionesDe, ErrorGitHub, EstadoRepo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
+import { cabezaDeRama, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
+import { cambioSinRevisar } from "./vigilante.js";
 import { estadoPublicacion, mirarWebPublicada, type TipoPublicacion } from "./publicado.js";
 import { leerResumen, leerReglas } from "./explicar.js";
 import type { Web } from "./registro.js";
@@ -88,6 +89,12 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
       if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
       if (conHistorial && e.repo.guardianInstalado) e.publicacion = await publicacion(web, e);
       if (conHistorial) e.ramasViejas = await ramasViejas(web.repo).catch(() => undefined);
+      // ronda 6, mejora 1: ¿hay un guardado del panel que el Guardián no ha revisado (o está apagado)?
+      if (conHistorial && e.repo.guardianInstalado && e.repo.ramaContenido) {
+        const [cabeza, flujo] = await Promise.all([cabezaDeRama(web.repo, "contenido"), estadoFlujo(web.repo, "guardian.yml").catch(() => undefined)]);
+        const sin = cambioSinRevisar(cabeza, e.pasos, flujo?.estado, new Date());
+        if (sin) (e.pendientesExtra ??= []).push({ urgencia: 1, que: sin.charAt(0).toUpperCase() + sin.slice(1), hacer: flujo?.estado.startsWith("disabled") ? "Actívalo en GitHub con «Enable workflow»" : "Mira en GitHub si el flujo falla o se han acabado los minutos", enlace: flujo?.url ?? `${e.repo.url}/actions`, fecha: cabeza?.fecha });
+      }
       if (conHistorial && web.resultados) {
         const reglas = leerReglas(web.resultados)?.reglas ?? [];
         const panel = reglas.length ? await leerArchivo(web.repo, ".pages.yml").catch(() => undefined) : undefined;

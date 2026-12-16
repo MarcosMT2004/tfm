@@ -15,6 +15,7 @@ import type { EjecucionPublicar } from "./publicado.js";
 import type { Resultado } from "../guardian/resultado.js";
 import { type Arreglo, frasesDelArreglo } from "../guardian/arreglos.js";
 import type { Vigilancia } from "../vigilar/vigilar.js";
+import { fechaCaducidadToken, problemasDelVigilante, type ProblemaVigilante } from "./vigilante.js";
 
 // GITHUB_API solo se cambia en las pruebas, para hablar con un GitHub de mentira
 const API = process.env.GITHUB_API ?? "https://api.github.com";
@@ -54,6 +55,10 @@ export function modoSinInternet(activar?: boolean): boolean {
   return sinInternet;
 }
 
+let tokenCaduca: Date | undefined;
+/** Cuándo caduca el token de la app, según la última respuesta de GitHub (undefined: no caduca o no se sabe). */
+export const caducidadDelToken = () => tokenCaduca;
+
 async function pedir(ruta: string, como: "json" | "binario" | "texto" = "json"): Promise<any> {
   if (sinInternet) throw new ErrorGitHub(0, "Modo sin internet: solo se enseña lo que ya estaba guardado");
   const t = token();
@@ -61,6 +66,9 @@ async function pedir(ruta: string, como: "json" | "binario" | "texto" = "json"):
     headers: { Accept: como === "json" ? "application/vnd.github+json" : "*/*", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
     redirect: "follow",
   });
+  // ronda 6, mejora 1: GitHub dice en cada respuesta cuándo caduca el token (si caduca)
+  const caduca = fechaCaducidadToken(r.headers.get("github-authentication-token-expiration"));
+  if (caduca) tokenCaduca = caduca;
   if (!r.ok) throw new ErrorGitHub(r.status, `GitHub respondió ${r.status} a ${ruta}`);
   if (como === "binario") return Buffer.from(await r.arrayBuffer());
   if (como === "texto") return r.text();
@@ -201,6 +209,8 @@ export interface Paso {
   /** Si la ejecución falló: qué paso y qué hacer, en palabras normales (ronda 5, mejora 7). */
   error?: ErrorExplicado;
   segundos?: number;
+  /** El cambio revisado (ronda 6, mejora 1: saber si un guardado del panel se ha quedado sin revisar). */
+  sha?: string;
 }
 
 /** Las últimas ejecuciones del Guardián en un repositorio. Las terminadas se completan con su aviso. */
@@ -221,6 +231,7 @@ async function paso(repo: string, run: any): Promise<Paso> {
     titulo: run.display_title ?? run.head_commit?.message?.split("\n")[0] ?? "",
     autor: run.head_commit?.author?.name ?? run.actor?.login ?? "",
     estado: "en-curso",
+    sha: run.head_sha,
     segundos: run.updated_at && run.run_started_at ? Math.round((Date.parse(run.updated_at) - Date.parse(run.run_started_at)) / 1000) : undefined,
   };
   if (run.status !== "completed") return base;
@@ -318,6 +329,21 @@ export async function arregloDeEjecucion(repo: string, id: number, rama = "conte
     if (ahora?.sha !== huella) cambiados.push(ruta);
   }
   return { archivos, frases: frasesDelArreglo(a), cambiados };
+}
+
+/** Estado de un flujo en GitHub: «active», «disabled_inactivity», «disabled_manually»… (ronda 6, mejora 1). */
+export async function estadoFlujo(repo: string, flujo: string): Promise<{ estado: string; url: string } | undefined> {
+  const f = await pedirConCache(`/repos/${repo}/actions/workflows/${flujo}`, 600).catch((e) => {
+    if (e instanceof ErrorGitHub && e.estado === 404) return undefined;
+    throw e;
+  });
+  return f ? { estado: f.state, url: f.html_url } : undefined;
+}
+
+/** El último cambio de una rama: quién lo subió (mensaje), cuándo y su huella (ronda 6, mejora 1). */
+export async function cabezaDeRama(repo: string, rama: string): Promise<{ sha: string; mensaje: string; fecha: string } | undefined> {
+  const b = await pedirConCache(`/repos/${repo}/branches/${rama}`, 60).catch(() => undefined);
+  return b ? { sha: b.commit.sha, mensaje: b.commit.commit.message, fecha: b.commit.commit.committer?.date ?? b.commit.commit.author?.date } : undefined;
 }
 
 /** Dónde corre la vigilancia diaria de las webs publicadas (segunda tanda, mejora 3): tfm es público. */
@@ -469,4 +495,14 @@ export async function abrirPullRequest(
 export async function ejecucionesDe(repo: string, flujo: string): Promise<EjecucionPublicar[]> {
   const d = await pedirConCache(`/repos/${repo}/actions/workflows/${flujo}/runs?branch=main&per_page=10`, 30);
   return (d.workflow_runs as any[]).map((r) => ({ creada: r.created_at, status: r.status, conclusion: r.conclusion, url: r.html_url }));
+}
+
+/**
+ * Ronda 6, mejora 1: lo que falla en la vigilancia de todas las webs (flujo «Vigilar» apagado o sin pasar,
+ * token que caduca). Si GitHub no responde, no se inventa nada: lista vacía.
+ */
+export async function problemasDeLaVigilancia(ahora = new Date()): Promise<ProblemaVigilante[]> {
+  const [flujo, vigilancia] = await Promise.all([estadoFlujo(REPO_VIGILANCIA, "vigilar.yml").catch(() => undefined), ultimaVigilancia().catch(() => undefined)]);
+  if (!flujo && !vigilancia && !tokenCaduca) return [];
+  return problemasDelVigilante({ ahora, vigilancia, flujoVigilar: flujo?.estado, caducaToken: tokenCaduca, urlFlujo: flujo?.url });
 }
