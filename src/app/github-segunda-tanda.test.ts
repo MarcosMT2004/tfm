@@ -1,4 +1,4 @@
-// Segunda tanda, mejora 1: la app enseña la vista previa (comparacion.png) que el Guardián dejó en GitHub.
+// Segunda tanda de mejoras (2026-12-16), lo que la app pide a GitHub: vista previa, arreglo y deshacer.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -100,6 +100,24 @@ test("arregloDeEjecucion: los archivos arreglados del artefacto, y si el cliente
     enGitHub = Buffer.from('{"lema":"Otra cosa que guardó después"}\n');
     assert.deepEqual((await arregloDeEjecucion(REPO, 8))!.cambiados, ["datos/inicio.json"]);
   } finally {
-    server.close();
+    responder = (_q, r) => r.writeHead(404).end("{}");
   }
+});
+
+test("lanzarFlujo: «Deshacer» se lanza en la rama del cliente con lo que se ha elegido", async () => {
+  await listo;
+  let pedido: { url: string; metodo: string; cuerpo: any } | undefined;
+  responder = (req, res) => {
+    let b = "";
+    req.on("data", (c) => (b += c));
+    req.on("end", () => {
+      pedido = { url: req.url!, metodo: req.method!, cuerpo: JSON.parse(b || "{}") };
+      res.writeHead(204).end();
+    });
+  };
+  const { lanzarFlujo } = await import("./github.js");
+  await lanzarFlujo(REPO, "deshacer.yml", "contenido", { hasta: "ayer" });
+  assert.equal(pedido?.metodo, "POST");
+  assert.match(pedido!.url, /\/repos\/prueba-imagen\/web\/actions\/workflows\/deshacer\.yml\/dispatches$/);
+  assert.deepEqual(pedido!.cuerpo, { ref: "contenido", inputs: { hasta: "ayer" } });
 });

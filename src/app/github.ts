@@ -342,6 +342,15 @@ export async function ultimaVigilancia(repo = REPO_VIGILANCIA): Promise<InformeV
   return vigilancias.get(run.id);
 }
 
+/**
+ * Lanza un flujo de GitHub Actions de una web (segunda tanda, mejora 5: «Deshacer» desde la app). No cambia
+ * nada por sí mismo: el flujo hace el trabajo y deja su historia en GitHub. Hace falta permiso «Actions».
+ */
+export async function lanzarFlujo(repo: string, flujo: string, rama: string, entradas: Record<string, string> = {}): Promise<void> {
+  await enviar(`/repos/${repo}/actions/workflows/${flujo}/dispatches`, "POST", { ref: rama, inputs: entradas });
+  memoria.clear(); // el historial cambia: que se vuelva a leer
+}
+
 async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {
   const zip = await zipDelArtefacto(repo, id);
   if (!zip) return undefined;
