@@ -1,0 +1,72 @@
+# Panel de edición (Pages CMS: app.pagescms.org). Solo lo que aparece aquí se puede editar desde el panel.
+# Sale ya con los límites que evitan los fallos más comunes (los encontró el Cliente Torpe en otras webs):
+# campos obligatorios, textos con tope, palabras sin espacios con tope, nada de código pegado y listas con
+# un máximo. Si cambias el diseño, el Guardián al revés (flujo «Revisar mi cambio») te dirá si alguno se
+# queda corto.
+media:
+  input: img/subidas
+  output: /img/subidas
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+
+settings:
+  content:
+    merge: true # conserva los datos que el panel no describe (si no, Pages CMS los borra al guardar)
+
+content:
+  - name: inicio
+    label: Portada
+    type: file
+    path: datos/inicio.json
+    format: json
+    fields:
+      - name: titulo
+        label: Nombre de la web (sale arriba, en grande)
+        type: string
+        required: true
+        options: { maxlength: 40 }
+        pattern: { regex: "^(?![\\s\\S]*\\S{21})[^<>]*$", message: "Sin palabras de más de 20 letras seguidas ni signos < >" }
+      - name: lema
+        label: Frase de debajo del nombre
+        type: string
+        options: { maxlength: 90 }
+        pattern: { regex: "^(?![\\s\\S]*\\S{31})[^<>]*$", message: "Sin palabras de más de 30 letras seguidas ni signos < >" }
+      - name: presentacion
+        label: Presentación
+        type: text
+        required: true
+        options: { maxlength: 600 }
+        pattern: { regex: "^[^<>]*$", message: "Sin signos < >" }
+      - name: foto
+        label: Foto de portada
+        type: image
+        required: true
+      - name: foto_alt
+        label: Qué se ve en la foto (ayuda a Google y a personas ciegas)
+        type: string
+        options: { maxlength: 120 }
+      - name: servicios
+        label: Servicios
+        type: object
+        list: { min: 1, max: 6 }
+        fields:
+          - name: nombre
+            label: Nombre del servicio
+            type: string
+            required: true
+            options: { maxlength: 40 }
+            pattern: { regex: "^(?![\\s\\S]*\\S{21})[^<>]*$", message: "Sin palabras de más de 20 letras seguidas ni signos < >" }
+          - name: descripcion
+            label: Descripción
+            type: text
+            options: { maxlength: 200 }
+            pattern: { regex: "^[^<>]*$", message: "Sin signos < >" }
+      - name: contacto
+        label: Texto de contacto
+        type: string
+        options: { maxlength: 120 }
+      - name: enlace_contacto
+        label: Enlace del botón de contacto (https://…, mailto:… o tel:…)
+        type: string
+        required: true
+        pattern: { regex: "^(https://|mailto:|tel:)\\S+$", message: "Tiene que empezar por https://, mailto: o tel:" }

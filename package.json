@@ -11,7 +11,9 @@
     "app": "tsx src/app/servidor.ts",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "estudio": "tsx src/estudio/recoger.ts"
+    "estudio": "tsx src/estudio/recoger.ts",
+    "mi-cambio": "tsx src/guardian/mi-cambio.ts",
+    "nueva-web": "tsx src/nueva-web.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

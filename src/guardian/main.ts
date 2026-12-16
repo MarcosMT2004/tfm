@@ -32,6 +32,7 @@ import { capturasAntesDespues, elegirPagina } from "./capturas.js";
 import { avisosDeTerceros, htmlDeLaWeb } from "./terceros.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
+import { dibujarPanel } from "./foto-panel.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -163,6 +164,15 @@ async function main() {
       m.texto += `\n📱 Van adjuntas dos capturas del móvil de la página «/${pagina.replace(/index\.html$/, "")}»: **antes.png** (como está ahora la web) y **despues.png** (con tu cambio).\n`;
     } catch (e) {
       console.log(`(no se pudieron hacer las capturas: ${(e as Error).message})`);
+    }
+  }
+  // dibujo del panel con el campo que hay que arreglar marcado en rojo (mejora 4); va adjunto como panel.png
+  if (capturas && m.bloquea) {
+    try {
+      const hecho = await dibujarPanel(m.avisos, dif.cambios, dif.archivos, despues, join(capturas, "panel.png"));
+      if (hecho) m.texto += `\n📝 Va adjunta **panel.png**: un dibujo de tu panel con el campo que hay que arreglar marcado en rojo (${hecho}).\n`;
+    } catch (e) {
+      console.log(`(no se pudo dibujar el panel: ${(e as Error).message})`);
     }
   }
   if (informe) writeFileSync(informe, m.texto);

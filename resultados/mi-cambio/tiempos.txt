@@ -1,0 +1,5 @@
+quita-frase salida=1 33s
+dato-sin-panel salida=0 1s
+solo-css-bien salida=0 35s
+letra-mayor salida=1 285s
+FIN

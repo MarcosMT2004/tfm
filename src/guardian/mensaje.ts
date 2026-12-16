@@ -3,6 +3,7 @@ import { Problema } from "../cliente-torpe/detector.js";
 import { Aviso } from "./comprobaciones.js";
 import { ArchivoDeDatos, Cambio, cambioCorto } from "./cambios.js";
 import { explicarError } from "./errores.js";
+import { pasosEnElPanel } from "./foto-panel.js";
 
 /** Tipos de problema que impiden publicar: la web no sale, o sale con algo peligroso o roto. */
 export const GRAVES = new Set(["no-publica", "frenado", "despliegue", "ejecuta-codigo", "recurso-roto", "no-carga"]);
@@ -196,7 +197,11 @@ export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entra
   if (bloquea) l.push(`# ⛔ Tu cambio en ${o.nombreWeb} no se ha publicado`, "", "La web sigue como estaba. Esto es lo que hay que arreglar:", "");
   else if (leves.length) l.push(`# ⚠️ Tu cambio en ${o.nombreWeb} se ha publicado, pero mira esto`, "");
   else l.push(`# ✅ Tu cambio en ${o.nombreWeb} está bien`, "", "Se puede publicar.", "");
-  for (const a of mostrarGraves) l.push(`- **${a.donde}:** ${a.que}. **Qué hacer:** ${mayuscula(a.hacer)}.`);
+  for (const a of mostrarGraves) {
+    l.push(`- **${a.donde}:** ${a.que}. **Qué hacer:** ${mayuscula(a.hacer)}.`);
+    // dónde está ese campo en el panel, con sus nombres (mejora 4): «En tu panel, abre Pintura → … → campo Año»
+    if (!a.general && a.donde.includes(" › ")) l.push(`  📍 ${pasosEnElPanel(a.donde)}.`);
+  }
   if (bloquea && leves.length) l.push("", "Además:", "");
   for (const a of leves) l.push(`- **${a.donde}:** ${a.que}. **Qué hacer:** ${mayuscula(a.hacer)}.`);
   l.push("", "## Lo que has cambiado", "");

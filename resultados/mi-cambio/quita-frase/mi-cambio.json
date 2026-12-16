@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "tipo": "codigo",
+  "web": "Víctor Corts",
+  "fecha": "2026-12-16T18:16:51.170Z",
+  "veredicto": "frenado",
+  "archivos": [
+    "build/build.py"
+  ],
+  "avisos": [
+    {
+      "grave": true,
+      "donde": "Portada y Conóceme › Frase de la sala de la portada (bajo «Obra en sala»)",
+      "que": "lo que escribe el cliente aquí salía en la web y con tu código ya no sale (lo editaría y no pasaría nada)",
+      "hacer": "revisa la plantilla que lo pintaba, o quita el campo del panel si ya no se usa"
+    }
+  ],
+  "limites": [],
+  "segundos": 32
+}
