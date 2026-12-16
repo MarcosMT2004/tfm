@@ -14,6 +14,7 @@
 //      del panel que salían en la web y ya no salen (el cliente los editaría y no pasaría nada).
 //   3. Con --limites, vuelve a medir los límites que ya tiene el panel (codigo.ts, ampliación 2): si con el
 //      código nuevo un límite se queda corto, el cliente podría romper la web sin saltarse ninguna regla.
+//      Lo que sube o sobra solo se dice si con el código viejo era distinto (si no, no es cosa de este cambio).
 // Sale con código 1 si no se debe publicar.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -31,7 +32,7 @@ import { archivosDelPanel } from "./cambios.js";
 import type { Aviso } from "./comprobaciones.js";
 import { explicarError } from "./errores.js";
 import { GRAVES } from "./mensaje.js";
-import { frase, limitesDeReglas, reglaNueva, revisarLimites } from "./codigo.js";
+import { frase, limitesDeReglas, loTraeTuCambio, reglaNueva, revisarLimites, rompeCon } from "./codigo.js";
 import { textoPintado } from "./texto-pintado.js";
 
 const limpia = (p: string) => String(p).replace(/^\/+|\/+$/g, "");
@@ -263,7 +264,21 @@ async function main() {
         // 3. Los límites del panel, otra vez
         if (process.argv.includes("--limites")) {
           await banco.abrirTrabajos(4);
-          const { hechas } = await revisarLimites(banco, limitesDeReglas(reglasDelPanel(banco.panel)));
+          const medidas = (await revisarLimites(banco, limitesDeReglas(reglasDelPanel(banco.panel)))).hechas;
+          // lo que sube o sobra se comprueba con el código viejo: si ya era así, no es cosa de este cambio
+          let hechas = medidas.filter((x) => ["baja", "igual"].includes(x.r.estado));
+          const dudosas = medidas.filter((x) => !["baja", "igual"].includes(x.r.estado));
+          if (dudosas.length) {
+            const otraVez = new Banco(cfg, antes, resolve("resultados/tmp/mi-cambio-antes"));
+            await otraVez.preparar();
+            await otraVez.abrirTrabajos(4);
+            const nuevas = await Promise.all(dudosas.map(async (x) => {
+              const rompeAntes = rompeCon(otraVez, x.l);
+              return !rompeAntes || (await loTraeTuCambio(x.l, x.r, rompeAntes)) ? x : undefined; // campo nuevo: sí es del cambio
+            }));
+            await otraVez.cerrar();
+            hechas = [...hechas, ...nuevas.filter((x): x is (typeof medidas)[number] => !!x)];
+          }
           const etiquetas = new Map(banco.panel.campos.map((c) => [rutaTexto(c), etiquetaDe(banco.panel, c, secciones.get(c.archivo) ?? c.archivo)]));
           for (const { l, r } of hechas.filter((x) => x.r.estado !== "igual")) {
             // los que bajan van arriba, como aviso grave; aquí solo los que suben o sobran (para aflojar el panel)

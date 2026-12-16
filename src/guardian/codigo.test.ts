@@ -2,7 +2,7 @@
 // límites del panel? Aquí se prueba la parte que decide, con una web imaginaria descrita por «rompe(n)».
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { limitesDeReglas, revisarLimite } from "./codigo.js";
+import { limitesDeReglas, loTraeTuCambio, revisarLimite } from "./codigo.js";
 import type { Regla } from "../cliente-torpe/reglas.js";
 
 const regla = (clave: Regla["clave"], valor: any, campo = "inicio.titulo"): Regla => ({ campo, defRuta: { entrada: 0, nombres: ["titulo"] }, clave, valor, porque: "", origen: "prueba" });
@@ -44,4 +44,32 @@ test("revisarLimite: una regla de «sin código» sigue haciendo falta si el có
   const [l] = limitesDeReglas([regla("pattern", "^[^<>]*$")]);
   assert.deepEqual(await revisarLimite(l, async () => true), { estado: "igual", antes: undefined, ahora: undefined });
   assert.deepEqual(await revisarLimite(l, async () => false), { estado: "sobra", antes: undefined, ahora: undefined });
+});
+
+// 2026-12-16, prueba en GitHub real: con un cambio de CSS sin relación salían 13 límites «ya no hace falta»
+// que ya sobraban antes del cambio. Solo se cuenta lo que trae el cambio: con el código viejo era distinto.
+test("loTraeTuCambio: un límite que ya sobraba con el código viejo no es cosa de tu cambio", async () => {
+  const [l] = limitesDeReglas([regla("maxlength", 63)]);
+  const sobra = { estado: "sobra" as const, antes: 63, ahora: undefined };
+  assert.equal(await loTraeTuCambio(l, sobra, async () => false), false); // el viejo tampoco rompía
+  assert.equal(await loTraeTuCambio(l, sobra, web(63)), true); // el viejo sí rompía: lo ha aflojado tu cambio
+});
+
+test("loTraeTuCambio: un límite que ya podía subir con el código viejo no es cosa de tu cambio", async () => {
+  const [l] = limitesDeReglas([regla("maxlength", 63)]);
+  const sube = { estado: "sube" as const, antes: 63, ahora: 90 };
+  assert.equal(await loTraeTuCambio(l, sube, web(80)), false);
+  assert.equal(await loTraeTuCambio(l, sube, web(63)), true);
+});
+
+test("loTraeTuCambio: «sin código» que ya no se ejecutaba antes no es cosa de tu cambio; lo que baja, siempre", async () => {
+  const [codigo] = limitesDeReglas([regla("pattern", "^[^<>]*$")]);
+  const sobra = { estado: "sobra" as const, antes: undefined, ahora: undefined };
+  assert.equal(await loTraeTuCambio(codigo, sobra, async () => false), false);
+  assert.equal(await loTraeTuCambio(codigo, sobra, async () => true), true);
+  const [l] = limitesDeReglas([regla("maxlength", 63)]);
+  let preguntas = 0;
+  assert.equal(await loTraeTuCambio(l, { estado: "baja", antes: 63, ahora: 48 }, async () => (preguntas++, false)), true);
+  assert.equal(await loTraeTuCambio(l, { estado: "igual", antes: 63, ahora: 63 }, async () => (preguntas++, false)), false);
+  assert.equal(preguntas, 0); // no hace falta generar la web vieja
 });
