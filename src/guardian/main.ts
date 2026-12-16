@@ -29,6 +29,7 @@ import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
 import { avisosDeIdiomas, gemelosDelPanel } from "./idiomas.js";
 import { capturasAntesDespues, elegirPagina } from "./capturas.js";
+import { compararCapturas } from "./comparar.js";
 import { avisosDeTerceros, htmlDeLaWeb } from "./terceros.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
@@ -156,12 +157,17 @@ async function main() {
 
   const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, renombradas: dif.renombradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos: sinRarosRepetidos(avisos), problemas, log: r.log });
   // capturas del móvil antes y después de la página donde se ve el cambio (van adjuntas en el correo)
+  let vistaPrevia: number | undefined;
   if (capturas && existsSync(copiaDespues)) {
     try {
       const pagina = elegirPagina(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(copiaDespues), dif.cambios);
       const deTexto = dif.cambios.find((c) => typeof c.despues === "string" || typeof c.antes === "string") ?? {};
-      await capturasAntesDespues(join(banco.base, cfg.salida), copiaDespues, pagina, capturas, deTexto);
+      const [pngAntes, pngDespues] = await capturasAntesDespues(join(banco.base, cfg.salida), copiaDespues, pagina, capturas, deTexto);
       m.texto += `\n📱 Van adjuntas dos capturas del móvil de la página «/${pagina.replace(/index\.html$/, "")}»: **antes.png** (como está ahora la web) y **despues.png** (con tu cambio).\n`;
+      // vista previa (segunda tanda, mejora 1): las dos juntas, con lo que cambia recuadrado en rojo
+      const { zonas } = await compararCapturas(pngAntes, pngDespues, join(capturas, "comparacion.png"));
+      vistaPrevia = zonas.length;
+      m.texto += `\n🔍 Y **comparacion.png**: las dos juntas, ${zonas.length ? "con lo que cambia recuadrado en rojo" : "aunque en esa pantalla no se ve ninguna diferencia"}.\n`;
     } catch (e) {
       console.log(`(no se pudieron hacer las capturas: ${(e as Error).message})`);
     }
@@ -188,6 +194,7 @@ async function main() {
     fotosBorradas: dif.fotosBorradas,
     avisos: m.avisos.map((a) => ({ grave: a.grave, donde: a.donde, que: a.que, hacer: a.hacer })),
     segundos: Math.round((Date.now() - inicio) / 1000),
+    vistaPrevia,
     casos: m.bloquea
       ? dif.cambios
           .filter((c) => c.def && !c.def.list && c.def.type !== "object" && JSON.stringify(c.despues ?? null).length <= 2000)
