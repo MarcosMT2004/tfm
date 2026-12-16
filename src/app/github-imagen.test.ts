@@ -4,6 +4,17 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import type { IncomingMessage, ServerResponse } from "node:http";
+
+// un solo GitHub de mentira para todo el archivo (github.ts lee la dirección una vez, al cargarse)
+let responder: (req: IncomingMessage, res: ServerResponse) => void = (_q, r) => r.writeHead(404).end("{}");
+const server = createServer((q, r) => responder(q, r));
+const listo = new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => {
+  process.env.GITHUB_API = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  process.env.GITHUB_TOKEN = "ghp_dementira";
+  ok();
+}));
+server.unref();
 
 const REPO = "prueba-imagen/web";
 const CACHE = "datos/cache/artefactos/prueba-imagen__web";
@@ -42,7 +53,8 @@ function zip(archivos: [string, Buffer][]): Buffer {
 test("imagenDelArtefacto: baja comparacion.png del artefacto una sola vez y no sirve otros archivos", async () => {
   const png = Buffer.from("89504e47-imagen-de-mentira");
   let bajadas = 0;
-  const server = createServer((req, res) => {
+  await listo;
+  responder = (req, res) => {
     const u = req.url!;
     if (u.endsWith("/runs/7/artifacts")) return res.end(JSON.stringify({ artifacts: [{ id: 70, name: "guardian", expired: false }] }));
     if (u.endsWith("/artifacts/70/zip")) {
@@ -50,10 +62,7 @@ test("imagenDelArtefacto: baja comparacion.png del artefacto una sola vez y no s
       return res.end(zip([["aviso.md", Buffer.from("# hola")], ["capturas/comparacion.png", png]]));
     }
     res.writeHead(404).end("{}");
-  });
-  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
-  process.env.GITHUB_API = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  process.env.GITHUB_TOKEN = "ghp_dementira";
+  };
   rmSync(CACHE, { recursive: true, force: true });
   const { imagenDelArtefacto } = await import("./github.js");
   try {
@@ -63,7 +72,34 @@ test("imagenDelArtefacto: baja comparacion.png del artefacto una sola vez y no s
     assert.equal(await imagenDelArtefacto(REPO, 7, "panel.png"), undefined, "no está en el artefacto");
     assert.equal(await imagenDelArtefacto(REPO, 7, "../aviso.md"), undefined, "solo imágenes .png por su nombre");
   } finally {
-    server.close();
     rmSync(CACHE, { recursive: true, force: true });
+  }
+});
+
+test("arregloDeEjecucion: los archivos arreglados del artefacto, y si el cliente ya los ha vuelto a cambiar", async () => {
+  const { huellaGit } = await import("../guardian/arreglos.js");
+  const guardado = Buffer.from('{"lema":"Pintura y Supercalifragilisticoespialidosamente"}\n');
+  const arreglado = Buffer.from('{"lema":"Pintura…"}\n');
+  const json = { textos: [{ etiqueta: "Portada › Lema", archivo: "datos/inicio.json", antes: "Pintura y Supercali…", propuesto: "Pintura…" }], fotos: [], huellas: { "datos/inicio.json": huellaGit(guardado) } };
+  let enGitHub = guardado;
+  await listo;
+  responder = (req, res) => {
+    const u = req.url!;
+    if (u.endsWith("/runs/8/artifacts")) return res.end(JSON.stringify({ artifacts: [{ id: 80, name: "guardian", expired: false }] }));
+    if (u.endsWith("/artifacts/80/zip")) return res.end(zip([["aviso.md", Buffer.from("#")], ["arreglo/arreglo.json", Buffer.from(JSON.stringify(json))], ["arreglo/datos/inicio.json", arreglado]]));
+    if (u.includes("/contents/datos/inicio.json?ref=contenido")) return res.end(JSON.stringify({ sha: huellaGit(enGitHub) }));
+    res.writeHead(404).end("{}");
+  };
+  const { arregloDeEjecucion } = await import("./github.js");
+  try {
+    const a = await arregloDeEjecucion(REPO, 8);
+    assert.deepEqual([...a!.archivos.keys()], ["datos/inicio.json"]);
+    assert.deepEqual(a!.archivos.get("datos/inicio.json"), arreglado);
+    assert.deepEqual(a!.cambiados, []);
+    assert.match(a!.frases[0], /Recortar «Portada › Lema» a «Pintura…»/);
+    enGitHub = Buffer.from('{"lema":"Otra cosa que guardó después"}\n');
+    assert.deepEqual((await arregloDeEjecucion(REPO, 8))!.cambiados, ["datos/inicio.json"]);
+  } finally {
+    server.close();
   }
 });

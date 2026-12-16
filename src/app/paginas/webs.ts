@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
-import { abrirPullRequest, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
+import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
 import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, seccionSalud } from "../salud.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
@@ -368,6 +368,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
       ${r?.vistaPrevia !== undefined && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio${r.vistaPrevia ? ", con lo que cambia recuadrado en rojo" : ""}" loading="lazy"><figcaption class="nota">${r.vistaPrevia ? `Antes y después en el móvil. En rojo, lo que cambia (${r.vistaPrevia === 1 ? "1 sitio" : `${r.vistaPrevia} sitios`}).` : "Antes y después en el móvil: en esa pantalla no se ve ninguna diferencia."}</figcaption></figure>` : ""}
+      ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Abre una propuesta en GitHub con el arreglo; la web cambia cuando la aceptes.</span></form></section>` : ""}
       ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p></div>`)}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
       ${p.error ? html`<div class="aviso"><p><strong>Qué ha pasado:</strong> ${p.error.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
@@ -521,6 +522,40 @@ export async function proponerArregloCss(w: Web): Promise<string> {
       : fallo("No se ha podido preparar el arreglo", err.message, [`/web/${w.id}/informe`, "Volver"]);
   }
   return ficha(e, "informe", cuerpo, `Arreglo de CSS · ${w.nombre}`);
+}
+
+/**
+ * Arreglo con un clic (segunda tanda, mejora 2): abre una pull request a «contenido» con los archivos que dejó
+ * arreglados el Guardián. Antes mira que el cliente no haya vuelto a guardar esos archivos (si no, el arreglo
+ * desharía lo nuevo).
+ */
+export async function proponerArreglo(w: Web, id: number): Promise<string> {
+  const e = await estadoWeb(w, false);
+  const volver: [string, string] = [`/web/${w.id}/historial?cambio=${id}`, "Volver al cambio"];
+  let cuerpo: Html;
+  try {
+    if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub.");
+    const a = await arregloDeEjecucion(w.repo, id);
+    if (!a) throw new Error("Este cambio no tiene ningún arreglo guardado (o ya caducó: GitHub los guarda 90 días).");
+    if (a.cambiados.length)
+      cuerpo = fallo("El arreglo ya no vale", `El cliente ha vuelto a guardar ${a.cambiados.join(", ")} después de este cambio. Si se aplicara, desharía lo nuevo. Mira el último cambio del historial.`, volver);
+    else {
+      const url = await abrirPullRequest(w.repo, {
+        rama: `guardian-arreglo-${id}`,
+        base: "contenido",
+        titulo: "Arreglo del Guardián para el último cambio del panel",
+        cuerpo: ["El Guardián frenó un cambio (o avisó de una foto) y ha preparado esto:", "", ...a.frases.map((f) => `- ${f}`), "", "Al aceptarla, el Guardián revisa la web otra vez y, si está bien, la publica."].join("\n"),
+        archivos: a.archivos,
+      });
+      cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista.</strong> Revísala y acéptala en GitHub; el Guardián revisará la web otra vez y la publicará.</p><ul>${a.frases.map((f) => html`<li>${f}</li>`)}</ul><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
+    }
+  } catch (err: any) {
+    const sinPermiso = err instanceof ErrorGitHub && [401, 403].includes(err.estado);
+    cuerpo = sinPermiso
+      ? fallo("GitHub no deja proponer el arreglo", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], err.message)
+      : fallo("No se ha podido preparar el arreglo", err.message, volver);
+  }
+  return ficha(e, "historial", cuerpo, `Arreglo · ${w.nombre}`);
 }
 
 /** Los avisos que el panel no puede impedir, juntos si tienen el mismo arreglo (ronda 5, mejora 2). */

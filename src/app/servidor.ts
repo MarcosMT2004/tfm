@@ -15,7 +15,7 @@ import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, html, lineaEdad, lineaSinInternet, pagina } from "./vista.js";
-import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasRapidasWeb, resumenWeb } from "./paginas/webs.js";
+import { correoWeb, historialWeb, proponerArreglo, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasRapidasWeb, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -52,6 +52,7 @@ const RUTAS: Ruta[] = [
     const png = w?.repo ? await imagenDelArtefacto(w.repo, Number(m[2]), m[3]).catch(() => undefined) : undefined;
     return png ? { png } : undefined;
   }],
+  [/^\/web\/([\w-]+)\/arreglar\/(\d+)$/, "POST", conWeb((w, m) => proponerArreglo(w, Number(m[2])))],
   [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined, url.searchParams.get("cambio") ?? undefined))],
   [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],
   [/^\/web\/([\w-]+)\/mensual$/, "GET", conWeb((w, _m, url) => mensualWeb(w, url.searchParams.get("mes") ?? undefined))],
