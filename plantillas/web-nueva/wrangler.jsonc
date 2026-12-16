@@ -1,0 +1,7 @@
+// Publicación en Cloudflare (Workers con archivos estáticos). En Cloudflare: orden de generar «node build.mjs»
+// y rama de producción «main». Lo que se publica es la carpeta dist/.
+{
+  "name": "{{ID}}",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

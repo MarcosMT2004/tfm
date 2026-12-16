@@ -73,3 +73,15 @@ test("assetsIgnoreConGuardian: en webs que se publican desde la raíz, añade lo
   assert.equal(assetsIgnoreConGuardian("a\n.guardian\n"), "a\n.guardian\n.guardian.json\n");
   assert.equal(assetsIgnoreConGuardian("sin salto"), "sin salto\n.guardian\n.guardian.json\n");
 });
+
+test("archivosParaActualizar: lleva también el Guardián al revés (mi-cambio.yml y su código), con los ajustes de la web", async () => {
+  const { archivosParaActualizar } = await import("./instalar.js");
+  const actual = 'env:\n  FLUJO_PUBLICAR: "publicar.yml"\n  PIP_PAQUETES: "pillow"\n';
+  const a = archivosParaActualizar(actual, ".");
+  const flujo = a.get(".github/workflows/mi-cambio.yml")?.toString() ?? "";
+  assert.match(flujo, /branches: \[codigo\]/);
+  assert.match(flujo, /FLUJO_PUBLICAR: "publicar.yml"/);
+  assert.match(flujo, /PIP_PAQUETES: "pillow"/);
+  assert.ok(a.has(".guardian/herramienta/src/guardian/mi-cambio.ts"));
+  assert.ok(a.has(".guardian/herramienta/src/guardian/codigo.ts")); // lo que importa mi-cambio.ts
+});

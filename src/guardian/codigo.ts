@@ -79,7 +79,7 @@ function valorDe(l: Limite, n: number, actual: any): any {
 }
 
 /** La regla con el límite nuevo (o nada, si sobra). */
-function reglaNueva(l: Limite, r: Revision): Regla | undefined {
+export function reglaNueva(l: Limite, r: Revision): Regla | undefined {
   if (r.estado === "sobra") return undefined;
   if (r.estado === "igual" || r.ahora === undefined) return l.regla;
   const n = r.ahora;
@@ -87,13 +87,32 @@ function reglaNueva(l: Limite, r: Revision): Regla | undefined {
   return { ...l.regla, valor: n };
 }
 
-function frase(l: Limite, r: Revision): string {
+export function frase(l: Limite, r: Revision): string {
   const que = l.tipo === "palabra" ? "letras seguidas" : l.tipo === "letras" ? "letras" : "elementos";
   if (l.tipo === "codigo") return r.estado === "igual" ? "sin código: sigue haciendo falta" : "sin código: **ya no hace falta** (el código pegado ya no se ejecuta)";
   if (r.estado === "igual") return `${r.antes} ${que}: sigue valiendo`;
   if (r.estado === "baja") return `**baja de ${r.antes} a ${r.ahora} ${que}**: con tu cambio, ${r.antes} ya rompe la web`;
   if (r.estado === "sube") return `puede subir de ${r.antes} a ${r.ahora} ${que}`;
   return `${r.antes} ${que}: **ya no hace falta** (ni con ${l.tope} se rompe)`;
+}
+
+/** Vuelve a medir cada límite en el banco (ya preparado y con copias de trabajo abiertas). También lo usa
+ * el Guardián al revés automático (mi-cambio.ts). */
+export async function revisarLimites(banco: Banco, limites: Limite[]): Promise<{ hechas: { l: Limite; r: Revision }[]; pruebas: number }> {
+  let pruebas = 0;
+  const revisiones = await Promise.all(
+    limites.map(async (l) => {
+      const c = banco.panel.campos.find((x) => rutaTexto(x) === l.regla.campo);
+      if (!c) return undefined;
+      const rompe = async (n: number) => {
+        pruebas++;
+        const r = await banco.probar((carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, (actual) => valorDe(l, n, actual)));
+        return r.problemas.length > 0;
+      };
+      return { l, r: await revisarLimite(l, rompe) };
+    }),
+  );
+  return { hechas: revisiones.filter((x): x is { l: Limite; r: Revision } => !!x), pruebas };
 }
 
 async function main() {
@@ -119,21 +138,8 @@ async function main() {
   // 2. Los límites del panel, uno por uno (en paralelo, en varias copias)
   await banco.abrirTrabajos(4);
   const limites = limitesDeReglas(datosReglas.reglas);
-  let pruebas = 0;
-  const revisiones = await Promise.all(
-    limites.map(async (l) => {
-      const c = banco.panel.campos.find((x) => rutaTexto(x) === l.regla.campo);
-      if (!c) return undefined;
-      const rompe = async (n: number) => {
-        pruebas++;
-        const r = await banco.probar((carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, (actual) => valorDe(l, n, actual)));
-        return r.problemas.length > 0;
-      };
-      return { l, r: await revisarLimite(l, rompe) };
-    }),
-  );
+  const { hechas, pruebas } = await revisarLimites(banco, limites);
   await banco.cerrar();
-  const hechas = revisiones.filter((x): x is { l: Limite; r: Revision } => !!x);
   const segundos = Math.round((Date.now() - inicio) / 1000);
 
   // 3. Informe y panel actualizado

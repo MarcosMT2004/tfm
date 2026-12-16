@@ -1,0 +1,92 @@
+// Mejora 1 (2026-12-16): plantilla de arranque. Una web nueva sale ya protegida desde el primer minuto:
+// con su panel (Pages CMS) y los límites que evitan los fallos más comunes, el Guardián (cambios del
+// cliente), el Guardián al revés (cambios de Marcos en el código), «Deshacer» y la herramienta dentro.
+//
+//   npm run nueva-web -- --nombre "Panadería Luna" --carpeta ../web-panaderia-luna
+//
+// La web es lo más sencillo que se puede explicar: un JSON con los textos (lo que edita el cliente), una
+// plantilla en build.mjs (solo Node, sin dependencias) y un CSS. Después se cambia el diseño a mano, como
+// en cualquier web; lo que importa es que el Guardián y el panel ya vienen puestos y probados.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { herramientaParaLaWeb } from "./app/instalar.js";
+
+/** «Panadería Luna» → «panaderia-luna» (carpeta, proyecto de Cloudflare). */
+export function idDe(nombre: string): string {
+  return nombre
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Todos los archivos de una carpeta, con su ruta relativa. */
+function todos(dir: string, base = dir): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? todos(join(dir, e.name), base) : [relative(base, join(dir, e.name)).split("\\").join("/")]));
+}
+
+const LEEME = (nombre: string, id: string) => `# ${nombre}
+
+Web creada con \`npm run nueva-web\` (TFM: Cliente Torpe + Guardián). Ya trae el panel, el Guardián y el
+Guardián al revés. Lo que queda, una vez:
+
+1. **Repositorio:** crea \`${id}\` en GitHub (privado), sube esta carpeta a \`main\` y crea la rama
+   \`contenido\` desde \`main\`. Hazla la principal (Settings → Default branch): Pages CMS abre esa y el
+   cliente guarda ahí; el Guardián pasa a \`main\` solo lo que no rompe la web.
+2. **Panel:** en app.pagescms.org, añade el repositorio. Ya sale con los campos y sus límites (\`.pages.yml\`).
+3. **Publicar:** en Cloudflare, conecta el repositorio con la rama de producción \`main\` y la orden
+   \`node build.mjs\` (se publica \`dist/\`, ver \`wrangler.jsonc\`).
+4. **Avisos por correo (opcional):** los secretos CORREO_* que explica \`.github/workflows/guardian.yml\`.
+
+## Día a día
+- **El cliente** edita en el panel. Si un cambio rompe la web, no se publica y le llega un aviso con lo que
+  tiene que arreglar y un dibujo de su panel con el campo en rojo.
+- **Tú** cambias el código en la rama \`codigo\` (\`git push origin HEAD:codigo\`). El flujo «Revisar mi
+  cambio» genera la web con el contenido de hoy y, si no rompe el panel ni ninguna página, lo publica. En tu
+  ordenador, antes de subir: \`npm run mi-cambio -- --web <esta carpeta>/.guardian.json --repo <esta carpeta>\`
+  desde la carpeta del TFM.
+- **Generar en local:** \`node build.mjs\` y abre \`dist/index.html\`.
+`;
+
+/**
+ * Crea la web en `carpeta` (que no existe o está vacía) a partir de plantillas/web-nueva, con su nombre, los
+ * flujos del Guardián y la herramienta. `raiz` es la carpeta del TFM. Devuelve los archivos creados.
+ */
+export function crearWeb(nombre: string, carpeta: string, raiz = "."): string[] {
+  if (existsSync(carpeta) && readdirSync(carpeta).length) throw new Error(`${carpeta} ya tiene archivos: elige una carpeta nueva (no se pisa nada)`);
+  const id = idDe(nombre);
+  const plantilla = join(raiz, "plantillas/web-nueva");
+  mkdirSync(carpeta, { recursive: true });
+  cpSync(plantilla, carpeta, { recursive: true });
+  // el nombre del cliente donde la plantilla pone {{NOMBRE}} (y {{ID}} en el proyecto de Cloudflare)
+  for (const f of [".guardian.json", "datos/inicio.json", "wrangler.jsonc"]) {
+    const ruta = join(carpeta, f);
+    const nombreJson = JSON.stringify(nombre).slice(1, -1); // con comillas y barras escapadas
+    writeFileSync(ruta, readFileSync(ruta, "utf-8").replaceAll("{{NOMBRE}}", nombreJson).replaceAll("{{ID}}", id));
+  }
+  writeFileSync(join(carpeta, "LEEME.md"), LEEME(nombre, id));
+  // los tres flujos: Guardián (cliente), Revisar mi cambio (Marcos) y Deshacer
+  for (const f of ["guardian.yml", "mi-cambio.yml", "deshacer.yml"]) {
+    mkdirSync(join(carpeta, ".github/workflows"), { recursive: true });
+    cpSync(join(raiz, "plantillas", f), join(carpeta, ".github/workflows", f));
+  }
+  // la herramienta dentro de la web (así no hace falta ningún token para leer el repositorio tfm)
+  for (const [ruta, datos] of herramientaParaLaWeb(raiz)) {
+    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
+    writeFileSync(join(carpeta, ruta), datos);
+  }
+  return todos(carpeta);
+}
+
+if (process.argv[1]?.replace(/\\/g, "/").endsWith("src/nueva-web.ts")) {
+  const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
+  const nombre = arg("nombre");
+  if (!nombre) {
+    console.error('Uso: npm run nueva-web -- --nombre "Panadería Luna" [--carpeta ../web-panaderia-luna]');
+    process.exit(1);
+  }
+  const carpeta = resolve(arg("carpeta") ?? join("..", `web-${idDe(nombre)}`));
+  const archivos = crearWeb(nombre, carpeta);
+  console.log(`Web «${nombre}» creada en ${carpeta} (${archivos.length} archivos). Los pasos que quedan están en LEEME.md.`);
+}

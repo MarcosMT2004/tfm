@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "tipo": "codigo",
+  "web": "Víctor Corts",
+  "fecha": "2026-12-16T18:23:47.258Z",
+  "veredicto": "frenado",
+  "archivos": [
+    "build/build.py",
+    "datos/inicio.json"
+  ],
+  "avisos": [
+    {
+      "grave": true,
+      "donde": "Panel › Portada y Conóceme",
+      "que": "el dato «horario_visitas» (datos/inicio.json) no está en el panel: Pages CMS lo borrará la primera vez que el cliente guarde esa sección",
+      "hacer": "añade «horario_visitas» a los campos del panel, o pon «settings: content: merge: true»"
+    }
+  ],
+  "limites": [],
+  "segundos": 1
+}

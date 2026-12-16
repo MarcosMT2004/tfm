@@ -11,11 +11,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 
 /**
- * Lo que se copia de la herramienta a cada web: el Guardián (ENTRADA_GUARDIAN) y todo lo que importa, más lo
+ * Lo que se copia de la herramienta a cada web: el Guardián (ENTRADA_GUARDIAN), el Guardián al revés
+ * (ENTRADA_MI_CAMBIO, que revisa los cambios de código de Marcos) y todo lo que importan, más lo
  * necesario para instalarlo. Ni la app ni las pruebas: así un cambio en una pantalla no deja «viejo» al
  * Guardián de las webs, y las webs de los clientes no llevan archivos que no usan.
  */
 export const ENTRADA_GUARDIAN = "src/guardian/main.ts";
+export const ENTRADA_MI_CAMBIO = "src/guardian/mi-cambio.ts";
 export const PARTES_HERRAMIENTA = ["package.json", "package-lock.json", "tsconfig.json"];
 export const CARPETA_HERRAMIENTA = ".guardian/herramienta/";
 export const ARCHIVO_VERSION = ".guardian/version.json";
@@ -44,7 +46,7 @@ export function dependencias(entrada: string, raiz = "."): string[] {
 /** Todos los archivos de la herramienta que van a la web, con su ruta relativa (ordenados, para que la huella no dependa del orden del disco). */
 export function archivosHerramienta(raiz = "."): Map<string, Buffer> {
   const salida = new Map<string, Buffer>();
-  for (const ruta of [...PARTES_HERRAMIENTA, ...dependencias(ENTRADA_GUARDIAN, raiz)].sort())
+  for (const ruta of [...new Set([...PARTES_HERRAMIENTA, ...dependencias(ENTRADA_GUARDIAN, raiz), ...dependencias(ENTRADA_MI_CAMBIO, raiz)])].sort())
     if (existsSync(join(raiz, ruta))) salida.set(ruta, readFileSync(join(raiz, ruta)));
   return salida;
 }
@@ -131,6 +133,7 @@ export function archivosParaInstalar(carpetaInstalar: string, raiz = ".", conPan
   if (conPanel && existsSync(join(carpetaInstalar, ".pages.yml"))) salida.set(".pages.yml", readFileSync(join(carpetaInstalar, ".pages.yml")));
   for (const f of [".guardian.json", ".github/workflows/guardian.yml", ".assetsignore"]) if (existsSync(join(carpetaInstalar, f))) salida.set(f, readFileSync(join(carpetaInstalar, f)));
   salida.set(".github/workflows/deshacer.yml", readFileSync(join(raiz, "plantillas/deshacer.yml")));
+  salida.set(".github/workflows/mi-cambio.yml", Buffer.from(ajustarFlujo(readFileSync(join(raiz, "plantillas/mi-cambio.yml"), "utf-8"), salida.get(".github/workflows/guardian.yml")?.toString() ?? "")));
   for (const [r, d] of herramientaParaLaWeb(raiz)) salida.set(r, d);
   return salida;
 }
@@ -140,5 +143,7 @@ export function archivosParaActualizar(flujoActual: string, raiz = "."): Map<str
   const salida = herramientaParaLaWeb(raiz);
   salida.set(".github/workflows/guardian.yml", Buffer.from(ajustarFlujo(readFileSync(join(raiz, "plantillas/guardian.yml"), "utf-8"), flujoActual)));
   salida.set(".github/workflows/deshacer.yml", readFileSync(join(raiz, "plantillas/deshacer.yml")));
+  // el Guardián al revés (revisa los cambios de código de Marcos), con los mismos ajustes que el Guardián
+  salida.set(".github/workflows/mi-cambio.yml", Buffer.from(ajustarFlujo(readFileSync(join(raiz, "plantillas/mi-cambio.yml"), "utf-8"), flujoActual)));
   return salida;
 }

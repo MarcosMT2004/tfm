@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "web": "Víctor Corts",
+  "fecha": "2026-12-16T18:19:53.942Z",
+  "veredicto": "frenado",
+  "cambios": [
+    {
+      "campo": "Pintura › Carrusel de arriba (obras mezcladas) (nº 3) › Foto",
+      "antes": "«/img/subidas/p-senda-2.jpg»",
+      "despues": "«/img/subidas/la-senda-nueva.jpg»"
+    }
+  ],
+  "nuevas": [],
+  "borradas": [],
+  "fotosNuevas": [],
+  "fotosBorradas": [],
+  "avisos": [
+    {
+      "grave": true,
+      "donde": "Pintura › Carrusel de arriba (obras mezcladas) (nº 3) › Foto",
+      "que": "la foto o archivo «la-senda-nueva.jpg» no existe (puede que se haya borrado de la biblioteca de fotos)",
+      "hacer": "vuelve a elegir o subir la foto en ese campo"
+    }
+  ],
+  "segundos": 25,
+  "casos": [
+    {
+      "archivo": "datos/pintura.json",
+      "ruta": [
+        "carrusel",
+        2,
+        "imagen"
+      ],
+      "tipo": "image",
+      "valor": "/img/subidas/la-senda-nueva.jpg",
+      "motivo": "la foto o archivo «la-senda-nueva.jpg» no existe (puede que se haya borrado de la biblioteca de fotos)"
+    }
+  ]
+}

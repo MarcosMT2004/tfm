@@ -1,0 +1,14 @@
+{
+  "titulo": "{{NOMBRE}}",
+  "lema": "Escribe aquí una frase corta que diga qué haces",
+  "presentacion": "Cuenta en dos o tres frases quién eres, qué ofreces y a quién. Este texto se cambia desde el panel.",
+  "foto": "/img/subidas/portada.jpg",
+  "foto_alt": "Foto de portada",
+  "servicios": [
+    { "nombre": "Primer servicio", "descripcion": "Una frase que lo explique." },
+    { "nombre": "Segundo servicio", "descripcion": "Una frase que lo explique." },
+    { "nombre": "Tercer servicio", "descripcion": "Una frase que lo explique." }
+  ],
+  "contacto": "Escríbenos y te respondemos en el día.",
+  "enlace_contacto": "https://example.com/contacto"
+}

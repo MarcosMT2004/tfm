@@ -1,0 +1,131 @@
+# Guardián al revés: copia este archivo en la web del cliente como .github/workflows/mi-cambio.yml
+#
+# El Guardián normal revisa lo que guarda el CLIENTE desde el panel. Este revisa lo que cambias TÚ en el
+# código (CSS, plantillas, generador, el propio .pages.yml) antes de publicarlo.
+#
+# Cómo se usa:
+#   - Sube tus cambios de código a la rama «codigo» en vez de a «main» (git push origin HEAD:codigo).
+#   - Este flujo genera la web con el contenido de hoy, con el código publicado (main) y con el tuyo, y mira:
+#     que el panel se pueda leer y apunte a archivos que existen, que no haya datos nuevos que el panel no
+#     describe (Pages CMS los borraría al guardar), que no se rompa ninguna página, que los campos del panel
+#     sigan saliendo en la web y que los límites del panel sigan valiendo con tu diseño.
+#   - Si todo está bien, pasa tu cambio a «main» (se publica como siempre) y a «contenido» (el panel del
+#     cliente lo ve). Si no, «main» no se toca y el aviso queda en el resumen de la ejecución, con el panel
+#     corregido (pages.actualizado.yml) si algún límite se ha quedado corto.
+#   - También se pasa en cada pull request hacia «main», sin publicar nada (solo dice si se puede).
+#   - En tu ordenador, antes de subir: npm run mi-cambio -- --web .guardian.json --repo <carpeta de la web>
+#
+# Necesita lo mismo que el Guardián: .guardian.json y la herramienta en .guardian/herramienta (o el
+# repositorio tfm, que es público).
+name: Revisar mi cambio
+
+on:
+  push:
+    branches: [codigo]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  FLUJO_PUBLICAR: "" # p. ej. publicar.yml (como en guardian.yml)
+  PIP_PAQUETES: "" # paquetes de Python que necesita la web para generarse, p. ej. pillow
+
+concurrency:
+  group: guardian # el mismo que el Guardián: tu cambio y el del cliente no se publican a la vez
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25 # límite: si algo se cuelga, no gasta los minutos del mes
+    steps:
+      - name: Tu código (rama codigo o la de la pull request)
+        uses: actions/checkout@v4
+        with:
+          path: despues
+          fetch-depth: 0
+
+      - name: Código publicado (rama main)
+        run: git -C despues worktree add ../antes origin/main
+
+      - name: ¿Herramienta dentro de la web?
+        id: copia
+        run: test -d despues/.guardian/herramienta && echo "hay=si" >> "$GITHUB_OUTPUT" || echo "hay=no" >> "$GITHUB_OUTPUT"
+
+      - name: Herramienta (copia dentro de la web)
+        if: steps.copia.outputs.hay == 'si'
+        run: cp -r despues/.guardian/herramienta tfm
+
+      - name: Herramienta (desde el repositorio tfm)
+        if: steps.copia.outputs.hay == 'no'
+        uses: actions/checkout@v4
+        with:
+          repository: MarcosMT2004/tfm
+          path: tfm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar
+        run: |
+          cd tfm && npm ci && npx playwright install --with-deps chromium && cd ..
+          if [ -n "$PIP_PAQUETES" ]; then pip install --quiet $PIP_PAQUETES; fi
+          for d in antes despues; do
+            if [ -f $d/package-lock.json ]; then (cd $d && npm ci); fi
+            if [ -f $d/requirements.txt ]; then pip install -r $d/requirements.txt; fi
+          done
+
+      - name: Guardián al revés
+        id: revisar
+        run: |
+          mkdir -p salida
+          cd tfm
+          npx tsx src/guardian/mi-cambio.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --limites --informe ../salida/aviso.md --json ../salida/mi-cambio.json
+        continue-on-error: true
+
+      - name: Aviso en el resumen
+        if: always()
+        run: test -f salida/aviso.md && cat salida/aviso.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # La app del Guardián lo enseña en el historial de la web, como «Tuyo».
+      - name: Guardar el aviso
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mi-cambio
+          path: salida/
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Publicar (pasar tu cambio a main y a contenido)
+        if: steps.revisar.outcome == 'success' && github.event_name == 'push'
+        run: |
+          cd despues
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          NUEVO=$(git rev-parse HEAD)
+          git checkout -B main origin/main
+          git merge --no-edit "$NUEVO"
+          git push origin main
+          # el panel del cliente trabaja en «contenido»: se pone al día con tu código
+          if git ls-remote --exit-code origin contenido >/dev/null; then
+            git checkout -B contenido origin/contenido
+            git merge --no-edit main
+            git push origin contenido
+          fi
+          if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Marcar como fallido si no se puede publicar
+        if: steps.revisar.outcome == 'failure'
+        run: exit 1

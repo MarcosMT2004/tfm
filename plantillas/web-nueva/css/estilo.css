@@ -1,0 +1,18 @@
+/* Estilo base. Las dos primeras reglas evitan los fallos que más encontró el Cliente Torpe en otras webs:
+   palabras largas (un correo, un enlace) que se salen en el móvil y fotos que se deforman. */
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, p, li, a { overflow-wrap: anywhere; }
+img { max-width: 100%; height: auto; display: block; }
+
+body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1d1b; background: #fbfbf9; }
+.portada { position: relative; min-height: 60vh; display: grid; align-items: end; color: #fff; }
+.portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portada__texto { position: relative; padding: 2rem 1.25rem; background: linear-gradient(transparent, rgb(0 0 0 / .55)); }
+h1 { font-size: clamp(2rem, 7vw, 3.6rem); line-height: 1.05; margin: 0 0 .4rem; }
+.lema { margin: 0; font-size: 1.15rem; }
+main { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem; }
+.servicios { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.servicios li { border: 1px solid #e3e3de; border-radius: 12px; padding: 1rem; }
+.servicios h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.boton { display: inline-block; padding: .8rem 1.3rem; border-radius: 999px; background: #1d1d1b; color: #fff; text-decoration: none; }
+footer { text-align: center; padding: 2rem 1rem; color: #777; font-size: .9rem; }

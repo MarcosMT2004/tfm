@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "tipo": "codigo",
+  "web": "Víctor Corts",
+  "fecha": "2026-12-16T18:22:12.031Z",
+  "veredicto": "frenado",
+  "archivos": [
+    "css/site.css"
+  ],
+  "avisos": [
+    {
+      "grave": true,
+      "donde": "Portada y Conóceme › Título de «Conóceme» (parte en cursiva roja)",
+      "que": "el límite del panel se queda corto: baja de 24 a 18 letras seguidas: con tu cambio, 24 ya rompe la web",
+      "hacer": "pon el panel de pages.actualizado.yml"
+    },
+    {
+      "grave": true,
+      "donde": "Portada y Conóceme › Título de la sala (parte en cursiva)",
+      "que": "el límite del panel se queda corto: baja de 24 a 18 letras seguidas: con tu cambio, 24 ya rompe la web",
+      "hacer": "pon el panel de pages.actualizado.yml"
+    },
+    {
+      "grave": true,
+      "donde": "Pintura › Series (Cuando el río suena, Aer, Retratos…) › Título (parte normal)",
+      "que": "el límite del panel se queda corto: baja de 29 a 20 letras seguidas: con tu cambio, 29 ya rompe la web",
+      "hacer": "pon el panel de pages.actualizado.yml"
+    }
+  ],
+  "limites": [
+    {
+      "campo": "Portada y Conóceme › Título de «Conóceme» (parte en cursiva roja)",
+      "frase": "**baja de 24 a 18 letras seguidas**: con tu cambio, 24 ya rompe la web"
+    },
+    {
+      "campo": "Portada y Conóceme › Título de la sala (parte en cursiva)",
+      "frase": "**baja de 24 a 18 letras seguidas**: con tu cambio, 24 ya rompe la web"
+    },
+    {
+      "campo": "Pintura › Series (Cuando el río suena, Aer, Retratos…) › Título (parte normal)",
+      "frase": "**baja de 29 a 20 letras seguidas**: con tu cambio, 29 ya rompe la web"
+    }
+  ],
+  "segundos": 284
+}
