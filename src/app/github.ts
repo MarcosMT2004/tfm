@@ -14,6 +14,7 @@ import { ARCHIVO_VERSION, entradasDelArbol, type VersionGuardian } from "./insta
 import type { EjecucionPublicar } from "./publicado.js";
 import type { Resultado } from "../guardian/resultado.js";
 import { type Arreglo, frasesDelArreglo } from "../guardian/arreglos.js";
+import type { Vigilancia } from "../vigilar/vigilar.js";
 
 // GITHUB_API solo se cambia en las pruebas, para hablar con un GitHub de mentira
 const API = process.env.GITHUB_API ?? "https://api.github.com";
@@ -275,10 +276,10 @@ async function errorDe(repo: string, run: any): Promise<ErrorExplicado> {
   return explicarError(fallidos, tiempo);
 }
 
-/** Los archivos del artefacto «guardian» de una ejecución (o undefined si no hay o caducó). */
-async function zipDelArtefacto(repo: string, id: number): Promise<Map<string, Buffer> | undefined> {
+/** Los archivos de un artefacto («guardian» si no se dice otro) de una ejecución (o undefined si no hay o caducó). */
+async function zipDelArtefacto(repo: string, id: number, nombre = "guardian"): Promise<Map<string, Buffer> | undefined> {
   const a = await pedir(`/repos/${repo}/actions/runs/${id}/artifacts`);
-  const art = (a.artifacts as any[]).find((x) => x.name === "guardian" && !x.expired);
+  const art = (a.artifacts as any[]).find((x) => x.name === nombre && !x.expired);
   if (!art) return undefined;
   return leerZip(await pedir(`/repos/${repo}/actions/artifacts/${art.id}/zip`, "binario"));
 }
@@ -317,6 +318,28 @@ export async function arregloDeEjecucion(repo: string, id: number, rama = "conte
     if (ahora?.sha !== huella) cambiados.push(ruta);
   }
   return { archivos, frases: frasesDelArreglo(a), cambiados };
+}
+
+/** Dónde corre la vigilancia diaria de las webs publicadas (segunda tanda, mejora 3): tfm es público. */
+export const REPO_VIGILANCIA = process.env.GUARDIAN_REPO_VIGILANCIA ?? "MarcosMT2004/tfm";
+const vigilancias = new Map<number, InformeVigilancia>();
+export interface InformeVigilancia {
+  fecha: string;
+  url: string; // la ejecución en GitHub
+  webs: Vigilancia[];
+}
+
+/** La última vigilancia terminada (o undefined si todavía no ha corrido ninguna). */
+export async function ultimaVigilancia(repo = REPO_VIGILANCIA): Promise<InformeVigilancia | undefined> {
+  const runs = await pedirConCache(`/repos/${repo}/actions/workflows/vigilar.yml/runs?status=completed&per_page=1`, 600);
+  const run = (runs.workflow_runs as any[])[0];
+  if (!run) return undefined;
+  if (!vigilancias.has(run.id)) {
+    const json = (await zipDelArtefacto(repo, run.id, "vigilancia"))?.get("vigilancia.json");
+    if (!json) return undefined;
+    vigilancias.set(run.id, { fecha: run.run_started_at, url: run.html_url, webs: JSON.parse(json.toString("utf-8")).webs });
+  }
+  return vigilancias.get(run.id);
 }
 
 async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {

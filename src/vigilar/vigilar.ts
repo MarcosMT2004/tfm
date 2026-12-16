@@ -20,6 +20,8 @@ export interface AvisoVigilancia {
 }
 export interface Vigilancia extends WebVigilada {
   paginas: number;
+  /** Lo que se ha mirado, para que «todo bien» diga algo: enlaces, formularios y días que les quedan al candado y al dominio. */
+  mirado?: { enlaces: number; formularios: number; candado?: number; dominio?: number };
   avisos: AvisoVigilancia[];
   segundos: number;
 }
@@ -86,7 +88,8 @@ export async function vigilarWeb(w: WebVigilada, o: { sinCertificado?: boolean; 
   const inicio = Date.now();
   const hoy = o.hoy ?? new Date();
   const avisos: AvisoVigilancia[] = [];
-  const fin = (paginas: number): Vigilancia => ({ ...w, paginas, avisos, segundos: Math.round((Date.now() - inicio) / 1000) });
+  const mirado: NonNullable<Vigilancia["mirado"]> = { enlaces: 0, formularios: 0 };
+  const fin = (paginas: number): Vigilancia => ({ ...w, paginas, mirado, avisos, segundos: Math.round((Date.now() - inicio) / 1000) });
 
   // 1. La portada
   const portada = await pedirPagina(w.url);
@@ -109,10 +112,13 @@ export async function vigilarWeb(w: WebVigilada, o: { sinCertificado?: boolean; 
   const internos = [...new Set([...paginas.values()].flatMap((h) => enlacesInternos(h, w.url)))].filter((u) => !paginas.has(u) && !lista.includes(u)).slice(0, 30);
   for (const r of await comprobarEnlaces(internos, SEGUNDOS)) avisos.push({ grave: true, que: `un enlace de la web lleva a ${corta(r.url, w.url)}, que ${r.porque}` });
   const fuera = [...new Set([...paginas.values()].flatMap((h) => enlacesDeFuera(h, w.url)))].slice(0, 40);
+  mirado.enlaces = internos.length + fuera.length;
   for (const r of (await comprobarEnlaces(fuera, SEGUNDOS)).filter((x) => !NO_CUENTAN.test(x.porque))) avisos.push({ grave: false, que: `un enlace a otra web ya no funciona: ${r.url} (${r.porque})` });
 
   // 4. Formularios: que tengan a dónde enviar. NO se envían (le llegaría al cliente un mensaje de verdad).
-  const acciones = new Set([...paginas.values()].flatMap((h) => formularios(h, w.url)).map((f) => f.accion).filter((a): a is string => !!a && /^https?:/.test(a)));
+  const forms = [...paginas.values()].flatMap((h) => formularios(h, w.url));
+  mirado.formularios = new Set(forms.map((f) => f.accion ?? "(la propia página)")).size;
+  const acciones = new Set(forms.map((f) => f.accion).filter((a): a is string => !!a && /^https?:/.test(a)));
   for (const r of await comprobarEnlaces([...acciones], SEGUNDOS))
     if (/da error (404|410)\b|no responde/.test(r.porque)) avisos.push({ grave: true, que: `el formulario envía a ${corta(r.url, w.url)}, que ${r.porque}: los mensajes no llegarían` });
 
@@ -121,6 +127,8 @@ export async function vigilarWeb(w: WebVigilada, o: { sinCertificado?: boolean; 
     const host = new URL(w.url).hostname;
     const [cert, dominio] = await Promise.all([caducidadCertificado(host), caducidadDominio(host)]);
     const dias = (d: Date) => Math.round((d.getTime() - hoy.getTime()) / DIA);
+    if (cert) mirado.candado = dias(cert);
+    if (dominio) mirado.dominio = dias(dominio);
     if (cert && dias(cert) < 14) avisos.push({ grave: true, que: `el candado (certificado de seguridad) caduca en ${dias(cert)} días` });
     if (dominio && dias(dominio) < 30) avisos.push({ grave: dias(dominio) < 7, que: `el dominio caduca en ${dias(dominio)} días: hay que renovarlo` });
   }
@@ -136,7 +144,9 @@ export function informeVigilancia(resultados: Vigilancia[], hoy: Date): string {
   const orden = [...resultados].sort((a, b) => Number(b.avisos.some((x) => x.grave)) - Number(a.avisos.some((x) => x.grave)) || b.avisos.length - a.avisos.length);
   for (const r of orden) {
     if (!r.avisos.length) {
-      l.push(`✅ ${r.nombre}: todo bien (${r.paginas} páginas).`, "");
+      const m = r.mirado;
+      const detalles = [`${r.paginas} páginas`, ...(m ? [`${m.enlaces} enlaces`, `${m.formularios} ${m.formularios === 1 ? "formulario" : "formularios"}`] : []), ...(m?.candado !== undefined ? [`candado para ${m.candado} días`] : []), ...(m?.dominio !== undefined ? [`dominio para ${m.dominio} días`] : [])];
+      l.push(`✅ ${r.nombre}: todo bien (${detalles.join(", ")}).`, "");
       continue;
     }
     l.push(`## ${r.avisos.some((a) => a.grave) ? "⛔" : "⚠️"} ${r.nombre}`, "", r.url, "");
