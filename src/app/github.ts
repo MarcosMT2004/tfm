@@ -13,6 +13,7 @@ import { explicarError, type ErrorExplicado } from "./error-guardian.js";
 import { ARCHIVO_VERSION, entradasDelArbol, type VersionGuardian } from "./instalar.js";
 import type { EjecucionPublicar } from "./publicado.js";
 import type { Resultado } from "../guardian/resultado.js";
+import { type Arreglo, frasesDelArreglo } from "../guardian/arreglos.js";
 
 // GITHUB_API solo se cambia en las pruebas, para hablar con un GitHub de mentira
 const API = process.env.GITHUB_API ?? "https://api.github.com";
@@ -298,6 +299,26 @@ export async function imagenDelArtefacto(repo: string, id: number, nombre: strin
   return png;
 }
 
+/**
+ * El arreglo con un clic que dejó el Guardián en una ejecución (segunda tanda, mejora 2): los archivos ya
+ * arreglados (dentro de `arreglo/` en el artefacto) y si siguen valiendo. Si el cliente ha vuelto a guardar
+ * alguno de esos archivos después, el arreglo partiría de una versión vieja y desharía lo nuevo: no vale.
+ */
+export async function arregloDeEjecucion(repo: string, id: number, rama = "contenido"): Promise<{ archivos: Map<string, Buffer>; frases: string[]; cambiados: string[] } | undefined> {
+  const zip = await zipDelArtefacto(repo, id);
+  const json = zip?.get("arreglo/arreglo.json");
+  if (!zip || !json) return undefined;
+  const a = JSON.parse(json.toString("utf-8")) as Arreglo;
+  const archivos = new Map<string, Buffer>();
+  for (const [ruta, datos] of zip) if (ruta.startsWith("arreglo/") && ruta !== "arreglo/arreglo.json") archivos.set(ruta.slice("arreglo/".length), datos);
+  const cambiados: string[] = [];
+  for (const [ruta, huella] of Object.entries(a.huellas)) {
+    const ahora = await pedir(`/repos/${repo}/contents/${ruta.split("/").map(encodeURIComponent).join("/")}?ref=${rama}`).catch(() => undefined);
+    if (ahora?.sha !== huella) cambiados.push(ruta);
+  }
+  return { archivos, frases: frasesDelArreglo(a), cambiados };
+}
+
 async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {
   const zip = await zipDelArtefacto(repo, id);
   if (!zip) return undefined;
@@ -377,9 +398,10 @@ const esTexto = (b: Buffer) => !b.includes(0) && Buffer.from(b.toString("utf-8")
  */
 export async function abrirPullRequest(
   repo: string,
-  o: { rama: string; titulo: string; cuerpo: string; archivos: Map<string, Buffer>; renovar?: string },
+  o: { rama: string; titulo: string; cuerpo: string; archivos: Map<string, Buffer>; renovar?: string; base?: string },
 ): Promise<string> {
-  const base = (await pedir(`/repos/${repo}/git/ref/heads/main`)).object.sha as string;
+  const destino = o.base ?? "main"; // los arreglos del contenido van a la rama del cliente («contenido»)
+  const base = (await pedir(`/repos/${repo}/git/ref/heads/${destino}`)).object.sha as string;
   const commitBase = await pedir(`/repos/${repo}/git/commits/${base}`);
   const arbolBase = await pedir(`/repos/${repo}/git/trees/${commitBase.tree.sha}?recursive=1`);
   const remotos = (arbolBase.tree as any[]).filter((x) => x.type === "blob").map((x) => x.path as string);
@@ -401,7 +423,7 @@ export async function abrirPullRequest(
   }
   memoria.clear();
   try {
-    return (await enviar(`/repos/${repo}/pulls`, "POST", { title: o.titulo, head: o.rama, base: "main", body: o.cuerpo })).html_url;
+    return (await enviar(`/repos/${repo}/pulls`, "POST", { title: o.titulo, head: o.rama, base: destino, body: o.cuerpo })).html_url;
   } catch (e) {
     if (!(e instanceof ErrorGitHub && e.estado === 422)) throw e;
     const [dueno] = repo.split("/");

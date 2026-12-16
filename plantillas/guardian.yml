@@ -147,7 +147,7 @@ jobs:
         id: guardian
         run: |
           cd tfm
-          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json --capturas ../capturas
+          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json --capturas ../capturas --arreglo ../arreglo
         continue-on-error: true
 
       - name: Aviso en el resumen
@@ -164,6 +164,7 @@ jobs:
             aviso.md
             resultado.json
             capturas/*.png
+            arreglo/
           if-no-files-found: ignore
           retention-days: 90
 
