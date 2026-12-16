@@ -10,6 +10,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { herramientaParaLaWeb } from "./app/instalar.js";
+import { flujosExtra } from "./app/actualizaciones.js";
 
 /** «Panadería Luna» → «panaderia-luna» (carpeta, proyecto de Cloudflare). */
 export function idDe(nombre: string): string {
@@ -70,6 +71,11 @@ export function crearWeb(nombre: string, carpeta: string, raiz = "."): string[] 
   for (const f of ["guardian.yml", "mi-cambio.yml", "deshacer.yml"]) {
     mkdirSync(join(carpeta, ".github/workflows"), { recursive: true });
     cpSync(join(raiz, "plantillas", f), join(carpeta, ".github/workflows", f));
+  }
+  // ronda 6: informe del mes, actualizaciones probadas solas y dependabot.yml (la plantilla no usa npm ni Python)
+  for (const [ruta, datos] of flujosExtra(readdirSync(carpeta), readFileSync(join(carpeta, ".github/workflows/guardian.yml"), "utf-8"), raiz)) {
+    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
+    writeFileSync(join(carpeta, ruta), datos);
   }
   // la herramienta dentro de la web (así no hace falta ningún token para leer el repositorio tfm)
   for (const [ruta, datos] of herramientaParaLaWeb(raiz)) {

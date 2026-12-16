@@ -5,11 +5,12 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
-import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, type InformeVigilancia, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
+import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, type InformeVigilancia, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { type Luz, semaforo, TONO_LUZ } from "../semaforo.js";
 import { estaAceptado, firmaAviso, separarAceptados } from "../aceptados.js";
 import { saludDeLaWeb } from "../salud.js";
 import { htmlDelInforme, pdfDelInforme } from "../informe-pdf.js";
+import { flujosExtra } from "../actualizaciones.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
 import { juntarReglas, reglasRapidas } from "../../cliente-torpe/reglas-rapidas.js";
@@ -742,7 +743,10 @@ export async function proponerGuardian(w: Web): Promise<string> {
     if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub apuntado.");
     const instalado = e.repo?.guardianInstalado;
     if (!instalado && !e.instalar) throw new Error("Primero hay que preparar la web (Añadir web) para tener sus archivos de instalación.");
-    const archivos = instalado ? archivosParaActualizar((await leerArchivo(w.repo, ".github/workflows/guardian.yml", "main", true)) ?? "") : archivosParaInstalar(join(w.resultados!, "instalar"), ".", !(await leerArchivo(w.repo, ".pages.yml", "main", true)));
+    const flujoActual = (await leerArchivo(w.repo, ".github/workflows/guardian.yml", "main", true)) ?? "";
+    const archivos = instalado ? archivosParaActualizar(flujoActual) : archivosParaInstalar(join(w.resultados!, "instalar"), ".", !(await leerArchivo(w.repo, ".pages.yml", "main", true)));
+    // ronda 6: informe del mes, actualizaciones probadas solas y dependabot.yml (según lo que usa la web)
+    for (const [ruta, datos] of flujosExtra(await archivosDeLaRaiz(w.repo).catch(() => []), flujoActual || archivos.get(".github/workflows/guardian.yml")?.toString() || "")) archivos.set(ruta, datos);
     // si la web tiene lista de lo que no se publica (se publica desde la raíz), que no publique lo del Guardián
     const ignorar = await leerArchivo(w.repo, ".assetsignore", "main", true);
     const ignorarNuevo = ignorar === undefined ? undefined : assetsIgnoreConGuardian(ignorar);

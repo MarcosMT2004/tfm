@@ -18,7 +18,9 @@ import { join, posix } from "node:path";
  */
 export const ENTRADA_GUARDIAN = "src/guardian/main.ts";
 export const ENTRADA_MI_CAMBIO = "src/guardian/mi-cambio.ts";
-export const PARTES_HERRAMIENTA = ["package.json", "package-lock.json", "tsconfig.json"];
+// ronda 6, mejora 4: el informe del mes (flujo informe-mes.yml) corre también con la copia de la web, con sus letras
+export const ENTRADA_INFORME = "src/app/informe-mes.ts";
+export const PARTES_HERRAMIENTA = ["package.json", "package-lock.json", "tsconfig.json", "src/app/estatico/fuentes/figtree.woff2", "src/app/estatico/fuentes/bricolage-grotesque.woff2", "src/app/estatico/fuentes/LICENSE-OFL-figtree.txt", "src/app/estatico/fuentes/LICENSE-OFL-bricolage-grotesque.txt"];
 export const CARPETA_HERRAMIENTA = ".guardian/herramienta/";
 export const ARCHIVO_VERSION = ".guardian/version.json";
 
@@ -46,7 +48,7 @@ export function dependencias(entrada: string, raiz = "."): string[] {
 /** Todos los archivos de la herramienta que van a la web, con su ruta relativa (ordenados, para que la huella no dependa del orden del disco). */
 export function archivosHerramienta(raiz = "."): Map<string, Buffer> {
   const salida = new Map<string, Buffer>();
-  for (const ruta of [...new Set([...PARTES_HERRAMIENTA, ...dependencias(ENTRADA_GUARDIAN, raiz), ...dependencias(ENTRADA_MI_CAMBIO, raiz)])].sort())
+  for (const ruta of [...new Set([...PARTES_HERRAMIENTA, ...dependencias(ENTRADA_GUARDIAN, raiz), ...dependencias(ENTRADA_MI_CAMBIO, raiz), ...dependencias(ENTRADA_INFORME, raiz)])].sort())
     if (existsSync(join(raiz, ruta))) salida.set(ruta, readFileSync(join(raiz, ruta)));
   return salida;
 }

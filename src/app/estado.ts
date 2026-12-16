@@ -2,7 +2,7 @@
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cabezaDeRama, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
+import { actualizacionesAbiertas, cabezaDeRama, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
 import { cambioSinRevisar } from "./vigilante.js";
 import { estadoPublicacion, mirarWebPublicada, type TipoPublicacion } from "./publicado.js";
 import { leerResumen, leerReglas } from "./explicar.js";
@@ -89,6 +89,11 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
       if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
       if (conHistorial && e.repo.guardianInstalado) e.publicacion = await publicacion(web, e);
       if (conHistorial) e.ramasViejas = await ramasViejas(web.repo).catch(() => undefined);
+      // ronda 6, mejora 6: actualizaciones de Dependabot que siguen abiertas (las que no se pudieron unir solas)
+      if (conHistorial && e.repo.guardianInstalado) {
+        const ups = await actualizacionesAbiertas(web.repo).catch(() => []);
+        if (ups.length) (e.pendientesExtra ??= []).push({ urgencia: 3, que: ups.length === 1 ? `Hay una actualización de la web esperando: ${ups[0].titulo}` : `Hay ${ups.length} actualizaciones de la web esperando`, hacer: "Mira en la propuesta si «Revisar mi cambio» salió en verde y, si es así, acéptala", enlace: ups[0].url, fecha: ups[0].fecha });
+      }
       // ronda 6, mejora 1: ¿hay un guardado del panel que el Guardián no ha revisado (o está apagado)?
       if (conHistorial && e.repo.guardianInstalado && e.repo.ramaContenido) {
         const [cabeza, flujo] = await Promise.all([cabezaDeRama(web.repo, "contenido"), estadoFlujo(web.repo, "guardian.yml").catch(() => undefined)]);
