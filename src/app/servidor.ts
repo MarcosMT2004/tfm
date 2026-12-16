@@ -15,7 +15,7 @@ import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, html, lineaEdad, lineaSinInternet, pagina } from "./vista.js";
-import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, resumenWeb } from "./paginas/webs.js";
+import { correoWeb, historialWeb, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasRapidasWeb, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -45,6 +45,7 @@ const RUTAS: Ruta[] = [
   [/^\/$/, "GET", async () => ({ html: await misWebs() })],
   [/^\/web\/([\w-]+)$/, "GET", conWeb((w) => resumenWeb(w))],
   [/^\/web\/([\w-]+)\/informe$/, "GET", conWeb((w) => (w.resultados ? informeWeb(w) : undefined))],
+  [/^\/web\/([\w-]+)\/reglas-rapidas$/, "GET", conWeb((w) => (w.copia ? reglasRapidasWeb(w) : undefined))],
   [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined, url.searchParams.get("cambio") ?? undefined))],
   [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],
   [/^\/web\/([\w-]+)\/mensual$/, "GET", conWeb((w, _m, url) => mensualWeb(w, url.searchParams.get("mes") ?? undefined))],
@@ -74,7 +75,7 @@ const RUTAS: Ruta[] = [
   }],
   [/^\/web\/([\w-]+)\/reglas$/, "POST", async (m, req) => {
     const w = buscarWeb(m[1]);
-    if (!w?.resultados) return undefined;
+    if (!w?.resultados && !w?.copia) return undefined;
     const v = await formulario(req);
     return { html: await proponerReglas(w, Object.entries(v).filter(([k]) => /^r\d+$/.test(k)).map(([, x]) => x)) };
   }],
