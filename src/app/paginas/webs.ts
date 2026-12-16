@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
-import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, leerArchivo, type Paso } from "../github.js";
+import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, lanzarFlujo, leerArchivo, type Paso } from "../github.js";
 import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, seccionSalud } from "../salud.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
@@ -396,7 +396,7 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
     e,
     "historial",
     html`
-      <nav class="filtros" aria-label="Filtrar">${enlace(undefined, "Del cliente")}${enlace("frenados", "Frenados")}${enlace("tuyos", "Tuyos")}${enlace("todo", "Todo")}<a href="/web/${w.id}/mensual">Informe del mes</a><form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form></nav>
+      <nav class="filtros" aria-label="Filtrar">${enlace(undefined, "Del cliente")}${enlace("frenados", "Frenados")}${enlace("tuyos", "Tuyos")}${enlace("todo", "Todo")}<a href="/web/${w.id}/mensual">Informe del mes</a><a href="/web/${w.id}/deshacer">Deshacer…</a><form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form></nav>
       ${e.errorGitHub ? fallo("No se puede leer GitHub", `${mayuscula(e.errorGitHub)}. La web sigue protegida: solo falla esta pantalla.`, ["/token", "Revisar la conexión"], e.errorGitHubTecnico) : ""}
       ${
         elegido
@@ -558,6 +558,43 @@ export async function proponerArreglo(w: Web, id: number): Promise<string> {
   return ficha(e, "historial", cuerpo, `Arreglo · ${w.nombre}`);
 }
 
+/**
+ * Deshacer fácil (segunda tanda, mejora 5): el último cambio del cliente, o volver a como estaba ayer, sin
+ * entrar en GitHub. Lanza el flujo «Deshacer» de la web, que no borra la historia (añade cambios que revierten)
+ * y vuelve a pasar el Guardián. Se pide confirmar en esta página (sin ventanas emergentes).
+ */
+export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
+  const e = await estadoWeb(w, false);
+  const ultimo = cambiosDelCliente(e.pasos)[0];
+  let cuerpo: Html;
+  if (!hasta)
+    cuerpo = html`<section class="caja">
+      <h2>¿Qué quieres deshacer?</h2>
+      <p>${ultimo ? html`El último cambio del cliente es «${dondeCambio(ultimo)}» (${fecha(ultimo.fecha)}).` : "No hay cambios del cliente en el historial reciente."} No se borra nada: GitHub guarda la historia y se añade un cambio que deja la web como estaba. Después, el Guardián la revisa y la publica.</p>
+      <form method="post" action="/web/${w.id}/deshacer" class="acciones">
+        <button class="boton boton-principal" type="submit" name="hasta" value="ultimo">Deshacer el último cambio</button>
+        <button class="boton" type="submit" name="hasta" value="ayer">Volver a como estaba ayer</button>
+      </form>
+      <p class="nota">«Volver a como estaba ayer» deshace todos los cambios que se han guardado hoy desde el panel. Tus cambios de código no se tocan.</p>
+    </section>`;
+  else
+    try {
+      if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub.");
+      if (hasta !== "ultimo" && hasta !== "ayer") throw new Error("Elige «el último cambio» o «como estaba ayer».");
+      await lanzarFlujo(w.repo, "deshacer.yml", "contenido", { hasta });
+      cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>En marcha.</strong> ${hasta === "ayer" ? "Se deshacen los cambios de hoy del panel" : "Se deshace el último cambio del cliente"}; en un par de minutos el Guardián revisará la web y la publicará como estaba.</p><p><a class="boton boton-principal" href="/web/${w.id}/historial?ver=todo">Ver el historial</a> <a class="boton" href="https://github.com/${w.repo}/actions/workflows/deshacer.yml">Ver en GitHub</a></p></section>`;
+    } catch (err: any) {
+      const estado = err instanceof ErrorGitHub ? err.estado : 0;
+      cuerpo =
+        estado === 401 || estado === 403
+          ? fallo("GitHub no deja lanzar «Deshacer»", "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message)
+          : estado === 404 || estado === 422
+            ? fallo("Esta web no tiene el «Deshacer» nuevo", "Pon al día el Guardián de esta web (pestaña «Instalar») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
+            : fallo("No se ha podido deshacer", err.message, [`/web/${w.id}/historial`, "Volver al historial"]);
+    }
+  return ficha(e, "historial", cuerpo, `Deshacer · ${w.nombre}`);
+}
+
 /** Los avisos que el panel no puede impedir, juntos si tienen el mismo arreglo (ronda 5, mejora 2). */
 export function agruparNotas(notas: { campo: string; que: string; arreglo: string }[]): { que: string; arreglo: string; campos: string[] }[] {
   const grupos = new Map<string, { que: string; arreglo: string; campos: string[]; minimo: number }>();
@@ -612,7 +649,7 @@ export async function mensualWeb(w: Web, mes?: string): Promise<string> {
     html`
       <p class="subtitulo no-imprimir" style="margin-bottom:20px">El resumen del mes que se le puede mandar al cliente. Sale del historial del Guardián.</p>
       <div class="correo"><div class="correo-cuerpo">${markdown(informeMensual(w.nombre, este, e.pasos) + (await saludDeLaWeb(e.repo?.web)))}</div></div>
-      ${deshacer ? html`<p class="no-imprimir" style="margin-top:16px"><a class="boton" href="${deshacer}">Deshacer el último cambio del cliente</a> <span class="subtitulo">Abre en GitHub el flujo «Deshacer» (pulsa «Run workflow»). El Guardián revisa la web otra vez.</span></p>` : ""}
+      ${deshacer ? html`<p class="no-imprimir" style="margin-top:16px"><a class="boton" href="/web/${w.id}/deshacer">Deshacer cambios del cliente</a> <span class="subtitulo">El último, o todos los de hoy. El Guardián revisa la web otra vez.</span></p>` : ""}
       <p class="no-imprimir" style="margin-top:16px"><button type="button" class="boton" data-imprimir>Imprimir o guardar en PDF</button></p>
       <p class="no-imprimir" style="margin-top:16px"><a href="/web/${w.id}/historial">← Volver al historial</a></p>`,
     `Informe del mes · ${w.nombre}`,
