@@ -89,3 +89,17 @@ export function seccionSalud(o: { hoy: Date; certificado?: Date; dominio?: Date;
   l.push("");
   return l.join("\n");
 }
+
+/** La salud de una web publicada para el informe del mes (Markdown), o nada si no se puede mirar. */
+export async function saludDeLaWeb(direccion?: string): Promise<string> {
+  if (!direccion) return "";
+  try {
+    const portada = await (await fetch(direccion, { signal: AbortSignal.timeout(10_000) })).text();
+    const enlaces = enlacesDeFuera(portada, direccion).slice(0, 40);
+    const host = new URL(direccion).hostname;
+    const [rotos, certificado, dominio] = await Promise.all([comprobarEnlaces(enlaces), caducidadCertificado(host), caducidadDominio(host)]);
+    return "\n" + seccionSalud({ hoy: new Date(), certificado, dominio, rotos, mirados: enlaces.length });
+  } catch {
+    return "";
+  }
+}

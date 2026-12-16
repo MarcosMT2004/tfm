@@ -1,13 +1,15 @@
 // Pantalla «Mis webs» y la ficha de cada web (resumen, informe, historial, instalar).
 import { informeMensual } from "../mensual.js";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, type InformeVigilancia, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { type Luz, semaforo, TONO_LUZ } from "../semaforo.js";
 import { estaAceptado, firmaAviso, separarAceptados } from "../aceptados.js";
-import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, seccionSalud } from "../salud.js";
+import { saludDeLaWeb } from "../salud.js";
+import { htmlDelInforme, pdfDelInforme } from "../informe-pdf.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
 import { juntarReglas, reglasRapidas } from "../../cliente-torpe/reglas-rapidas.js";
@@ -689,17 +691,16 @@ function agruparReglas(rs: Regla[]): { g: Regla; veces: number; indices: number[
 /** Idea 5: el informe del mes para el cliente (y el botón de deshacer, que abre el flujo «deshacer» en GitHub). */
 /** «Salud de la web» para el informe del mes, si la web tiene su dirección apuntada en GitHub («Website»).
  * Mira la portada: sus enlaces a otras webs, el candado y el dominio. Si no se puede, no dice nada. */
-async function saludDeLaWeb(direccion?: string): Promise<string> {
-  if (!direccion) return "";
-  try {
-    const portada = await (await fetch(direccion, { signal: AbortSignal.timeout(10_000) })).text();
-    const enlaces = enlacesDeFuera(portada, direccion).slice(0, 40);
-    const host = new URL(direccion).hostname;
-    const [rotos, certificado, dominio] = await Promise.all([comprobarEnlaces(enlaces), caducidadCertificado(host), caducidadDominio(host)]);
-    return "\n" + seccionSalud({ hoy: new Date(), certificado, dominio, rotos, mirados: enlaces.length });
-  } catch {
-    return "";
-  }
+/** Ronda 6, mejora 4: el informe del mes en PDF, con la marca de .guardian.json (si la web tiene copia local). */
+export async function informeMensualPdf(w: Web, mes?: string): Promise<{ datos: Buffer; nombre: string }> {
+  const e = await estadoWeb(w);
+  const este = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : new Date().toISOString().slice(0, 7);
+  const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
+  const carpeta = w.copia ?? (w.config ? dirname(w.config) : ".");
+  const md = informeMensual(w.nombre, este, e.pasos) + (await saludDeLaWeb(e.repo?.web));
+  const salida = join(mkdtempSync(join(tmpdir(), "informe-")), "informe.pdf");
+  await pdfDelInforme(htmlDelInforme(md, cfg.marca ?? {}, carpeta), salida);
+  return { datos: readFileSync(salida), nombre: `informe-${w.id}-${este}.pdf` };
 }
 
 export async function mensualWeb(w: Web, mes?: string): Promise<string> {
@@ -713,7 +714,8 @@ export async function mensualWeb(w: Web, mes?: string): Promise<string> {
       <p class="subtitulo no-imprimir" style="margin-bottom:20px">El resumen del mes que se le puede mandar al cliente. Sale del historial del Guardián.</p>
       <div class="correo"><div class="correo-cuerpo">${markdown(informeMensual(w.nombre, este, e.pasos) + (await saludDeLaWeb(e.repo?.web)))}</div></div>
       ${deshacer ? html`<p class="no-imprimir" style="margin-top:16px"><a class="boton" href="/web/${w.id}/deshacer">Deshacer cambios del cliente</a> <span class="subtitulo">El último, o todos los de hoy. El Guardián revisa la web otra vez.</span></p>` : ""}
-      <p class="no-imprimir" style="margin-top:16px"><button type="button" class="boton" data-imprimir>Imprimir o guardar en PDF</button></p>
+      <p class="no-imprimir" style="margin-top:16px"><a class="boton boton-principal" href="/web/${w.id}/mensual.pdf?mes=${este}">Descargar en PDF, con tu marca</a> <button type="button" class="boton" data-imprimir>Imprimir</button></p>
+      <p class="nota no-imprimir">Con el flujo «Informe del mes» instalado en la web, el día 1 te llega solo por correo (o al cliente, si lo pones así).</p>
       <p class="no-imprimir" style="margin-top:16px"><a href="/web/${w.id}/historial">← Volver al historial</a></p>`,
     `Informe del mes · ${w.nombre}`,
   );

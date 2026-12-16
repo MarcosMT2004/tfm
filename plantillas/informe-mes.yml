@@ -1,0 +1,102 @@
+# Informe del mes (ronda 6, mejora 4): copia este archivo en la web del cliente como
+# .github/workflows/informe-mes.yml.
+#
+# El día 1 de cada mes prepara el informe del mes que acaba de terminar (lo publicado, lo frenado, lo
+# arreglado y la salud de la web), en PDF con la marca de Marcos («marca» en .guardian.json: nombre, logo
+# y color), y lo manda por correo con los mismos secretos que el Guardián:
+#   - Por defecto, a Marcos (CORREO_COPIA), para que lo reenvíe si quiere.
+#   - Con INFORME_AL_CLIENTE: "si", directamente al cliente (CORREO_CLIENTE), con copia oculta a Marcos.
+# Sin CORREO_SERVIDOR no se manda nada: el PDF queda en la ejecución («informe»), para bajarlo.
+# Gasta unos 2 minutos al mes. Solo lee el historial del Guardián de esta misma web.
+name: Informe del mes
+
+on:
+  schedule:
+    - cron: "0 7 1 * *" # el día 1 de cada mes, a las 8:00 en España (7:00 UTC en invierno)
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Mes del informe (AAAA-MM). Vacío: el mes pasado"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  INFORME_AL_CLIENTE: "no" # «si»: el informe va al cliente (con copia oculta a Marcos)
+
+jobs:
+  informe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # límite: si algo se cuelga, no gasta los minutos del mes
+    env:
+      CORREO_SERVIDOR: ${{ secrets.CORREO_SERVIDOR }}
+    steps:
+      - name: La web (para .guardian.json y la herramienta)
+        uses: actions/checkout@v4
+        with:
+          path: web
+
+      - name: ¿Herramienta dentro de la web?
+        id: copia
+        run: test -d web/.guardian/herramienta && echo "hay=si" >> "$GITHUB_OUTPUT" || echo "hay=no" >> "$GITHUB_OUTPUT"
+
+      - name: Herramienta (copia dentro de la web)
+        if: steps.copia.outputs.hay == 'si'
+        run: cp -r web/.guardian/herramienta tfm
+
+      - name: Herramienta (desde el repositorio tfm)
+        if: steps.copia.outputs.hay == 'no'
+        uses: actions/checkout@v4
+        with:
+          repository: MarcosMT2004/tfm
+          path: tfm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar
+        run: cd tfm && npm ci && npx playwright install --with-deps chromium
+
+      - name: Preparar el informe
+        id: informe
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd tfm
+          URL=$(gh api "repos/${{ github.repository }}" --jq '.homepage // ""' 2>/dev/null || true)
+          MES="${{ inputs.mes }}"
+          npx tsx src/app/informe-mes.ts --repo "${{ github.repository }}" --web ../web/.guardian.json ${MES:+--mes "$MES"} ${URL:+--url "$URL"} --md ../informe.md --pdf ../informe.pdf
+          echo "titulo=$(head -1 ../informe.md | sed 's/^# //')" >> "$GITHUB_OUTPUT"
+
+      - name: Informe en el resumen
+        if: always()
+        run: test -f informe.md && cat informe.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: informe
+          path: |
+            informe.pdf
+            informe.md
+          retention-days: 90
+
+      - name: Mandar el informe por correo
+        if: env.CORREO_SERVIDOR != ''
+        uses: dawidd6/action-send-mail@v24
+        with:
+          server_address: ${{ secrets.CORREO_SERVIDOR }}
+          server_port: 465
+          secure: true
+          username: ${{ secrets.CORREO_USUARIO }}
+          password: ${{ secrets.CORREO_CLAVE }}
+          to: ${{ env.INFORME_AL_CLIENTE == 'si' && secrets.CORREO_CLIENTE || secrets.CORREO_COPIA }}
+          bcc: ${{ env.INFORME_AL_CLIENTE == 'si' && secrets.CORREO_COPIA || '' }}
+          from: Tu web <${{ secrets.CORREO_USUARIO }}>
+          subject: ${{ steps.informe.outputs.titulo }}
+          html_body: file://informe.md
+          convert_markdown: true
+          attachments: informe.pdf
