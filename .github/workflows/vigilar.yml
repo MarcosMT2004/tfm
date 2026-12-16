@@ -1,0 +1,48 @@
+# Vigilar las webs publicadas (segunda tanda de mejoras, 16-12-2026): cada mañana mira que cargan, sus
+# páginas y enlaces, el formulario (sin enviarlo), el candado y el dominio. Las webs están en vigilar.json.
+#   - Corre aquí, en tfm, porque es público: no gasta los minutos de los repositorios privados.
+#   - Si algo grave falla, la ejecución sale en rojo y GitHub manda un correo a Marcos (sin claves nuevas).
+#   - Solo lee, como un visitante. No necesita el código de las webs.
+name: Vigilar
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # todos los días a las 7:00 en España (6:00 UTC en invierno)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigilar
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Vigilar
+        id: vigilar
+        run: npx tsx src/vigilar/vigilar.ts --webs vigilar.json --informe informe.md --json vigilancia.json
+        continue-on-error: true
+      - name: Informe en el resumen
+        if: always()
+        run: test -f informe.md && cat informe.md >> "$GITHUB_STEP_SUMMARY" || true
+      # la app del Guardián lo lee para el semáforo de «Mis webs»
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vigilancia
+          path: vigilancia.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Salir en rojo si algo falla (GitHub avisa por correo)
+        if: steps.vigilar.outcome == 'failure'
+        run: exit 1

@@ -1,0 +1,7 @@
+{
+  "nota": "Webs publicadas que vigila el flujo «Vigilar» cada mañana (solo direcciones públicas; se miran como un visitante).",
+  "webs": [
+    { "nombre": "Víctor Corts", "url": "https://victorcorts.com/" },
+    { "nombre": "Tierra Llana", "url": "https://tierrallanamadridejos.es/" }
+  ]
+}
