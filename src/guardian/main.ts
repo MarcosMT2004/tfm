@@ -38,6 +38,7 @@ import { dibujarPanel } from "./foto-panel.js";
 import { type Arreglo, buscarCorte, fotoAArreglar, frasesDelArreglo, huellaGit, rehacerFoto, textoRecortado } from "./arreglos.js";
 import { leerFoto } from "./fotos.js";
 import { cambiarDatos } from "../cliente-torpe/mutaciones.js";
+import { frasesPerdidas } from "../vigilar/frases.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -178,6 +179,9 @@ async function main() {
     // terceros (YouTube, Google Maps, Instagram…) que la web empieza a cargar por lo que pegó el cliente
     avisos.push(...avisosDeTerceros({ antes: htmlDeLaWeb(join(banco.base, cfg.salida)), despues: htmlDespues, cambios: dif.cambios }));
     avisos.push(...avisosDeVisibilidad({ cambios: dif.cambios, textoAntes, textoDespues, datos, hermanas, datosAntes, ahora: new Date() }));
+    // ronda 6, mejora 7: frases que Marcos no quiere que desaparezcan (no frena: puede ser a propósito)
+    for (const f of frasesPerdidas(textoAntes, textoDespues, cfg.frases ?? []))
+      avisos.push({ grave: false, donde: "La web", que: `con este cambio ya no sale «${f}» en ninguna página`, hacer: "Si lo has quitado a propósito, no pasa nada; si no, vuelve a ponerlo en el panel", general: true });
   }
   // si la web tiene archivo de redirecciones, se añaden en la versión nueva (el flujo de GitHub lo sube)
   if (cfg.redirecciones) anadirRedirecciones(despues, cfg.redirecciones, pares);
