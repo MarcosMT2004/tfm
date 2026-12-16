@@ -15,7 +15,7 @@ import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, html, lineaEdad, lineaSinInternet, pagina } from "./vista.js";
-import { aprobarCambio, correoWeb, deshacerWeb, historialWeb, proponerArreglo, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasRapidasWeb, resumenWeb } from "./paginas/webs.js";
+import { aprobarCambio, correoWeb, informeMensualPdf, deshacerWeb, historialWeb, proponerArreglo, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasRapidasWeb, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -35,7 +35,7 @@ const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 const codigoCambiado = vigilarCodigo(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
-type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer };
+type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; pdf?: { datos: Buffer; nombre: string } };
 type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
 
 const conWeb = (f: (w: NonNullable<ReturnType<typeof buscarWeb>>, m: RegExpMatchArray, url: URL) => Promise<string | undefined> | string | undefined) => async (m: RegExpMatchArray, _req: IncomingMessage, url: URL) => {
@@ -83,6 +83,13 @@ const RUTAS: Ruta[] = [
   [/^\/web\/([\w-]+)\/arreglar\/(\d+)$/, "POST", conWeb((w, m) => proponerArreglo(w, Number(m[2])))],
   [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined, url.searchParams.get("cambio") ?? undefined))],
   [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],
+  // ronda 6, mejora 4: el informe del mes en PDF, con la marca de Marcos (la misma que manda el flujo del día 1)
+  [/^\/web\/([\w-]+)\/mensual\.pdf$/, "GET", async (m, _r, url) => {
+    const w = buscarWeb(m[1]);
+    if (!w) return undefined;
+    const r = await informeMensualPdf(w, url.searchParams.get("mes") ?? undefined);
+    return { pdf: r };
+  }],
   [/^\/web\/([\w-]+)\/mensual$/, "GET", conWeb((w, _m, url) => mensualWeb(w, url.searchParams.get("mes") ?? undefined))],
   [
     /^\/web\/([\w-]+)\/aprender\/(\d+)$/,
@@ -264,6 +271,7 @@ export function crearServidor() {
         const r = await f(m, req, url);
         if (!r) break;
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
+        if (r.pdf) return void res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${r.pdf.nombre}"`, "Cache-Control": "no-store" }).end(r.pdf.datos);
         if (r.png) return void res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "max-age=86400" }).end(r.png);
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));
         res.writeHead(r.estado ?? 200, { "Content-Type": "text/html; charset=utf-8" });

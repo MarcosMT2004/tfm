@@ -7,5 +7,5 @@
   "limiteArchivoMB": 25,
   "frases": ["{{NOMBRE}}"],
   "delicados": ["borrar-paginas"],
-  "marca": { "nombre": "Marcos Marín · Webs", "color": "#00463c" }
+  "marca": { "nombre": "", "logo": ".guardian/logo.png", "color": "#00463c" }
 }
