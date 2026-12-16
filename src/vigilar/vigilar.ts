@@ -9,10 +9,16 @@
 //   npx tsx src/vigilar/vigilar.ts --webs vigilar.json [--informe informe.md] [--json vigilancia.json]
 import { readFileSync, writeFileSync } from "node:fs";
 import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera } from "../app/salud.js";
+import { contenidoCaducado, textoVisible } from "./caducado.js";
+import { frasesQueFaltan, paginaDelAlojamiento } from "./frases.js";
 
 export interface WebVigilada {
   nombre: string;
   url: string;
+  /** Ronda 6, mejora 7: frases (o enlaces «tel:», «mailto:») que tienen que estar siempre en alguna página. */
+  frases?: string[];
+  /** Ronda 6, mejora 9: el repositorio de la web («dueño/nombre»), para el semáforo del móvil. */
+  repo?: string;
 }
 export interface AvisoVigilancia {
   grave: boolean;
@@ -97,6 +103,12 @@ export async function vigilarWeb(w: WebVigilada, o: { sinCertificado?: boolean; 
     avisos.push({ grave: true, que: `la portada no responde${portada ? ` (error ${portada.estado})` : ""}: nadie puede ver la web` });
     return fin(0);
   }
+  // ronda 6, mejora 7: una página de «cuenta suspendida» o «dominio a la venta» también responde bien
+  const delAlojamiento = paginaDelAlojamiento(portada.html);
+  if (delAlojamiento) {
+    avisos.push({ grave: true, que: `la portada es una página del alojamiento («${delAlojamiento}»), no tu web: nadie la ve` });
+    return fin(1);
+  }
 
   // 2. Las páginas: las del sitemap.xml o, si no tiene, las enlazadas desde la portada
   const sitemap = await pedirPagina(new URL("/sitemap.xml", w.url).href);
@@ -107,6 +119,17 @@ export async function vigilarWeb(w: WebVigilada, o: { sinCertificado?: boolean; 
     if (!p || p.estado >= 400) avisos.push({ grave: true, que: `la página ${corta(url, w.url)} ${p ? `da error ${p.estado}` : "no responde"}` });
     else paginas.set(url, p.html);
   }
+
+  // ronda 6, mejora 7: las frases que no pueden faltar (el nombre, el teléfono, «Reservar»…)
+  for (const f of frasesQueFaltan([...paginas.values()], w.frases ?? [])) avisos.push({ grave: true, que: `ya no sale «${f}» en ninguna página de la web` });
+  // ronda 6, mejora 2: anuncios con fechas que ya pasaron, y la Navidad en febrero
+  const caducados = new Set<string>();
+  for (const [url, h] of paginas)
+    for (const c of contenidoCaducado(textoVisible(h), hoy))
+      if (!caducados.has(c.que)) {
+        caducados.add(c.que);
+        avisos.push({ grave: false, que: `en ${corta(url, w.url)}, ${c.que}` });
+      }
 
   // 3. Enlaces entre páginas (que no se hayan mirado ya) y a otras webs
   const internos = [...new Set([...paginas.values()].flatMap((h) => enlacesInternos(h, w.url)))].filter((u) => !paginas.has(u) && !lista.includes(u)).slice(0, 30);

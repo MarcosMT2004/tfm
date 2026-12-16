@@ -31,6 +31,12 @@ export interface ConfigWeb {
    * «public/_redirects» en Astro). Si está, el Guardián añade ahí las de las páginas que cambian de nombre.
    */
   redirecciones?: string;
+  /** Ronda 6, mejora 7: frases que no deberían desaparecer de la web («Reservar», el nombre…). Aviso leve. */
+  frases?: string[];
+  /** Ronda 6, mejora 5: campos delicados que Marcos quiere ver antes de publicar (ver guardian/delicados.ts). */
+  delicados?: string[];
+  /** Ronda 6, mejora 4: marca del informe del mes (nombre, logo y color de Marcos). */
+  marca?: { nombre?: string; logo?: string; color?: string };
 }
 
 function pythonDisponible(): string {

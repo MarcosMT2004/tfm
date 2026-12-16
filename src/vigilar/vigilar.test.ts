@@ -65,3 +65,29 @@ test("vigilarWeb: contra una web de mentira: página rota, formulario que no lle
     server.close();
   }
 });
+
+test("vigilarWeb (ronda 6): página de cuenta suspendida, frases que faltan y anuncios caducados", async () => {
+  const { vigilarWeb } = await import("./vigilar.js");
+  let portada = `<h1>Bar Pepe</h1><a href="/agenda">Agenda</a><a href="tel:+34600000000">Llamar</a>`;
+  const server = createServer((req, res) => {
+    const u = req.url!;
+    const html = (b: string) => (res.writeHead(200, { "Content-Type": "text/html" }), res.end(`<!doctype html><html><body>${b}</body></html>`));
+    if (u === "/") return html(portada);
+    if (u === "/agenda") return html("<p>Próximo concierto: sábado 23 de enero en la terraza. ¡Te esperamos!</p>");
+    res.writeHead(404).end("no");
+  });
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  try {
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+    const hoy = new Date("2027-02-10T08:00:00Z");
+    const r = await vigilarWeb({ nombre: "Bar Pepe", url, frases: ["Bar Pepe", "tel:", "Reservar"] }, { sinCertificado: true, hoy });
+    assert.deepEqual(r.avisos.filter((a) => a.grave).map((a) => a.que), ["ya no sale «Reservar» en ninguna página de la web"]);
+    assert.match(r.avisos.find((a) => !a.grave)!.que, /^en \/agenda, la web anuncia «Próximo concierto: sábado 23 de enero en la terraza\.» y el 23 de enero de 2027 ya pasó$/);
+    portada = "<title>Account Suspended</title><p>This account has been suspended.</p>";
+    const caida = await vigilarWeb({ nombre: "Bar Pepe", url }, { sinCertificado: true, hoy });
+    assert.match(caida.avisos[0].que, /la portada es una página del alojamiento \(«Account Suspended»\), no tu web/);
+    assert.equal(caida.avisos[0].grave, true);
+  } finally {
+    server.close();
+  }
+});
