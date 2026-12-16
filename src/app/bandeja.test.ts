@@ -58,3 +58,26 @@ test("pendientes: las ramas viejas que dejó la app se pueden borrar (poco urgen
   assert.equal(p?.urgencia, 3);
   assert.match(p!.enlace, /#ramas$/);
 });
+
+test("pendientes (ronda 6): un cambio delicado que espera tu visto bueno es urgente y lleva al cambio", () => {
+  const p = paso(4, "esperando");
+  p.resultado!.delicados = ["Carta › Precio: de «12 €» a «15 €»"];
+  const ps = pendientes([web({ pasos: [p] })]);
+  assert.equal(ps[0].urgencia, 1);
+  assert.match(ps[0].que, /Un cambio delicado espera tu visto bueno: Carta › Precio/);
+  assert.equal(ps[0].enlace, "/web/w/historial?cambio=4");
+});
+
+test("pendientes (ronda 6): un aviso leve repetido que diste por bueno ya no pide una regla", async () => {
+  const { aceptar } = await import("./aceptados.js");
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const leve = { grave: false, donde: "Portada › Foto", que: "se recorta", hacer: "x" };
+  const antes = pendientes([web({ pasos: [paso(3, "publicado-con-avisos", [leve]), paso(2, "publicado-con-avisos", [leve])] })]);
+  assert.ok(antes.some((p) => /tropezado 2 veces/.test(p.que)));
+  process.env.GUARDIAN_ACEPTADOS = join(mkdtempSync(join(tmpdir(), "acept-")), "a.json");
+  aceptar("w", leve, process.env.GUARDIAN_ACEPTADOS);
+  assert.ok(!pendientes([web({ pasos: [paso(3, "publicado-con-avisos", [leve]), paso(2, "publicado-con-avisos", [leve])] })]).some((p) => /tropezado/.test(p.que)));
+  delete process.env.GUARDIAN_ACEPTADOS;
+});

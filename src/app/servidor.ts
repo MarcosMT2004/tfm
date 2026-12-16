@@ -15,7 +15,7 @@ import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, html, lineaEdad, lineaSinInternet, pagina } from "./vista.js";
-import { correoWeb, deshacerWeb, historialWeb, proponerArreglo, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasRapidasWeb, resumenWeb } from "./paginas/webs.js";
+import { aprobarCambio, correoWeb, deshacerWeb, historialWeb, proponerArreglo, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasRapidasWeb, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -79,6 +79,7 @@ const RUTAS: Ruta[] = [
     if (v.firma) quitarAceptado(w.id, v.firma);
     return { redirigir: volverA(v.volver, w.id) };
   }],
+  [/^\/web\/([\w-]+)\/aprobar\/(\d+)$/, "POST", conWeb((w, m) => aprobarCambio(w, Number(m[2])))], // ronda 6, mejora 5
   [/^\/web\/([\w-]+)\/arreglar\/(\d+)$/, "POST", conWeb((w, m) => proponerArreglo(w, Number(m[2])))],
   [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined, url.searchParams.get("cambio") ?? undefined))],
   [/^\/web\/([\w-]+)\/correo\/(\d+)$/, "GET", conWeb((w, m) => correoWeb(w, Number(m[2])))],

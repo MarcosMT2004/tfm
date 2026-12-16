@@ -330,6 +330,7 @@ const ESTADO_PASO: Record<Paso["estado"], [string, Tono]> = {
   "en-curso": ["Revisando…", "acento"],
   error: ["Error del Guardián", "aviso"],
   agrupado: ["Revisado con el siguiente", "neutro"],
+  esperando: ["Espera tu visto bueno", "aviso"],
 };
 
 /** Los cambios agrupados por día, en el orden en que llegan (del más nuevo al más viejo). */
@@ -403,6 +404,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       ${siguen.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p>${a.grave ? "" : botonAceptar(w, a, volver)}</div>`)}
       ${aceptados.length ? html`<details class="aceptados"><summary class="nota">${cuantos(aceptados.length, "aviso leve que diste por bueno", "avisos leves que diste por buenos")}</summary>${aceptados.map((a) => html`<div class="aviso aviso-leve"><p><strong>${a.donde}:</strong> ${a.que}.</p><form method="post" action="/web/${w.id}/volver-a-avisar"><input type="hidden" name="firma" value="${firmaAviso(a)}"><input type="hidden" name="volver" value="${volver}"><button class="boton boton-pequeno" type="submit">Volver a avisar</button></form></div>`)}</details>` : ""}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
+      ${p.estado === "esperando" && w.repo ? html`<section class="caja visto-bueno"><p><strong>Toca algo que quieres ver antes de publicar</strong></p><ul>${(r?.delicados ?? []).map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/aprobar/${p.id}"><button class="boton boton-principal" type="submit">Dar el visto bueno y publicar</button> <span class="nota">El Guardián lo vuelve a revisar y, si sigue bien, lo publica. Si no te convence, usa «Deshacer…».</span></form></section>` : ""}
       ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Abre una propuesta en GitHub con el arreglo; la web cambia cuando la aceptes.</span></form></section>` : ""}
       ${p.error ? html`<div class="aviso"><p><strong>Qué ha pasado:</strong> ${p.error.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
@@ -596,6 +598,34 @@ export async function proponerArreglo(w: Web, id: number): Promise<string> {
  * entrar en GitHub. Lanza el flujo «Deshacer» de la web, que no borra la historia (añade cambios que revierten)
  * y vuelve a pasar el Guardián. Se pide confirmar en esta página (sin ventanas emergentes).
  */
+/**
+ * Ronda 6, mejora 5: Marcos da el visto bueno a un cambio delicado. Vuelve a lanzar el Guardián en
+ * «contenido» con la huella del cambio que ha visto: si el cliente ha guardado algo más desde entonces,
+ * la huella no coincide y el cambio vuelve a esperar (no se publica nada que Marcos no haya visto).
+ */
+export async function aprobarCambio(w: Web, id: number): Promise<string> {
+  const e = await estadoWeb(w);
+  const p = e.pasos.find((x) => x.id === id);
+  const ultimo = cambiosDelCliente(e.pasos)[0];
+  let cuerpo: Html;
+  try {
+    if (!w.repo || !p) throw new Error("Ese cambio no está en el historial de esta web.");
+    if (p.estado !== "esperando") throw new Error("Ese cambio no está esperando tu visto bueno.");
+    if (ultimo?.id !== p.id || !p.sha) throw new Error("El cliente ha guardado algo después: mira el último cambio, que es el que se publicaría.");
+    await lanzarFlujo(w.repo, "guardian.yml", "contenido", { aprobado: p.sha });
+    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Visto bueno dado.</strong> El Guardián lo revisa otra vez y, si sigue bien, lo publica en un par de minutos.</p><p><a class="boton boton-principal" href="/web/${w.id}/historial">Ver el historial</a> <a class="boton" href="https://github.com/${w.repo}/actions/workflows/guardian.yml">Ver en GitHub</a></p></section>`;
+  } catch (err: any) {
+    const estado = err instanceof ErrorGitHub ? err.estado : 0;
+    cuerpo =
+      estado === 401 || estado === 403
+        ? fallo("GitHub no deja lanzar el Guardián", "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message)
+        : estado === 422
+          ? fallo("Esta web no tiene el Guardián nuevo", "Pon al día el Guardián de esta web (pestaña «Instalar») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
+          : fallo("No se ha publicado", err.message, [`/web/${w.id}/historial${p ? `?cambio=${p.id}` : ""}`, "Volver al cambio"]);
+  }
+  return ficha(e, "historial", cuerpo, `Visto bueno · ${w.nombre}`);
+}
+
 export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
   const e = await estadoWeb(w, !hasta); // para confirmar hace falta el historial (cuál es el último cambio)
   const ultimo = cambiosDelCliente(e.pasos)[0];

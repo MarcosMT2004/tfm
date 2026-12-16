@@ -39,6 +39,7 @@ import { type Arreglo, buscarCorte, fotoAArreglar, frasesDelArreglo, huellaGit, 
 import { leerFoto } from "./fotos.js";
 import { cambiarDatos } from "../cliente-torpe/mutaciones.js";
 import { frasesPerdidas } from "../vigilar/frases.js";
+import { cambiosDelicados } from "./delicados.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -251,12 +252,18 @@ async function main() {
       m.texto += `\n🛠️ Hay un arreglo preparado (para Marcos): ${frasesDelArreglo(arreglo).join("; ")}.\n`;
     }
   }
+  // Ronda 6, mejora 5: si no rompe nada pero toca algo delicado (precio, teléfono, borrar una página…), no se
+  // publica: espera el visto bueno de Marcos. «--aprobado» = Marcos ya lo ha visto (botón de la app).
+  const delicados = !m.bloquea && !process.argv.includes("--aprobado") ? cambiosDelicados(dif, cfg.delicados) : [];
+  if (delicados.length)
+    m.texto = [`# ⏸️ ${cfg.nombre}: el cambio está bien, pero espera el visto bueno de Marcos`, "", "Toca algo que Marcos quiere ver antes de publicarlo:", "", ...delicados.map((d) => `- ${d}`), "", "La web sigue como estaba hasta que lo apruebe desde la app del Guardián.", "", m.texto.replace(/^# .*\n+/, "")].join("\n");
   if (informe) writeFileSync(informe, m.texto);
   guardarJson({
     version: 1,
     web: cfg.nombre,
     fecha: new Date().toISOString(),
-    veredicto: m.bloquea ? "frenado" : m.avisos.length ? "publicado-con-avisos" : "publicado",
+    veredicto: m.bloquea ? "frenado" : delicados.length ? "esperando" : m.avisos.length ? "publicado-con-avisos" : "publicado",
+    delicados: delicados.length ? delicados : undefined,
     cambios: dif.cambios.map((c) => ({ campo: c.etiqueta, antes: corto(c.antes), despues: corto(c.despues) })),
     nuevas: dif.entradasNuevas,
     borradas: dif.entradasBorradas,

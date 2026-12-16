@@ -79,6 +79,7 @@ const VEREDICTO: Record<Resultado["veredicto"], [titulo: string, estado: string,
   "publicado-con-avisos": ["Se publicaría, con avisos", "Pasa con avisos", "aviso"],
   publicado: ["Se publicaría", "Pasa", "bien"],
   "sin-cambios": ["No cambia nada de la web", "Sin cambios", "neutro"],
+  esperando: ["Esperaría tu visto bueno (toca algo delicado)", "Espera tu visto bueno", "aviso"],
 };
 
 export function resultadoPrueba(r: Resultado, avisoMd: string): Html {

@@ -9,7 +9,9 @@ const MAX_TIRA = 20; // siempre 20 huecos, como el historial de un monitor de we
 
 /** Lo frenado se queda a la izquierda de la puerta; lo publicado la cruza. */
 export function puerta(p: Paso): Html {
-  const frenado = p.estado === "frenado";
+  // ronda 6, mejora 5: un cambio delicado que espera a Marcos se dibuja como frenado, pero en ámbar
+  const espera = p.estado === "esperando";
+  const frenado = p.estado === "frenado" || espera;
   const cambios = p.resultado?.cambios ?? [];
   if (!cambios.length || (!frenado && !p.estado.startsWith("publicado"))) return html``;
   const lado = (titulo: string, clase: string, valor: (c: (typeof cambios)[number]) => string) => html`
@@ -18,10 +20,10 @@ export function puerta(p: Paso): Html {
       <dl>${cambios.slice(0, MAX_CAMPOS).map((c) => html`<div><dt>${c.campo}</dt><dd>${valor(c)}</dd></div>`)}</dl>
     </div>`;
   return html`
-    <div class="puerta ${frenado ? "puerta-frenado" : "puerta-pasa"}">
-      ${lado(frenado ? "El cliente quería poner" : "El cliente tenía", "puerta-fuera", (c) => (frenado ? c.despues : c.antes))}
+    <div class="puerta ${frenado ? "puerta-frenado" : "puerta-pasa"}${espera ? " puerta-espera" : ""}">
+      ${lado(espera ? "El cliente quiere poner" : frenado ? "El cliente quería poner" : "El cliente tenía", "puerta-fuera", (c) => (frenado ? c.despues : c.antes))}
       <div class="puerta-marco" aria-hidden="true"><span class="puerta-bola"></span></div>
-      ${lado(frenado ? "En la web sigue" : "En la web ahora", "puerta-dentro", (c) => (frenado ? c.antes : c.despues))}
+      ${lado(espera ? "En la web sigue, hasta tu visto bueno" : frenado ? "En la web sigue" : "En la web ahora", "puerta-dentro", (c) => (frenado ? c.antes : c.despues))}
       ${cambios.length > MAX_CAMPOS ? html`<p class="nota puerta-mas">y ${cambios.length - MAX_CAMPOS} cambios más</p>` : ""}
     </div>`;
 }
@@ -33,6 +35,6 @@ export function tira(cambios: Paso[]): Html {
   const n = cambios.length;
   const f = cambios.filter((p) => p.estado === "frenado").length;
   const texto = `${n} ${n === 1 ? "cambio revisado" : "cambios revisados"}, ${f} ${f === 1 ? "frenado" : "frenados"}`;
-  const tono = (p: Paso) => (p.estado === "frenado" ? "mal" : p.estado === "publicado" ? "bien" : "aviso");
+  const tono = (p: Paso) => (p.estado === "frenado" ? "mal" : p.estado === "publicado" ? "bien" : "aviso"); // «esperando», en ámbar
   return html`<span class="tira" role="img" aria-label="${texto}" title="${texto}">${huecos(Math.max(0, MAX_TIRA - n))}${cambios.slice(0, MAX_TIRA).reverse().map((p) => html`<i class="tira-${tono(p)}"></i>`)}</span>`;
 }
