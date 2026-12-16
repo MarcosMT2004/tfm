@@ -872,3 +872,14 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
 .semaforo .luz { display: flex; gap: 10px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--linea-fuerte); border-radius: 10px; text-decoration: none; height: 100%; box-sizing: border-box; }
 .semaforo .luz .nota { display: block; margin-top: 2px; overflow-wrap: anywhere; }
 .semaforo .luz-rojo { border-color: var(--mal); }
+
+/* Ronda 6, mejora 3: «Está bien así» en los avisos leves, y los ya aceptados plegados */
+.boton-pequeno { min-height: 36px; padding: 0 12px; font-size: .875rem; }
+@media (pointer: coarse) { .boton-pequeno { min-height: 44px; } }
+.aceptar { margin: 8px 0 0; }
+.semaforo li { display: flex; flex-direction: column; gap: 6px; }
+.semaforo li .aceptar { margin: 0; align-self: flex-start; }
+.aceptados { margin: 12px 0; }
+.aceptados summary { cursor: pointer; }
+.aceptados .aviso { opacity: .75; }
+.aceptados form { margin: 8px 0 0; }

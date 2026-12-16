@@ -6,6 +6,7 @@ import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb,
 import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, type InformeVigilancia, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { type Luz, semaforo, TONO_LUZ } from "../semaforo.js";
+import { estaAceptado, firmaAviso, separarAceptados } from "../aceptados.js";
 import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, seccionSalud } from "../salud.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
@@ -62,6 +63,14 @@ export async function misWebs(): Promise<string> {
   });
 }
 
+/** Así se apunta un aviso leve de la vigilancia diaria al darlo por bueno (ronda 6, mejora 3). */
+const DONDE_VIGILANCIA = "La web publicada";
+
+/** Ronda 6, mejora 3: «Está bien así» en un aviso leve (deja de salir en esta web hasta que cambie). */
+function botonAceptar(w: Web, a: { donde: string; que: string }, volver: string): Html {
+  return html`<form class="aceptar" method="post" action="/web/${w.id}/aceptar"><input type="hidden" name="donde" value="${a.donde}"><input type="hidden" name="que" value="${a.que}"><input type="hidden" name="volver" value="${volver}"><button class="boton boton-pequeno" type="submit" title="No volver a avisar de esto en ${w.nombre} mientras no cambie">Está bien así</button></form>`;
+}
+
 /** Segunda tanda, mejora 7: una luz por web (verde, amarillo o rojo), con el porqué en una frase. */
 function semaforoDeWebs(estados: EstadoWeb[], vigilancia?: InformeVigilancia): Html {
   if (!estados.length) return html``;
@@ -69,8 +78,8 @@ function semaforoDeWebs(estados: EstadoWeb[], vigilancia?: InformeVigilancia): H
   return html`<section class="semaforo" aria-labelledby="semaforo-titulo">
     <h2 class="grupo-titulo" id="semaforo-titulo">Semáforo</h2>
     <ul>${estados.map((e) => {
-      const s = semaforo(e, vigilancia?.webs ?? []);
-      return html`<li><a href="/web/${e.web.id}" class="luz luz-${s.luz}">${punto(TONO_LUZ[s.luz])}<span><strong>${e.web.nombre}</strong><span class="solo-lector">: ${NOMBRE[s.luz]}.</span> <span class="nota">${mayuscula(s.porque)}</span></span></a></li>`;
+      const s = semaforo(e, vigilancia?.webs ?? [], (que) => estaAceptado(e.web.id, { grave: false, donde: DONDE_VIGILANCIA, que }));
+      return html`<li><a href="/web/${e.web.id}" class="luz luz-${s.luz}">${punto(TONO_LUZ[s.luz])}<span><strong>${e.web.nombre}</strong><span class="solo-lector">: ${NOMBRE[s.luz]}.</span> <span class="nota">${mayuscula(s.porque)}</span></span></a>${s.leve ? botonAceptar(e.web, { donde: DONDE_VIGILANCIA, que: s.leve }, "/") : ""}</li>`;
     })}</ul>
     <p class="nota">${vigilancia ? html`La web publicada se vigila cada mañana; la última vez, ${cuando(vigilancia.fecha)}. <a href="${vigilancia.url}">Ver en GitHub</a>` : "La vigilancia diaria de las webs publicadas todavía no ha dejado ningún resultado."}</p>
   </section>`;
@@ -379,6 +388,9 @@ function filaCambio(w: Web, p: Paso, nombre?: string): Html {
 function detalleCambio(w: Web, p: Paso): Html {
   const r = p.resultado;
   const avisos = agruparAvisos(r?.avisos ?? []).sort((a, b) => Number(b.grave) - Number(a.grave));
+  // ronda 6, mejora 3: los leves que Marcos ya dio por buenos van aparte, plegados
+  const { siguen, aceptados } = separarAceptados(w.id, avisos);
+  const volver = `/web/${w.id}/historial?cambio=${p.id}`;
   const sueltos = r ? [...r.nuevas.map((x) => `Nuevo: ${x}`), ...r.borradas.map((x) => `Borrado: ${x}`), ...r.fotosNuevas.map((x) => `Foto subida: ${x.split("/").pop()}`), ...r.fotosBorradas.map((x) => `Foto borrada: ${x.split("/").pop()}`)] : [];
   return html`
     <article class="detalle">
@@ -388,7 +400,8 @@ function detalleCambio(w: Web, p: Paso): Html {
       ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
       ${r?.vistaPrevia !== undefined && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio${r.vistaPrevia ? ", con lo que cambia recuadrado en rojo" : ""}" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}
-      ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p></div>`)}
+      ${siguen.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p>${a.grave ? "" : botonAceptar(w, a, volver)}</div>`)}
+      ${aceptados.length ? html`<details class="aceptados"><summary class="nota">${cuantos(aceptados.length, "aviso leve que diste por bueno", "avisos leves que diste por buenos")}</summary>${aceptados.map((a) => html`<div class="aviso aviso-leve"><p><strong>${a.donde}:</strong> ${a.que}.</p><form method="post" action="/web/${w.id}/volver-a-avisar"><input type="hidden" name="firma" value="${firmaAviso(a)}"><input type="hidden" name="volver" value="${volver}"><button class="boton boton-pequeno" type="submit">Volver a avisar</button></form></div>`)}</details>` : ""}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
       ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Abre una propuesta en GitHub con el arreglo; la web cambia cuando la aceptes.</span></form></section>` : ""}
       ${p.error ? html`<div class="aviso"><p><strong>Qué ha pasado:</strong> ${p.error.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}

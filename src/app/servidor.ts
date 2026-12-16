@@ -23,6 +23,10 @@ import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
+import { aceptar, quitarAceptado } from "./aceptados.js";
+
+/** A dónde volver tras un botón: solo pantallas de la app (nunca una dirección de fuera). */
+const volverA = (v: string | undefined, web: string) => (v && /^\/(web\/[\w-]+(\/[\w-]+)?(\?[\w=&-]*)?)?$/.test(v) ? v : `/web/${web}`);
 import { formularioProbar, probar } from "./paginas/probar.js";
 import { lineaReiniciar, vigilarCodigo } from "./version.js";
 
@@ -58,6 +62,22 @@ const RUTAS: Ruta[] = [
     if (!w?.repo) return undefined;
     const v = await formulario(req);
     return { html: await deshacerWeb(w, v.hasta ?? "") };
+  }],
+  // ronda 6, mejora 3: «Está bien así» y «Volver a avisar» (solo avisos leves; vuelve a la pantalla de antes)
+  [/^\/web\/([\w-]+)\/aceptar$/, "POST", async (m, req) => {
+    const w = buscarWeb(m[1]);
+    if (!w) return undefined;
+    const v = await formulario(req);
+    if (!v.donde || !v.que) return { estado: 400, html: pagina({ titulo: "Aviso no válido", cuerpo: fallo("No se ha apuntado nada", "Falta el aviso que quieres dar por bueno.", [`/web/${w.id}`, "Volver"]) }) };
+    aceptar(w.id, { grave: false, donde: v.donde, que: v.que });
+    return { redirigir: volverA(v.volver, w.id) };
+  }],
+  [/^\/web\/([\w-]+)\/volver-a-avisar$/, "POST", async (m, req) => {
+    const w = buscarWeb(m[1]);
+    if (!w) return undefined;
+    const v = await formulario(req);
+    if (v.firma) quitarAceptado(w.id, v.firma);
+    return { redirigir: volverA(v.volver, w.id) };
   }],
   [/^\/web\/([\w-]+)\/arreglar\/(\d+)$/, "POST", conWeb((w, m) => proponerArreglo(w, Number(m[2])))],
   [/^\/web\/([\w-]+)\/historial$/, "GET", conWeb((w, _m, url) => historialWeb(w, url.searchParams.get("ver") ?? undefined, url.searchParams.get("cambio") ?? undefined))],

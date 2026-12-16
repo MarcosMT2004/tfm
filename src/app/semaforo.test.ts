@@ -29,3 +29,11 @@ test("semaforo: un enlace roto a otra web es amarillo; la vigilancia de otra web
 test("semaforo: sin Guardián ni datos, gris", () => {
   assert.equal(semaforo(web("neutro", "Sin Guardián"), []).luz, "gris");
 });
+
+test("semaforo (ronda 6): un aviso leve que diste por bueno ya no pone amarillo", () => {
+  const leve = [vig([{ grave: false, que: "un enlace a otra web ya no funciona: https://x.example/" }])];
+  const amarillo = semaforo(web("bien", "Guardián activo"), leve);
+  assert.equal(amarillo.leve, "un enlace a otra web ya no funciona: https://x.example/", "dice qué aviso es, para poder aceptarlo");
+  assert.equal(semaforo(web("bien", "Guardián activo"), leve, (q) => q.startsWith("un enlace")).luz, "verde");
+  assert.equal(semaforo(web("bien", "Guardián activo"), [vig([{ grave: true, que: "caída" }])], () => true).luz, "rojo", "los graves no se aceptan");
+});
