@@ -120,3 +120,8 @@ test("mensajeDeCodigo: si solo cambia contenido, no es un cambio de código", ()
   assert.equal(m.bloquea, false);
   assert.match(m.texto, /no hay cambios de código/i);
 });
+
+// 2026-12-16, PR de guardian-prueba: añadir mi-cambio.yml contaba como cambio de la web y la generaba entera.
+test("archivosDeCodigo: los flujos de GitHub (.github/) no son código de la web", () => {
+  assert.deepEqual(archivosDeCodigo([".github/workflows/mi-cambio.yml", "css/estilo.css"], [], []), ["css/estilo.css"]);
+});

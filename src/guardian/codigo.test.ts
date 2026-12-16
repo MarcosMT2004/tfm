@@ -69,7 +69,15 @@ test("loTraeTuCambio: «sin código» que ya no se ejecutaba antes no es cosa de
   assert.equal(await loTraeTuCambio(codigo, sobra, async () => true), true);
   const [l] = limitesDeReglas([regla("maxlength", 63)]);
   let preguntas = 0;
-  assert.equal(await loTraeTuCambio(l, { estado: "baja", antes: 63, ahora: 48 }, async () => (preguntas++, false)), true);
   assert.equal(await loTraeTuCambio(l, { estado: "igual", antes: 63, ahora: 63 }, async () => (preguntas++, false)), false);
   assert.equal(preguntas, 0); // no hace falta generar la web vieja
+});
+
+// 2026-12-16, PR de guardian-prueba: un límite que ya se quedaba corto con el código publicado frenaba un
+// cambio que no tocaba la web. No es culpa del cambio: se dice aparte, sin frenar.
+test("loTraeTuCambio: un límite que ya se quedaba corto con el código viejo no es cosa de tu cambio", async () => {
+  const [l] = limitesDeReglas([regla("maxlength", 63)]);
+  const baja = { estado: "baja" as const, antes: 63, ahora: 48 };
+  assert.equal(await loTraeTuCambio(l, baja, web(48)), false); // con el código viejo, 63 ya rompía
+  assert.equal(await loTraeTuCambio(l, baja, web(63)), true); // con el viejo aguantaba: lo rompe tu cambio
 });
