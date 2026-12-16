@@ -14,6 +14,27 @@ Un sistema que evita que una web se rompa cuando el cliente la edita desde su pa
 Hay Cliente Torpe y buscador de reglas (`src/cliente-torpe/`), Guardián (`src/guardian/`) y una app web
 para manejarlo todo sin terminal (`src/app/`).
 
+## Mejoras del 16-12-2026 (día a día)
+
+```bash
+npm run nueva-web -- --nombre "Panadería Luna" --carpeta ../web-panaderia-luna   # web nueva ya protegida
+npm run mi-cambio -- --web ../web/.guardian.json --repo ../web                   # ¿mi cambio de código rompe algo?
+npx tsx src/cliente-torpe/reglas-rapidas.ts --web webs/x.json --copia webs-de-prueba/x   # reglas en segundos
+```
+
+- **Guardián al revés automático** (`src/guardian/mi-cambio.ts`, `plantillas/mi-cambio.yml`): revisa los
+  cambios de código de Marcos (rama `codigo` o pull request a `main`) antes de publicarlos: panel que no se
+  lee o apunta a archivos que no existen, datos que el panel no describe (Pages CMS los borraría), páginas
+  que se rompen o desaparecen, campos que dejan de salir en la web y límites del panel que se quedan cortos.
+- **Dibujo del panel en el aviso** (`src/guardian/foto-panel.ts`): cuando se frena un cambio, el aviso dice
+  «En tu panel, abre Pintura → Series (nº 2) → campo Año» y adjunta `panel.png` con el campo en rojo.
+- **Plantilla de arranque** (`src/nueva-web.ts`, `plantillas/web-nueva/`): web sencilla (JSON + `build.mjs`
+  sin dependencias) con panel y límites, los tres flujos y la herramienta dentro.
+- **Reglas de tu contenido** (`src/cliente-torpe/reglas-rapidas.ts`, pestaña de la app): reglas propuestas
+  leyendo el panel y el contenido, en milisegundos, para decir sí o no.
+- **Informe del mes** (`src/app/mensual.ts`): lo publicado, lo frenado, lo arreglado después y cuántas veces
+  se habría roto la web.
+
 ## App del Guardián
 
 ```bash
