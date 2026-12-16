@@ -52,6 +52,7 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Rótulo `.grupo-titulo` | Mis webs, Pendiente | Clientes, Pruebas, Ahora…: 13 px, 600, gris. Los títulos de sección de verdad son h2 (17 px, tinta) |
 | Web sin leer `.alerta-linea` | Mis webs | Si GitHub falla en una sola web: una línea con cuál, por qué en palabras normales y «Ver»; el cambio frenado de las demás se sigue viendo. Si fallan todas, el error grande |
 | Alerta suave `.alerta-suave` | Ficha | Algo pendiente que no es urgente (Guardián sin actualizar): borde fino, sin fondo, icono ámbar y un botón |
+| Está bien así `.aceptar` | Detalle de un cambio, Semáforo | Botón secundario pequeño (36 px) bajo un aviso leve: lo da por bueno y deja de salir. Los aceptados van plegados en `.aceptados` con «Volver a avisar» (ronda 6) |
 | Veredicto `.veredicto` | Detalle de un cambio | «¿Acertó el Guardián?» con dos botones; el elegido queda marcado (`aria-pressed`) |
 | Tira `.tira` | Mis webs | Un trazo por cambio revisado, del más viejo al más nuevo (10 como mucho) |
 | **La puerta** `.puerta` | Detalle de un cambio | A la izquierda lo que hizo el cliente; en medio, la puerta; a la derecha, la web. Lo frenado se queda fuera y lo publicado pasa. Código en `puerta.ts` |

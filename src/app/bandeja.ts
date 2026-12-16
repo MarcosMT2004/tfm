@@ -5,6 +5,7 @@
 //   3 = se puede mejorar (reglas sin poner, un cliente que repite el mismo aviso)
 import { cambiosDelCliente, type EstadoWeb } from "./estado.js";
 import type { Web } from "./registro.js";
+import { estaAceptado } from "./aceptados.js";
 
 export interface Pendiente {
   web: Web;
@@ -41,7 +42,8 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
       ps.push({ web: w, urgencia: 3, que: `Reglas sin poner: el cliente puede romperla de ${e.resumen.rompenRealistas} formas; con las reglas, ${e.conReglas.rompenRealistas}`, hacer: "Elige las reglas y aplícalas", enlace: `${base}/informe` });
     // el mismo aviso dos o más veces: el cliente tropieza siempre en lo mismo
     const veces = new Map<string, number>();
-    for (const p of cambios) for (const a of new Set((p.resultado?.avisos ?? []).map((a) => `${a.donde}: ${a.que}`))) veces.set(a, (veces.get(a) ?? 0) + 1);
+    // (sin los leves que Marcos ya dio por buenos: ronda 6, mejora 3)
+    for (const p of cambios) for (const a of new Set((p.resultado?.avisos ?? []).filter((a) => !estaAceptado(w.id, a)).map((a) => `${a.donde}: ${a.que}`))) veces.set(a, (veces.get(a) ?? 0) + 1);
     for (const [a, n] of veces) if (n >= 2) ps.push({ web: w, urgencia: 3, que: `El cliente ha tropezado ${n} veces con lo mismo (${a})`, hacer: "Pon una regla en el panel o explícaselo", enlace: `${base}/historial` });
   }
   return ps.sort((a, b) => a.urgencia - b.urgencia || (b.fecha ?? "").localeCompare(a.fecha ?? ""));
