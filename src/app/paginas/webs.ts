@@ -770,7 +770,10 @@ export async function proponerGuardian(w: Web): Promise<string> {
     cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista.</strong> Revísala y acéptala en GitHub; hasta entonces la web no cambia.</p><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
   } catch (err: any) {
     const sinPermiso = err instanceof ErrorGitHub && (err.estado === 403 || err.estado === 401 || err.estado === 404);
-    cuerpo = sinPermiso
+    const yaAlDia = err instanceof ErrorGitHub && err.estado === 200; // «No hay nada que cambiar»
+    cuerpo = yaAlDia
+      ? html`<section class="caja"><p>${punto("bien")}<strong>La web ya está al día.</strong> Ya lleva esta versión del Guardián (seguramente aceptaste la propuesta hace un momento). No hace falta hacer nada.</p><p><a class="boton" href="/web/${w.id}">Volver a la web</a></p></section>`
+      : sinPermiso
       ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio. Crea uno nuevo con esos permisos y guárdalo.", ["/token", "Cambiar el token"], err.message)
       : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}`, "Volver"]);
   }
