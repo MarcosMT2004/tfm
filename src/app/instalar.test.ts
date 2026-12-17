@@ -1,7 +1,7 @@
 // Pruebas de «instalar y actualizar el Guardián con un botón» (idea 1 de la ronda 4).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ajustarFlujo, assetsIgnoreConGuardian, archivosHerramienta, entradasDelArbol, huellaHerramienta, versionAlDia } from "./instalar.js";
@@ -101,4 +101,19 @@ test("archivosHerramienta (ronda 6): la copia de la web puede preparar el inform
   symlinkSync(resolve("node_modules"), join(dir, "node_modules"));
   const salida = execFileSync(process.execPath, ["--import", "tsx", "-e", 'import("./src/app/informe-pdf.ts").then((m) => console.log(typeof m.htmlDelInforme))'], { cwd: dir, encoding: "utf-8" });
   assert.match(salida, /function/);
+});
+
+test("huellaHerramienta (17-12): tocar la app de verdad (github.ts, estado.ts) no deja vieja la web; el Guardián y el informe sí", () => {
+  // copia real de la herramienta: el informe del mes importa github.ts y, con él, media app
+  const raiz = mkdtempSync(join(tmpdir(), "huella-real-"));
+  for (const r of ["src", "package.json", "package-lock.json", "tsconfig.json"]) cpSync(r, join(raiz, r), { recursive: true });
+  const antes = huellaHerramienta(raiz);
+  for (const r of ["src/app/github.ts", "src/app/estado.ts", "src/app/bandeja.ts"]) appendFileSync(join(raiz, r), "\n// cambio solo de la app\n");
+  assert.equal(huellaHerramienta(raiz), antes, "la app no cuenta");
+  assert.ok(archivosHerramienta(raiz).has("src/app/github.ts"), "pero se sigue copiando: el informe lo usa");
+  appendFileSync(join(raiz, "src/app/informe-pdf.ts"), "\n// cambio del informe\n");
+  const conInforme = huellaHerramienta(raiz);
+  assert.notEqual(conInforme, antes, "el informe sí cuenta");
+  appendFileSync(join(raiz, "src/guardian/main.ts"), "\n// cambio del Guardián\n");
+  assert.notEqual(huellaHerramienta(raiz), conInforme, "el Guardián sí cuenta");
 });

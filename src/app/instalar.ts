@@ -53,10 +53,21 @@ export function archivosHerramienta(raiz = "."): Map<string, Buffer> {
   return salida;
 }
 
-/** 12 letras que cambian si cambia cualquier archivo de la herramienta. */
+/**
+ * Lo que cuenta para la huella: todo lo copiado salvo las piezas de la app que el informe del mes arrastra
+ * al importar github.ts (pantallas, caché, bandeja…). Se copian porque el informe las necesita para
+ * arrancar, pero un cambio en ellas no cambia lo que revisa el Guardián ni el informe: no hace falta
+ * actualizar las webs por eso (fallo del 17-12: un arreglo de la caché de la app dejó «vieja» la web).
+ */
+export const INFORME_PROPIO = ["src/app/informe-mes.ts", "src/app/informe-pdf.ts", "src/app/mensual.ts", "src/app/salud.ts"];
+function cuentaParaLaHuella(ruta: string): boolean {
+  return !ruta.startsWith("src/app/") || PARTES_HERRAMIENTA.includes(ruta) || INFORME_PROPIO.includes(ruta);
+}
+
+/** 12 letras que cambian si cambia algo de lo que hace el Guardián (o el informe) en las webs. */
 export function huellaHerramienta(raiz = "."): string {
   const h = createHash("sha256");
-  for (const [ruta, datos] of [...archivosHerramienta(raiz)].sort(([a], [b]) => a.localeCompare(b))) h.update(ruta).update("\0").update(datos).update("\0");
+  for (const [ruta, datos] of [...archivosHerramienta(raiz)].filter(([r]) => cuentaParaLaHuella(r)).sort(([a], [b]) => a.localeCompare(b))) h.update(ruta).update("\0").update(datos).update("\0");
   return h.digest("hex").slice(0, 12);
 }
 
