@@ -85,3 +85,20 @@ test("archivosParaActualizar: lleva también el Guardián al revés (mi-cambio.y
   assert.ok(a.has(".guardian/herramienta/src/guardian/mi-cambio.ts"));
   assert.ok(a.has(".guardian/herramienta/src/guardian/codigo.ts")); // lo que importa mi-cambio.ts
 });
+
+test("archivosHerramienta (ronda 6): la copia de la web puede preparar el informe del mes (no le falta ningún archivo al cargarse)", { timeout: 60_000 }, async () => {
+  // En GitHub falló la primera vez: vista.ts lee el logo (icono.svg) al cargarse y no iba en la copia.
+  const { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join, dirname, resolve } = await import("node:path");
+  const { execFileSync } = await import("node:child_process");
+  const { archivosHerramienta } = await import("./instalar.js");
+  const dir = mkdtempSync(join(tmpdir(), "herramienta-"));
+  for (const [ruta, datos] of archivosHerramienta()) {
+    mkdirSync(dirname(join(dir, ruta)), { recursive: true });
+    writeFileSync(join(dir, ruta), datos);
+  }
+  symlinkSync(resolve("node_modules"), join(dir, "node_modules"));
+  const salida = execFileSync(process.execPath, ["--import", "tsx", "-e", 'import("./src/app/informe-pdf.ts").then((m) => console.log(typeof m.htmlDelInforme))'], { cwd: dir, encoding: "utf-8" });
+  assert.match(salida, /function/);
+});
