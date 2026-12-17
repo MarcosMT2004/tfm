@@ -81,7 +81,10 @@ const ARCHIVO_MEMORIA = process.env.GUARDIAN_CACHE_DISCO ?? join(CACHE_DIR, "mem
 const enCamino = new Map<string, Promise<unknown>>();
 let masViejo = 0; // lo más antiguo que se ha servido desde la última pantalla (en ms desde 1970)
 
+let memoriaCargada = false; // el disco se lee una sola vez: si no, vaciar la memoria traería otra vez lo viejo
 function cargarMemoria() {
+  if (memoriaCargada) return;
+  memoriaCargada = true;
   if (memoria.size || !existsSync(ARCHIVO_MEMORIA)) return;
   try {
     for (const [k, v] of Object.entries(JSON.parse(readFileSync(ARCHIVO_MEMORIA, "utf-8")))) memoria.set(k, v as any);
@@ -132,6 +135,13 @@ export function edadDeLoServido(): number {
   return edad;
 }
 
+/** Olvida lo leído de GitHub (en memoria y en el disco) para que la próxima pantalla lo pida de nuevo. */
+function olvidarLoLeido() {
+  cargarMemoria();
+  memoria.clear();
+  guardarMemoria();
+}
+
 export function vaciarCache() {
   memoria.clear();
   fallosRecientes.clear(); // «Actualizar» vuelve a intentar también lo que falló
@@ -150,14 +160,14 @@ export async function guardarToken(t: string): Promise<{ usuario?: string; error
   mkdirSync("datos", { recursive: true });
   writeFileSync(ARCHIVO_TOKEN, t + "\n", { mode: 0o600 });
   tokenGuardado = t;
-  memoria.clear();
+  olvidarLoLeido();
   return { usuario };
 }
 
 export function borrarToken() {
   if (existsSync(ARCHIVO_TOKEN)) writeFileSync(ARCHIVO_TOKEN, "");
   tokenGuardado = undefined;
-  memoria.clear();
+  olvidarLoLeido();
 }
 
 async function existe(ruta: string): Promise<boolean> {
@@ -374,7 +384,7 @@ export async function ultimaVigilancia(repo = REPO_VIGILANCIA): Promise<InformeV
  */
 export async function lanzarFlujo(repo: string, flujo: string, rama: string, entradas: Record<string, string> = {}): Promise<void> {
   await enviar(`/repos/${repo}/actions/workflows/${flujo}/dispatches`, "POST", { ref: rama, inputs: entradas });
-  memoria.clear(); // el historial cambia: que se vuelva a leer
+  olvidarLoLeido(); // el historial cambia: que se vuelva a leer
 }
 
 async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {
@@ -470,7 +480,11 @@ export async function abrirPullRequest(
     else arbol.push({ path: e.path, mode: e.mode, type: e.type, sha: (await enviar(`/repos/${repo}/git/blobs`, "POST", { content: e.datos.toString("base64"), encoding: "base64" })).sha });
   }
   const nuevoArbol = await enviar(`/repos/${repo}/git/trees`, "POST", { base_tree: commitBase.tree.sha, tree: arbol });
-  if (nuevoArbol.sha === commitBase.tree.sha) throw new ErrorGitHub(200, "No hay nada que cambiar: la web ya tiene estos archivos");
+  if (nuevoArbol.sha === commitBase.tree.sha) {
+    // la web ya lo tiene (p. ej. la PR se aceptó en GitHub): lo guardado de antes ya no vale
+    olvidarLoLeido();
+    throw new ErrorGitHub(200, "No hay nada que cambiar: la web ya tiene estos archivos");
+  }
   const commit = await enviar(`/repos/${repo}/git/commits`, "POST", { message: o.titulo, tree: nuevoArbol.sha, parents: [base] });
   try {
     await enviar(`/repos/${repo}/git/refs`, "POST", { ref: `refs/heads/${o.rama}`, sha: commit.sha });
@@ -479,7 +493,7 @@ export async function abrirPullRequest(
     if (!(e instanceof ErrorGitHub && e.estado === 422)) throw e;
     await enviar(`/repos/${repo}/git/refs/heads/${o.rama}`, "PATCH", { sha: commit.sha, force: true });
   }
-  memoria.clear();
+  olvidarLoLeido();
   try {
     return (await enviar(`/repos/${repo}/pulls`, "POST", { title: o.titulo, head: o.rama, base: destino, body: o.cuerpo })).html_url;
   } catch (e) {

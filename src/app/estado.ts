@@ -10,7 +10,7 @@ import type { Web } from "./registro.js";
 import { apuntarTono, haceCuanto, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
-import { huellaHerramienta, versionAlDia } from "./instalar.js";
+import { ARCHIVO_VERSION, huellaHerramienta, versionAlDia } from "./instalar.js";
 import { leerRegresion } from "./repasar.js";
 import { reglaPuesta } from "./reglas-elegidas.js";
 import { fraseComparacion } from "../cliente-torpe/regresion.js";
@@ -87,6 +87,14 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
       e.repo = await estadoRepo(web.repo);
       if (conHistorial && e.repo.guardianInstalado) e.pasos = await historial(web.repo);
       if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
+      // antes de decir «sin actualizar», se mira GitHub de verdad: la PR puede haberse aceptado hace un momento
+      if (e.alDia === false) {
+        const fresca = await leerArchivo(web.repo, ARCHIVO_VERSION, "main", true).catch(() => undefined);
+        if (fresca) {
+          e.repo.version = JSON.parse(fresca);
+          e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
+        }
+      }
       if (conHistorial && e.repo.guardianInstalado) e.publicacion = await publicacion(web, e);
       if (conHistorial) e.ramasViejas = await ramasViejas(web.repo).catch(() => undefined);
       // ronda 6, mejora 6: actualizaciones de Dependabot que siguen abiertas (las que no se pudieron unir solas)
