@@ -20,7 +20,7 @@ export const ENTRADA_GUARDIAN = "src/guardian/main.ts";
 export const ENTRADA_MI_CAMBIO = "src/guardian/mi-cambio.ts";
 // ronda 6, mejora 4: el informe del mes (flujo informe-mes.yml) corre también con la copia de la web, con sus letras
 export const ENTRADA_INFORME = "src/app/informe-mes.ts";
-export const PARTES_HERRAMIENTA = ["package.json", "package-lock.json", "tsconfig.json", "src/app/estatico/fuentes/figtree.woff2", "src/app/estatico/fuentes/bricolage-grotesque.woff2", "src/app/estatico/fuentes/LICENSE-OFL-figtree.txt", "src/app/estatico/fuentes/LICENSE-OFL-bricolage-grotesque.txt"];
+export const PARTES_HERRAMIENTA = ["package.json", "package-lock.json", "tsconfig.json", "src/app/estatico/icono.svg", "src/app/estatico/fuentes/figtree.woff2", "src/app/estatico/fuentes/bricolage-grotesque.woff2", "src/app/estatico/fuentes/LICENSE-OFL-figtree.txt", "src/app/estatico/fuentes/LICENSE-OFL-bricolage-grotesque.txt"];
 export const CARPETA_HERRAMIENTA = ".guardian/herramienta/";
 export const ARCHIVO_VERSION = ".guardian/version.json";
 
