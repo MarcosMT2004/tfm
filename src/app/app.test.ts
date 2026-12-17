@@ -220,3 +220,16 @@ test("explicar: todos los cambios del Cliente Torpe tienen su frase (ninguno sal
     assert.notEqual(f.solucion, "revisarlo a mano", cambio);
   }
 });
+
+test("avisoDelRegistro y avisoAResultado: un cambio delicado que espera el visto bueno (⏸️)", () => {
+  const registro = [
+    "2026-12-17T00:10:01.0000000Z Guardián · la web · 1 campos cambiados",
+    "2026-12-17T00:10:02.0000000Z # ⏸️ Prueba: el cambio está bien, pero espera el visto bueno de Marcos",
+    "2026-12-17T00:10:02.0000000Z ",
+    "2026-12-17T00:10:02.0000000Z - Lema: de «a» a «b»",
+    "2026-12-17T00:10:02.0000000Z (10 s)",
+  ].join("\n");
+  const aviso = avisoDelRegistro(registro)!;
+  assert.match(aviso, /^# ⏸️/);
+  assert.equal(avisoAResultado(aviso).veredicto, "esperando");
+});
