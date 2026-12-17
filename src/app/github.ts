@@ -518,3 +518,7 @@ export async function actualizacionesAbiertas(repo: string): Promise<{ numero: n
   const prs = await pedirConCache(`/repos/${repo}/pulls?state=open&per_page=50`, 300);
   return (prs as any[]).filter((p) => p.user?.login === "dependabot[bot]").map((p) => ({ numero: p.number, titulo: p.title, url: p.html_url, fecha: p.created_at }));
 }
+
+/** Para programas fuera de la app (semáforo del móvil, ronda 6): leer y escribir en GitHub con el mismo token. */
+export const pedirGitHub = (ruta: string) => pedir(ruta);
+export const enviarGitHub = (ruta: string, metodo: "POST" | "PATCH", cuerpo: unknown) => enviar(ruta, metodo, cuerpo);

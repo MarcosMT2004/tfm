@@ -41,6 +41,14 @@ jobs:
         id: vigilar
         run: npx tsx src/vigilar/vigilar.ts --webs vigilar.json --informe informe.md --json vigilancia.json
         continue-on-error: true
+      # Ronda 6, mejora 9: el semáforo en una issue fijada de un repositorio PRIVADO (variable AVISOS_REPO),
+      # para verlo en la app de GitHub del móvil. Necesita el secreto GUARDIAN_TOKEN; sin él no hace nada.
+      - name: Semáforo para el móvil
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GUARDIAN_TOKEN }}
+        run: npx tsx src/vigilar/movil.ts --webs vigilar.json --vigilancia vigilancia.json --repo "${{ vars.AVISOS_REPO }}" --enlace "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
       - name: Informe en el resumen
         if: always()
         run: test -f informe.md && cat informe.md >> "$GITHUB_STEP_SUMMARY" || true
