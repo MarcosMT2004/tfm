@@ -40,6 +40,7 @@ import { leerFoto } from "./fotos.js";
 import { cambiarDatos } from "../cliente-torpe/mutaciones.js";
 import { frasesPerdidas } from "../vigilar/frases.js";
 import { cambiosDelicados } from "./delicados.js";
+import { avisosDeAccesibilidad, revisarAccesibilidad } from "./accesibilidad.js";
 
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -197,6 +198,13 @@ async function main() {
       avisos.push(...avisosDeRendimiento(ma, md, `/${paginaVista.replace(/index\.html$/, "")}`));
     } catch (e) {
       console.log(`(no se pudo medir la página: ${(e as Error).message})`);
+    }
+    // ronda 6, mejora 8: accesibilidad (axe-core), solo lo que empeora con el cambio; no frena
+    try {
+      const [aa, ad] = [await revisarAccesibilidad(join(banco.base, cfg.salida), paginaVista), await revisarAccesibilidad(copiaDespues, paginaVista)];
+      avisos.push(...avisosDeAccesibilidad(aa, ad, `/${paginaVista.replace(/index\.html$/, "")}`));
+    } catch (e) {
+      console.log(`(no se pudo revisar la accesibilidad: ${(e as Error).message})`);
     }
   }
   const m = escribirMensaje({ nombreWeb: cfg.nombre, cambios: dif.cambios, entradasNuevas: dif.entradasNuevas, entradasBorradas: dif.entradasBorradas, renombradas: dif.renombradas, fotosNuevas: dif.fotosNuevas, fotosBorradas: dif.fotosBorradas, avisos: sinRarosRepetidos(avisos), problemas, log: r.log });
