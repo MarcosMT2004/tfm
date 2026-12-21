@@ -93,6 +93,12 @@ export function inicial(nombre: string) {
   return html`<span class="inicial" aria-hidden="true">${[...nombre.trim()][0]?.toUpperCase() ?? "?"}</span>`;
 }
 
+/** «Proyectos › Casa del lago › Título»: lo de delante, suave; el campo, que es lo que se busca, destacado. */
+export function ruta(campo: string): Html {
+  const corte = campo.lastIndexOf(" › ") + 3;
+  return corte > 2 ? html`<span class="ruta"><span>${campo.slice(0, corte)}</span>${campo.slice(corte)}</span>` : html`<span class="ruta">${campo}</span>`;
+}
+
 /** Markdown mínimo: títulos, listas, negrita, código, enlaces, párrafos y bloques <details>. Escapa todo. */
 export function markdown(md: string): Html {
   const linea = (t: string) =>
@@ -179,6 +185,12 @@ export function apuntarTono(id: string, tono: Tono | undefined) {
 }
 
 
+/** Cuántas cosas hay en «Pendiente» y si alguna corre prisa, para el número del menú. Lo apuntan Mis webs y Pendiente. */
+let porHacer = { cuantas: 0, urgente: false };
+export function apuntarPendientes(cuantas: number, urgente: boolean) {
+  porHacer = { cuantas, urgente };
+}
+
 // [sección, dirección, nombre, icono]
 const MENU: [Pagina["seccion"], string, string, string][] = [
   ["webs", "/", "Webs", ICONOS_MENU.webs],
@@ -186,6 +198,15 @@ const MENU: [Pagina["seccion"], string, string, string][] = [
   ["probar", "/probar", "Probar", ICONOS_MENU.probar],
   ["cifras", "/cifras", "Resultados", ICONOS_MENU.cifras],
 ];
+
+/** Una entrada del menú. El número de «Pendiente» se lee también en palabras (aria-description). */
+function entradaMenu([seccion, href, texto, icono]: (typeof MENU)[number], p: Pagina): string {
+  const actual = seccion !== p.seccion ? "" : p.webId ? ' aria-current="true"' : ' aria-current="page"';
+  const n = seccion === "pendiente" ? porHacer.cuantas : 0;
+  const describe = n ? ` aria-description="${cuantos(n, "cosa pendiente", "cosas pendientes")}"` : "";
+  const contador = n ? `<b class="contador${porHacer.urgente ? " contador-mal" : ""}" aria-hidden="true">${n}</b>` : "";
+  return `<a href="${href}"${actual}${describe}>${icono}${texto}${contador}</a>`;
+}
 
 function menuWebs(actual?: string): Html {
   const webs = leerWebs().filter((w) => w.tipo !== "ajena"); // las del experimento no se vigilan
@@ -260,7 +281,7 @@ export function pagina(p: Pagina): string {
 <a class="saltar" href="#contenido">Ir al contenido</a>
 <header class="lateral">
   <a class="marca" href="/">${LOGO.trim()}Guardián</a>
-  <nav class="menu" aria-label="Principal">${MENU.map(([s, href, t, ico]) => `<a href="${href}"${s === p.seccion && !p.webId ? ' aria-current="page"' : s === p.seccion ? ' aria-current="true"' : ""}>${ico}${t}</a>`).join("")}</nav>
+  <nav class="menu" aria-label="Principal">${MENU.map((m) => entradaMenu(m, p)).join("")}</nav>
   ${menuWebs(p.webId)}
   <div class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a></div>
 </header>

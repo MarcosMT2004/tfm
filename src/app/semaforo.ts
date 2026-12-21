@@ -16,22 +16,27 @@ const host = (u?: string) => {
   }
 };
 
-/** La luz de una web y por qué. `vigilancias`: la última vuelta de la vigilancia diaria (todas las webs). */
+/** Lo peor que vio la vigilancia de cada mañana en la web publicada (o nada). `aceptado`: los avisos leves que Marcos ya dio por buenos («Está bien así») no cuentan. */
+export function avisoPublicada(e: Pick<DatosWeb, "web" | "publicacion">, vigilancias: Vigilancia[], aceptado: (que: string) => boolean = () => false) {
+  const h = host(e.web.url ?? e.publicacion?.web);
+  const v = h ? vigilancias.find((x) => host(x.url) === h) : undefined;
+  return { vigilada: v !== undefined, aviso: v?.avisos.find((a) => a.grave) ?? v?.avisos.find((a) => !aceptado(a.que)) };
+}
+type DatosWeb = { web: Pick<Web, "url">; tono: Tono; frase: string; publicacion?: { web?: string } };
+
+/** La luz de una web y por qué (`publicada`: si la culpa es de la web publicada, qué le pasa). `vigilancias`: la última vuelta de la vigilancia diaria (todas las webs). */
 export function semaforo(
-  e: { web: Pick<Web, "url">; tono: Tono; frase: string; publicacion?: { web?: string } },
+  e: DatosWeb,
   vigilancias: Vigilancia[],
   /** Ronda 6, mejora 3: los avisos leves que Marcos ya dio por buenos («Está bien así») no ponen amarillo. */
   aceptado: (que: string) => boolean = () => false,
-): { luz: Luz; porque: string; leve?: string } {
-  const h = host(e.web.url ?? e.publicacion?.web);
-  const v = h ? vigilancias.find((x) => host(x.url) === h) : undefined;
-  const grave = v?.avisos.find((a) => a.grave);
-  const leve = v?.avisos.find((a) => !a.grave && !aceptado(a.que));
-  if (grave) return { luz: "rojo", porque: `La web publicada: ${grave.que}` };
+): { luz: Luz; porque: string; leve?: string; publicada?: string } {
+  const { vigilada, aviso } = avisoPublicada(e, vigilancias, aceptado);
+  if (aviso?.grave) return { luz: "rojo", porque: `La web publicada: ${aviso.que}`, publicada: aviso.que };
   if (e.tono === "mal") return { luz: "rojo", porque: e.frase };
   if (e.tono === "aviso") return { luz: "amarillo", porque: e.frase };
-  if (leve) return { luz: "amarillo", porque: `La web publicada: ${leve.que}`, leve: leve.que };
-  if (e.tono === "bien" || e.tono === "acento") return { luz: "verde", porque: v ? `${e.frase} · la web publicada funciona` : e.frase };
+  if (aviso) return { luz: "amarillo", porque: `La web publicada: ${aviso.que}`, leve: aviso.que, publicada: aviso.que };
+  if (e.tono === "bien" || e.tono === "acento") return { luz: "verde", porque: vigilada ? `${e.frase} · la web publicada funciona` : e.frase };
   return { luz: "gris", porque: e.frase };
 }
 

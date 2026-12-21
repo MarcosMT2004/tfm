@@ -129,12 +129,6 @@ main > * { transition: opacity .2s; }
 .estado-vacio p, .estado-error p { color: var(--suave); margin-bottom: 18px; }
 .estado-error h2 { color: var(--mal); }
 .estado-error details { margin-top: 12px; }
-/* «Todo en orden» y «Hay 3 cosas que mejorar»: una fila de estado con su raya, como la alerta */
-.todo-bien { display: flex; gap: 10px; align-items: baseline; margin: 0 -32px; padding: 16px 32px; border-bottom: 1px solid var(--linea); font-size: 15px; color: var(--suave); }
-.banda:has(+ .todo-bien) { margin-bottom: 0; }
-.todo-bien .punto { transform: translateY(-1px); }
-.todo-bien strong { color: var(--texto); font-weight: 600; }
-
 /* Lo primero: un cambio frenado */
 .alerta { display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; margin: 0 -32px; padding: 28px 32px; background: var(--mal-fondo); border-bottom: 1px solid var(--linea); }
 .banda:has(+ .alerta) { margin-bottom: 0; }
@@ -291,7 +285,6 @@ details summary:hover { color: var(--texto); }
 .filtros a { text-decoration: none; padding: 11px 0; color: var(--suave); }
 .filtros a:hover { color: var(--texto); }
 .filtros a[aria-current="page"] { color: var(--texto); font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: currentColor; }
-.filtros form { margin-left: auto; }
 .doble { display: grid; grid-template-columns: 320px minmax(0, 1fr); margin: 0 -32px -64px; border-top: 1px solid var(--linea); min-height: 60vh; }
 .doble-lista { border-right: 1px solid var(--linea); }
 .doble-lista > .nota { padding: 14px 20px 14px 32px; margin: 0; border-bottom: 1px solid var(--linea); }
@@ -308,11 +301,6 @@ details summary:hover { color: var(--texto); }
 .vista-previa { margin: 16px 0; }
 .vista-previa img { display: block; max-width: 100%; height: auto; border: 1px solid var(--linea-fuerte); border-radius: 10px; }
 .vista-previa figcaption { margin-top: 6px; }
-.aviso { margin: 16px 0 0; }
-.aviso p { margin: 0 0 4px; overflow-wrap: anywhere; }
-.aviso strong { font-weight: 600; }
-.aviso > p:first-child strong { color: var(--mal); }
-.aviso-leve > p:first-child strong { color: var(--aviso); }
 .historial { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
 .cambio { padding: 14px 0; border-bottom: 1px solid var(--linea); }
 .cambio-cabeza { display: flex; gap: 4px 14px; align-items: baseline; flex-wrap: wrap; }
@@ -436,7 +424,6 @@ details summary:hover { color: var(--texto); }
   .lista-datos { grid-template-columns: 1fr; gap: 2px; }
   .lista-datos dd { margin-bottom: 12px; }
   .filtros { margin-top: -12px; }
-  .filtros form { margin-left: 0; }
   /* en el móvil se ve la lista o el cambio elegido, no los dos */
   .doble { grid-template-columns: 1fr; margin: 0 -20px -48px; min-height: 0; }
   .doble-lista { border-right: 0; }
@@ -486,7 +473,6 @@ details summary:hover { color: var(--texto); }
 /* Ronda 5: ejemplos rápidos de «Probar» y botones pequeños (siguen midiendo 44 px de alto para el dedo) */
 .ejemplos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .boton-chico { min-height: 44px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
-.todo-bien [data-avisos] { margin-left: 8px; }
 
 /* Ronda 5, mejora 9: al imprimir, solo el contenido (sin menú, pestañas ni botones) */
 
@@ -505,7 +491,7 @@ h2 { font-size: 15px; font-weight: 600; letter-spacing: -.005em; text-wrap: bala
 h3 { text-wrap: balance; }
 p, li, dd, .subtitulo, .nota { text-wrap: pretty; }
 .num, .cifra b, .tabla td, .web-fallos, .barra-valor, .grafico-cifras, time { font-variant-numeric: tabular-nums; }
-.grupo-titulo, .tabla th, .lateral-webs p, .leyenda { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--rotulo); }
+.grupo-titulo, .tabla th, .lateral-webs p, .leyenda { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--rotulo); }
 .tabla th { padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
 
 /* Menú: lo elegido se marca con un gris más claro, como en Linear; el icono y el texto, en blanco */
@@ -773,14 +759,12 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
   /* El apartado elegido lleva una raya arriba, además del color */
   .menu a::before { content: ""; position: absolute; top: -1px; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: var(--texto); transform: scaleX(0); transition: transform .25s var(--suavidad); }
   .menu a[aria-current]::before { transform: none; }
-  .todo-bien { margin: 0 -20px; padding: 14px 20px; }
   .cifra-enlace { display: grid; }
     .barra { grid-template-columns: 96px minmax(0, 1fr) minmax(40px, max-content); }
   .cifra-enlace::after { top: 50%; right: 20px; margin-top: -11px; opacity: 1; transform: none; }
-  /* Filtros del historial: en una fila que se desliza, con «Actualizar» al final */
+  /* Filtros del historial: en una fila que se desliza */
   .filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; margin-left: -20px; margin-right: -20px; padding: 0 20px; }
   .filtros > *, .pestanas > a { flex: none; }
-  .filtros form { margin-left: auto; }
   .barra-envio { margin: 0 -20px; padding: 12px 20px; bottom: var(--menu-abajo); }
   .estado-vacio, .estado-error { padding: 24px 20px; }
   .tabla-reglas td:first-child { width: auto; }
@@ -866,21 +850,123 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
 /* En el móvil, la pregunta va encima y los dos botones juntos debajo (antes, «No era un fallo» caía solo en otra línea) */
 @media (max-width: 520px) { .veredicto-pregunta { flex-basis: 100%; } }
 
-/* Semáforo de «Mis webs» (segunda tanda, mejora 7): una luz por web con el porqué */
-.semaforo { margin: 8px 0 24px; }
-.semaforo ul > li::marker { content: none; }
-.semaforo ul { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.semaforo .luz { display: flex; gap: 10px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--linea-fuerte); border-radius: 10px; text-decoration: none; height: 100%; box-sizing: border-box; }
-.semaforo .luz .nota { display: block; margin-top: 2px; overflow-wrap: anywhere; }
-.semaforo .luz-rojo { border-color: var(--mal); }
-
 /* Ronda 6, mejora 3: «Está bien así» en los avisos leves, y los ya aceptados plegados */
 .boton-pequeno { min-height: 36px; padding: 0 12px; font-size: .875rem; }
 @media (pointer: coarse) { .boton-pequeno { min-height: 44px; } }
-.aceptar { margin: 8px 0 0; }
-.semaforo li { display: flex; flex-direction: column; gap: 6px; }
-.semaforo li .aceptar { margin: 0; align-self: flex-start; }
 .aceptados { margin: 12px 0; }
 .aceptados summary { cursor: pointer; }
-.aceptados .aviso { opacity: .75; }
-.aceptados form { margin: 8px 0 0; }
+
+/* ===== Un sitio para cada cosa (22-12-2026). Ver DESIGN.md =====
+   Mismo negro, mismo lima y mismas letras; cambia el orden: una tarjeta por web, un botón claro por cosa
+   pendiente y, en la ficha, lo que ha pasado a la izquierda y cómo está la web a la derecha. */
+
+/* «Proyectos › Casa del lago › Título»: lo de delante, suave */
+.ruta { overflow-wrap: anywhere; }
+.ruta > span { color: var(--suave); font-weight: 400; }
+
+/* Menú: cuántas cosas hay en «Pendiente» */
+.contador { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--texto) 10%, transparent); color: var(--texto); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.contador-mal { background: color-mix(in srgb, var(--mal) 18%, transparent); color: var(--mal); }
+
+/* Mis webs: una tarjeta por web, con su portada */
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 32px; }
+.tarjeta { display: flex; flex-direction: column; border: 1px solid var(--linea); border-radius: 12px; background: color-mix(in srgb, var(--texto) 2%, var(--fondo)); transition: border-color .15s, background-color .15s; }
+.tarjeta:hover { border-color: var(--linea-fuerte); background: color-mix(in srgb, var(--texto) 4%, var(--fondo)); }
+.tarjeta-enlace { position: relative; display: flex; flex-direction: column; flex: 1; overflow: hidden; border-radius: 11px; text-decoration: none; }
+.tarjeta-enlace:focus-visible { outline-offset: 2px; border-radius: 11px; }
+.tarjeta-foto { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: var(--suelo); border-bottom: 1px solid var(--linea); }
+.tarjeta-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.tarjeta-foto b { font: 600 56px/1 var(--titulos); color: var(--linea-fuerte); }
+.tarjeta-datos { display: flex; flex-direction: column; flex: 1; gap: 10px; padding: 16px; }
+.tarjeta-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.tarjeta-titulo .web-nombre { display: block; font: 600 17px/1.3 var(--titulos); letter-spacing: -.01em; }
+.tarjeta-titulo small { flex: none; color: var(--rotulo); font-size: 13px; }
+.tarjeta-porque { color: var(--suave); font-size: 14px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.tarjeta-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 6px; color: var(--rotulo); font-size: 13px; }
+.tarjeta > .aceptar { padding: 0 16px 16px; }
+.tarjeta-enlace .onda { opacity: .06; }
+
+/* Pendiente: qué pasa, qué hacer y un botón que dice a dónde lleva */
+.tareas { list-style: none; margin: 0 -32px; padding: 0; border-top: 1px solid var(--linea); }
+.tarea { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 16px 32px; border-bottom: 1px solid var(--linea); transition: background-color .15s; }
+.tarea:hover { background: color-mix(in srgb, var(--texto) 2%, transparent); }
+.tarea > .punto { align-self: start; margin-top: 3px; }
+.tarea-texto { max-width: 76ch; }
+.tarea p { margin: 0; }
+.tarea-de { color: var(--rotulo); font-size: 13px; }
+.tarea h3 { margin: 2px 0; font: 500 15px/1.45 "Figtree", system-ui, sans-serif; letter-spacing: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+.tarea-hacer { color: var(--suave); font-size: 14px; }
+.grupo-cuantas { margin-left: 4px; color: var(--suave); font-variant-numeric: tabular-nums; }
+
+/* Ficha: a la izquierda lo que ha pasado; a la derecha, cómo está la web */
+.ficha { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
+.ficha-principal > h2:first-child { margin: 0 0 12px; }
+.ficha-principal .lista-cambios { margin: 0; }
+.ficha-principal .lista-cambios a { grid-template-columns: 172px minmax(0, 1fr) auto; padding: 8px 0; }
+.ficha-lado { display: grid; gap: 20px; }
+.ficha-lado .tarjeta-foto { border: 1px solid var(--linea); border-radius: 10px; }
+.salud { margin: 0; border-top: 1px solid var(--linea); }
+.salud > div { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.salud .punto { margin-top: 3px; }
+.salud dt { color: var(--rotulo); font-size: 13px; }
+.salud dd { grid-column: 2; margin: 0; font-weight: 500; }
+.recado { padding: 16px; border: 1px solid var(--linea); border-radius: 10px; }
+.recado h3 { margin: 0 0 4px; }
+.recado p { margin: 0 0 12px; color: var(--suave); font-size: 14px; }
+h2 + .cifras { margin: 0 -32px 32px; }
+
+/* Cabecera de la ficha: que respire */
+.migas { margin-bottom: 10px; }
+.titulo-web { line-height: 34px; }
+.estado-web { margin-top: 10px; }
+.estado-web + .nota { margin: 8px 0 0; }
+
+/* Historial: filtros a la izquierda y, aparte, los botones que hacen algo */
+.barra-historial { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin: -16px 0 16px; }
+.barra-historial .filtros { margin: 0; }
+.doble-lista a { grid-template-columns: 14px minmax(0, 1fr); gap: 2px 12px; padding: 11px 20px 11px 32px; }
+.doble-lista a > .punto { margin-top: 4px; }
+.fila-estado { grid-column: 2; color: var(--rotulo); font-size: 13px; }
+.doble-lista a[aria-current] .fila-estado { color: var(--suave); } /* sobre el fondo de la elegida */
+.fila-estado .chip { font-size: 13px; font-weight: 500; }
+.doble-lista .dia { padding-top: 20px; font-family: inherit; font-weight: 500; color: var(--rotulo); }
+.doble-lista .dia, .doble-lista a { border-bottom: 0; }
+.doble-lista > .nota { font-size: 13px; }
+
+/* Un cambio: el motivo y qué hacer, en un bloque teñido del color del estado */
+.aviso { --tono: var(--mal); display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 0 12px; margin: 16px 0 0; padding: 16px 18px; border-radius: 10px; background: color-mix(in srgb, var(--tono) 7%, var(--fondo)); border: 1px solid color-mix(in srgb, var(--tono) 22%, var(--linea)); }
+.aviso-leve { --tono: var(--aviso); }
+.aviso > .punto { margin-top: 3px; }
+.aviso p { margin: 0; overflow-wrap: anywhere; }
+.aviso-donde { font-size: 13px; }
+.aviso .aviso-que { margin: 2px 0 6px; font-weight: 600; }
+.aviso > form { grid-column: 2; margin-top: 12px; }
+.aceptados .aviso { background: none; border-color: var(--linea); }
+.detalle .puerta { margin: 20px 0; }
+.puerta mark { background: color-mix(in srgb, var(--color) 20%, transparent); color: inherit; border-radius: 3px; padding: 1px 3px; margin: 0 -3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tarjeta, .tarea { animation: aparecer .4s var(--suavidad) backwards; animation-delay: calc(60ms + min(sibling-index(), 8) * 40ms); }
+}
+@media (hover: none) { .tarjeta:hover { border-color: var(--linea); } .tarea:hover { background: none; } }
+
+/* Con poco sitio, la columna de la ficha pasa debajo */
+@media (max-width: 1100px) {
+  .ficha { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .ficha-lado .tarjeta-foto { display: none; }
+}
+@media (max-width: 860px) {
+  .menu .contador { position: absolute; top: 6px; left: calc(50% + 8px); margin: 0; min-width: 18px; line-height: 18px; padding: 0 5px; font-size: 11px; background: var(--linea-fuerte); }
+  .menu .contador-mal { background: var(--mal); color: #0a0b0d; }
+  .tarjetas { grid-template-columns: 1fr; margin-top: 24px; }
+  .tarjeta-foto { aspect-ratio: 2 / 1; }
+  .tareas { margin: 0 -20px; }
+  .tarea { grid-template-columns: 16px minmax(0, 1fr); padding: 16px 20px; }
+  .tarea > .boton { grid-column: 2; justify-self: start; margin-top: 10px; }
+  .ficha-principal .lista-cambios a { grid-template-columns: 1fr auto; }
+  h2 + .cifras { margin: 0 -20px 24px; }
+  .barra-historial { margin: -8px 0 16px; }
+  .barra-historial .filtros { width: calc(100% + 40px); margin: 0 -20px; }
+  .doble-lista a { padding-left: 20px; }
+}
+@media print { .ficha-lado, .barra-historial { display: none; } }

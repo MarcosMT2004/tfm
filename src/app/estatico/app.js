@@ -10,7 +10,7 @@ if (!sessionStorage.getItem("entrada")) {
 }
 
 // Al ir de la lista a la ficha de una web (o volver), su nombre viaja hasta el título.
-const nombreEnLista = (url) => document.querySelector(`.web[href="${new URL(url).pathname}"] .web-nombre`);
+const nombreEnLista = (url) => document.querySelector(`:is(.web, .tarjeta-enlace)[href="${new URL(url).pathname}"] .web-nombre`);
 function marcarNombre(url) {
   const n = url && nombreEnLista(url);
   if (!n) return;
@@ -38,7 +38,7 @@ addEventListener("submit", (e) => !e.defaultPrevented && cargando());
 
 // Onda al pulsar, desde el punto exacto.
 addEventListener("pointerdown", (e) => {
-  const el = e.target.closest?.(".boton, .web, .opcion");
+  const el = e.target.closest?.(".boton, .web, .tarjeta-enlace, .opcion");
   if (!el || QUIETO || e.button !== 0) return;
   const r = el.getBoundingClientRect();
   const radio = Math.hypot(r.width, r.height);

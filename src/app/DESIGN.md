@@ -10,7 +10,7 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 2. **Palabras normales.** «Fallos posibles», «con reglas», «frenado». Los nombres internos (Cliente Torpe, realistas, causas) solo donde se explican o dentro de «Datos técnicos».
 3. **Lo técnico, plegado.** Tablas completas, rutas y configuración van en un desplegable. No se borra: hace falta para la memoria.
 4. **Un color de marca y tres de estado.** El lima neón (`--neon`) es la marca y se usa poco: logo, botón principal, raya de la pestaña elegida, barras de los gráficos y el foco del teclado. Lo elegido en el menú va en gris claro, no en lima. Brilla solo sobre lo oscuro; nunca como texto largo. Verde bien, ámbar aviso y rojo frenado dicen solo el estado y llevan siempre su palabra al lado; el lima es más amarillo que el verde de «bien» para no confundirlos.
-5. **Plano y con rayas de 1 px.** Sin brillos (halos, `text-shadow`, sombras de color), sin degradados, sin cuadrículas ni luces de fondo y sin efectos que sigan al ratón: es lo que hace que una app «parezca hecha con IA». Un solo panel con borde; las cifras son celdas separadas por rayas, no tarjetas. Títulos de grupo y cabeceras de tabla en mayúsculas pequeñas (12 px, gris). Números con `tabular-nums`. Botones de 36 px (44 en pantallas táctiles), radio 6.
+5. **Plano y con rayas de 1 px.** Sin brillos (halos, `text-shadow`, sombras de color), sin degradados, sin cuadrículas ni luces de fondo y sin efectos que sigan al ratón: es lo que hace que una app «parezca hecha con IA». Un solo panel con borde; las cifras son celdas separadas por rayas, no tarjetas (las únicas tarjetas son las de cada web en «Mis webs»). Títulos de grupo y cabeceras de tabla pequeños (13 px, gris). Números con `tabular-nums`. Botones de 36 px (44 en pantallas táctiles), radio 6.
 
 ## Armazón
 - **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con su inicial y, a la derecha, el icono de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.
@@ -46,13 +46,12 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Etiqueta de estado `.estado` | Filas, ficha, cambios | Icono y texto dentro de una cápsula con borde y fondo del color del estado muy suaves (como Vercel o Sentry) |
 | Inicial `.inicial` | Filas, menú, ficha | La primera letra de la web en un cuadradito gris (28 px; 20 en el menú; 34 en el título), para reconocerla de un vistazo |
 | Resumen `.resumen-estado` | Mis webs, si no hay frenados | El logo en verde, «Todo en orden» y tres cifras a la derecha: webs vigiladas, cambios de esta semana y lo pendiente (enlace). Como un panel de monitores (Better Stack) |
-| Tira de 20 | Mis webs | Siempre 20 huecos: los vacíos en gris, los cambios en verde, ámbar o rojo, lo más nuevo a la derecha (como el historial de un monitor) |
+| Tira de 20 | Tarjeta de cada web | Siempre 20 huecos: los vacíos en gris, los cambios en verde, ámbar o rojo, lo más nuevo a la derecha (como el historial de un monitor) |
 | Alerta `.alerta` | Mis webs | El cambio frenado, con fondo rojo muy suave y «Ver el cambio». El cuándo («· hace 25 min») va más suave que el qué |
-| Fila de estado `.todo-bien` | Mis webs | «Todo en orden» o «Hay 3 cosas que mejorar»: una fila de lado a lado con su raya debajo, como la alerta |
 | Rótulo `.grupo-titulo` | Mis webs, Pendiente | Clientes, Pruebas, Ahora…: 13 px, 600, gris. Los títulos de sección de verdad son h2 (17 px, tinta) |
 | Web sin leer `.alerta-linea` | Mis webs | Si GitHub falla en una sola web: una línea con cuál, por qué en palabras normales y «Ver»; el cambio frenado de las demás se sigue viendo. Si fallan todas, el error grande |
 | Alerta suave `.alerta-suave` | Ficha | Algo pendiente que no es urgente (Guardián sin actualizar): borde fino, sin fondo, icono ámbar y un botón |
-| Está bien así `.aceptar` | Detalle de un cambio, Semáforo | Botón secundario pequeño (36 px) bajo un aviso leve: lo da por bueno y deja de salir. Los aceptados van plegados en `.aceptados` con «Volver a avisar» (ronda 6) |
+| Está bien así `.aceptar` | Detalle de un cambio, tarjeta de la web | Botón secundario pequeño (36 px) bajo un aviso leve: lo da por bueno y deja de salir. Los aceptados van plegados en `.aceptados` con «Volver a avisar» (ronda 6) |
 | Veredicto `.veredicto` | Detalle de un cambio | «¿Acertó el Guardián?» con dos botones; el elegido queda marcado (`aria-pressed`) |
 | Tira `.tira` | Mis webs | Un trazo por cambio revisado, del más viejo al más nuevo (10 como mucho) |
 | **La puerta** `.puerta` | Detalle de un cambio | A la izquierda lo que hizo el cliente; en medio, la puerta; a la derecha, la web. Lo frenado se queda fuera y lo publicado pasa. Código en `puerta.ts` |
@@ -100,6 +99,18 @@ Marcos pidió que se viera «mejor, pero respetando que es minimalista». Nada d
 - **Avisos repetidos juntos:** el mismo aviso en varias páginas sale una vez («(a.html → x; b.html → x y 3 más)»), en el historial y en Probar. El correo al cliente no cambia (es el del Guardián).
 - **Textos:** singular y plural bien («1 frenado»), y «Qué hacer:» siempre empieza en mayúscula.
 - **Comprobado:** 0 avisos de axe-core en 14 pantallas (ordenador y móvil; antes de «Noche neón») y sin desborde lateral.
+
+## Un sitio para cada cosa (22-12-2026)
+Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima, mismas letras, logo e iconos); cambia el orden. Con las rondas de mejoras, el estado de cada web salía tres veces en «Mis webs» (Semáforo, tabla y menú) y en la ficha lo urgente quedaba debajo de las cifras del experimento.
+- **Mis webs:** primero el cambio frenado (o «Todo en orden») y después **una tarjeta por web** (`.tarjeta`), que junta el Semáforo y la tabla: la foto de la web, el nombre, el estado en su etiqueta, el porqué en una frase y la tira de 20. Las cifras «sin reglas → con reglas» se quedan en la ficha y en Resultados.
+- **Foto de la web** (`miniatura.ts`): la portada publicada, tal como se ve hoy. La hace la app una vez al día abriendo la portada como cualquier visita (solo mirar, sin tocar nada). Si no hay, su inicial en grande.
+- **Menú:** «Pendiente» lleva su número (`.contador`); en rojo si algo está mal ahora.
+- **Pendiente:** cada fila acaba en un botón que dice lo que hace («Ver el cambio», «Elegir reglas»), no en «Ir».
+- **Ficha** (`.ficha`): a la izquierda, lo que ha pasado (último cambio, anteriores, tus cambios); a la derecha (`.ficha-lado`), cómo está la web: foto, lista de comprobaciones (`.salud`) y lo que hay que poner al día. Las cifras del experimento, después. Si la web no tiene cambios, las cifras van primero.
+- **Historial:** a la izquierda los filtros; a la derecha, aparte, lo que hace algo (informe, deshacer, actualizar). La lista es más compacta: icono, campo y, debajo, el estado con su palabra y la hora.
+- **Un cambio:** el campo se lee como una ruta (`.ruta`): lo de delante en gris y el campo en blanco. En la puerta se marca solo lo que cambia (`mark`). El motivo y qué hacer van en un bloque teñido del color del estado.
+- **Un color, un significado:** en rojo solo lo que está mal; un cambio que espera el visto bueno corre prisa, pero va en amarillo. Lo que vio la vigilancia de cada mañana sale también en la ficha, y la cabecera dice lo mismo en todas las pestañas.
+- **Rótulos** en minúscula normal (13 px), no en mayúsculas: se leen mejor y parecen menos de plantilla. Sustituye a lo dicho en la regla 5.
 
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.

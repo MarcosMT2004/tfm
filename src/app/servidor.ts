@@ -24,6 +24,7 @@ import { comoFunciona } from "./paginas/como.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
+import { archivoMiniatura } from "./miniatura.js";
 
 /** A dónde volver tras un botón: solo pantallas de la app (nunca una dirección de fuera). */
 const volverA = (v: string | undefined, web: string) => (v && /^\/(web\/[\w-]+(\/[\w-]+)?(\?[\w=&-]*)?)?$/.test(v) ? v : `/web/${web}`);
@@ -35,7 +36,7 @@ const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 const codigoCambiado = vigilarCodigo(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
-type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; pdf?: { datos: Buffer; nombre: string } };
+type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; jpg?: Buffer; pdf?: { datos: Buffer; nombre: string } };
 type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
 
 const conWeb = (f: (w: NonNullable<ReturnType<typeof buscarWeb>>, m: RegExpMatchArray, url: URL) => Promise<string | undefined> | string | undefined) => async (m: RegExpMatchArray, _req: IncomingMessage, url: URL) => {
@@ -55,6 +56,11 @@ const RUTAS: Ruta[] = [
     const w = buscarWeb(m[1]);
     const png = w?.repo ? await imagenDelArtefacto(w.repo, Number(m[2]), m[3]).catch(() => undefined) : undefined;
     return png ? { png } : undefined;
+  }],
+  // la foto de la portada (miniatura.ts): solo la que ya esté hecha
+  [/^\/web\/([\w-]+)\/portada\.jpg$/, "GET", (m) => {
+    const w = buscarWeb(m[1]);
+    return w && existsSync(archivoMiniatura(w.id)) ? { jpg: readFileSync(archivoMiniatura(w.id)) } : undefined;
   }],
   [/^\/web\/([\w-]+)\/deshacer$/, "GET", conWeb((w) => (w.repo ? deshacerWeb(w) : undefined))],
   [/^\/web\/([\w-]+)\/deshacer$/, "POST", async (m, req) => {
@@ -273,6 +279,7 @@ export function crearServidor() {
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
         if (r.pdf) return void res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${r.pdf.nombre}"`, "Cache-Control": "no-store" }).end(r.pdf.datos);
         if (r.png) return void res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "max-age=86400" }).end(r.png);
+        if (r.jpg) return void res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "no-cache" }).end(r.jpg);
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));
         res.writeHead(r.estado ?? 200, { "Content-Type": "text/html; charset=utf-8" });
         return void res.end(r.html?.replace("<!--edad-->", (codigoCambiado() ? lineaReiniciar() : "") + (modoSinInternet() ? lineaSinInternet() : lineaEdad(edadDeLoServido()))));

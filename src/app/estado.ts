@@ -128,7 +128,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
     (e.pendientesExtra ??= []).push({ urgencia: 1, que: "Tu último cambio de código rompe la web sin que el cliente toque nada", hacer: reg.rotasSinTocar[0].arreglo ? `Mira el arreglo: ${reg.rotasSinTocar[0].arreglo}` : "Mira qué se rompe en la ficha de la web", enlace: `/web/${web.id}`, fecha: reg.cuando });
   else if (reg?.nuevos.length)
     (e.pendientesExtra ??= []).push({ urgencia: 2, que: `Tu último cambio de código la hace más frágil: ${fraseComparacion(reg).replace(/^Desde el cambio, /, "")}`, hacer: "Mira qué campos y ajusta el CSS o el panel", enlace: `/web/${web.id}`, fecha: reg.cuando });
-  Object.assign(e, frase(e));
+  Object.assign(e, fraseDeLaWeb(e, conHistorial));
   if (conHistorial) apuntarTono(web.id, e.tono); // para el punto del menú lateral
   return e;
 }
@@ -156,7 +156,21 @@ export function avisoGitHub(estados: EstadoWeb[]): { tipo: "nada" | "sin-token" 
   return { tipo: webs.length === conRepo.length ? "todas" : "algunas", webs };
 }
 
-function frase(e: EstadoWeb): Pick<EstadoWeb, "frase" | "detalle" | "tono"> {
+type Frase = Pick<EstadoWeb, "frase" | "detalle" | "tono">;
+const ultimaFrase = new Map<string, Frase>();
+
+/**
+ * Cómo está la web, en una frase. Las pestañas que no leen el historial (para ir más rápido) enseñan la última
+ * que se leyó: antes decían «Guardián activo» aunque el último cambio estuviera frenado.
+ */
+export function fraseDeLaWeb(e: EstadoWeb, conHistorial: boolean): Frase {
+  if (!conHistorial && e.repo?.guardianInstalado) return ultimaFrase.get(e.web.id) ?? { frase: "Guardián instalado", detalle: "", tono: "neutro" };
+  const f = frase(e);
+  if (conHistorial) ultimaFrase.set(e.web.id, f);
+  return f;
+}
+
+function frase(e: EstadoWeb): Frase {
   const torpe = e.resumen ? `El cliente podría romperla de ${e.resumen.rompenRealistas} formas desde el panel · ${textoFragilidad(e.resumen, e.conReglas)}` : "Todavía no se ha probado";
   if (!e.repo && e.web.tipo === "ajena") return { frase: "Solo para pruebas", detalle: torpe, tono: "neutro" };
   if (!e.repo) return { frase: e.errorGitHub ? "No se pudo leer GitHub" : "Sin repositorio", detalle: e.errorGitHub ? `${torpe}. ${e.errorGitHub}` : torpe, tono: "neutro" };

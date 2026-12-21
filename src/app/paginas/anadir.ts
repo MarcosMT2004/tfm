@@ -8,7 +8,7 @@ import { token } from "../github.js";
 import { guardarWeb, idDesde, leerWebs, repoDesde, TipoWeb } from "../registro.js";
 import { enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
 import { chip, duracion, fecha, html, Html, markdown, mayuscula, pagina, punto, type Tono } from "../vista.js";
-import { puerta } from "../puerta.js";
+import { bloqueAviso, puerta } from "../puerta.js";
 import { agruparAvisos } from "../aviso.js";
 import { leerAviso } from "./probar.js";
 
@@ -92,7 +92,7 @@ export function resultadoPrueba(r: Resultado, avisoMd: string): Html {
       <span class="etiqueta">${punto(tono)}${chip(estado, tono)}</span>
       <h2>${titulo}</h2>
       ${puerta(comoPaso)}
-      ${avisos.map((a) => html`<div class="aviso${a.grave ? "" : " aviso-leve"}"><p><strong>${a.donde}:</strong> ${a.que}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p></div>`)}
+      ${avisos.map((a) => bloqueAviso(a))}
       <details class="plegado"><summary>Lo que recibiría el cliente</summary><div class="correo"><div class="correo-cuerpo">${markdown(avisoMd)}</div></div></details>
     </section>`;
 }

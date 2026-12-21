@@ -14,6 +14,13 @@ export interface Pendiente {
   hacer: string; // qué hacer
   enlace: string; // dónde se arregla
   fecha?: string; // cuándo pasó (para ordenar dentro de la misma urgencia)
+  tono?: "aviso"; // corre prisa pero no hay nada roto: en amarillo, no en rojo
+}
+
+/** Para el número del menú: cuántas cosas son y si alguna está mal ahora. `vigilante`: los avisos de la vigilancia. */
+export function contarPendientes(ps: { urgencia: number; tono?: "aviso" }[], vigilante: { urgencia: number }[] = []): [cuantas: number, urgente: boolean] {
+  const todo: typeof ps = [...ps, ...vigilante];
+  return [todo.length, todo.some((p) => p.urgencia === 1 && p.tono !== "aviso")];
 }
 
 export function pendientes(estados: EstadoWeb[]): Pendiente[] {
@@ -31,7 +38,7 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
       ps.push({ web: w, urgencia: 1, que: `Cambio frenado${a ? `: ${a.donde}, ${a.que}` : ""}`, hacer: a ? a.hacer : "Mira el aviso", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     }
     // ronda 6, mejora 5: un cambio delicado (precio, teléfono, página borrada…) espera el visto bueno
-    if (ultimo?.estado === "esperando") ps.push({ web: w, urgencia: 1, que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${ultimo.resultado.delicados[0]}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
+    if (ultimo?.estado === "esperando") ps.push({ web: w, urgencia: 1, tono: "aviso", que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${ultimo.resultado.delicados[0]}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (ultimo?.estado === "error") ps.push({ web: w, urgencia: 1, que: "El Guardián falló al revisar el último cambio", hacer: "Mira el registro en GitHub", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: 2, que: "Falta la rama «contenido»: el panel no pasa por el Guardián", hacer: "Crea la rama «contenido» a partir de «main»", enlace: e.repo.url });
     else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: 2, que: `El panel guarda en «${e.repo.ramaPrincipal}»: lo que cambia el cliente no pasa por el Guardián`, hacer: "Pon «contenido» como rama principal en GitHub (o en Pages CMS)", enlace: `${e.repo.url}/settings` });

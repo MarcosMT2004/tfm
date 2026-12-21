@@ -2,10 +2,27 @@
 // - la puerta: lo que quiso poner a un lado, lo que se ve en la web al otro y, en medio, el Guardián;
 // - la tira: un trazo por cambio, para ver de un vistazo cómo le va a cada web.
 import type { Paso } from "./github.js";
-import { html, Html } from "./vista.js";
+import { html, Html, mayuscula, punto, ruta } from "./vista.js";
 
 const MAX_CAMPOS = 6;
 const MAX_TIRA = 20; // siempre 20 huecos, como el historial de un monitor de webs
+
+/**
+ * El valor con lo que cambia señalado, por palabras: se quita lo que es igual al principio y al final, y lo que
+ * queda en medio es el cambio. Si no se parecen en nada, no se señala nada (sería señalarlo todo).
+ */
+export function marcarCambio(valor: string, otro: string): Html {
+  const a = valor.split(/(\s+)/), b = otro.split(/(\s+)/); // con los espacios, para no perderlos
+  const tope = Math.min(a.length, b.length);
+  let i = 0;
+  while (i < tope && a[i] === b[i]) i++;
+  let j = 0;
+  while (j < tope - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  const medio = a.slice(i, a.length - j).join("");
+  if (!i && !j || !medio.trim()) return html`${valor}`;
+  const [, abre, dentro, cierra] = /^(«?)([^]*?)(»?)$/.exec(medio)!; // las comillas no son parte del cambio
+  return html`${a.slice(0, i).join("")}${abre}<mark>${dentro}</mark>${cierra}${a.slice(a.length - j).join("")}`;
+}
 
 /** Lo frenado se queda a la izquierda de la puerta; lo publicado la cruza. */
 export function puerta(p: Paso): Html {
@@ -14,18 +31,23 @@ export function puerta(p: Paso): Html {
   const frenado = p.estado === "frenado" || espera;
   const cambios = p.resultado?.cambios ?? [];
   if (!cambios.length || (!frenado && !p.estado.startsWith("publicado"))) return html``;
-  const lado = (titulo: string, clase: string, valor: (c: (typeof cambios)[number]) => string) => html`
+  const lado = (titulo: string, clase: string, valor: (c: (typeof cambios)[number]) => string | Html) => html`
     <div class="puerta-lado ${clase}">
       <h3>${titulo}</h3>
-      <dl>${cambios.slice(0, MAX_CAMPOS).map((c) => html`<div><dt>${c.campo}</dt><dd>${valor(c)}</dd></div>`)}</dl>
+      <dl>${cambios.slice(0, MAX_CAMPOS).map((c) => html`<div><dt>${ruta(c.campo)}</dt><dd>${valor(c)}</dd></div>`)}</dl>
     </div>`;
   return html`
     <div class="puerta ${frenado ? "puerta-frenado" : "puerta-pasa"}${espera ? " puerta-espera" : ""}">
-      ${lado(espera ? "El cliente quiere poner" : frenado ? "El cliente quería poner" : "El cliente tenía", "puerta-fuera", (c) => (frenado ? c.despues : c.antes))}
+      ${lado(espera ? "El cliente quiere poner" : frenado ? "El cliente quería poner" : "El cliente tenía", "puerta-fuera", (c) => (frenado ? marcarCambio(c.despues, c.antes) : c.antes))}
       <div class="puerta-marco" aria-hidden="true"><span class="puerta-bola"></span></div>
-      ${lado(espera ? "En la web sigue, hasta tu visto bueno" : frenado ? "En la web sigue" : "En la web ahora", "puerta-dentro", (c) => (frenado ? c.antes : c.despues))}
+      ${lado(espera ? "En la web sigue, hasta tu visto bueno" : frenado ? "En la web sigue" : "En la web ahora", "puerta-dentro", (c) => (frenado ? c.antes : marcarCambio(c.despues, c.antes)))}
       ${cambios.length > MAX_CAMPOS ? html`<p class="nota puerta-mas">y ${cambios.length - MAX_CAMPOS} cambios más</p>` : ""}
     </div>`;
+}
+
+/** Lo que dijo el Guardián de un campo: dónde, qué pasa y qué hacer, teñido del color del estado. */
+export function bloqueAviso(a: { grave: boolean; donde: string; que: string; hacer: string }, boton: Html | string = ""): Html {
+  return html`<div class="aviso${a.grave ? "" : " aviso-leve"}">${punto(a.grave ? "mal" : "aviso")}<div><p class="aviso-donde">${ruta(a.donde)}</p><p class="aviso-que">${mayuscula(a.que)}.</p><p><strong>Qué hacer:</strong> ${mayuscula(a.hacer)}.</p></div>${boton}</div>`;
 }
 
 /** Los últimos cambios de una web, del más viejo al más nuevo. Llegan del más nuevo al más viejo. */
