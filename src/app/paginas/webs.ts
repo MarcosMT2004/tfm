@@ -28,7 +28,7 @@ import { bloqueAviso, puerta, tira } from "../puerta.js";
 import { filaPendiente } from "./bandeja.js";
 import { apuntarPendientes, chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, inicial, markdown, num, pagina, punto, ruta, type Tono, vacio } from "../vista.js";
 import { agruparAvisos } from "../aviso.js";
-import { ICONO_ORDEN } from "../iconos.js";
+import { ARCO_GRANDE, ICONO_ORDEN } from "../iconos.js";
 
 export async function misWebs(): Promise<string> {
   const webs = leerWebs();
@@ -43,18 +43,22 @@ export async function misWebs(): Promise<string> {
   // ronda 6, mejora 1: si la vigilancia o el token fallan, va arriba del todo (el resto está en Pendiente)
   const vigilante = problemas.filter((p) => p.urgencia === 1);
   apuntarPendientes(...contarPendientes(pendientes(estados), problemas));
+  const caidas = mias.flatMap((e) => {
+    const s = semaforo(e, vigilancia?.webs ?? []);
+    return s.luz === "rojo" && s.publicada ? [{ e, porque: s.publicada }] : [];
+  });
   return pagina({
     titulo: "Mis webs",
     seccion: "webs",
     cuerpo: html`
       <div class="banda"><div class="encabezado">
         <h1>Mis webs</h1>
-        <div class="acciones"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton boton-principal" href="/anadir">Añadir web</a></div>
+        <div class="acciones"><form method="post" action="/actualizar"><button class="boton" type="submit" title="Volver a leer GitHub">Actualizar</button></form><a class="boton" href="/anadir">Añadir web</a></div>
       </div></div>
-      ${gh.tipo === "todas" || gh.tipo === "sin-token" ? "" : resumenDelDia(estados, porMejorar(estados))}
-      ${avisoDeGitHub(gh)}
+      ${gh.tipo === "todas" || gh.tipo === "sin-token" ? "" : resumenDelDia(estados, porMejorar(estados), caidas)}
+      ${gh.tipo === "algunas" && !frenadosAhora(estados).length && !caidas.length ? "" : avisoDeGitHub(gh)}
       ${vigilante.length ? html`<ul class="tareas">${vigilante.map((p) => filaPendiente({ tono: "mal", de: "El Guardián", ...p }))}</ul>` : ""}
-      ${mias.length ? html`<section class="tarjetas" aria-label="Tus webs">${mias.map((e) => tarjetaWeb(e, vigilancia?.webs ?? [], pedirMiniatura(e.web.id, e.repo && (e.web.url ?? e.publicacion?.web)) !== undefined))}</section>
+      ${mias.length ? html`<section class="tarjetas" aria-label="Tus webs">${mias.map((e) => tarjetaWeb(e, vigilancia?.webs ?? [], pedirMiniatura(e.web.id, e.web.url ?? e.publicacion?.web) !== undefined))}</section>
       <p class="nota tras-lista">${vigilancia ? html`Las webs publicadas se vigilan cada mañana; la última vez, ${cuando(vigilancia.fecha)}. <a href="${vigilancia.url}">Ver en GitHub</a>` : "La vigilancia diaria de las webs publicadas todavía no ha dejado ningún resultado."}</p>` : ""}
       ${recientes.length ? html`<h2>Últimos cambios</h2><ul class="lista-cambios">${recientes.map(({ e, p }) => filaCambio(e.web, p, e.web.nombre))}</ul>` : ""}
       ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"], "sin-webs")}
@@ -82,10 +86,10 @@ export function tarjetaWeb(e: EstadoWeb, vigilancias: Vigilancia[], conFoto = fa
   const cambios = cambiosDelCliente(e.pasos);
   return html`<article class="tarjeta">
     <a class="tarjeta-enlace" href="/web/${w.id}">
-      <span class="tarjeta-foto" aria-hidden="true">${conFoto ? html`<img src="/web/${w.id}/portada.jpg" alt="" loading="lazy">` : html`<b>${[...w.nombre.trim()][0]?.toUpperCase() ?? "?"}</b>`}</span>
+      <span class="tarjeta-foto${conFoto ? "" : " sin-foto"}" aria-hidden="true">${conFoto ? html`<img src="/web/${w.id}/portada.jpg" alt="" loading="lazy">` : html`${crudo(ARCO_GRANDE)}<b>${[...w.nombre.trim()][0]?.toUpperCase() ?? "?"}</b>`}</span>
+      ${estado(TONO_LUZ[s.luz], frase)}
       <span class="tarjeta-datos">
         <span class="tarjeta-titulo"><strong class="web-nombre">${w.nombre}</strong>${w.tipo === "prueba" ? html`<small>Pruebas</small>` : ""}</span>
-        ${estado(TONO_LUZ[s.luz], frase)}
         <span class="tarjeta-porque">${mayuscula(porque)}</span>
         ${e.repo?.guardianInstalado ? html`<span class="tarjeta-pie">${tira(cambios)}<span>${cambios.length ? cuando(cambios[0].fecha) : "Sin cambios todavía"}</span></span>` : ""}
       </span>
@@ -119,10 +123,11 @@ function porMejorar(estados: EstadoWeb[]): number {
 }
 
 /**
- * Lo primero que se ve: los cambios frenados o, si no hay, un resumen como el de un panel de monitores
- * (Better Stack): «Todo en orden» y tres cifras (webs vigiladas, cambios de esta semana y lo pendiente).
+ * Lo primero que se ve: los cambios frenados o, si no hay, un bloque del color del estado con una frase y tres
+ * cifras (webs vigiladas, cambios de esta semana y lo pendiente). Solo dice «Todo en orden» si se han podido
+ * mirar todas las webs y las publicadas funcionan.
  */
-export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0): Html {
+export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0, caidas: { e: EstadoWeb; porque: string }[] = []): Html {
   const frenados = frenadosAhora(estados);
   const vigiladas = estados.filter((e) => e.repo?.guardianInstalado).length;
   if (frenados.length)
@@ -133,14 +138,20 @@ export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0): Html {
           <h2>${e.web.nombre}: ${ruta(dondeCambio(p))}</h2>
           <p>${motivo(p)} No se ha publicado: la web sigue igual.</p>
         </div>
-        <a class="boton boton-principal" href="/web/${e.web.id}/historial?cambio=${p.id}">Ver el cambio</a>
+        <a class="boton" href="/web/${e.web.id}/historial?cambio=${p.id}">Ver el cambio</a>
       </section>`,
     )}`;
   if (!vigiladas) return html``;
   const semana = estados.flatMap((e) => cambiosDelCliente(e.pasos)).filter((p) => Date.now() - Date.parse(p.fecha) < 7 * 864e5).length;
-  return html`<section class="resumen-estado">
+  const sinLeer = estados.filter((e) => e.web.tipo !== "ajena" && e.errorGitHub);
+  const [tono, titulo, texto] = caidas.length
+    ? ["mal", html`La web publicada de <a href="/web/${caidas[0].e.web.id}">${caidas[0].e.web.nombre}</a> falla`, `${mayuscula(caidas[0].porque)}.`]
+    : sinLeer.length
+      ? ["aviso", html`No se puede ver <a href="/web/${sinLeer[0].web.id}">${sinLeer[0].web.nombre}</a>`, `${mayuscula(sinLeer[0].errorGitHub!)}. ${sinLeer.length > 1 ? `Y ${sinLeer.length - 1} más.` : "Las demás están en orden."}`]
+      : ["bien", "Todo en orden", "Ningún cambio frenado sin arreglar."];
+  return html`<section class="resumen-estado resumen-${tono}">
     <span class="resumen-icono" aria-hidden="true">${crudo(ICONO_ORDEN)}</span>
-    <div><h2>Todo en orden</h2><p>Ningún cambio frenado sin arreglar. <span data-avisos></span></p></div>
+    <div><h2>${titulo}</h2><p>${texto} <span data-avisos></span></p></div>
     <dl class="resumen-cifras">
       <div><dt><b>${vigiladas}</b> ${vigiladas === 1 ? "web vigilada" : "webs vigiladas"}</dt></div>
       <div><dt><b>${semana}</b> ${semana === 1 ? "cambio esta semana" : "cambios esta semana"}</dt></div>
@@ -247,7 +258,7 @@ export async function resumenWeb(w: Web): Promise<string> {
   const frenados = cambios.filter((p) => p.estado === "frenado").length;
   const si = (b: boolean | undefined, s = "Sí", n = "No") => (b ? chip(s, "bien") : chip(n, "neutro"));
   const salud = comprobaciones(e, (await ultimaVigilancia().catch(() => undefined))?.webs);
-  const foto = pedirMiniatura(w.id, e.repo && (w.url ?? e.publicacion?.web)) !== undefined;
+  const foto = pedirMiniatura(w.id, w.url ?? e.publicacion?.web) !== undefined;
   const cifras = html`<div class="cifras">
         ${r ? cifrasFallos(r.rompenRealistas, e.conReglas?.rompenRealistas, e.reglas, e.reglasSinPoner).map(([n, t]) => html`<a class="cifra cifra-enlace" href="/web/${w.id}/informe"><b>${n}</b><span>${t}</span></a>`) : ""}
         ${e.repo?.guardianInstalado ? html`<a class="cifra cifra-enlace" href="/web/${w.id}/historial"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}${evolucion(cambios)}</span></a>` : ""}

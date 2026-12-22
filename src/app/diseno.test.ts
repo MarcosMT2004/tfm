@@ -187,12 +187,26 @@ test("Mis webs: si todo va bien, un resumen arriba con las webs vigiladas, los c
   const hace = (dias: number) => new Date(Date.now() - dias * 864e5).toISOString();
   const a: EstadoWeb = { ...web("a", [paso(3, "publicado", hace(1)), paso(2, "publicado", hace(3)), paso(1, "frenado", hace(20))]), repo: { guardianInstalado: true } as EstadoWeb["repo"] };
   const h = String(resumenDelDia([a], 8));
-  assert.match(h, /class="resumen-estado"/);
+  assert.match(h, /class="resumen-estado resumen-bien"/);
   assert.match(h, /Todo en orden/);
   assert.match(h, /<b>1<\/b>\s*web vigilada/);
   assert.match(h, /<b>2<\/b>\s*cambios esta semana/);
   assert.match(h, /href="\/pendiente"><b>8<\/b>\s*por mejorar/);
   assert.match(h, /data-avisos/, "el botón de avisos del ordenador sigue estando");
+});
+
+test("Mis webs: si una web no se puede leer o la publicada falla, no se dice «Todo en orden»", async () => {
+  const { resumenDelDia } = await import("./paginas/webs.js");
+  const bien: EstadoWeb = { ...web("a", []), repo: { guardianInstalado: true } as EstadoWeb["repo"] };
+  const sinLeer: EstadoWeb = { ...web("b", []), errorGitHub: "el token no tiene permiso para ver ese repositorio" };
+  const h = String(resumenDelDia([bien, sinLeer]));
+  assert.doesNotMatch(h, /Todo en orden/);
+  assert.match(h, /resumen-aviso/);
+  assert.match(h, /No se puede ver [^]*El token no tiene permiso/);
+  const caida = String(resumenDelDia([bien], 0, [{ e: bien, porque: "no se abre" }]));
+  assert.doesNotMatch(caida, /Todo en orden/);
+  assert.match(caida, /resumen-mal/);
+  assert.match(caida, /La web publicada [^]*falla[^]*No se abre/);
 });
 
 test("iconos del menú: salen del arco del logo y cada uno tiene su dibujo", async () => {

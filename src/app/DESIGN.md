@@ -12,6 +12,14 @@ Marcos (11-12-2026): «sencilla de entender y a la vez minimalista y seria», «
 4. **Un color de marca y tres de estado.** El lima neón (`--neon`) es la marca y se usa poco: logo, botón principal, raya de la pestaña elegida, barras de los gráficos y el foco del teclado. Lo elegido en el menú va en gris claro, no en lima. Brilla solo sobre lo oscuro; nunca como texto largo. Verde bien, ámbar aviso y rojo frenado dicen solo el estado y llevan siempre su palabra al lado; el lima es más amarillo que el verde de «bien» para no confundirlos.
 5. **Plano y con rayas de 1 px.** Sin brillos (halos, `text-shadow`, sombras de color), sin degradados, sin cuadrículas ni luces de fondo y sin efectos que sigan al ratón: es lo que hace que una app «parezca hecha con IA». Un solo panel con borde; las cifras son celdas separadas por rayas, no tarjetas (las únicas tarjetas son las de cada web en «Mis webs»). Títulos de grupo y cabeceras de tabla pequeños (13 px, gris). Números con `tabular-nums`. Botones de 36 px (44 en pantallas táctiles), radio 6.
 
+## Que se note (22-12, tarde)
+Marcos: «No veo la mejora gráfica». El orden había cambiado, pero todo seguía siendo casi negro sobre negro. Ahora:
+- **El color dice cómo están las webs antes de leer.** Lo primero de «Mis webs» es un bloque liso y entero del color del estado, con letra oscura y título de 34 px: verde «Todo en orden», ámbar si una web no se puede leer, rojo si hay algo frenado o la web publicada falla. Es el único bloque de color lleno de la app: uno por pantalla. Dentro, el botón es negro (el lima sobre un color de estado se confunde) y «Añadir web» pasa a secundario.
+- **Nunca «Todo en orden» si no se ha podido mirar todo.**
+- **Tres alturas de gris que se distinguen:** alrededor `--suelo`, panel `--fondo` y encima `--alto` para tarjetas y bloques.
+- **Tarjetas:** foto grande y, debajo, una franja a todo lo ancho del color del estado. Sin foto, el arco del logo recortado y la inicial.
+- La foto sale de la web publicada aunque GitHub no se pueda leer.
+
 ## Armazón
 - **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con su inicial y, a la derecha, el icono de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.
 - **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales). Las dos barras son fijas y translúcidas (el contenido pasa por debajo, desenfocado) y el apartado elegido lleva una raya arriba. En la ficha, las pestañas se quedan justo debajo del logo. Las pestañas y los filtros que no caben se deslizan de lado y se difuminan en el borde.
@@ -23,11 +31,12 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | Uso (variable) | Color |
 |---|---|
 | Marca `--neon` / su fondo suave `--neon-suave` | `#c5ff3d` / lima al 8 % |
-| Panel `--fondo` | `#111316` |
-| Alrededor `--suelo` | `#08090b` |
-| Texto `--texto` / secundario `--suave` | `#eef0f3` / `#9298a3` |
-| Texto pequeño gris (rótulos, pie del menú) `--rotulo` | `#80868f` (5:1; `--control` solo para bordes, no llega a 4,5:1) |
-| Rayas `--linea` / `--linea-fuerte` | `#1f2228` / `#2e323a` |
+| Panel `--fondo` | `#16191e` |
+| Tarjetas y bloques sobre el panel `--alto` | `#20242b` |
+| Alrededor `--suelo` | `#07080a` |
+| Texto `--texto` / secundario `--suave` | `#eef0f3` / `#a3a9b4` |
+| Texto pequeño gris (rótulos, pie del menú) `--rotulo` | `#969ca7` (5,6:1 sobre `--alto`; `--control` solo para bordes, no llega a 4,5:1) |
+| Rayas `--linea` / `--linea-fuerte` | `#2a2f37` / `#3d434e` |
 | Bien / aviso / mal | `#6fdc9a` / `#f2c14e` / `#ff7b72` |
 | Fondo de algo frenado `--mal-fondo` | `#24130f` |
 | Texto sobre el lima (botón principal) | `#0a0b0d` |

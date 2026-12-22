@@ -24,7 +24,7 @@ import { comoFunciona } from "./paginas/como.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
-import { archivoMiniatura } from "./miniatura.js";
+import { archivoMiniatura, encenderFotos } from "./miniatura.js";
 
 /** A dónde volver tras un botón: solo pantallas de la app (nunca una dirección de fuera). */
 const volverA = (v: string | undefined, web: string) => (v && /^\/(web\/[\w-]+(\/[\w-]+)?(\?[\w=&-]*)?)?$/.test(v) ? v : `/web/${web}`);
@@ -308,5 +308,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     // se va leyendo GitHub ya, para que la primera pantalla no tenga que esperarlo
     void Promise.allSettled([...leerWebs().map((w) => estadoWeb(w)), problemasDeLaVigilancia()]);
   });
+  encenderFotos();
   servidor.listen(puerto, "127.0.0.1");
 }

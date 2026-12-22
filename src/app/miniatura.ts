@@ -12,18 +12,22 @@ const UNA_HORA = 3600 * 1000;
 
 type Hacer = (url: string, archivo: string) => Promise<void>;
 
+let camara: Hacer | undefined; // apagada hasta que se enciende la app: así las pruebas no abren webs de clientes
+/** La enciende el servidor al arrancar. */
+export const encenderFotos = () => void (camara = fotografiar);
+
 const intentos = new Map<string, number>(); // cuándo se intentó la última vez, para no insistir si la web no abre
 let cola: Promise<void> = Promise.resolve();
 
 export const archivoMiniatura = (id: string, carpeta = CARPETA) => join(carpeta, `${id}.jpg`);
 
 /** El archivo con la foto de una web, si ya la hay. Si falta o es de ayer, encarga una nueva por detrás. */
-export function pedirMiniatura(id: string, url: string | undefined, { carpeta = CARPETA, hacer = fotografiar as Hacer } = {}): string | undefined {
+export function pedirMiniatura(id: string, url: string | undefined, { carpeta = CARPETA, hacer = camara } = {}): string | undefined {
   const archivo = archivoMiniatura(id, carpeta);
   const hay = existsSync(archivo);
   const vieja = !hay || Date.now() - statSync(archivo).mtimeMs > UN_DIA;
   const reciente = Date.now() - (intentos.get(archivo) ?? 0) < UNA_HORA;
-  if (url && /^https?:\/\//.test(url) && vieja && !reciente && !modoSinInternet()) {
+  if (hacer && url && /^https?:\/\//.test(url) && vieja && !reciente && !modoSinInternet()) {
     intentos.set(archivo, Date.now());
     cola = cola.then(async () => {
       try {

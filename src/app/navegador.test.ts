@@ -121,7 +121,7 @@ test("navegador: «Noche neón» es siempre oscura, aunque el ordenador esté en
     const page = await b.newPage({ viewport: PANTALLAS.ordenador, colorScheme: "light" });
     await page.goto(base + "/");
     const fondo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(fondo, "rgb(8, 9, 11)", "el fondo es el negro de la app");
+    assert.equal(fondo, "rgb(7, 8, 10)", "el fondo es el negro de la app");
     assert.equal(await page.getByRole("button", { name: "Claro" }).count(), 0, "ya no hay selector de tema");
   });
 });

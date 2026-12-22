@@ -43,5 +43,8 @@ export const DIBUJOS_ESTADO = {
   hueco: `<path d="M2.5 14.5V8.5a5.5 5.5 0 0 1 11 0v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>`,
 };
 
+/** El arco del logo en grande, detrás de la inicial de una web sin foto. */
+export const ARCO_GRANDE = svg("arco-grande", arco(1, 2.6, 14));
+
 /** «Todo en orden»: el logo mismo, con su pupila (el Guardián vigilando). */
 export const ICONO_ORDEN = svg("icono-orden", arco(1, 2.6, 14) + bola(9.1, 7.2, 1.7), 22);

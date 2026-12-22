@@ -198,3 +198,11 @@ test("miniatura: la foto de verdad sale de abrir la página en un navegador (ser
     s.close();
   }
 });
+
+test("fotos de las portadas: solo se hacen con la app encendida de verdad, nunca en las pruebas", async () => {
+  const { esperarMiniaturas, pedirMiniatura } = await import("./miniatura.js");
+  const carpeta = mkdtempSync(join(tmpdir(), "foto-"));
+  assert.equal(pedirMiniatura("z", "https://z.example/", { carpeta }), undefined);
+  await esperarMiniaturas();
+  assert.equal(existsSync(join(carpeta, "z.jpg.nueva")) || existsSync(join(carpeta, "z.jpg")), false);
+});
