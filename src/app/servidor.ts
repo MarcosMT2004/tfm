@@ -9,7 +9,7 @@ import { createServer, IncomingMessage, ServerResponse } from "node:http";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { borrarRamasViejas, edadDeLoServido, guardarToken, imagenDelArtefacto, modoSinInternet, vaciarCache } from "./github.js";
+import { borrarRamasViejas, edadDeLoServido, guardarToken, imagenDelArtefacto, modoSinInternet, problemasDeLaVigilancia, vaciarCache } from "./github.js";
 import { paginaToken } from "./paginas/token.js";
 import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
@@ -303,6 +303,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`El puerto ${puerto} ya está ocupado (seguramente, otra copia de la app abierta). Pruebo con el ${puerto + 1}.`);
     servidor.listen(++puerto, "127.0.0.1");
   });
-  servidor.on("listening", () => console.log(`Guardián · app en http://localhost:${puerto}`));
+  servidor.on("listening", () => {
+    console.log(`Guardián · app en http://localhost:${puerto}`);
+    // se va leyendo GitHub ya, para que la primera pantalla no tenga que esperarlo
+    void Promise.allSettled([...leerWebs().map((w) => estadoWeb(w)), problemasDeLaVigilancia()]);
+  });
   servidor.listen(puerto, "127.0.0.1");
 }

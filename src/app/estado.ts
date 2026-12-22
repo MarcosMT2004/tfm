@@ -2,7 +2,7 @@
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { actualizacionesAbiertas, cabezaDeRama, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
+import { actualizacionesAbiertas, cabezaDeRama, conMemoria, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
 import { cambioSinRevisar } from "./vigilante.js";
 import { estadoPublicacion, mirarWebPublicada, type TipoPublicacion } from "./publicado.js";
 import { leerResumen, leerReglas } from "./explicar.js";
@@ -89,7 +89,8 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
       if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
       // antes de decir «sin actualizar», se mira GitHub de verdad: la PR puede haberse aceptado hace un momento
       if (e.alDia === false) {
-        const fresca = await leerArchivo(web.repo, ARCHIVO_VERSION, "main", true).catch(() => undefined);
+        // (como mucho dos veces por minuto, y por detrás salvo la primera: si no, cada pantalla esperaría)
+        const fresca = await conMemoria(`version:${web.repo}`, 30, async () => (await leerArchivo(web.repo!, ARCHIVO_VERSION, "main", true)) ?? null).catch(() => null);
         if (fresca) {
           e.repo.version = JSON.parse(fresca);
           e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
@@ -204,7 +205,7 @@ async function publicacion(web: Web, e: EstadoWeb): Promise<EstadoWeb["publicaci
     // si la web se publica tal cual desde la raíz del repositorio, su portada tiene que ser la de main
     const salida = web.config && existsSync(web.config) ? JSON.parse(readFileSync(web.config, "utf-8")).salida : undefined;
     const portada = salida === "." ? await leerArchivo(repo, "index.html").catch(() => undefined) : undefined;
-    const m = await mirarWebPublicada(url, portada);
+    const m = await conMemoria(`web:${url}`, 120, () => mirarWebPublicada(url, portada));
     Object.assign(r, { web: url, responde: m.responde, alDia: m.alDia });
   }
   return r;

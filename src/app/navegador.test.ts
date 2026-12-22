@@ -126,7 +126,7 @@ test("navegador: «Noche neón» es siempre oscura, aunque el ordenador esté en
   });
 });
 
-test("navegador: fluidez: las filas entran escalonadas, el menú desliza lo elegido y los dibujos se trazan; con «reducir movimiento», nada se mueve", async () => {
+test("navegador: fluidez: el contenido sale de golpe (nada escalonado), el menú desliza lo elegido y los dibujos se trazan; con «reducir movimiento», nada se mueve", async () => {
   await conApp(async (base, b) => {
     const mover = await b.newPage({ viewport: PANTALLAS.ordenador });
     await mover.goto(base + "/web/guardian-prueba/historial");
@@ -136,7 +136,7 @@ test("navegador: fluidez: las filas entran escalonadas, el menú desliza lo eleg
       trazos: document.querySelectorAll(".dibujo .trazo").length,
       trazo: document.querySelector(".dibujo .trazo") ? getComputedStyle(document.querySelector(".dibujo .trazo")!).animationName : "trazar",
     }));
-    assert.equal(vivo.bloque, "aparecer");
+    assert.equal(vivo.bloque, "none", "al abrir una pantalla no se espera a ninguna animación");
     assert.equal(vivo.menu, "menu-elegido");
     assert.equal(vivo.trazo, "trazar");
     const quieto = await b.newPage({ viewport: PANTALLAS.ordenador, reducedMotion: "reduce" });

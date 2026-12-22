@@ -370,13 +370,11 @@ details summary:hover { color: var(--texto); }
   .lateral { view-transition-name: lateral; }
   /* El nombre de la web pulsada viaja y se convierte en el título de su ficha */
   .titulo-web { view-transition-name: titulo-web; width: fit-content; }
-  ::view-transition-group(titulo-web) { animation-duration: .4s; }
+  ::view-transition-group(titulo-web) { animation-duration: .2s; }
   ::view-transition-old(titulo-web), ::view-transition-new(titulo-web) { height: 100%; width: auto; }
-  ::view-transition-new(root) { animation-name: llegar; }
-  @keyframes llegar { from { opacity: 0; transform: translateY(10px); } }
-  ::view-transition-group(*) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-  ::view-transition-old(root) { animation-duration: .12s; }
-  ::view-transition-new(root) { animation-duration: .35s; }
+  ::view-transition-group(*) { animation-duration: .18s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  ::view-transition-old(root) { animation-duration: .08s; }
+  ::view-transition-new(root) { animation-duration: .15s; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::details-content { animation: none !important; transition: none !important; } }
 
@@ -789,19 +787,14 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
 
 /* ===== Fluidez (12-12-2026) =====
    Marcos: «le faltan muchas animaciones que den fluidez, a botones y a todo».
-   Todo es respuesta a algo (abrir una pantalla, pulsar, pasar el ratón) y nada se repite en bucle.
-   sibling-index() da el orden de cada fila; en un navegador que no lo conozca, entran todas a la vez. */
+   Todo es respuesta a algo (abrir una pantalla, pulsar, pasar el ratón) y nada se repite en bucle. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
-  /* Al abrir una pantalla: la página solo funde, y son sus bloques y filas los que suben escalonados */
+  /* Al abrir una pantalla: solo funde, y muy deprisa. Nada entra escalonado: se tardaba casi un segundo en verla entera */
   ::view-transition-new(root) { animation-name: fundir; }
   @keyframes fundir { from { opacity: 0; } }
   @keyframes aparecer { from { opacity: 0; translate: 0 8px; } }
-  main > :not(.banda, .edad-datos), .banda > :not(.pestanas) { animation: aparecer .4s var(--suavidad) backwards; animation-delay: calc(min(sibling-index(), 6) * 40ms); }
-  .web, .tabla tbody tr, .lista-cambios > li, .doble-lista li, .bandeja li, main ul:not([class]) > li {
-    animation: aparecer .4s var(--suavidad) backwards; animation-delay: calc(80ms + min(sibling-index(), 12) * 35ms);
-  }
 
   /* Menú (en ordenador; en el móvil ya tiene su raya arriba): el fondo gris de lo elegido se desliza de una entrada a otra */
   @media (min-width: 861px) {
@@ -811,7 +804,7 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
       content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
       background: color-mix(in srgb, var(--texto) 8%, transparent); view-transition-name: menu-elegido;
     }
-    ::view-transition-group(menu-elegido) { animation-duration: .35s; animation-timing-function: var(--suavidad); }
+    ::view-transition-group(menu-elegido) { animation-duration: .18s; animation-timing-function: var(--suavidad); }
     .menu a .icono { transition: transform .35s var(--muelle); }
     .menu a:hover .icono { transform: translateX(2px); }
   }
@@ -831,9 +824,9 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
   .campo input:focus, .campo select:focus, .campo textarea:focus { box-shadow: 0 0 0 4px var(--neon-suave); }
 
   /* Dibujos de las pantallas vacías: se trazan solos una vez y el punto lima llega al final */
-  .dibujo .trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazar 1.2s .15s cubic-bezier(.45, 0, .2, 1) forwards; }
-  .dibujo path:not(.trazo) { animation: aparecer .6s .8s var(--suavidad) backwards; }
-  .dibujo .ojo { transform-box: fill-box; transform-origin: center; animation: brotar .5s 1.15s var(--muelle) backwards; }
+  .dibujo .trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazar .4s cubic-bezier(.45, 0, .2, 1) forwards; }
+  .dibujo path:not(.trazo) { animation: aparecer .2s .2s var(--suavidad) backwards; }
+  .dibujo .ojo { transform-box: fill-box; transform-origin: center; animation: brotar .3s .35s var(--muelle) backwards; }
   @keyframes trazar { to { stroke-dashoffset: 0; } }
   @keyframes brotar { from { transform: scale(.5); opacity: 0; } }
 
@@ -945,9 +938,6 @@ h2 + .cifras { margin: 0 -32px 32px; }
 .detalle .puerta { margin: 20px 0; }
 .puerta mark { background: color-mix(in srgb, var(--color) 20%, transparent); color: inherit; border-radius: 3px; padding: 1px 3px; margin: 0 -3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .tarjeta, .tarea { animation: aparecer .4s var(--suavidad) backwards; animation-delay: calc(60ms + min(sibling-index(), 8) * 40ms); }
-}
 @media (hover: none) { .tarjeta:hover { border-color: var(--linea); } .tarea:hover { background: none; } }
 
 /* Con poco sitio, la columna de la ficha pasa debajo */

@@ -103,30 +103,57 @@ function guardarMemoria() {
   guardando.unref();
 }
 
-function traer(ruta: string, segundos: number): Promise<unknown> {
-  if (!enCamino.has(ruta))
+// Lo que falla también se recuerda (solo en memoria): si no, un repositorio que el token no puede ver se
+// volvía a preguntar en cada pantalla, y cada clic del menú esperaba a GitHub (medido el 22-12: 1,4 a 2,1 s).
+const fallos = new Map<string, { hasta: number; error: unknown }>();
+const SEGUNDOS_FALLO = 30; // un corte de GitHub se reintenta pronto; un 404 dura lo mismo que un dato bueno
+
+function traer(clave: string, segundos: number, hacer: () => Promise<unknown>): Promise<unknown> {
+  if (!enCamino.has(clave))
     enCamino.set(
-      ruta,
-      pedir(ruta)
+      clave,
+      hacer()
         .then((valor) => {
-          memoria.set(ruta, { hasta: Date.now() + segundos * 1000, leido: Date.now(), valor });
+          fallos.delete(clave);
+          memoria.set(clave, { hasta: Date.now() + segundos * 1000, leido: Date.now(), valor });
           guardarMemoria();
           return valor;
         })
-        .finally(() => enCamino.delete(ruta)),
+        .catch((error) => {
+          const noEsta = error instanceof ErrorGitHub && error.estado === 404;
+          // si ya no está, lo de antes no vale; si es un corte, se sigue enseñando lo que se sabía
+          if (noEsta) memoria.delete(clave);
+          fallos.set(clave, { hasta: Date.now() + (noEsta ? segundos : Math.min(segundos, SEGUNDOS_FALLO)) * 1000, error });
+          throw error;
+        })
+        .finally(() => enCamino.delete(clave)),
     );
-  return enCamino.get(ruta)!;
+  return enCamino.get(clave)!;
 }
 
-/** Igual que pedir(), pero con lo guardado: al día, se da; caducado, se da igual y se pone al día por detrás. */
-export async function pedirConCache(ruta: string, segundos = 60): Promise<any> {
+/**
+ * Hace algo lento (preguntar a GitHub, abrir la web publicada) una vez y recuerda el resultado o el fallo:
+ * al día, se da; caducado, se da igual y se pone al día por detrás. Así ninguna pantalla espera dos veces.
+ */
+export async function conMemoria<T>(clave: string, segundos: number, hacer: () => Promise<T>): Promise<T> {
   cargarMemoria();
-  const c = memoria.get(ruta);
-  if (!c) return traer(ruta, segundos);
-  if (c.hasta <= Date.now() && !sinInternet) traer(ruta, segundos).catch(() => {}); // por detrás; si falla, se queda lo de antes
-  if (!masViejo || c.leido < masViejo) masViejo = c.leido;
-  return c.valor;
+  const porDetras = () => !sinInternet && void traer(clave, segundos, hacer).catch(() => {});
+  const c = memoria.get(clave);
+  if (c) {
+    if (c.hasta <= Date.now() && !((fallos.get(clave)?.hasta ?? 0) > Date.now())) porDetras();
+    if (!masViejo || c.leido < masViejo) masViejo = c.leido;
+    return c.valor as T;
+  }
+  const f = fallos.get(clave);
+  if (f) {
+    if (f.hasta <= Date.now()) porDetras();
+    throw f.error;
+  }
+  return traer(clave, segundos, hacer) as Promise<T>;
 }
+
+/** Igual que pedir(), pero recordando lo leído (conMemoria). */
+export const pedirConCache = (ruta: string, segundos = 60): Promise<any> => conMemoria(ruta, segundos, () => pedir(ruta));
 
 /** Segundos que tiene lo más antiguo que se ha enseñado desde la última vez que se preguntó (0 si todo es nuevo). */
 export function edadDeLoServido(): number {
@@ -139,11 +166,13 @@ export function edadDeLoServido(): number {
 function olvidarLoLeido() {
   cargarMemoria();
   memoria.clear();
+  fallos.clear();
   guardarMemoria();
 }
 
 export function vaciarCache() {
   memoria.clear();
+  fallos.clear();
   fallosRecientes.clear(); // «Actualizar» vuelve a intentar también lo que falló
   masViejo = 0;
   if (existsSync(ARCHIVO_MEMORIA)) writeFileSync(ARCHIVO_MEMORIA, "{}");
@@ -291,7 +320,7 @@ async function paso(repo: string, run: any): Promise<Paso> {
 
 /** Qué paso falló en una ejecución, en palabras normales. */
 async function errorDe(repo: string, run: any): Promise<ErrorExplicado> {
-  const j = await pedir(`/repos/${repo}/actions/runs/${run.id}/jobs`);
+  const j = await pedirConCache(`/repos/${repo}/actions/runs/${run.id}/jobs`, 86400); // ya ha terminado: no cambia
   const fallidos = (j.jobs as any[]).flatMap((t) => (t.steps ?? []).filter((p: any) => p.conclusion === "failure").map((p: any) => p.name as string));
   const tiempo = (j.jobs as any[]).some((t) => t.conclusion === "timed_out") ? "timed_out" : run.conclusion;
   return explicarError(fallidos, tiempo);
@@ -358,7 +387,6 @@ export async function cabezaDeRama(repo: string, rama: string): Promise<{ sha: s
 
 /** Dónde corre la vigilancia diaria de las webs publicadas (segunda tanda, mejora 3): tfm es público. */
 export const REPO_VIGILANCIA = process.env.GUARDIAN_REPO_VIGILANCIA ?? "MarcosMT2004/tfm";
-const vigilancias = new Map<number, InformeVigilancia>();
 export interface InformeVigilancia {
   fecha: string;
   url: string; // la ejecución en GitHub
@@ -370,12 +398,12 @@ export async function ultimaVigilancia(repo = REPO_VIGILANCIA): Promise<InformeV
   const runs = await pedirConCache(`/repos/${repo}/actions/workflows/vigilar.yml/runs?status=completed&per_page=1`, 600);
   const run = (runs.workflow_runs as any[])[0];
   if (!run) return undefined;
-  if (!vigilancias.has(run.id)) {
+  // el informe de una ejecución terminada no cambia: se baja una vez (null: no dejó informe)
+  const webs = await conMemoria<Vigilancia[] | null>(`vigilancia:${repo}:${run.id}`, 86400, async () => {
     const json = (await zipDelArtefacto(repo, run.id, "vigilancia"))?.get("vigilancia.json");
-    if (!json) return undefined;
-    vigilancias.set(run.id, { fecha: run.run_started_at, url: run.html_url, webs: JSON.parse(json.toString("utf-8")).webs });
-  }
-  return vigilancias.get(run.id);
+    return json ? JSON.parse(json.toString("utf-8")).webs : null;
+  });
+  return webs ? { fecha: run.run_started_at, url: run.html_url, webs } : undefined;
 }
 
 /**
