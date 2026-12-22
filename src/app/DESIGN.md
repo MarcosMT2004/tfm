@@ -153,6 +153,13 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Un color, un significado:** en rojo solo lo que está mal; un cambio que espera el visto bueno corre prisa, pero va en amarillo. Lo que vio la vigilancia de cada mañana sale también en la ficha, y la cabecera dice lo mismo en todas las pestañas.
 - **Rótulos** en minúscula normal (13 px), no en mayúsculas: se leen mejor y parecen menos de plantilla. Sustituye a lo dicho en la regla 5.
 
+## Revisión semanal (22-12-2026)
+
+- **Lo nuevo manda:** solo lo que ha aparecido desde la última revisión lleva la marca lima («Nuevo») y va primero. Lo que sigue abierto va en gris y sin amarillo: que haya algo pendiente en una web no es que la app falle.
+- **El bloque de arriba:** rojo si hay algo grave, lima si hay algo nuevo y verde si no hay nada nuevo.
+- **Las semanas** (`.semanas`): un cuadro por revisión con cuántas cosas había abiertas; el último, en lima.
+- **Herramientas con siete tarjetas** (`.de-7`): la primera ocupa la fila entera, con su dibujo al lado.
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

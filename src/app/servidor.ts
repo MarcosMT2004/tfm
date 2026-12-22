@@ -5,6 +5,8 @@
 //
 // Servidor con node:http, sin frameworks: cada ruta es una función que devuelve el HTML de la página.
 // Solo escucha en el propio ordenador (127.0.0.1): todavía no hay usuarios ni contraseñas.
+import { cambiarCallado } from "../revision/guardar.js";
+import { informeParaObsidian, lanzarRevision, paginaRevision, revisarSiToca } from "./paginas/revision.js";
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -193,6 +195,17 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/excel\/hoja\.csv$/, "GET", async (_m, _r, url) => {
     const csv = await plantillaExcel(url.searchParams.get("web") ?? "", url.searchParams.get("destino") ?? "");
     return csv && { csv };
+  }],
+  [/^\/herramientas\/revision$/, "GET", () => ({ html: paginaRevision() })],
+  [/^\/herramientas\/revision$/, "POST", () => ({ redirigir: `/tarea/${lanzarRevision().id}` })],
+  [/^\/herramientas\/revision\/informe\.md$/, "GET", () => {
+    const texto = informeParaObsidian();
+    return texto && { texto };
+  }],
+  [/^\/herramientas\/revision\/([\w-]+)\/callar$/, "POST", async (m, req) => {
+    const { clave } = await formulario(req);
+    if (buscarWeb(m[1]) && clave) cambiarCallado(m[1], clave);
+    return { redirigir: "/herramientas/revision" };
   }],
   [/^\/herramientas\/examen$/, "GET", () => ({ html: paginaExaminar() })],
   [/^\/herramientas\/examen$/, "POST", async (_m, req) => {
@@ -410,6 +423,9 @@ function noEncontrado(): string {
   });
 }
 
+/** El nombre de lo que se descarga: con tildes va en «filename*», que es como lo entienden los navegadores. */
+export const adjunto = (nombre: string) => `attachment; filename="${nombre.normalize("NFD").replace(/[^\x20-\x7e]/g, "")}"; filename*=UTF-8''${encodeURIComponent(nombre)}`;
+
 export function crearServidor() {
   return createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
@@ -437,7 +453,7 @@ export function crearServidor() {
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
         if (r.pdf) return void res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${r.pdf.nombre}"`, "Cache-Control": "no-store" }).end(r.pdf.datos);
         const bajar = r.csv ?? r.texto;
-        if (bajar) return void res.writeHead(200, { "Content-Type": r.csv ? "text/csv; charset=utf-8" : "application/octet-stream", "Content-Disposition": `attachment; filename="${bajar.nombre}"`, "Cache-Control": "no-store" }).end(bajar.datos);
+        if (bajar) return void res.writeHead(200, { "Content-Type": r.csv ? "text/csv; charset=utf-8" : "application/octet-stream", "Content-Disposition": adjunto(bajar.nombre), "Cache-Control": "no-store" }).end(bajar.datos);
         if (r.png) return void res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "max-age=86400" }).end(r.png);
         if (r.jpg) return void res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "no-cache" }).end(r.jpg);
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));
@@ -466,6 +482,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   servidor.on("listening", () => {
     console.log(`Guardián · app en http://localhost:${puerto}`);
     // se va leyendo GitHub ya, para que la primera pantalla no tenga que esperarlo
+    revisarSiToca();
+    setInterval(revisarSiToca, 6 * 3_600_000).unref(); // la app se queda abierta días enteros
     void Promise.allSettled([...leerWebs().map((w) => estadoWeb(w)), problemasDeLaVigilancia()]);
   });
   encenderFotos();

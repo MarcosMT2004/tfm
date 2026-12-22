@@ -68,6 +68,12 @@ const propuestaLista = (texto: string, url: string) =>
 // Cada dibujo enseña lo que hace la herramienta (decorativos: el texto de la tarjeta ya lo dice)
 const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string; dibujo: Html }[] = [
   {
+    ruta: "revision",
+    nombre: "Revisión semanal",
+    que: "Seguridad, enlaces, Google y faltas en tus webs publicadas. Te dice solo lo que es nuevo.",
+    dibujo: html`<div class="dib-revision"><p><mark>Nuevo</mark><span></span></p><p class="si"><i></i><s></s></p><p class="si"><i></i><s></s></p></div>`,
+  },
+  {
     ruta: "aviso",
     nombre: "Aviso con fechas",
     que: "«Cerrado del 1 al 15 de agosto». El cliente lo escribe en su panel; sale y se quita solo.",

@@ -32,6 +32,10 @@ resultados/manual/*/index.html
 # Exámenes de webs (npm run examen): son de otras personas, solo en este ordenador
 resultados/examenes/
 
+# Revisión semanal de las webs publicadas: dice qué les falla, así que solo en este ordenador
+resultados/revisiones/
+datos/revision-callados.json
+
 # Lo que se ha marcado a mano al entregar cada web
 datos/entregas.json
 
