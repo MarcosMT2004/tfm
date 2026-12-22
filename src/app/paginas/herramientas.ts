@@ -32,11 +32,11 @@ import { bloque, chip, crudo, cuantos, fallo, fecha, html, inicial, mayuscula, n
 
 /** Solo las webs que son suyas o de un cliente: en las del experimento no se propone nada. */
 type ConRepo = Web & { repo: string };
-const webs = () => leerWebs().filter((w): w is ConRepo => !!w.repo && w.tipo !== "ajena");
-const webDe = (id: string | undefined) => webs().find((w) => w.id === id) ?? (webs().length === 1 ? webs()[0] : undefined);
+export const webs = () => leerWebs().filter((w): w is ConRepo => !!w.repo && w.tipo !== "ajena");
+export const webDe = (id: string | undefined) => webs().find((w) => w.id === id) ?? (webs().length === 1 ? webs()[0] : undefined);
 const DIBUJO_BIEN = `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`;
 
-function pantalla(titulo: string, subtitulo: string, cuerpo: Html): string {
+export function pantalla(titulo: string, subtitulo: string, cuerpo: Html): string {
   return pagina({
     titulo,
     seccion: "herramientas",
@@ -44,10 +44,10 @@ function pantalla(titulo: string, subtitulo: string, cuerpo: Html): string {
   });
 }
 
-const elegirWeb = (ruta: string, actual?: Web) =>
+export const elegirWeb = (ruta: string, actual?: Web) =>
   html`<nav class="elegir-web" aria-label="Elige una web">${webs().map((x) => html`<a href="${ruta}?web=${x.id}"${crudo(x.id === actual?.id ? ' aria-current="true"' : "")}>${inicial(x.nombre)}${x.nombre}</a>`)}</nav>${actual ? "" : html`<p class="nota">Elige la web.</p>`}`;
 
-const sinWebs = () => vacio("Aún no hay ninguna web", "Añade una web con su repositorio de GitHub para usar esta herramienta.", ["/anadir", "Añadir web"], "sin-webs");
+export const sinWebs = () => vacio("Aún no hay ninguna web", "Añade una web con su repositorio de GitHub para usar esta herramienta.", ["/anadir", "Añadir web"], "sin-webs");
 
 /** Lo que falla al hablar con GitHub, dicho siempre igual. */
 function noSePudo(titulo: string, e: any, volver: string): Html {
@@ -65,7 +65,7 @@ const propuestaLista = (texto: string, url: string) =>
 // ───────────────────────── Portada ─────────────────────────
 
 // Cada dibujo enseña lo que hace la herramienta (decorativos: el texto de la tarjeta ya lo dice)
-const HERRAMIENTAS: { ruta: string; nombre: string; que: string; dibujo: Html }[] = [
+const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string; dibujo: Html }[] = [
   {
     ruta: "aviso",
     nombre: "Aviso con fechas",
@@ -91,19 +91,29 @@ const HERRAMIENTAS: { ruta: string; nombre: string; que: string; dibujo: Html }[
     dibujo: html`<div class="dib-buscar"><p>Abierto desde <mark>2025</mark> en Madridejos</p><p>Tarifas de <mark>2025</mark></p><p>Temporada <mark>2025</mark> completa</p></div>`,
   },
   {
+    ruta: "panel",
+    nueva: true,
+    nombre: "Ponerle panel a una web",
+    que: "Una web hecha en HTML pasa a tener panel: textos, fotos y tarjetas que el cliente cambia solo. Se ve igual.",
+    dibujo: html`<div class="dib-panel"><div><i></i><i></i><i></i></div><b></b><div><span>Título</span><span>Foto</span><span>Precio</span></div></div>`,
+  },
+  {
     ruta: "examen",
+    nueva: true,
     nombre: "Examinar una web",
     que: "La de cualquiera, solo con su dirección. Nota, fallos, comparación con otras y un PDF para un posible cliente.",
     dibujo: html`<div class="dib-nota"><b>64</b><div><i style="--v:90%"></i><i style="--v:45%"></i><i style="--v:72%"></i><i style="--v:30%"></i></div></div>`,
   },
   {
     ruta: "mudanza",
+    nueva: true,
     nombre: "Mudanza de web",
     que: "Cambias la web vieja por una nueva: qué direcciones se perderían y a dónde llevar cada una.",
     dibujo: html`<div class="dib-mudanza"><span>/contact</span><b>→</b><span class="si">/contacto</span><span>/la-carta-2019</span><b>→</b><span class="si">/carta</span><span>/about-us</span><b>→</b><span class="si">/el-bar</span></div>`,
   },
   {
     ruta: "entrega",
+    nueva: true,
     nombre: "Entregar una web",
     que: "Lo que se olvida al publicar, comprobado solo, y una guía en PDF para que el cliente use su panel.",
     dibujo: html`<div class="dib-lista"><span class="si"><i></i>Tiene candado</span><span class="si"><i></i>Sale en Google</span><span><i></i>Probar el formulario</span></div>`,
@@ -116,12 +126,16 @@ const HERRAMIENTAS: { ruta: string; nombre: string; que: string; dibujo: Html }[
   },
 ];
 
+const tarjetas = (hs: typeof HERRAMIENTAS) =>
+  html`<ul class="herramientas de-${hs.length}">${hs.map((h) => html`<li><a class="herramienta" href="/herramientas/${h.ruta}"><div class="herramienta-dibujo" aria-hidden="true">${h.dibujo}</div><h3>${h.nombre}</h3><p>${h.que}</p></a></li>`)}</ul>`;
+
 export function portadaHerramientas(): string {
   return pagina({
     titulo: "Herramientas",
     seccion: "herramientas",
     cuerpo: html`<div class="banda"><div class="encabezado"><div><h1>Herramientas</h1><p class="subtitulo">Trabajo que ya no haces a mano. Todo se propone en GitHub: nada cambia hasta que lo aceptas.</p></div></div></div>
-      <ul class="herramientas">${HERRAMIENTAS.map((h) => html`<li><a class="herramienta" href="/herramientas/${h.ruta}"><div class="herramienta-dibujo" aria-hidden="true">${h.dibujo}</div><h2>${h.nombre}</h2><p>${h.que}</p></a></li>`)}</ul>`,
+      <h2 class="grupo-herramientas">Con las webs que ya llevas</h2>${tarjetas(HERRAMIENTAS.filter((h) => !h.nueva))}
+      <h2 class="grupo-herramientas">Para conseguir y entregar webs</h2>${tarjetas(HERRAMIENTAS.filter((h) => h.nueva))}`,
   });
 }
 
@@ -522,7 +536,7 @@ export function hostDe(direccion: string): string | undefined {
   }
 }
 
-const TSX = resolve("node_modules/tsx/dist/cli.mjs");
+export const TSX = resolve("node_modules/tsx/dist/cli.mjs");
 
 export function examinar(v: Record<string, string>): { tarea?: Tarea; error?: string } {
   const host = hostDe(v.url ?? "");

@@ -21,6 +21,7 @@ import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
+import { paginaPanelHecho, paginaPonerPanel, ponerPanelTarea, portadaDelPanel } from "./paginas/poner-panel.js";
 import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, fotoSinUsar, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaComparar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, pdfComparar, portadaHerramientas, prepararEntrega, proponerBorrarFotos, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
@@ -204,6 +205,20 @@ const RUTAS: Ruta[] = [
   }],
   [/^\/herramientas\/examen\/([\w.-]+)\/movil\.jpg$/, "GET", (m) => {
     const jpg = archivoExamen(m[1], "movil.jpg");
+    return jpg && { jpg };
+  }],
+  [/^\/herramientas\/panel$/, "GET", () => ({ html: paginaPonerPanel() })],
+  [/^\/herramientas\/panel$/, "POST", async (_m, req) => {
+    const v = await formulario(req);
+    const r = ponerPanelTarea(v);
+    return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: paginaPonerPanel(r.error, v) };
+  }],
+  [/^\/herramientas\/panel\/([a-z0-9-]+)$/, "GET", (m) => {
+    const h = paginaPanelHecho(m[1]);
+    return h ? { html: h } : undefined;
+  }],
+  [/^\/herramientas\/panel\/([a-z0-9-]+)\/portada\.jpg$/, "GET", (m) => {
+    const jpg = portadaDelPanel(m[1]);
     return jpg && { jpg };
   }],
   [/^\/herramientas\/comparar$/, "GET", (_m, _r, url) => ({ html: paginaComparar(url.searchParams.getAll("web")) })],

@@ -14,7 +14,8 @@
     "estudio": "tsx src/estudio/recoger.ts",
     "mi-cambio": "tsx src/guardian/mi-cambio.ts",
     "examen": "tsx src/examen/main.ts",
-    "nueva-web": "tsx src/nueva-web.ts"
+    "nueva-web": "tsx src/nueva-web.ts",
+    "poner-panel": "tsx src/panelizar/main.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

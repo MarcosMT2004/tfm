@@ -25,11 +25,11 @@ export function idDe(nombre: string): string {
 }
 
 /** Todos los archivos de una carpeta, con su ruta relativa. */
-function todos(dir: string, base = dir): string[] {
+export function todos(dir: string, base = dir): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? todos(join(dir, e.name), base) : [relative(base, join(dir, e.name)).split("\\").join("/")]));
 }
 
-const LEEME = (nombre: string, id: string) => `# ${nombre}
+export const LEEME = (nombre: string, id: string) => `# ${nombre}
 
 Web creada con \`npm run nueva-web\` (TFM: Cliente Torpe + Guardián). Ya trae el panel, el Guardián y el
 Guardián al revés. Lo que queda, una vez:
@@ -52,6 +52,35 @@ Guardián al revés. Lo que queda, una vez:
 - **Generar en local:** \`node build.mjs\` y abre \`dist/index.html\`.
 `;
 
+/** Los dos archivos del aviso con fechas, en la carpeta que se publica tal cual. */
+export function ponerAviso(publica: string, raiz = "."): void {
+  mkdirSync(publica, { recursive: true });
+  writeFileSync(join(publica, "aviso.js"), guionDelAviso("#1f2937", raiz));
+  writeFileSync(join(publica, "aviso.json"), '{\n  "texto": ""\n}\n');
+}
+
+/** Pone el Guardián en una web recién hecha: los flujos de GitHub, los botones del panel y la herramienta. */
+export function ponerGuardian(carpeta: string, raiz = "."): void {
+  // los botones del cliente en su panel («Deshacer mi último cambio» y «Volver a revisar mi web»)
+  const panel = join(carpeta, ".pages.yml");
+  writeFileSync(panel, conBotones(readFileSync(panel, "utf-8")) ?? readFileSync(panel, "utf-8"));
+  // los tres flujos: Guardián (cliente), Revisar mi cambio (Marcos) y Deshacer
+  for (const f of ["guardian.yml", "mi-cambio.yml", "deshacer.yml"]) {
+    mkdirSync(join(carpeta, ".github/workflows"), { recursive: true });
+    cpSync(join(raiz, "plantillas", f), join(carpeta, ".github/workflows", f));
+  }
+  // ronda 6: informe del mes, actualizaciones probadas solas y dependabot.yml (la plantilla no usa npm ni Python)
+  for (const [ruta, datos] of flujosExtra(readdirSync(carpeta), readFileSync(join(carpeta, ".github/workflows/guardian.yml"), "utf-8"), raiz)) {
+    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
+    writeFileSync(join(carpeta, ruta), datos);
+  }
+  // la herramienta dentro de la web (así no hace falta ningún token para leer el repositorio tfm)
+  for (const [ruta, datos] of herramientaParaLaWeb(raiz)) {
+    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
+    writeFileSync(join(carpeta, ruta), datos);
+  }
+}
+
 /**
  * Crea la web en `carpeta` (que no existe o está vacía) a partir de plantillas/web-nueva, con su nombre, los
  * flujos del Guardián y la herramienta. `raiz` es la carpeta del TFM. Devuelve los archivos creados.
@@ -68,32 +97,14 @@ export function crearWeb(nombre: string, carpeta: string, raiz = "."): string[] 
     const nombreJson = JSON.stringify(nombre).slice(1, -1); // con comillas y barras escapadas
     writeFileSync(ruta, readFileSync(ruta, "utf-8").replaceAll("{{NOMBRE}}", nombreJson).replaceAll("{{ID}}", id));
   }
-  // los botones del cliente en su panel («Deshacer mi último cambio» y «Volver a revisar mi web»)
   const panel = join(carpeta, ".pages.yml");
-  writeFileSync(panel, conBotones(readFileSync(panel, "utf-8")) ?? readFileSync(panel, "utf-8"));
-  // el aviso con fechas («Cerrado del 1 al 15 de agosto»), que el cliente pone desde su panel (ronda 8)
   writeFileSync(panel, conAvisoEnElPanel(readFileSync(panel, "utf-8"), "public/aviso.json")!);
+  // el aviso con fechas («Cerrado del 1 al 15 de agosto»), que el cliente pone desde su panel (ronda 8)
   const generador = join(carpeta, "build.mjs");
   writeFileSync(generador, conEtiqueta("build.mjs", readFileSync(generador, "utf-8"), "/aviso.js")!);
-  mkdirSync(join(carpeta, "public"), { recursive: true });
-  writeFileSync(join(carpeta, "public/aviso.js"), guionDelAviso("#1f2937", raiz));
-  writeFileSync(join(carpeta, "public/aviso.json"), '{\n  "texto": ""\n}\n');
+  ponerAviso(join(carpeta, "public"), raiz);
   writeFileSync(join(carpeta, "LEEME.md"), LEEME(nombre, id));
-  // los tres flujos: Guardián (cliente), Revisar mi cambio (Marcos) y Deshacer
-  for (const f of ["guardian.yml", "mi-cambio.yml", "deshacer.yml"]) {
-    mkdirSync(join(carpeta, ".github/workflows"), { recursive: true });
-    cpSync(join(raiz, "plantillas", f), join(carpeta, ".github/workflows", f));
-  }
-  // ronda 6: informe del mes, actualizaciones probadas solas y dependabot.yml (la plantilla no usa npm ni Python)
-  for (const [ruta, datos] of flujosExtra(readdirSync(carpeta), readFileSync(join(carpeta, ".github/workflows/guardian.yml"), "utf-8"), raiz)) {
-    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
-    writeFileSync(join(carpeta, ruta), datos);
-  }
-  // la herramienta dentro de la web (así no hace falta ningún token para leer el repositorio tfm)
-  for (const [ruta, datos] of herramientaParaLaWeb(raiz)) {
-    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
-    writeFileSync(join(carpeta, ruta), datos);
-  }
+  ponerGuardian(carpeta, raiz);
   return todos(carpeta);
 }
 
