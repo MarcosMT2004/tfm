@@ -59,6 +59,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
       </div></div></div>
       ${error ? html`<p class="error">${error}</p>` : ""}
       ${aprendidoAhora !== undefined ? html`<p class="aviso-caja">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. La próxima vez que pases el Cliente Torpe con «--aprendido», probará ese valor en todos los campos del mismo tipo de todas las webs."}</p>` : ""}
+      <div class="probar-columnas"><div>
       ${
         !webs.length
           ? vacio("No hay ninguna copia donde probar", "Las pruebas se hacen en una copia de la web, y en este ordenador no hay ninguna. Al añadir una web se hace sola.", ["/anadir", "Añadir web"], "sin-copia")
@@ -88,16 +89,16 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
               : ""
         }`
       }
-      ${
+      </div>${
         aprendidos.length
-          ? html`<h2>Lo que ha aprendido el Cliente Torpe</h2>
+          ? html`<section class="bloque"><h2>Lo que ha aprendido el Cliente Torpe</h2>
       <p class="nota">Valores reales que frenó el Guardián. El Cliente Torpe los prueba en todos los campos del mismo tipo de todas las webs (<code>npm run torpe -- … --aprendido</code>).</p>
       <div class="envoltura-tabla"><table class="tabla">
         <thead><tr><th>Tipo de campo</th><th>Valor</th><th>Por qué se frenó</th><th>Dónde</th></tr></thead>
         <tbody>${aprendidos.map((a) => html`<tr><td>${({ number: "Número", string: "Texto", boolean: "Sí o no", date: "Fecha", image: "Foto", file: "Archivo", rich_text: "Texto con formato", text: "Texto largo" } as Record<string, string>)[a.tipo] ?? a.tipo}</td><td><code>${JSON.stringify(a.valor).slice(0, 80)}</code></td><td>${a.motivo}</td><td class="nota">${a.web}</td></tr>`)}</tbody>
-      </table></div>`
+      </table></div></section>`
           : ""
-      }`,
+      }</div>`,
   });
 }
 

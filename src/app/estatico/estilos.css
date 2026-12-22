@@ -1131,3 +1131,15 @@ h2 { font-size: 19px; }
   .fallo { padding: 16px; }
 }
 @media (max-width: 420px) { .tarjetas { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sin huecos: Probar en dos columnas, la ficha sin cambios y los estados vacíos a todo lo ancho */
+.probar-columnas { display: grid; gap: 24px; margin-top: 24px; }
+.probar-columnas .bloque { margin: 0; align-self: start; }
+.probar-columnas .formulario { max-width: none; }
+.ficha-principal .resumen-estado { margin: 0 0 16px; }
+.ficha-principal .cifras { margin: 0 0 32px; }
+.ficha-principal .cifra b { font-size: 38px; }
+.estado-vacio { max-width: none; border: 0; border-radius: 14px; background: var(--alto); }
+.estado-vacio.con-dibujo { max-width: none; padding: 40px; gap: 40px; }
+.estado-vacio h2 { font-size: 24px; }
+@media (min-width: 1400px) { .probar-columnas:has(.bloque) { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); } }

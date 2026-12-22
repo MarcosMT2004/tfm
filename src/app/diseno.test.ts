@@ -254,3 +254,17 @@ test("Pendiente: el bloque de arriba va del color de lo más urgente", async () 
   assert.match(String(resumenPendiente(0, 2, 3)), /resumen-aviso[^]*Nada urgente/);
   assert.match(String(resumenPendiente(0, 0, 3)), /resumen-bien[^]*Nada urgente/);
 });
+
+test("Pendiente: si una web no se puede leer, lo dice y no sale en verde", async () => {
+  const { resumenPendiente } = await import("./paginas/bandeja.js");
+  assert.match(String(resumenPendiente(0, 0, 3, ["Tierra Llana"])), /resumen-aviso[^]*No se ha podido mirar Tierra Llana/);
+});
+
+test("ficha sin cambios del cliente: el bloque dice lo peor que hay, no solo que está activo", async () => {
+  const { bloqueFicha } = await import("./paginas/webs.js");
+  const bien = { que: "Guardián", valor: "Al día", tono: "bien" as const };
+  assert.match(String(bloqueFicha([bien])), /resumen-bien[^]*Todo en orden/);
+  const h = String(bloqueFicha([bien, { que: "Guardián", valor: "Sin actualizar", tono: "aviso" }]));
+  assert.match(h, /resumen-aviso[^]*Hay 1 cosa que mirar[^]*Guardián: sin actualizar/);
+  assert.match(String(bloqueFicha([{ que: "La web en internet", valor: "No responde", tono: "mal" }])), /resumen-mal[^]*Algo no funciona/);
+});

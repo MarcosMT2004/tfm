@@ -22,3 +22,9 @@ test("minutosDeEjecuciones: en un repositorio público no se gasta nada (GitHub 
   const run = { name: "Comprobar", created_at: "2026-12-12T10:00:00Z", run_started_at: "2026-12-12T10:00:00Z", updated_at: "2026-12-12T10:05:00Z" };
   assert.deepEqual(minutosDeEjecuciones([run], "2026-12", true), { total: 0, porFlujo: {} });
 });
+
+test("los minutos de Dependabot salen juntos y con un nombre que se entiende", () => {
+  const r = (name: string) => ({ name, created_at: "2026-12-17T10:00:00Z", run_started_at: "2026-12-17T10:00:00Z", updated_at: "2026-12-17T10:01:00Z" });
+  const m = minutosDeEjecuciones([r("github_actions in /. - Update #1796894427"), r("npm_and_yarn in /. - Update #17")], "2026-12");
+  assert.deepEqual(m.porFlujo, { "Actualizaciones de piezas": 2 });
+});

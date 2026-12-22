@@ -40,13 +40,15 @@ export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: s
 }
 
 /** Lo primero de la pantalla: cuánto hay que hacer, del color de lo más urgente. */
-export function resumenPendiente(ahora: number, protegerN: number, mejorar: number): Html {
+export function resumenPendiente(ahora: number, protegerN: number, mejorar: number, sinLeer: string[] = []): Html {
   const [tono, titulo, texto] = ahora
     ? (["mal", `${cuantos(ahora, "cosa", "cosas")} para ahora`, "Empieza por aquí: hay clientes esperando o algo que no funciona."] as const)
     : protegerN
-      ? (["aviso", "Nada urgente", "Pero hay algo que deja una web a medio proteger."] as const)
-      : (["bien", "Nada urgente", "Lo que queda son mejoras, para cuando tengas un rato."] as const);
-  return bloque(tono, ICONOS_MENU.pendiente, titulo, texto, [[ahora, "para ahora"], [protegerN, "por proteger"], [mejorar, "por mejorar"]]);
+      ? (["aviso", "Nada urgente", `Pero hay ${cuantos(protegerN, "cosa", "cosas")} por hacer para que tus webs estén del todo protegidas.`] as const)
+      : sinLeer.length
+        ? (["aviso", "Nada urgente", "Es lo que se sabe de las webs que se han podido mirar."] as const)
+        : (["bien", "Nada urgente", "Lo que queda son mejoras, para cuando tengas un rato."] as const);
+  return bloque(tono, ICONOS_MENU.pendiente, titulo, `${texto}${sinLeer.length ? ` No se ha podido mirar ${sinLeer.join(", ")}.` : ""}`, [[ahora, "para ahora"], [protegerN, "por proteger"], [mejorar, "por mejorar"]]);
 }
 
 const grupo = (titulo: string, filas: Html[]) => (filas.length ? html`<h2 class="grupo-titulo">${titulo} <span class="grupo-cuantas">${filas.length}</span></h2><ul class="tareas">${filas}</ul>` : "");
@@ -69,7 +71,7 @@ export async function bandeja(): Promise<string> {
         <form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form>
       </div></div>
       ${ps.length || aviso || vigilante.length ? "" : vacio("Nada pendiente", "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo.", undefined, "nada-pendiente")}
-      ${ps.length || aviso || vigilante.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), ps.filter((p) => p.urgencia === 3).length) : ""}
+      ${ps.length || aviso || vigilante.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), ps.filter((p) => p.urgencia === 3).length, estados.filter((e) => e.errorGitHub).map((e) => e.web.nombre)) : ""}
       ${grupo("Para todas las webs", [
         ...vigilante.map((p) => filaPendiente({ tono: p.urgencia === 1 ? "mal" : "aviso", de: "El Guardián", ...p })),
         ...(aviso ? [filaPendiente({ tono: "aviso", de: "GitHub", que: `${aviso}. Si se acaban, el Guardián deja de revisar hasta el mes que viene`, hacer: "No lances comprobaciones sin necesidad y mira qué gasta más", enlace: "/cifras#minutos" })] : []),

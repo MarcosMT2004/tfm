@@ -247,6 +247,15 @@ export function comprobaciones(e: EstadoWeb, vigilancias: Vigilancia[] = []): { 
   return lista;
 }
 
+/** El bloque de la ficha cuando el cliente aún no ha cambiado nada: del color de lo peor que haya en «cómo está la web». */
+export function bloqueFicha(salud: { que: string; valor: string; tono: Tono }[]): Html {
+  const de = (tono: Tono) => salud.filter((c) => c.tono === tono);
+  const lista = (cs: typeof salud) => `${cs.map((c) => `${c.que}: ${c.valor[0].toLowerCase()}${c.valor.slice(1)}`).join(". ")}.`;
+  if (de("mal").length) return bloque("mal", ICONO_ORDEN, "Algo no funciona", lista(de("mal")));
+  if (de("aviso").length) return bloque("aviso", ICONO_ORDEN, `Hay ${cuantos(de("aviso").length, "cosa", "cosas")} que mirar`, lista(de("aviso")));
+  return bloque("bien", ICONO_ORDEN, "Todo en orden", "El cliente todavía no ha cambiado nada. Cuando guarde algo en su panel, lo verás aquí.");
+}
+
 export async function resumenWeb(w: Web): Promise<string> {
   const e = await estadoWeb(w);
   const r = e.resumen;
@@ -260,6 +269,7 @@ export async function resumenWeb(w: Web): Promise<string> {
         ${e.repo?.guardianInstalado ? html`<a class="cifra cifra-enlace" href="/web/${w.id}/historial"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}${evolucion(cambios)}</span></a>` : ""}
       </div>`;
   const pasado = html`
+      ${cambios.length ? "" : html`${salud.length && e.repo?.guardianInstalado ? bloqueFicha(salud) : ""}${cifras}`}
       ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0])}` : ""}
       ${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
       ${tusCambios(w)}`;
@@ -267,7 +277,6 @@ export async function resumenWeb(w: Web): Promise<string> {
     e,
     "resumen",
     html`
-      ${cambios.length ? "" : cifras}
       ${
         salud.length
           ? html`<div class="ficha"><div class="ficha-principal">${pasado}</div>

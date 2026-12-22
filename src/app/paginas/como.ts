@@ -24,8 +24,8 @@ const PUBLICADO = ejemplo("publicado", "Teléfono", "«600 123 456»", "«600 12
 
 export async function comoFunciona(): Promise<string> {
   const estados = await Promise.all(leerWebs().map((w) => estadoWeb(w)));
-  const probados = estados.reduce((n, e) => n + (e.resumen?.probados ?? 0), 0);
   const medidas = estados.filter((e) => e.resumen && e.conReglas);
+  const probados = medidas.reduce((n, e) => n + e.resumen!.probados, 0); // solo las webs que se cuentan al lado
   const hoy = medidas.reduce((n, e) => n + e.resumen!.rompenRealistas, 0);
   const luego = medidas.reduce((n, e) => n + e.conReglas!.rompenRealistas, 0);
   const evita = hoy ? Math.round((1 - luego / hoy) * 100) : 0;

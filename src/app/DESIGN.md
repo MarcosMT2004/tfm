@@ -26,6 +26,7 @@ Marcos: «No veo la mejora gráfica». El orden había cambiado, pero todo segu�
 - **Un cambio** (ficha e historial): la cabecera va del color de cómo acabó.
 - **Fallos y reglas:** de cuántas formas se puede romper la web, hoy y con las reglas.
 - **Probar:** la web se elige con botones, no con un desplegable.
+- **Sin huecos en pantallas anchas:** si el cliente aún no ha cambiado nada, la ficha lleva el bloque con lo peor que haya que mirar; Probar va en dos columnas y los estados vacíos ocupan todo el ancho.
 
 ## Armazón
 - **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con su inicial y, a la derecha, el icono de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.

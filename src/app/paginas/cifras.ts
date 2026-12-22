@@ -52,7 +52,7 @@ export async function cifras(): Promise<string> {
             <div><dt>Hoy</dt><dd><i style="width:100%"></i><b>${hoy}</b></dd></div>
             <div><dt>Con reglas</dt><dd><i style="width:${hoy ? (luego / hoy) * 100 : 0}%"></i><b>${luego}</b></dd></div>
           </dl>
-          <p class="resultado-nota">Fallos posibles en ${suma((e) => e.resumen!.probados).toLocaleString("es-ES")} cambios probados, en ${medidas.length} webs.</p>
+          <p class="resultado-nota">Fallos posibles en ${medidas.reduce((n, e) => n + e.resumen!.probados, 0).toLocaleString("es-ES")} cambios probados, en ${medidas.length} webs.</p>
         </section>
         <section class="bloque"><h2>Fallos posibles en cada web</h2>
         <p class="leyenda"><span><i></i>Hoy</span><span><i class="con-reglas"></i>Con reglas</span></p>

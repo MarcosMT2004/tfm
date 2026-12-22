@@ -16,7 +16,8 @@ export function minutosDeEjecuciones(runs: Ejecucion[], mes: string, publico = f
   for (const r of runs) {
     if (!r.created_at.startsWith(mes) || !r.run_started_at) continue;
     const min = Math.ceil((Date.parse(r.updated_at) - Date.parse(r.run_started_at)) / 60000);
-    porFlujo[r.name] = (porFlujo[r.name] ?? 0) + Math.max(1, min);
+    const nombre = / in \/.* - Update #\d+/.test(r.name) ? "Actualizaciones de piezas" : r.name; // así llama GitHub a las de Dependabot
+    porFlujo[nombre] = (porFlujo[nombre] ?? 0) + Math.max(1, min);
   }
   return { total: Object.values(porFlujo).reduce((a, b) => a + b, 0), porFlujo };
 }
