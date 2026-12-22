@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contarHerramientas, novedades, type Fila } from "./comparativa-cuentas.js";
+import { contarHerramientas, novedades, sinDatosPersonales, type Fila } from "./comparativa-cuentas.js";
 
 const fila = (malo: boolean, avisan: string[]): Fila => ({ web: "w", caso: "c", malo, generar: false, enlaces: false, html: false, capturas: false, guardian: false, frenado: false, motivo: [], ...Object.fromEntries(avisan.map((a) => [a, true])) });
 
@@ -14,4 +14,10 @@ test("por herramienta: cuántos fallos ve y cuántas veces molesta sin motivo", 
   const g = h.find((x) => x.id === "guardian")!, c = h.find((x) => x.id === "capturas")!;
   assert.deepEqual([g.ve, g.malos, g.molesta, g.normales], [2, 2, 0, 1]);
   assert.deepEqual([c.ve, c.molesta], [1, 1]);
+});
+
+test("los resultados no llevan teléfonos ni correos: el repositorio es público", () => {
+  assert.equal(sinDatosPersonales("Teléfono (por ejemplo 612345678): 612 34 56 78"), "Teléfono (por ejemplo [teléfono]): [teléfono]");
+  assert.equal(sinDatosPersonales("«hola@bar.example» no"), "«[correo]» no");
+  assert.equal(sinDatosPersonales("mide 1200 letras"), "mide 1200 letras");
 });

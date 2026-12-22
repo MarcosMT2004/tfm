@@ -132,8 +132,8 @@
   "guardian": true,
   "frenado": false,
   "motivo": [
-   "Portada › Nombre del bar: parece que lleva datos personales: correo «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»",
-   "Portada › Nombre del bar: el texto «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org» se sale de la pantalla en el móvil y en el ordenador"
+   "Portada › Nombre del bar: parece que lleva datos personales: correo «[correo]»",
+   "Portada › Nombre del bar: el texto «[correo]» se sale de la pantalla en el móvil y en el ordenador"
   ],
   "detalle": {
    "rotos": [],

@@ -130,8 +130,8 @@
   "guardian": true,
   "frenado": false,
   "motivo": [
-   "Portada › Fresh Coffee Worth Drinking › Título: parece que lleva datos personales: correo «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»",
-   "Portada › Fresh Coffee Worth Drinking › Título: el texto «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org» se sale de la pantalla en el móvil"
+   "Portada › Fresh Coffee Worth Drinking › Título: parece que lleva datos personales: correo «[correo]»",
+   "Portada › Fresh Coffee Worth Drinking › Título: el texto «[correo]» se sale de la pantalla en el móvil"
   ],
   "detalle": {
    "rotos": [],

@@ -124,8 +124,8 @@
   "guardian": true,
   "frenado": false,
   "motivo": [
-   "Portada y Conóceme › Título de «Conóceme» (parte normal): parece que lleva datos personales: correo «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»",
-   "Portada y Conóceme › Título de «Conóceme» (parte normal): el texto «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org en » se sale de la pantalla en el móvil y en el ordenador"
+   "Portada y Conóceme › Título de «Conóceme» (parte normal): parece que lleva datos personales: correo «[correo]»",
+   "Portada y Conóceme › Título de «Conóceme» (parte normal): el texto «[correo] en » se sale de la pantalla en el móvil y en el ordenador"
   ],
   "detalle": {
    "rotos": [],
@@ -202,7 +202,7 @@
   "guardian": true,
   "frenado": false,
   "motivo": [
-   "Portada y Conóceme › Teléfono (solo las cifras, por ejemplo 600 000 000): el teléfono «60012345» tiene 8 cifras y en España son 9"
+   "Portada y Conóceme › Teléfono (solo las cifras, por ejemplo [teléfono]): el teléfono «60012345» tiene 8 cifras y en España son 9"
   ],
   "detalle": {
    "rotos": [],

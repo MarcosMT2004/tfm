@@ -44,3 +44,8 @@ export function contarHerramientas(filas: Fila[]) {
   const malos = filas.filter((f) => f.malo), normales = filas.filter((f) => !f.malo);
   return HERRAMIENTAS.map((h) => ({ ...h, ve: malos.filter((f) => f[h.id]).length, malos: malos.length, molesta: normales.filter((f) => f[h.id]).length, normales: normales.length }));
 }
+
+/** Tapa los teléfonos y los correos: los resultados van a un repositorio público y el panel de un cliente puede llevar el suyo. */
+export function sinDatosPersonales(t: string): string {
+  return t.replace(/(?<!\d)[6789](?:[ .-]?\d){8}(?!\d)/g, "[teléfono]").replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[correo]");
+}

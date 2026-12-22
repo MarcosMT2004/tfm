@@ -22,7 +22,7 @@ import { construir, servir } from "../cliente-torpe/detector.js";
 import { prepararFotosRaras } from "../cliente-torpe/imagenes.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
 import { CASOS, WEBS, type WebDeComparar } from "./comparativa-casos.js";
-import { type Fila, type Mirada, novedades } from "./comparativa-cuentas.js";
+import { type Fila, type Mirada, novedades, sinDatosPersonales } from "./comparativa-cuentas.js";
 
 const VALIDADOR = "html-validate@11.30.0"; // con npx: solo hace falta para repetir este estudio
 const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
@@ -108,7 +108,7 @@ function pasarGuardian(w: WebDeComparar, trabajo: string, tmp: string, caso: str
   const g = spawnSync(process.execPath, [resolve("node_modules/tsx/dist/cli.mjs"), "src/guardian/main.ts", "--web", w.web, "--antes", w.copia, "--despues", trabajo, "--json", json], { encoding: "utf-8", maxBuffer: 1e9 });
   if (!existsSync(json)) throw new Error(`${w.id} · ${caso}: el Guardián no ha terminado\n${g.stderr.slice(-600)}`);
   const r = JSON.parse(readFileSync(json, "utf-8"));
-  return { guardian: r.veredicto === "frenado" || r.avisos.length > 0, frenado: r.veredicto === "frenado", motivo: r.avisos.map((a: any) => `${a.donde}: ${a.que}`) };
+  return { guardian: r.veredicto === "frenado" || r.avisos.length > 0, frenado: r.veredicto === "frenado", motivo: r.avisos.map((a: any) => sinDatosPersonales(`${a.donde}: ${a.que}`)) };
 }
 
 async function comparar(w: WebDeComparar, b: Browser, salida: string): Promise<Fila[]> {

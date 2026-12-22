@@ -130,8 +130,8 @@
   "guardian": true,
   "frenado": false,
   "motivo": [
-   "Portada › Services › Título: parece que lleva datos personales: correo «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»",
-   "Portada › Services › Título: el texto «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org» se sale de la pantalla en el móvil y en el ordenador"
+   "Portada › Services › Título: parece que lleva datos personales: correo «[correo]»",
+   "Portada › Services › Título: el texto «[correo]» se sale de la pantalla en el móvil y en el ordenador"
   ],
   "detalle": {
    "rotos": [],

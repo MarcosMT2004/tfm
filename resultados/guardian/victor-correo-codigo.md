@@ -11,7 +11,7 @@ La web sigue como estaba. Esto es lo que hay que arreglar:
 
 ## Lo que has cambiado
 
-- Portada y Conóceme › Correo de contacto: «cliente@ejemplo.es» → «hola@x.com<img src=x onerror="alert(1)">»
+- Portada y Conóceme › Correo de contacto: «[correo]» → «hola@x.com<img src=x onerror="alert(1)">»
 
 <details><summary>Detalles técnicos (para Marcos)</summary>
 

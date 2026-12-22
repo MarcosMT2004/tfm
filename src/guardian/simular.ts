@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { BORRAR, cambiarDatos, PEGADO_DE_WORD, SOLO_INVISIBLE } from "../cliente-torpe/mutaciones.js";
+import { sinDatosPersonales } from "../estudio/comparativa-cuentas.js";
 import { conExif, prepararFotosRaras } from "../cliente-torpe/imagenes.js";
 
 interface Caso {
@@ -202,6 +203,7 @@ async function main() {
     const s = ((Date.now() - t) / 1000).toFixed(0);
     let titulo = "(sin informe)";
     try {
+      writeFileSync(informe, sinDatosPersonales(readFileSync(informe, "utf-8")));
       titulo = readFileSync(informe, "utf-8").split("\n")[0].replace(/^# /, "");
     } catch {
       console.log(r.stdout, r.stderr);
