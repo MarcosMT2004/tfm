@@ -1478,3 +1478,13 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .dos-moviles { display: flex; flex-wrap: wrap; gap: 32px; margin: 32px 0; } .dos-moviles figure { margin: 0; } .dos-moviles figcaption { margin-top: 12px; font-weight: 600; text-align: center; }
 .con-freno figure:first-child .movil-demo { border-color: var(--mal); } .con-freno figure:last-child .movil-demo { border-color: var(--bien); }
 @media (max-width: 340px) { .hoja-previa.movil-demo { --z: .68; width: 280px; height: 520px; } }
+
+/* Comparado con lo que ya existe (Resultados) */
+.cmp { display: grid; gap: 4px; margin-top: 20px; }
+.cmp-fila { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 14px 20px; border-radius: 10px; } .cmp-fila strong { font-weight: 600; }
+.cmp-cabeza { padding-block: 0 6px; color: var(--rotulo); font-size: 14px; }
+.cmp-dato { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 14px; align-items: center; } .cmp-dato b { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.cmp-barra { height: 12px; border-radius: 6px; background: var(--linea); overflow: hidden; } .cmp-barra i { display: block; height: 100%; border-radius: 6px; background: var(--suave); }
+.cmp-guardian { background: var(--fondo); box-shadow: inset 3px 0 0 var(--neon); } .cmp-guardian .cmp-barra:not(.cmp-molesta) i { background: var(--neon); }
+@media (max-width: 640px) { .cmp-cabeza { display: none; } .cmp-fila { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; } .cmp-dato { grid-template-columns: 116px minmax(0, 1fr) 64px; gap: 10px; } .cmp-dato::before { content: attr(data-que); color: var(--rotulo); font-size: 14px; } }
+.cmp + .nota { margin-top: 20px; }

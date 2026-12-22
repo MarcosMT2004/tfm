@@ -7,6 +7,7 @@ import { leerWebs } from "../registro.js";
 import { MINUTOS_GRATIS, minutosDelMes } from "../minutos.js";
 import { chip, cuantos, html, num, pagina, vacio } from "../vista.js";
 import { barraDoble, filaWeb } from "./webs.js";
+import { bloqueComparativa, leerComparativa } from "./comparativa.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { leerMarcas, usoReal } from "../uso-real.js";
 
@@ -60,6 +61,7 @@ export async function cifras(): Promise<string> {
           : vacio("Todavía no hay resultados", "Cuando una web pase la revisión completa, aquí verás cuántos fallos evitan sus reglas.", ["/anadir", "Añadir web"], "sin-resultados")
       }
 
+      ${bloqueComparativa(leerComparativa())}
       ${
         comparaciones.length
           ? html`<section class="bloque"><h2>Encuentra más fallos que probando al azar</h2>

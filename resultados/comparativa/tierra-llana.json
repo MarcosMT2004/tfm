@@ -1,0 +1,356 @@
+[
+ {
+  "web": "tierra-llana",
+  "caso": "foto-que-no-esta",
+  "malo": true,
+  "generar": false,
+  "enlaces": true,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Novedades («Lo último») (nº 1) › Foto: la foto o archivo «foto-borrada.jpg» no existe (puede que se haya borrado de la biblioteca de fotos)"
+  ],
+  "detalle": {
+   "rotos": [
+    "/img/subidas/foto-borrada.jpg",
+    "/img/subidas/foto-borrada.jpg"
+   ],
+   "distinto": 0.026
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "archivo-que-no-es-foto",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Novedades («Lo último») (nº 1) › Foto: «nueva-cartel.jpg» no es una foto (o está dañada), aunque el nombre lo parezca"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.026
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "foto-de-iphone",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Foto subida «nueva-IMG_0001.heic»: es una foto de iPhone en formato HEIC, que Chrome y los móviles Android no enseñan"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.026
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "foto-de-27-megas",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Novedades («Lo último») (nº 1) › Foto: hay un archivo demasiado grande para el servidor (img/subidas/nueva-original.png (25.8 MB))",
+   "Foto subida «nueva-original.png»: es enorme (3000 × 3000 píxeles, 25.8 MB) y hará la web lenta"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0274
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "codigo-pegado",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Camisetas y precios › Modelos (nº 1) › Descripción corta: lleva código pegado que se va a leer tal cual en la web («<img src=x onerror=\"docum…»)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "pegado-de-word",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Camisetas y precios › Modelos (nº 1) › Descripción corta: lleva código pegado que se va a leer tal cual en la web («<!--[if gte mso 9]> Norma…»)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0002
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "titulo-larguisimo",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Novedades («Lo último») (nº 1) › Título: parece que lleva datos personales: correo «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "titulo-en-blanco",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Novedades («Lo último») (nº 1) › Título: parece relleno, pero solo tiene espacios o caracteres invisibles: en la web saldrá vacío",
+   "Novedades («Lo último») (nº 1) › Título: el texto entero (37 letras) se ha quedado en «​​»"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "texto-borrado",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Camisetas y precios › Modelos (nº 1) › Descripción corta: el texto entero (49 letras) se ha quedado en «a»"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "enlace-mal-escrito",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "«¿Quiénes somos?» › Persona de la izquierda › Instagram (opcional; usuario o dirección): «htps:/www.instagram.com/victorcortss» no es una dirección de internet: al pulsar no irá a ningún sitio"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0015
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "dato-mal-escrito",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Camisetas y precios › Precio en mano en Madridejos (por ejemplo «15 €»): pasa de 15 € a 1500 €"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0009
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "titulo-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "parrafo-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0004
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "frase-de-mas",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Camisetas y precios › Modelos (nº 1) › Descripción corta: es raro: mide 102 letras y los demás, entre 38 y 49 (en 3 sitios de la web)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "texto-corto-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": false,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Número actual de la revista › Titular de la portada (opcional): el cambio se publica, pero no aparece en la web: la web no lo enseña en ninguna página (puede que la portada solo enseñe las últimas, o que esa sección no se muestre)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "dato-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0003
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "enlace-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": false,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "foto-nueva",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0201
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "tierra-llana",
+  "caso": "otro-orden",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.041
+  },
+  "guardianAntes": true
+ }
+]

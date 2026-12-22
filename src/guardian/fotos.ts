@@ -158,7 +158,11 @@ export function avisosDeForma(cambios: Cambio[], antes: string, despues: string)
   if (!cambiosDeFoto.length) return avisos;
   const fotosAntes = fotosPorNombre(antes);
   const fotosDespues = fotosPorNombre(despues);
+  // el mismo campo en otro elemento de la lista: «obras.*.foto»
+  const sitio = (c: Cambio) => `${c.archivo}:${c.ruta.map((p) => (typeof p === "number" ? "*" : p)).join(".")}`;
   for (const c of cambiosDeFoto) {
+    // al cambiar el orden de una lista, la foto «nueva» ya estaba en un hueco igual (ronda 12)
+    if (cambiosDeFoto.some((x) => x !== c && x.antes === c.despues && sitio(x) === sitio(c))) continue;
     const a = fotosAntes.get(c.antes.split("/").pop()!);
     const d = fotosDespues.get(c.despues.split("/").pop()!);
     if (!a || !d) continue; // la que falta ya la avisa comprobaciones.ts

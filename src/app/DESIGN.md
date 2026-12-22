@@ -47,6 +47,7 @@ Lo que ahorra trabajo a mano, aparte de vigilar: aviso con fechas, máquina del 
 - **Lo que se imprime o se publica se ve mientras se escribe** (`.hoja-previa`): formulario a la izquierda, hoja blanca a la derecha que se queda quieta al bajar. Lo usan «Carta e impresos» y «Páginas legales». En la hoja, el amarillo marca un dato que falta por escribir.
 - **Un panel nuevo se enseña con sus campos dibujados** (`.muestra-panel`), un apartado plegado por página.
 - **«Enséñalo»**: la web del bar va en un marco de móvil. Después de guardar, dos móviles: con borde rojo lo que se ha frenado y con borde verde lo que siguen viendo sus clientes.
+- **«Comparado con lo que ya existe»** (en Resultados): una fila por herramienta con dos barras, lo que ve y lo que avisa sin motivo. Solo la del Guardián lleva el verde y una raya a la izquierda. Debajo se dice siempre la primera medida, la de antes de arreglarlo.
 - **Prueba con usuarios** (en Resultados): la tarea se lee en grande sobre el bloque verde, con el cronómetro debajo; bola llena, lo hizo sola; media, con ayuda; vacía, no le salió.
 - En el móvil, «Herramientas» en el menú de abajo se llama «Útiles», para que quepan cinco.
 

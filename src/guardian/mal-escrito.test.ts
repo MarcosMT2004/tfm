@@ -1,0 +1,40 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { avisosDeMalEscrito } from "./mal-escrito.js";
+
+const de = (antes: any, despues: any, etiqueta = "Portada › Dato") => avisosDeMalEscrito([{ etiqueta, antes, despues }]).map((a) => a.que);
+
+test("un correo que deja de ser un correo", () => {
+  assert.match(de("hola@bar.es", "hola bar.es")[0], /no es un correo/);
+  assert.match(de("hola@bar.es", "hola@bar")[0], /no es un correo/);
+  assert.match(de(undefined, "hola bar.es", "Contacto › Correo")[0], /no es un correo/, "aunque antes estuviera vacío, por el nombre del campo");
+  assert.deepEqual(de("hola@bar.es", "reservas@bar.es"), []);
+  assert.deepEqual(de("Escribe a hola@bar.es", "Ven a vernos"), [], "un texto que hablaba de un correo no es un campo de correo");
+});
+
+test("un enlace que ya no lleva a ningún sitio", () => {
+  assert.match(de("https://www.instagram.com/bar/", "htps:/www.instagram.com/bar")[0], /no es una dirección/);
+  assert.match(de("https://bar.es", "https://bar es")[0], /no es una dirección/);
+  assert.deepEqual(de("https://bar.es", "https://bar.es/carta"), []);
+  assert.deepEqual(de("https://bar.es/carta", "/carta"), [], "una página de la propia web vale");
+  assert.deepEqual(de("https://bar.es", "www.bar.es"), [], "sin https:// lo dejan escribir muchos paneles");
+});
+
+test("un teléfono al que le faltan o le sobran cifras", () => {
+  assert.match(de("600 123 456", "60012345")[0], /8 cifras/);
+  assert.match(de("+34 600 123 456", "+34 600 123 4567")[0], /10 cifras/);
+  assert.deepEqual(de("600123456", "926 12 34 56"), []);
+  assert.deepEqual(de("600123456", "+33 6 12 34 56 78"), [], "uno de fuera puede tener otras");
+});
+
+test("un precio diez veces mayor o menor: casi siempre falta la coma", () => {
+  assert.match(de("6,50", "650")[0], /de 6,50 a 650/);
+  assert.match(de("15 €", "1500 €")[0], /de 15 € a 1500 €/);
+  assert.match(de(12, 1.2)[0], /de 12 a 1.2/);
+  assert.deepEqual(de("6,50", "7,00"), []);
+  assert.deepEqual(de("9", "15"), []);
+  assert.deepEqual(de("1.200 €", "1.350 €"), [], "el punto de los miles");
+  assert.deepEqual(de("5 €", "Gratis"), []);
+  assert.deepEqual(de("0", "20"), []);
+  assert.deepEqual(de("1", "12", "Obras › Orden"), [], "un número pequeño sin moneda puede ser un orden o una cantidad");
+});

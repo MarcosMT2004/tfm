@@ -55,3 +55,15 @@ export async function avisosDeComido(e: {
     },
   ];
 }
+
+/**
+ * Lo contrario (ronda 12): la web está bien hecha y no ejecuta el código pegado, pero entonces sale escrito tal
+ * cual en la página («<img src=x…») y el visitante lee un galimatías. No rompe nada: aviso leve.
+ */
+export function avisosDeCodigoALaVista(cambios: { etiqueta: string; antes: any; despues: any }[], textoDeLaWeb: string): Aviso[] {
+  return cambios.flatMap((c) => {
+    if (typeof c.despues !== "string") return [];
+    const trozo = [...c.despues.matchAll(/<(?:!--|\/?[a-z][a-z0-9]*\b)/gi)].map((m) => m[0]).find((t) => !String(c.antes ?? "").includes(t) && textoDeLaWeb.toLowerCase().includes(t.toLowerCase()));
+    return trozo ? [{ grave: false, donde: c.etiqueta, que: `lleva código pegado que se va a leer tal cual en la web («${c.despues.slice(c.despues.indexOf(trozo)).slice(0, 25)}…»)`, hacer: "borra los trozos que empiezan por «<», o pega el texto sin formato (Ctrl + Mayús + V)" }] : [];
+  });
+}

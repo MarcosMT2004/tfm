@@ -1,0 +1,351 @@
+[
+ {
+  "web": "victorcorts",
+  "caso": "foto-que-no-esta",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada y Conóceme › Obras que se ven en la portada (sala) (nº 1) › Foto: la foto o archivo «foto-borrada.jpg» no existe (puede que se haya borrado de la biblioteca de fotos)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "victorcorts",
+  "caso": "archivo-que-no-es-foto",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada y Conóceme › Obras que se ven en la portada (sala) (nº 1) › Foto: «nueva-cartel.jpg» no es una foto (o está dañada), aunque el nombre lo parezca"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "victorcorts",
+  "caso": "foto-de-iphone",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Foto subida «nueva-IMG_0001.heic»: es una foto de iPhone en formato HEIC, que Chrome y los móviles Android no enseñan"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "victorcorts",
+  "caso": "foto-de-27-megas",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Foto subida «nueva-original.png»: es enorme (3000 × 3000 píxeles, 25.8 MB) y hará la web lenta"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0198
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "victorcorts",
+  "caso": "codigo-pegado",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada y Conóceme › Texto de «Conóceme» (deja una línea en blanco entre párrafos): lleva código pegado que se va a leer tal cual en la web («<img src=x onerror=\"docum…»)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "pegado-de-word",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada y Conóceme › Texto de «Conóceme» (deja una línea en blanco entre párrafos): lleva código pegado que se va a leer tal cual en la web («<!--[if gte mso 9]> Norma…»)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "titulo-larguisimo",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada y Conóceme › Título de «Conóceme» (parte normal): parece que lleva datos personales: correo «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»",
+   "Portada y Conóceme › Título de «Conóceme» (parte normal): el texto «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org en » se sale de la pantalla en el móvil y en el ordenador"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "victorcorts",
+  "caso": "titulo-en-blanco",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada y Conóceme › Título de «Conóceme» (parte normal): parece relleno, pero solo tiene espacios o caracteres invisibles: en la web saldrá vacío",
+   "Portada y Conóceme › Título de «Conóceme» (parte normal): el texto entero (46 letras) se ha quedado en «​​»"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "victorcorts",
+  "caso": "texto-borrado",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada y Conóceme › Texto de «Conóceme» (deja una línea en blanco entre párrafos): se ha borrado el 100 % del texto (de 999 a 1 letras)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "victorcorts",
+  "caso": "enlace-mal-escrito",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada y Conóceme › Correo de contacto: «hola victorcorts.example» no es un correo: nadie podrá escribirte"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0036
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "dato-mal-escrito",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada y Conóceme › Teléfono (solo las cifras, por ejemplo 600 000 000): el teléfono «60012345» tiene 8 cifras y en España son 9"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0079
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "titulo-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "parrafo-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "frase-de-mas",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "texto-corto-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0016
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "dato-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0028
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "enlace-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0155
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "foto-nueva",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0049
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "victorcorts",
+  "caso": "otro-orden",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada y Conóceme › Obras que se ven en la portada (sala) (nº 1) › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»; sale al ampliar la foto): el cambio se publica, pero no aparece en la web: la web no lo enseña en ninguna página (puede que la portada solo enseñe las últimas, o que esa sección no se muestre)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.9356
+  },
+  "guardianAntes": true
+ }
+]

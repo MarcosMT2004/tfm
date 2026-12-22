@@ -96,3 +96,11 @@ test("avisosDeVisibilidad: comillas y apóstrofos «bonitos» que pone el genera
   });
   assert.deepEqual(avisos, []);
 });
+
+test("cambiar el orden de una lista no avisa aunque un texto de la obra solo salga al ampliarla", () => {
+  const c = (i: number, antes: string, despues: string) => ({ archivo: "d.json", formato: "json", ruta: ["obras", i, "ficha"], etiqueta: `Obras (nº ${i + 1}) › Ficha`, antes, despues }) as any;
+  const e = { textoAntes: "Óleo sobre lienzo grande", textoDespues: "Óleo sobre lienzo grande", datos: {}, ahora: new Date() };
+  const [a, b] = ["Óleo sobre lienzo grande", "Acuarela pequeña sobre papel"];
+  assert.deepEqual(avisosDeVisibilidad({ ...e, cambios: [c(0, a, b), c(1, b, a)] }), []);
+  assert.equal(avisosDeVisibilidad({ ...e, cambios: [c(0, a, b)] }).length, 1);
+});

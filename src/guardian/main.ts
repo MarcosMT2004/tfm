@@ -30,7 +30,9 @@ import { avisosDeDatosRepetidos } from "./datos-repetidos.js";
 import { avisosDeOrtografia } from "./ortografia.js";
 import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
-import { avisosDeComido } from "./comido.js";
+import { avisosDeCodigoALaVista, avisosDeComido } from "./comido.js";
+import { avisosDeMalEscrito } from "./mal-escrito.js";
+import { sinRecorteDeAntes } from "./recorte-heredado.js";
 import { avisosDeIdiomas, gemelosDelPanel } from "./idiomas.js";
 import { capturasAntesDespues, elegirPagina } from "./capturas.js";
 import { compararCapturas } from "./comparar.js";
@@ -92,6 +94,8 @@ async function main() {
   avisos.push(...avisosDeInvisibles(dif.cambios));
   // textos que pierden más de la mitad, o vídeos, fotos y enlaces que desaparecen (¿borrado sin querer?)
   avisos.push(...avisosDeBorrados(dif.cambios));
+  // correos, enlaces, teléfonos y precios mal escritos (ronda 12)
+  avisos.push(...avisosDeMalEscrito(dif.cambios));
   // un dato (hora, precio, teléfono) cambiado en un idioma que sigue viejo en las otras versiones
   const formatoDe = new Map(dif.archivos.map((a) => [a.archivo, a.formato]));
   // (también si cada idioma es un archivo distinto del panel con los mismos campos: gemelosDelPanel)
@@ -169,7 +173,7 @@ async function main() {
     }
   await banco.cerrar();
   // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
-  const problemas = r.problemas;
+  const problemas = sinRecorteDeAntes(r.problemas, banco.problemasBase, dif.cambios);
   avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios, dif.archivos));
   // Ubicación GPS de una foto subida: si la web generada no tiene más fotos con ubicación que la publicada,
   // es que la web la quita al rehacer las fotos y el aviso sobra (Ampliación 4). En webs que publican las
@@ -207,6 +211,7 @@ async function main() {
     const comido = await avisosDeComido({ cambios: dif.cambios, textos: textosDelPanel(despues, dif.archivos).filter((t) => !cambiados.has(t.etiqueta)), antes: htmlDeLaWeb(join(banco.base, cfg.salida)), despues: htmlDespues });
     for (const a of comido) for (let i = avisos.length - 1; i >= 0; i--) if (avisos[i].donde === a.donde && !avisos[i].grave) avisos.splice(i, 1);
     avisos.push(...comido);
+    if (!comido.length) avisos.push(...avisosDeCodigoALaVista(dif.cambios, textoDespues));
     // ronda 6, mejora 7: frases que Marcos no quiere que desaparezcan (no frena: puede ser a propósito)
     for (const f of frasesPerdidas(textoAntes, textoDespues, cfg.frases ?? []))
       avisos.push({ grave: false, donde: "La web", que: `con este cambio ya no sale «${f}» en ninguna página`, hacer: "Si lo has quitado a propósito, no pasa nada; si no, vuelve a ponerlo en el panel", general: true });

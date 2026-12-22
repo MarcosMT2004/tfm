@@ -21,6 +21,12 @@ const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una
 export function avisosDeBorrados(cambios: { etiqueta: string; antes: any; despues: any }[]): Aviso[] {
   const avisos: Aviso[] = [];
   for (const c of cambios) {
+    // ronda 12: seleccionar todo el párrafo y tocar una tecla, aunque el párrafo fuera corto
+    const resto = typeof c.despues === "string" ? c.despues.trim() : "";
+    if (typeof c.antes === "string" && c.antes.trim().length >= 30 && c.antes.length < MINIMO && resto.length > 0 && resto.length <= 3) {
+      avisos.push({ grave: false, donde: c.etiqueta, que: `el texto entero (${c.antes.trim().length} letras) se ha quedado en «${resto}»`, hacer: "si no lo querías borrar, recupera la versión anterior desde el historial; si es a propósito, no hace falta nada" });
+      continue;
+    }
     if (typeof c.antes !== "string" || c.antes.length < MINIMO) continue;
     const despues = typeof c.despues === "string" ? c.despues : "";
     const motivos: string[] = [];

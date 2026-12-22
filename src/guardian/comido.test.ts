@@ -1,7 +1,7 @@
 // Código pegado a medias que se traga el resto de la página (ronda 11; lo encontró la demostración).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avisosDeComido } from "./comido.js";
+import { avisosDeCodigoALaVista, avisosDeComido } from "./comido.js";
 
 const pagina = (entrada: string, resto = "<h2>Hoy</h2><p>Gazpacho manchego</p><p>Pisto con huevo</p><p>Flan de la abuela</p>") => new Map([["index.html", `<html><body><h1>Casa Olmo</h1><p>${entrada}</p>${resto}</body></html>`]]);
 const TEXTOS = ["Casa Olmo", "Gazpacho manchego", "Pisto con huevo", "Flan de la abuela"].map((t, i) => ({ etiqueta: `campo ${i}`, valor: t }));
@@ -27,4 +27,13 @@ test("código pegado que no se come nada no frena", async () => {
 
 test("sin código pegado no se mira: una portada que enseña solo lo último puede perder textos", async () => {
   assert.deepEqual(await avisosDeComido({ cambios: cambio("Otra cosa"), textos: TEXTOS, antes: pagina("Hola a todos"), despues: pagina("Otra cosa", "") }), []);
+});
+
+test("si la web no ejecuta el código sino que lo enseña, se avisa sin frenar", () => {
+  const c = cambio("Hola <!--[if gte mso 9]> Normal 0 21");
+  assert.match(avisosDeCodigoALaVista(c, "Casa Olmo Hola <!--[if gte mso 9]> Normal 0 21 Gazpacho")[0].que, /«<!--/);
+  assert.equal(avisosDeCodigoALaVista(c, "x Hola <!--[if gte")[0].grave, false);
+  assert.deepEqual(avisosDeCodigoALaVista(c, "Casa Olmo Hola"), [], "si no sale escrito, no");
+  assert.deepEqual(avisosDeCodigoALaVista([{ etiqueta: "x", antes: "a <b>b</b>", despues: "a <b>c</b>" }], "a <b>c</b>"), [], "ya estaba así antes");
+  assert.deepEqual(avisosDeCodigoALaVista(cambio("Menos de 3 < 5"), "Menos de 3 < 5"), []);
 });

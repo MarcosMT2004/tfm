@@ -11,6 +11,7 @@ import { join, resolve } from "node:path";
 import { diferencias } from "./cambios.js";
 import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
+import { avisosDeMalEscrito } from "./mal-escrito.js";
 import { avisosDePersonales } from "./personales.js";
 
 function arg(nombre: string, defecto?: string) {
@@ -48,7 +49,7 @@ for (const linea of cambios) {
     continue; // versión sin panel o con el panel roto: no cuenta
   }
   total++;
-  const avisos = [...avisosDeInvisibles(dif.cambios), ...avisosDeBorrados(dif.cambios), ...avisosDePersonales(dif.cambios, "")];
+  const avisos = [...avisosDeInvisibles(dif.cambios), ...avisosDeBorrados(dif.cambios), ...avisosDeMalEscrito(dif.cambios), ...avisosDePersonales(dif.cambios, "")];
   if (avisos.length) conAviso++;
   filas.push(`| ${sha} | ${dif.cambios.length} | ${avisos.map((a) => `${a.donde}: ${a.que.slice(0, 90)}`).join("<br>") || "—"} |`);
 }
@@ -58,7 +59,7 @@ const texto = [
   "",
   `Repositorio leído: ${repo.split("/").pop()} · ${total} cambios hechos desde Pages CMS · ${conAviso} con algún aviso`,
   "",
-  "Comprobaciones: caracteres invisibles, borrados sin querer y datos personales (sin el texto publicado: cuenta todo lo que parezca un dato).",
+  "Comprobaciones: caracteres invisibles, borrados sin querer, datos mal escritos (correo, enlace, teléfono, precio) y datos personales (sin el texto publicado: cuenta todo lo que parezca un dato).",
   "",
   "| Cambio | Campos cambiados | Avisos |",
   "|---|---|---|",

@@ -1,0 +1,315 @@
+[
+ {
+  "web": "cafeteria",
+  "caso": "foto-que-no-esta",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": true,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada › Fresh Coffee Worth Drinking › Foto: la foto o archivo «foto-borrada.jpg» no existe (puede que se haya borrado de la biblioteca de fotos)"
+  ],
+  "detalle": {
+   "rotos": [
+    "/assets/img/foto-borrada.jpg",
+    "/assets/img/foto-borrada.jpg"
+   ],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "archivo-que-no-es-foto",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada › Fresh Coffee Worth Drinking › Foto: «nueva-cartel.jpg» no es una foto (o está dañada), aunque el nombre lo parezca"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "foto-de-iphone",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Foto subida «nueva-IMG_0001.heic»: es una foto de iPhone en formato HEIC, que Chrome y los móviles Android no enseñan"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "foto-de-27-megas",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada › Fresh Coffee Worth Drinking › Foto: hay un archivo demasiado grande para el servidor (assets/img/nueva-original.png (25.8 MB))",
+   "Foto subida «nueva-original.png»: es enorme (3000 × 3000 píxeles, 25.8 MB) y hará la web lenta"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "codigo-pegado",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Our Promise To You › Texto: el texto «When you walk into our shop to start your day, we are dedicated to providing you» se sale de la pantalla en el móvil",
+   "Portada › Our Promise To You › Texto: lleva código pegado que se va a leer tal cual en la web («<img src=x onerror=\"docum…»)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "pegado-de-word",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Our Promise To You › Texto: lleva código pegado que se va a leer tal cual en la web («<!--[if gte mso 9]> Norma…»)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "titulo-larguisimo",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Fresh Coffee Worth Drinking › Título: parece que lleva datos personales: correo «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»",
+   "Portada › Fresh Coffee Worth Drinking › Título: el texto «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org» se sale de la pantalla en el móvil"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "titulo-en-blanco",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Fresh Coffee Worth Drinking › Título: parece relleno, pero solo tiene espacios o caracteres invisibles: en la web saldrá vacío"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0014
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "texto-borrado",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Our Promise To You › Texto: se ha borrado el 100 % del texto (de 307 a 1 letras)"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "dato-mal-escrito",
+  "malo": true,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0011
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "titulo-nuevo",
+  "malo": false,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0027
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "parrafo-nuevo",
+  "malo": false,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0235
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "frase-de-mas",
+  "malo": false,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "texto-corto-nuevo",
+  "malo": false,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0013
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "dato-nuevo",
+  "malo": false,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0005
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "foto-nueva",
+  "malo": false,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.1416
+  }
+ },
+ {
+  "web": "cafeteria",
+  "caso": "otro-orden",
+  "malo": false,
+  "reserva": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0027
+  }
+ }
+]

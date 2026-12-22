@@ -162,3 +162,15 @@ test("fotosConUbicacion: cuenta las fotos de la web generada que aún llevan la 
   assert.equal(fotosConUbicacion(dir), 1);
   assert.equal(fotosConUbicacion(join(dir, "no-existe")), 0);
 });
+
+test("cambiar el orden de una lista no avisa: esas fotos ya se veían en huecos iguales", () => {
+  const [antes, despues] = [mkdtempSync(join(tmpdir(), "forma-antes-")), mkdtempSync(join(tmpdir(), "forma-despues-"))];
+  for (const d of [antes, despues]) {
+    pngDeMentira(join(d, "a.png"), 1600, 900);
+    pngDeMentira(join(d, "b.png"), 900, 1600);
+  }
+  const cambio = (i: number, a: string, b: string) => ({ archivo: "datos.json", formato: "json", ruta: ["obras", i, "foto"], etiqueta: `Obras (nº ${i + 1}) › Foto`, antes: a, despues: b }) as any;
+  assert.deepEqual(avisosDeForma([cambio(0, "a.png", "b.png"), cambio(1, "b.png", "a.png")], antes, despues), []);
+  const suelta = { ...cambio(0, "a.png", "b.png"), ruta: ["portada"] };
+  assert.equal(avisosDeForma([suelta, cambio(1, "b.png", "a.png")], antes, despues).length, 2, "si va a otro sitio de la web, sí");
+});

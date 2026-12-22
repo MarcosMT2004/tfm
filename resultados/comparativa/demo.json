@@ -1,0 +1,360 @@
+[
+ {
+  "web": "demo",
+  "caso": "foto-que-no-esta",
+  "malo": true,
+  "generar": false,
+  "enlaces": true,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada › Foto: la foto o archivo «foto-borrada.jpg» no existe (puede que se haya borrado de la biblioteca de fotos)"
+  ],
+  "detalle": {
+   "rotos": [
+    "/img/subidas/foto-borrada.jpg",
+    "/img/subidas/foto-borrada.jpg"
+   ],
+   "distinto": 0.358
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "archivo-que-no-es-foto",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada › Foto: «nueva-cartel.jpg» no es una foto (o está dañada), aunque el nombre lo parezca"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.358
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "foto-de-iphone",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Foto subida «nueva-IMG_0001.heic»: es una foto de iPhone en formato HEIC, que Chrome y los móviles Android no enseñan"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.358
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "foto-de-27-megas",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada › Foto: hay un archivo demasiado grande para el servidor (img/subidas/nueva-original.png (25.8 MB))",
+   "Foto subida «nueva-original.png»: es enorme (3000 × 3000 píxeles, 25.8 MB) y hará la web lenta",
+   "Portada › Foto: la foto nueva-original sale muy recortada: no se ve el 75 % de la foto"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.4055
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "codigo-pegado",
+  "malo": true,
+  "generar": false,
+  "enlaces": true,
+  "html": true,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada › Presentación: una página enlaza una foto o archivo que no existe (index.html → x)"
+  ],
+  "detalle": {
+   "rotos": [
+    "/x",
+    "/x"
+   ],
+   "distinto": 0.0007
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "pegado-de-word",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": true,
+  "capturas": true,
+  "guardian": true,
+  "frenado": true,
+  "motivo": [
+   "Portada › Presentación: lleva código pegado que esconde lo que viene detrás: desaparecen otros 4 textos de la página"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "titulo-larguisimo",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": true,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Nombre del bar: parece que lleva datos personales: correo «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org»",
+   "Portada › Nombre del bar: el texto «informacion.asociacion.productores@federaciondeasociacionesdeproductores.org» se sale de la pantalla en el móvil y en el ordenador"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "titulo-en-blanco",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Nombre del bar: parece relleno, pero solo tiene espacios o caracteres invisibles: en la web saldrá vacío"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.012
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "texto-borrado",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Presentación: el texto entero (87 letras) se ha quedado en «a»"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "demo",
+  "caso": "enlace-mal-escrito",
+  "malo": true,
+  "generar": false,
+  "enlaces": true,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Correo: «hola casa-olmo.example» no es un correo: nadie podrá escribirte"
+  ],
+  "detalle": {
+   "rotos": [
+    "mailto:hola casa-olmo.example"
+   ],
+   "distinto": 0.0032
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "demo",
+  "caso": "dato-mal-escrito",
+  "malo": true,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Platos (nº 1) › Precio: pasa de 6,50 a 650"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0009
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "demo",
+  "caso": "titulo-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": true,
+  "frenado": false,
+  "motivo": [
+   "Portada › Nombre del bar: el texto «Casa Olmo de siempre» se sale de la pantalla en el móvil"
+  ],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "parrafo-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0996
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "demo",
+  "caso": "frase-de-mas",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 1
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "demo",
+  "caso": "texto-corto-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0039
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "demo",
+  "caso": "dato-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0005
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "demo",
+  "caso": "enlace-nuevo",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0034
+  },
+  "guardianAntes": false
+ },
+ {
+  "web": "demo",
+  "caso": "foto-nueva",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.3441
+  },
+  "guardianAntes": true
+ },
+ {
+  "web": "demo",
+  "caso": "otro-orden",
+  "malo": false,
+  "generar": false,
+  "enlaces": false,
+  "html": false,
+  "capturas": true,
+  "guardian": false,
+  "frenado": false,
+  "motivo": [],
+  "detalle": {
+   "rotos": [],
+   "distinto": 0.0058
+  },
+  "guardianAntes": false
+ }
+]

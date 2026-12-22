@@ -29,3 +29,10 @@ test("avisos: recortar un poco, reescribir o textos cortos no avisan", () => {
   assert.deepEqual(avisosDeBorrados([{ etiqueta: "x", antes: "Horario de verano", despues: "Cerrado" }]), []);
   assert.deepEqual(avisosDeBorrados([{ etiqueta: "x", antes: undefined, despues: "nuevo" }]), []);
 });
+
+test("avisos: un párrafo corto que se queda en una letra o dos también se pregunta", () => {
+  const frase = "Comemos como en casa desde 1987. Todo se hace por la mañana.";
+  assert.match(avisosDeBorrados([{ etiqueta: "x", antes: frase, despues: "a" }])[0].que, /se ha quedado en «a»/);
+  assert.deepEqual(avisosDeBorrados([{ etiqueta: "x", antes: frase, despues: "Cerrado por obras" }]), []);
+  assert.deepEqual(avisosDeBorrados([{ etiqueta: "x", antes: "Sí", despues: "No" }]), []);
+});
