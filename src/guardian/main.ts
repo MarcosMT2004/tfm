@@ -25,6 +25,7 @@ import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenid
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDeVisibilidad } from "./visible.js";
 import { textoPintado } from "./texto-pintado.js";
+import { avisosDeOrtografia } from "./ortografia.js";
 import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
 import { avisosDeIdiomas, gemelosDelPanel } from "./idiomas.js";
@@ -80,6 +81,8 @@ async function main() {
   // datos personales nuevos en los textos (DNI, cuenta, teléfono, correo que no estaban ya en la web)
   const publicado = dif.archivos.map((f) => (existsSync(join(antes, f.archivo)) ? readFileSync(join(antes, f.archivo), "utf-8") : "")).join("\n");
   avisos.push(...avisosDePersonales(dif.cambios, publicado));
+  // faltas de ortografía en las palabras nuevas (ronda 7, idea 2): leve, con la palabra corregida
+  avisos.push(...avisosDeOrtografia(dif.cambios, publicado));
   // caracteres invisibles pegados de Word o WhatsApp (el texto no se parte, o el campo sale vacío)
   avisos.push(...avisosDeInvisibles(dif.cambios));
   // textos que pierden más de la mitad, o vídeos, fotos y enlaces que desaparecen (¿borrado sin querer?)

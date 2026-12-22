@@ -11,6 +11,7 @@ import { estaAceptado, firmaAviso, separarAceptados } from "../aceptados.js";
 import { saludDeLaWeb } from "../salud.js";
 import { htmlDelInforme, pdfDelInforme } from "../informe-pdf.js";
 import { flujosExtra } from "../actualizaciones.js";
+import { conBotones } from "../../guardian/botones.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
 import { juntarReglas, reglasRapidas } from "../../cliente-torpe/reglas-rapidas.js";
@@ -786,6 +787,10 @@ export async function proponerGuardian(w: Web): Promise<string> {
     const ignorar = await leerArchivo(w.repo, ".assetsignore", "main", true);
     const ignorarNuevo = ignorar === undefined ? undefined : assetsIgnoreConGuardian(ignorar);
     if (ignorarNuevo) archivos.set(".assetsignore", Buffer.from(ignorarNuevo));
+    // ronda 7: los botones del cliente en su panel (deshacer y volver a revisar), si todavía no los tiene
+    const panel = archivos.get(".pages.yml")?.toString("utf-8") ?? (await leerArchivo(w.repo, ".pages.yml", "main", true));
+    const panelNuevo = panel && conBotones(panel);
+    if (panelNuevo) archivos.set(".pages.yml", Buffer.from(panelNuevo));
     const v = versionLocal();
     const url = await abrirPullRequest(w.repo, {
       rama: instalado ? "guardian-actualizar" : "guardian-instalar",
@@ -795,6 +800,7 @@ export async function proponerGuardian(w: Web): Promise<string> {
         "",
         `- Versión de la herramienta: \`${v.huella}\` (${v.fecha})`,
         `- Archivos: ${archivos.size}`,
+        panelNuevo ? "- En el panel del cliente salen dos botones: «Deshacer mi último cambio» y «Volver a revisar mi web»" : "",
         instalado ? "" : "\nDespués de aceptarla: crear la rama `contenido` a partir de `main` y, en Pages CMS, guardar en `contenido`.",
         "",
         "Propuesta hecha desde la app del Guardián.",

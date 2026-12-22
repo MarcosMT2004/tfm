@@ -1,5 +1,6 @@
 # Deshacer el último cambio del cliente: copia este archivo en la web como .github/workflows/deshacer.yml.
-# Se lanza a mano (en GitHub: Actions › Deshacer › Run workflow, o con el botón de la app del Guardián).
+# Lo lanza el cliente con el botón «Deshacer mi último cambio» de su panel, o Marcos con el de la app del
+# Guardián (también a mano, en GitHub: Actions › Deshacer › Run workflow).
 # Deshace en la rama «contenido» el último cambio guardado desde el panel, o todos los de hoy («volver a
 # como estaba ayer»), sin borrar la historia (añade cambios que los revierten), y vuelve a pasar el
 # Guardián, que publica la web como estaba.
@@ -13,6 +14,10 @@ on:
         type: choice
         options: [ultimo, ayer]
         default: ultimo
+      payload: # lo manda Pages CMS cuando el cliente pulsa su botón. No se usa (lo escribe quien pulsa)
+        description: "Lo rellena Pages CMS"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -33,14 +38,18 @@ jobs:
         run: |
           git config user.name "Guardián"
           git config user.email "guardian@users.noreply.github.com"
+          # Los cambios guardados desde el panel que siguen puestos, del más nuevo al más viejo: ni los de código
+          # de Marcos, ni los que ya se deshicieron (así, pulsar otra vez deshace el anterior).
+          del_panel() {
+            YA=$(git log --author='^Guardián <' --format='%b' | sed -n 's/^This reverts commit \([0-9a-f]*\).*/\1/p')
+            git log --no-merges --grep='(via Pages CMS)' --format='%H %an' "$@" | grep -v ' Guardián$' | cut -d' ' -f1 | grep -vxF "${YA:-ninguno}" || true
+          }
           if [ "$HASTA" = "ayer" ]; then
-            # todos los cambios guardados hoy desde el panel (hora de España), del más nuevo al más viejo.
-            # Solo los del panel: los cambios de código de Marcos que han llegado a «contenido» se quedan.
+            # todos los de hoy (hora de España)
             DESDE=$(TZ=Europe/Madrid date -d 'today 00:00' +%s)
-            LISTA=$(git log --no-merges --since="@$DESDE" --grep='(via Pages CMS)' --format='%H')
+            LISTA=$(del_panel --since="@$DESDE")
           else
-            # el último cambio que no es del Guardián ni una mezcla con «main»
-            LISTA=$(git log --no-merges --format='%H %an' | grep -v ' Guardián$' | head -1 | cut -d' ' -f1)
+            LISTA=$(del_panel | head -1)
           fi
           if [ -z "$LISTA" ]; then
             echo "No hay ningún cambio del cliente que deshacer." >> "$GITHUB_STEP_SUMMARY"
@@ -49,7 +58,11 @@ jobs:
           echo "Se deshace:" >> "$GITHUB_STEP_SUMMARY"
           for c in $LISTA; do echo "- $(git log -1 --format='%h %s (%an, %ad)' $c)" >> "$GITHUB_STEP_SUMMARY"; done
           # sin borrar la historia: un cambio nuevo que deja los archivos como estaban
-          git revert --no-edit $LISTA
+          if ! git revert --no-edit $LISTA; then
+            git revert --abort
+            echo "No se puede deshacer solo: después se ha cambiado lo mismo otra vez. No se ha tocado nada; hay que hacerlo a mano." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           git push origin HEAD:contenido
       - name: Volver a pasar el Guardián
         run: gh workflow run guardian.yml --ref contenido

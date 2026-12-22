@@ -7,6 +7,7 @@
 // La web es lo más sencillo que se puede explicar: un JSON con los textos (lo que edita el cliente), una
 // plantilla en build.mjs (solo Node, sin dependencias) y un CSS. Después se cambia el diseño a mano, como
 // en cualquier web; lo que importa es que el Guardián y el panel ya vienen puestos y probados.
+import { conBotones } from "./guardian/botones.js";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { herramientaParaLaWeb } from "./app/instalar.js";
@@ -66,6 +67,9 @@ export function crearWeb(nombre: string, carpeta: string, raiz = "."): string[] 
     const nombreJson = JSON.stringify(nombre).slice(1, -1); // con comillas y barras escapadas
     writeFileSync(ruta, readFileSync(ruta, "utf-8").replaceAll("{{NOMBRE}}", nombreJson).replaceAll("{{ID}}", id));
   }
+  // los botones del cliente en su panel («Deshacer mi último cambio» y «Volver a revisar mi web»)
+  const panel = join(carpeta, ".pages.yml");
+  writeFileSync(panel, conBotones(readFileSync(panel, "utf-8")) ?? readFileSync(panel, "utf-8"));
   writeFileSync(join(carpeta, "LEEME.md"), LEEME(nombre, id));
   // los tres flujos: Guardián (cliente), Revisar mi cambio (Marcos) y Deshacer
   for (const f of ["guardian.yml", "mi-cambio.yml", "deshacer.yml"]) {

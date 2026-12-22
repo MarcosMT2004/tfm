@@ -32,12 +32,16 @@ name: Guardián
 on:
   push:
     branches: [contenido, main]
-  workflow_dispatch: # lo lanza el flujo «Deshacer» (plantillas/deshacer.yml) y el botón «Publicar» de la app
+  workflow_dispatch: # lo lanzan el flujo «Deshacer», el visto bueno de la app y el botón «Volver a revisar mi web» del panel
     inputs:
       aprobado:
         description: "Visto bueno de Marcos a un cambio delicado: la huella (sha) del cambio de «contenido» que ha visto"
         required: false
         default: ""
+      payload: # lo manda Pages CMS cuando el cliente pulsa su botón. No se usa (lo escribe quien pulsa)
+        description: "Lo rellena Pages CMS"
+        required: false
+        type: string
 
 permissions:
   contents: write
