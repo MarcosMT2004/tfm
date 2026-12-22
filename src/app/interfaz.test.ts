@@ -83,9 +83,9 @@ test("comprobaciones de la ficha: cada una con su estado y en palabras", async (
   const mal = comprobaciones(web({ alDia: false, publicacion: { tipo: "nada", web: "https://ana.example/", responde: false }, reglas: 44, reglasSinPoner: 4, repo: { ...web().repo!, ramaPrincipal: "main" } }));
   assert.deepEqual(mal.map((c) => [c.que, c.valor, c.tono]), [
     ["La web en internet", "No responde", "mal"],
-    ["Guardián", "Sin actualizar", "aviso"],
+    ["Guardián", "Hay una versión nueva", "acento"],
     ["Lo que guarda el cliente", "No pasa por el Guardián", "aviso"],
-    ["Reglas del panel", "40 de 44 puestas", "aviso"],
+    ["Reglas del panel", "40 de 44 puestas", "acento"],
   ]);
   assert.deepEqual(comprobaciones(web({ repo: undefined })), [], "sin GitHub no se inventa nada");
 });
@@ -122,7 +122,7 @@ test("cabecera de la ficha: en las pestañas que no leen el historial no se dice
 test("Pendiente: el rojo es solo para lo que está mal; un visto bueno que falta va en amarillo", async () => {
   const { pendientes } = await import("./bandeja.js");
   const tonos = (estado: Paso["estado"]) => pendientes([web({ pasos: [paso(1, estado)] })]).filter((p) => p.urgencia === 1).map((p) => p.tono);
-  assert.deepEqual(tonos("esperando"), ["aviso"]);
+  assert.deepEqual(tonos("esperando"), ["acento"]);
   assert.deepEqual(tonos("frenado"), [undefined]);
 });
 

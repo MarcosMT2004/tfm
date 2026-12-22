@@ -36,7 +36,7 @@ export async function misWebs(): Promise<string> {
   // las webs del experimento (ajenas) van en Resultados: Mis webs es para trabajar. Los clientes, delante
   const ajenas = estados.filter((e) => e.web.tipo === "ajena").length;
   const mias = (["cliente", "prueba"] as const).flatMap((t) => estados.filter((e) => e.web.tipo === t));
-  const gh = avisoGitHub(estados);
+  const gh = avisoGitHub(estados.filter((e) => !e.sinPermiso || estados.every((x) => x.web.tipo === "ajena" || x.sinPermiso))); // si solo falta el permiso de alguna, no es un error
   const recientes = cambiosRecientes(estados, 5);
   const vigilancia = await ultimaVigilancia().catch(() => undefined); // si GitHub no responde, sin vigilancia
   const problemas = await problemasDeLaVigilancia().catch(() => []);
@@ -82,12 +82,12 @@ export function tarjetaWeb(e: EstadoWeb, vigilancias: Vigilancia[], conFoto = fa
   const w = e.web;
   const s = semaforo(e, vigilancias, (que) => estaAceptado(w.id, { grave: false, donde: DONDE_VIGILANCIA, que }));
   const frase = !s.publicada ? e.frase : s.luz === "rojo" ? "La web publicada falla" : "Mirar la web publicada";
-  const porque = s.publicada ?? e.errorGitHub ?? e.detalle;
+  const porque = s.publicada ?? (e.sinPermiso ? e.detalle : e.errorGitHub) ?? e.detalle;
   const cambios = cambiosDelCliente(e.pasos);
   return html`<article class="tarjeta">
     <a class="tarjeta-enlace" href="/web/${w.id}">
       <span class="tarjeta-foto${conFoto ? "" : " sin-foto"}" aria-hidden="true">${conFoto ? html`<img src="/web/${w.id}/portada.jpg" alt="" loading="lazy">` : html`${crudo(ARCO_GRANDE)}<b>${[...w.nombre.trim()][0]?.toUpperCase() ?? "?"}</b>`}</span>
-      ${estado(TONO_LUZ[s.luz], frase)}
+      ${estado(!s.publicada && e.tono === "acento" ? "acento" : TONO_LUZ[s.luz], frase)}
       <span class="tarjeta-datos">
         <span class="tarjeta-titulo"><strong class="web-nombre">${w.nombre}</strong>${w.tipo === "prueba" ? html`<small>Pruebas</small>` : ""}</span>
         <span class="tarjeta-porque">${mayuscula(porque)}</span>
@@ -143,12 +143,15 @@ export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0, caidas: { e
     )}`;
   if (!vigiladas) return html``;
   const semana = estados.flatMap((e) => cambiosDelCliente(e.pasos)).filter((p) => Date.now() - Date.parse(p.fecha) < 7 * 864e5).length;
-  const sinLeer = estados.filter((e) => e.web.tipo !== "ajena" && e.errorGitHub);
-  const [tono, titulo, texto]: ["bien" | "aviso" | "mal", Html | string, string] = caidas.length
+  const sinLeer = estados.filter((e) => e.web.tipo !== "ajena" && e.errorGitHub && !e.sinPermiso);
+  const sinConectar = estados.filter((e) => e.web.tipo !== "ajena" && e.sinPermiso);
+  const [tono, titulo, texto]: ["bien" | "aviso" | "mal", Html | string, Html | string] = caidas.length
     ? ["mal", html`La web publicada de <a href="/web/${caidas[0].e.web.id}">${caidas[0].e.web.nombre}</a> falla`, `${mayuscula(caidas[0].porque)}.`]
     : sinLeer.length
       ? ["aviso", html`No se puede ver <a href="/web/${sinLeer[0].web.id}">${sinLeer[0].web.nombre}</a>`, `${mayuscula(sinLeer[0].errorGitHub!)}. ${sinLeer.length > 1 ? `Y ${sinLeer.length - 1} más.` : "Las demás están en orden."}`]
-      : ["bien", "Todo en orden", "Ningún cambio frenado sin arreglar."];
+      : sinConectar.length
+        ? ["bien", `Todo en orden en ${cuantos(vigiladas, "web", "webs")}`, html`Ningún cambio frenado sin arreglar. ${sinConectar.map((e) => e.web.nombre).join(" y ")} no se ve desde aquí: falta <a href="/token">conectar${sinConectar.length === 1 ? "la" : "las"}</a>.`]
+        : ["bien", "Todo en orden", "Ningún cambio frenado sin arreglar."];
   return bloque(tono, ICONO_ORDEN, titulo, html`${texto} <span data-avisos></span>`, [
     [vigiladas, vigiladas === 1 ? "web vigilada" : "webs vigiladas"],
     [semana, semana === 1 ? "cambio esta semana" : "cambios esta semana"],
@@ -240,10 +243,10 @@ export function comprobaciones(e: EstadoWeb, vigilancias: Vigilancia[] = []): { 
   if (pub && pub.tipo !== "nada") lista.push({ que: "Última publicación", valor: mayuscula(PUBLICACION[pub.tipo][0]), tono: PUBLICACION[pub.tipo][1], enlace: pub.url });
   if (!e.repo) return lista;
   if (!e.repo.guardianInstalado) return [...lista, { que: "Guardián", valor: "No está instalado", tono: "neutro" }];
-  lista.push({ que: "Guardián", valor: e.alDia === false ? "Sin actualizar" : "Al día", tono: e.alDia === false ? "aviso" : "bien" });
+  lista.push({ que: "Guardián", valor: e.alDia === false ? "Hay una versión nueva" : "Al día", tono: e.alDia === false ? "acento" : "bien" });
   const protegido = e.repo.ramaContenido && e.repo.ramaPrincipal === "contenido";
-  lista.push({ que: "Lo que guarda el cliente", valor: protegido ? "Pasa por el Guardián" : "No pasa por el Guardián", tono: protegido ? "bien" : "aviso" });
-  if (e.reglas && e.reglasSinPoner !== undefined) lista.push({ que: "Reglas del panel", valor: `${e.reglas - e.reglasSinPoner} de ${e.reglas} puestas`, tono: e.reglasSinPoner ? "aviso" : "bien", enlace: `/web/${e.web.id}/informe` });
+  lista.push({ que: "Lo que guarda el cliente", valor: protegido ? "Pasa por el Guardián" : "No pasa por el Guardián", tono: protegido ? "bien" : e.web.tipo === "prueba" ? "neutro" : "aviso" });
+  if (e.reglas && e.reglasSinPoner !== undefined) lista.push({ que: "Reglas del panel", valor: `${e.reglas - e.reglasSinPoner} de ${e.reglas} puestas`, tono: e.reglasSinPoner ? "acento" : "bien", enlace: `/web/${e.web.id}/informe` });
   return lista;
 }
 
@@ -253,7 +256,8 @@ export function bloqueFicha(salud: { que: string; valor: string; tono: Tono }[])
   const lista = (cs: typeof salud) => `${cs.map((c) => `${c.que}: ${c.valor[0].toLowerCase()}${c.valor.slice(1)}`).join(". ")}.`;
   if (de("mal").length) return bloque("mal", ICONO_ORDEN, "Algo no funciona", lista(de("mal")));
   if (de("aviso").length) return bloque("aviso", ICONO_ORDEN, `Hay ${cuantos(de("aviso").length, "cosa", "cosas")} que mirar`, lista(de("aviso")));
-  return bloque("bien", ICONO_ORDEN, "Todo en orden", "El cliente todavía no ha cambiado nada. Cuando guarde algo en su panel, lo verás aquí.");
+  const mejoras = de("acento").length;
+  return bloque("bien", ICONO_ORDEN, "Todo en orden", `El cliente todavía no ha cambiado nada. Cuando guarde algo en su panel, lo verás aquí.${mejoras ? ` Hay ${cuantos(mejoras, "mejora lista", "mejoras listas")} para cuando quieras.` : ""}`);
 }
 
 export async function resumenWeb(w: Web): Promise<string> {
@@ -308,7 +312,7 @@ export async function resumenWeb(w: Web): Promise<string> {
       <div class="caja"><dl class="lista-datos">
         <dt>Configuración</dt><dd>${w.config ? html`<code>${w.config}</code>` : "—"}</dd>
         <dt>Resultados</dt><dd>${w.resultados ? html`<code>${w.resultados}</code>` : "—"}</dd>
-        <dt>Copia de prueba</dt><dd>${w.copia ? html`<code>${w.copia}</code> ${existsSync(w.copia) ? "" : chip("no está en este ordenador", "aviso")}` : "—"}</dd>
+        <dt>Copia de prueba</dt><dd>${w.copia ? html`<code>${w.copia}</code> ${existsSync(w.copia) ? "" : chip("no está en este ordenador", "neutro")}` : "—"}</dd>
       </dl></div></details>`,
   );
 }
@@ -339,7 +343,7 @@ export async function informeWeb(w: Web): Promise<string> {
     "informe",
     html`
       ${bloque(
-        r.rompenRealistas ? "aviso" : "bien",
+        r.rompenRealistas ? "marca" : "bien",
         DIBUJO_PROBAR,
         r.rompenRealistas ? `El cliente puede romperla de ${cuantos(r.rompenRealistas, "forma", "formas")}` : "El cliente no puede romperla desde el panel",
         `Se probaron ${r.probados} cambios en una copia de la web.`,
@@ -392,7 +396,7 @@ const ESTADO_PASO: Record<Paso["estado"], [string, Tono]> = {
   "en-curso": ["Revisando…", "acento"],
   error: ["Error del Guardián", "aviso"],
   agrupado: ["Revisado con el siguiente", "neutro"],
-  esperando: ["Espera tu visto bueno", "aviso"],
+  esperando: ["Espera tu visto bueno", "acento"],
 };
 
 /** Los cambios agrupados por día, en el orden en que llegan (del más nuevo al más viejo). */
@@ -787,8 +791,8 @@ function avisoVersion(e: EstadoWeb): Html {
   if (!e.repo?.guardianInstalado || e.alDia !== false) return html``;
   const v = e.repo.version;
   return html`<section class="recado">
-    <h3>Guardián sin actualizar</h3>
-    <p>${v ? `La web lleva el del ${fecha(v.fecha, false)}.` : "La web lleva uno anterior al 12-12-2026."} Hay una versión más nueva en este ordenador, con las últimas comprobaciones.</p>
+    <h3>Hay una versión nueva del Guardián</h3>
+    <p>${v ? `La web lleva el del ${fecha(v.fecha, false)}.` : "La web lleva uno anterior al 12-12-2026."} La web sigue protegida con esa; la nueva trae las últimas comprobaciones.</p>
     <form method="post" action="/web/${e.web.id}/guardian"><button class="boton" type="submit">Proponer la actualización</button></form>
   </section>`;
 }

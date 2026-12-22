@@ -311,7 +311,7 @@ details summary:hover { color: var(--texto); }
 /* La puerta: lo que hizo el cliente a un lado, la web al otro. Lo frenado no pasa */
 .puerta { --color: var(--bien); display: grid; grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr); margin: 22px 0; padding: 22px 24px; border: 1px solid var(--linea); border-radius: 10px; }
 .puerta-frenado { --color: var(--mal); }
-.puerta-frenado.puerta-espera { --color: var(--aviso); } /* ronda 6: espera el visto bueno de Marcos */
+.puerta-frenado.puerta-espera { --color: var(--neon); } /* ronda 6: espera el visto bueno de Marcos */
 .puerta h3 { margin: 0 0 10px; font-size: 13px; font-weight: 500; color: var(--suave); letter-spacing: 0; }
 .puerta dl { margin: 0; display: grid; gap: 12px; }
 .puerta dt { font-size: 13px; color: var(--suave); overflow-wrap: anywhere; }
@@ -1143,3 +1143,9 @@ h2 { font-size: 19px; }
 .estado-vacio.con-dibujo { max-width: none; padding: 40px; gap: 40px; }
 .estado-vacio h2 { font-size: 24px; }
 @media (min-width: 1400px) { .probar-columnas:has(.bloque) { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); } }
+
+/* El ámbar, solo si algo va mal (22-12). Lo que te toca a ti sin que haya nada roto va en lima */
+.estado-acento { color: var(--neon); border-color: color-mix(in srgb, var(--neon) 30%, transparent); background: color-mix(in srgb, var(--neon) 8%, transparent); }
+.tarjeta .estado-acento { background: color-mix(in srgb, var(--neon) 16%, var(--fondo)); }
+.detalle-acento { --tono: var(--neon); --tinta: #0a0b0d; }
+.tira .tira-acento { background: var(--neon); }

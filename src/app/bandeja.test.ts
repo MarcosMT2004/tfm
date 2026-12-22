@@ -21,7 +21,7 @@ test("pendientes: un cambio frenado va el primero; una web al día y sin nada pe
   assert.equal(ps[0].web.id, "rota");
   assert.equal(ps[0].urgencia, 1);
   assert.match(ps[0].que, /frenado/i);
-  assert.ok(ps.some((p) => p.web.id === "w" && /actualizar/i.test(p.que)));
+  assert.ok(ps.some((p) => p.web.id === "w" && /versión nueva/.test(p.que)));
   assert.ok(!ps.some((p) => p.web.id === "tranquila"));
 });
 

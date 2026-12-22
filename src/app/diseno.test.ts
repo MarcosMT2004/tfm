@@ -198,11 +198,11 @@ test("Mis webs: si todo va bien, un resumen arriba con las webs vigiladas, los c
 test("Mis webs: si una web no se puede leer o la publicada falla, no se dice «Todo en orden»", async () => {
   const { resumenDelDia } = await import("./paginas/webs.js");
   const bien: EstadoWeb = { ...web("a", []), repo: { guardianInstalado: true } as EstadoWeb["repo"] };
-  const sinLeer: EstadoWeb = { ...web("b", []), errorGitHub: "el token no tiene permiso para ver ese repositorio" };
+  const sinLeer: EstadoWeb = { ...web("b", []), errorGitHub: "GitHub no responde (error 502)" };
   const h = String(resumenDelDia([bien, sinLeer]));
   assert.doesNotMatch(h, /Todo en orden/);
   assert.match(h, /resumen-aviso/);
-  assert.match(h, /No se puede ver [^]*El token no tiene permiso/);
+  assert.match(h, /No se puede ver [^]*GitHub no responde/);
   const caida = String(resumenDelDia([bien], 0, [{ e: bien, porque: "no se abre" }]));
   assert.doesNotMatch(caida, /Todo en orden/);
   assert.match(caida, /resumen-mal/);
@@ -255,6 +255,27 @@ test("Pendiente: el bloque de arriba va del color de lo más urgente", async () 
   assert.match(String(resumenPendiente(0, 0, 3)), /resumen-bien[^]*Nada urgente/);
 });
 
+test("Mis webs: una web a la que solo falta dar permiso no parece un fallo, pero tampoco se da por buena", async () => {
+  const { resumenDelDia, tarjetaWeb } = await import("./paginas/webs.js");
+  const bien: EstadoWeb = { ...web("a", []), repo: { guardianInstalado: true } as EstadoWeb["repo"] };
+  const sinPermiso: EstadoWeb = { ...web("b", []), errorGitHub: "GitHub no encuentra «a/b»", sinPermiso: true, tono: "neutro", frase: "Sin conectar", detalle: "Falta un paso" };
+  const h = String(resumenDelDia([bien, sinPermiso]));
+  assert.match(h, /resumen-bien/);
+  assert.match(h, /Todo en orden en 1 web</, "solo cuenta las que se ven");
+  assert.match(h, /href="\/token"[^]*conectar/i);
+  assert.doesNotMatch(String(tarjetaWeb(sinPermiso, [])), /estado-aviso|estado-mal/);
+});
+
+test("Pendiente: poner al día, reglas y vistos buenos no son avisos de fallo", async () => {
+  const { bloqueFicha, comprobaciones } = await import("./paginas/webs.js");
+  const { resumenPendiente } = await import("./paginas/bandeja.js");
+  const e = { ...web("a", []), repo: { guardianInstalado: true, ramaContenido: true, ramaPrincipal: "contenido" } as EstadoWeb["repo"], alDia: false, reglas: 44, reglasSinPoner: 26 };
+  const salud = comprobaciones(e);
+  assert.deepEqual(salud.map((c) => c.tono), ["acento", "bien", "acento"]);
+  assert.match(String(bloqueFicha(salud)), /resumen-bien[^]*Todo en orden[^]*2 mejoras/);
+  assert.match(String(resumenPendiente(1, 0, 0, [], false)), /resumen-marca[^]*espera/, "un visto bueno: te toca a ti, pero no hay nada roto");
+});
+
 test("Pendiente: si una web no se puede leer, lo dice y no sale en verde", async () => {
   const { resumenPendiente } = await import("./paginas/bandeja.js");
   assert.match(String(resumenPendiente(0, 0, 3, ["Tierra Llana"])), /resumen-aviso[^]*No se ha podido mirar Tierra Llana/);
@@ -264,7 +285,7 @@ test("ficha sin cambios del cliente: el bloque dice lo peor que hay, no solo que
   const { bloqueFicha } = await import("./paginas/webs.js");
   const bien = { que: "Guardián", valor: "Al día", tono: "bien" as const };
   assert.match(String(bloqueFicha([bien])), /resumen-bien[^]*Todo en orden/);
-  const h = String(bloqueFicha([bien, { que: "Guardián", valor: "Sin actualizar", tono: "aviso" }]));
-  assert.match(h, /resumen-aviso[^]*Hay 1 cosa que mirar[^]*Guardián: sin actualizar/);
+  const h = String(bloqueFicha([bien, { que: "La web en internet", valor: "Un enlace ya no funciona", tono: "aviso" }]));
+  assert.match(h, /resumen-aviso[^]*Hay 1 cosa que mirar[^]*La web en internet: un enlace ya no funciona/);
   assert.match(String(bloqueFicha([{ que: "La web en internet", valor: "No responde", tono: "mal" }])), /resumen-mal[^]*Algo no funciona/);
 });

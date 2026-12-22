@@ -28,6 +28,14 @@ Marcos: «No veo la mejora gráfica». El orden había cambiado, pero todo segu�
 - **Probar:** la web se elige con botones, no con un desplegable.
 - **Sin huecos en pantallas anchas:** si el cliente aún no ha cambiado nada, la ficha lleva el bloque con lo peor que haya que mirar; Probar va en dos columnas y los estados vacíos ocupan todo el ancho.
 
+## Qué significa cada color (22-12)
+Marcos: «los mensajes amarillos me dan la impresión de que algo está fallando». Así que el ámbar solo sale cuando algo falla de verdad:
+- **Rojo:** hay algo roto o un cambio frenado.
+- **Ámbar:** algo va mal aunque la web siga funcionando (un enlace roto, un aviso en un cambio, el panel de un cliente sin Guardián, GitHub que no responde).
+- **Lima:** te toca a ti o puedes mejorar algo, y no hay nada roto (un visto bueno, una versión nueva del Guardián, reglas sin poner).
+- **Verde:** bien. **Gris:** no se sabe o no importa (una web sin conectar, una de pruebas).
+Nada se esconde: una web sin conectar no se cuenta en «Todo en orden en 2 webs» y se dice al lado.
+
 ## Armazón
 - **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con su inicial y, a la derecha, el icono de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.
 - **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales). Las dos barras son fijas y translúcidas (el contenido pasa por debajo, desenfocado) y el apartado elegido lleva una raya arriba. En la ficha, las pestañas se quedan justo debajo del logo. Las pestañas y los filtros que no caben se deslizan de lado y se difuminan en el borde.

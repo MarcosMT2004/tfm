@@ -26,7 +26,7 @@ export function marcarCambio(valor: string, otro: string): Html {
 
 /** Lo frenado se queda a la izquierda de la puerta; lo publicado la cruza. */
 export function puerta(p: Paso): Html {
-  // ronda 6, mejora 5: un cambio delicado que espera a Marcos se dibuja como frenado, pero en ámbar
+  // ronda 6, mejora 5: un cambio delicado que espera a Marcos se dibuja como frenado, pero en lima
   const espera = p.estado === "esperando";
   const frenado = p.estado === "frenado" || espera;
   const cambios = p.resultado?.cambios ?? [];
@@ -57,6 +57,6 @@ export function tira(cambios: Paso[]): Html {
   const n = cambios.length;
   const f = cambios.filter((p) => p.estado === "frenado").length;
   const texto = `${n} ${n === 1 ? "cambio revisado" : "cambios revisados"}, ${f} ${f === 1 ? "frenado" : "frenados"}`;
-  const tono = (p: Paso) => (p.estado === "frenado" ? "mal" : p.estado === "publicado" ? "bien" : "aviso"); // «esperando», en ámbar
+  const tono = (p: Paso) => (p.estado === "frenado" ? "mal" : p.estado === "publicado" ? "bien" : p.estado === "esperando" ? "acento" : "aviso"); // «esperando», en lima
   return html`<span class="tira" role="img" aria-label="${texto}" title="${texto}">${huecos(Math.max(0, MAX_TIRA - n))}${cambios.slice(0, MAX_TIRA).reverse().map((p) => html`<i class="tira-${tono(p)}"></i>`)}</span>`;
 }

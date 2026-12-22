@@ -25,6 +25,8 @@ export interface EstadoWeb {
   pasos: Paso[];
   /** Qué falla al leer GitHub, en palabras normales (explicarErrorGitHub). */
   errorGitHub?: string;
+  /** GitHub contesta 404: casi siempre, que el token no tiene marcado ese repositorio. Falta un paso, no hay nada roto. */
+  sinPermiso?: boolean;
   /** El mismo error tal como lo da GitHub, para «Detalle técnico». */
   errorGitHubTecnico?: string;
   resumen?: Resumen;
@@ -117,6 +119,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
     } catch (err: any) {
       e.errorGitHub = token() ? explicarErrorGitHub(err, web.repo) : "Sin token de GitHub: solo se ven los datos locales";
       e.errorGitHubTecnico = String(err?.message ?? err);
+      e.sinPermiso = err?.estado === 404;
     }
   }
   const pub = e.publicacion;
@@ -174,6 +177,7 @@ export function fraseDeLaWeb(e: EstadoWeb, conHistorial: boolean): Frase {
 function frase(e: EstadoWeb): Frase {
   const torpe = e.resumen ? `El cliente podría romperla de ${e.resumen.rompenRealistas} formas desde el panel · ${textoFragilidad(e.resumen, e.conReglas)}` : "Todavía no se ha probado";
   if (!e.repo && e.web.tipo === "ajena") return { frase: "Solo para pruebas", detalle: torpe, tono: "neutro" };
+  if (e.sinPermiso) return { frase: "Sin conectar", detalle: "Falta darle permiso a la app en GitHub para ver aquí los cambios. A la web no le pasa nada por esto", tono: "neutro" };
   if (!e.repo) return { frase: e.errorGitHub ? "No se pudo leer GitHub" : "Sin repositorio", detalle: e.errorGitHub ? `${torpe}. ${e.errorGitHub}` : torpe, tono: "neutro" };
   if (!e.repo.guardianInstalado) return { frase: "Sin Guardián", detalle: torpe, tono: "neutro" };
   if (!e.repo.ramaContenido) return { frase: "Guardián a medias", detalle: "Falta la rama «contenido», donde guarda el cliente", tono: "aviso" };
@@ -187,7 +191,9 @@ function frase(e: EstadoWeb): Frase {
     return { frase: "Último cambio frenado", detalle: motivo ? `${motivo.donde}: ${motivo.que}` : ultimo.titulo, tono: "mal" };
   }
   // ronda 6, mejora 5: un cambio delicado que espera el visto bueno de Marcos
-  if (ultimo?.estado === "esperando") return { frase: "Un cambio espera tu visto bueno", detalle: ultimo.resultado?.delicados?.[0] ?? ultimo.titulo, tono: "aviso" };
+  if (ultimo?.estado === "esperando") return { frase: "Un cambio espera tu visto bueno", detalle: ultimo.resultado?.delicados?.[0] ?? ultimo.titulo, tono: "acento" };
+  // en una web de pruebas no hay cliente que proteger
+  if (panelEnMain && e.web.tipo === "prueba") return { frase: "Web de pruebas", detalle: "Su panel guarda sin pasar por el Guardián. No hay ningún cliente detrás", tono: "neutro" };
   if (panelEnMain) return { frase: "Guardián instalado", detalle: "Pero la rama principal es «main»: el panel guarda sin pasar por el Guardián", tono: "aviso" };
   const publicado = cambios.find((p) => p.estado.startsWith("publicado"));
   return { frase: "Guardián activo", detalle: publicado ? `Último cambio publicado ${haceCuanto(publicado.fecha)}` : "Todavía no ha revisado ningún cambio del cliente", tono: "bien" };

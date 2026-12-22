@@ -40,8 +40,10 @@ export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: s
 }
 
 /** Lo primero de la pantalla: cuánto hay que hacer, del color de lo más urgente. */
-export function resumenPendiente(ahora: number, protegerN: number, mejorar: number, sinLeer: string[] = []): Html {
-  const [tono, titulo, texto] = ahora
+export function resumenPendiente(ahora: number, protegerN: number, mejorar: number, sinLeer: string[] = [], algoRoto = true): Html {
+  const [tono, titulo, texto] = ahora && !algoRoto
+    ? (["marca", `${cuantos(ahora, "cambio espera", "cambios esperan")} tu visto bueno`, "No hay nada roto. Míralo y, si está bien, se publica con un clic."] as const)
+    : ahora
     ? (["mal", `${cuantos(ahora, "cosa", "cosas")} para ahora`, "Empieza por aquí: hay clientes esperando o algo que no funciona."] as const)
     : protegerN
       ? (["aviso", "Nada urgente", `Pero hay ${cuantos(protegerN, "cosa", "cosas")} por hacer para que tus webs estén del todo protegidas.`] as const)
@@ -71,7 +73,7 @@ export async function bandeja(): Promise<string> {
         <form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form>
       </div></div>
       ${ps.length || aviso || vigilante.length ? "" : vacio("Nada pendiente", "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo.", undefined, "nada-pendiente")}
-      ${ps.length || aviso || vigilante.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), ps.filter((p) => p.urgencia === 3).length, estados.filter((e) => e.errorGitHub).map((e) => e.web.nombre)) : ""}
+      ${ps.length || aviso || vigilante.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), ps.filter((p) => p.urgencia === 3).length, estados.filter((e) => e.errorGitHub && !e.sinPermiso).map((e) => e.web.nombre), [...ps, ...vigilante].some((p) => p.urgencia === 1 && (p as { tono?: string }).tono !== "acento")) : ""}
       ${grupo("Para todas las webs", [
         ...vigilante.map((p) => filaPendiente({ tono: p.urgencia === 1 ? "mal" : "aviso", de: "El Guardián", ...p })),
         ...(aviso ? [filaPendiente({ tono: "aviso", de: "GitHub", que: `${aviso}. Si se acaban, el Guardián deja de revisar hasta el mes que viene`, hacer: "No lances comprobaciones sin necesidad y mira qué gasta más", enlace: "/cifras#minutos" })] : []),
