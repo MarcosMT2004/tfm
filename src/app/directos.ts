@@ -21,8 +21,9 @@ export function avisoDirectos(pasos: Pick<Paso, "fecha" | "directo">[], flujo: s
     return {
       urgencia: 1,
       que: `${n === 1 ? "1 cambio del cliente se publicó" : `${n} cambios del cliente se publicaron`} sin revisar (${fecha(sinRevisar[0].fecha, false)}): el panel guardó en «main» y se saltó el Guardián`,
-      hacer: "Propón la actualización del Guardián: la versión nueva también revisa esos cambios y, si rompen la web, los quita sola",
+      hacer: "Actualiza el Guardián: la versión nueva revisa también lo que el panel guarde en «main» y, si rompe la web, lo quita sola",
       enlace: "",
+      arreglo: "guardian",
       fecha: sinRevisar[0].fecha,
     };
   }

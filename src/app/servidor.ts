@@ -138,12 +138,13 @@ const RUTAS: Ruta[] = [
     const v = await formulario(req);
     return { html: await proponerReglas(w, Object.entries(v).filter(([k]) => /^r\d+$/.test(k)).map(([, x]) => x)) };
   }],
-  [/^\/web\/([\w-]+)\/ramas$/, "POST", async (m) => {
+  [/^\/web\/([\w-]+)\/ramas$/, "POST", async (m, req) => {
     const w = buscarWeb(m[1]);
     if (!w?.repo) return undefined;
     try {
       await borrarRamasViejas(w.repo);
-      return { redirigir: `/web/${w.id}` };
+      // se vuelve a la pantalla desde la que se pulsó
+      return { redirigir: req.headers.referer?.endsWith("/pendiente") ? "/pendiente" : `/web/${w.id}` };
     } catch (e: any) {
       return { estado: 400, html: pagina({ titulo: "No se pudieron borrar", cuerpo: fallo("GitHub no deja borrar las ramas", "El token necesita permiso de escritura en «Contents».", ["/token", "Revisar el token"], e.message) }) };
     }

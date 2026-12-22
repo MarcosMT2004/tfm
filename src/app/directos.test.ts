@@ -18,7 +18,8 @@ test("avisoDirectos: publicados sin revisar y el Guardián de la web aún no los
   const a = avisoDirectos([paso("2026-12-16T16:02:00Z", false), paso("2026-12-16T16:00:00Z", false)], "jobs:\n  sincronizar:\n", web, ahora)!;
   assert.equal(a.urgencia, 1);
   assert.match(a.que, /2 cambios .* sin revisar/);
-  assert.match(a.hacer, /actualización/);
+  assert.match(a.hacer, /Actualiza el Guardián/);
+  assert.equal(a.arreglo, "guardian"); // la app pone el botón que lo arregla
 });
 
 test("avisoDirectos: con el Guardián nuevo, los revisa él; solo queda cambiar la rama del panel", () => {

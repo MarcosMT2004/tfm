@@ -15,19 +15,21 @@ const GRUPOS: [Pendiente["urgencia"], string, Tono][] = [
 
 /** Lo que dice el botón de cada fila, según a dónde lleva (antes todos decían «Ir»). */
 export function textoBoton(enlace: string): string {
+  if (/\/pull\/\d+$/.test(enlace)) return "Abrir la propuesta";
   if (/^https:\/\/github\.com\//.test(enlace)) return "Abrir en GitHub";
   if (/^https?:/.test(enlace)) return "Abrir la web";
   if (enlace.includes("?cambio=")) return "Ver el cambio";
   if (enlace.endsWith("/historial")) return "Ver el historial";
-  if (enlace.endsWith("/informe")) return "Elegir reglas";
-  if (enlace.endsWith("#ramas")) return "Ver las ramas";
+  if (enlace.endsWith("#reglas")) return "Elegir reglas";
+  if (enlace.endsWith("#tus-cambios")) return "Ver qué se rompe";
   if (enlace === "/token") return "Cambiar el token";
   if (enlace.startsWith("/cifras")) return "Ver el gasto";
   return "Abrir la ficha";
 }
 
-/** Una cosa por hacer: de qué web, qué pasa, qué hacer y un botón que dice a dónde lleva. */
-export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: string; enlace: string; fecha?: string }): Html {
+/** Una cosa por hacer: de qué web, qué pasa, qué hacer y un botón que lo arregla o abre el sitio exacto. */
+export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: string; enlace: string; fecha?: string; accion?: Pendiente["accion"] }): Html {
+  const para = html`<span class="solo-lector">, ${p.de}: ${p.que}</span>`;
   return html`<li class="tarea">
     ${punto(p.tono)}
     <div class="tarea-texto">
@@ -35,9 +37,12 @@ export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: s
       <h3>${mayuscula(p.que)}</h3>
       <p class="tarea-hacer">${mayuscula(p.hacer)}.</p>
     </div>
-    <a class="boton" href="${p.enlace}">${textoBoton(p.enlace)}<span class="solo-lector">, ${p.de}: ${p.que}</span></a>
+    ${p.accion ? html`<form method="post" action="${p.accion.ruta}"><button class="boton${p.tono === "mal" ? " boton-principal" : ""}" type="submit">${p.accion.texto}${para}</button></form>` : html`<a class="boton${p.tono === "mal" ? " boton-principal" : ""}" href="${p.enlace}">${textoBoton(p.enlace)}${para}</a>`}
   </li>`;
 }
+
+/** Una cosa pendiente de una web, en rojo, amarillo o lima según su urgencia. */
+export const filaDePendiente = (p: Pendiente): Html => filaPendiente({ ...p, tono: p.tono ?? GRUPOS[p.urgencia - 1][2], de: p.web.nombre });
 
 /** Lo primero de la pantalla: cuánto hay que hacer, del color de lo más urgente. */
 export function resumenPendiente(ahora: number, protegerN: number, mejorar: number, sinLeer: string[] = [], algoRoto = true): Html {
@@ -78,6 +83,6 @@ export async function bandeja(): Promise<string> {
         ...vigilante.map((p) => filaPendiente({ tono: p.urgencia === 1 ? "mal" : "aviso", de: "El Guardián", ...p })),
         ...(aviso ? [filaPendiente({ tono: "aviso", de: "GitHub", que: `${aviso}. Si se acaban, el Guardián deja de revisar hasta el mes que viene`, hacer: "No lances comprobaciones sin necesidad y mira qué gasta más", enlace: "/cifras#minutos" })] : []),
       ])}
-      ${GRUPOS.map(([u, titulo, tono]) => grupo(titulo, ps.filter((p) => p.urgencia === u).map((p) => filaPendiente({ tono: p.tono ?? tono, de: p.web.nombre, que: p.que, hacer: p.hacer, enlace: p.enlace, fecha: p.fecha }))))}`,
+      ${GRUPOS.map(([u, titulo]) => grupo(titulo, ps.filter((p) => p.urgencia === u).map(filaDePendiente)))}`,
   });
 }

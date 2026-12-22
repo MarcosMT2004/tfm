@@ -12,7 +12,9 @@ export interface Pendiente {
   urgencia: 1 | 2 | 3;
   que: string; // en una frase, lo que pasa
   hacer: string; // qué hacer
-  enlace: string; // dónde se arregla
+  enlace: string; // dónde se arregla: el sitio exacto, nunca la ficha a secas
+  accion?: { texto: string; ruta: string }; // si se arregla desde la propia fila: el botón y a dónde se manda
+  arreglo?: "guardian"; // se arregla actualizando el Guardián de la web
   fecha?: string; // cuándo pasó (para ordenar dentro de la misma urgencia)
   tono?: "acento"; // te toca a ti, pero no hay nada roto: en lima, no en rojo
 }
@@ -23,13 +25,20 @@ export function contarPendientes(ps: { urgencia: number; tono?: "acento" }[], vi
   return [todo.length, todo.some((p) => p.urgencia === 1 && p.tono !== "acento")];
 }
 
+/** Cómo se actualiza el Guardián de una web: el botón que hace la propuesta o, si ya está hecha, el enlace para aceptarla. */
+function actualizarGuardian(e: EstadoWeb, hacer: string): Pick<Pendiente, "hacer" | "enlace" | "accion"> {
+  if (e.propuestaGuardian) return { hacer: "La actualización ya está propuesta. Falta aceptarla en GitHub: botón verde «Merge pull request»", enlace: e.propuestaGuardian };
+  return { hacer, enlace: `/web/${e.web.id}#por-hacer`, accion: { texto: "Actualizar el Guardián", ruta: `/web/${e.web.id}/guardian` } };
+}
+
 export function pendientes(estados: EstadoWeb[]): Pendiente[] {
   const ps: Pendiente[] = [];
   for (const e of estados) {
     const w = e.web;
     const base = `/web/${w.id}`;
     // lo que añaden otras comprobaciones (publicación fallida, más frágil…) llega ya calculado en pendientesExtra
-    for (const x of e.pendientesExtra ?? []) ps.push({ web: w, ...x });
+    for (const x of e.pendientesExtra ?? []) ps.push({ web: w, ...x, ...(x.arreglo === "guardian" ? actualizarGuardian(e, x.hacer) : {}) });
+    const yaSale = e.pendientesExtra?.some((x) => x.arreglo === "guardian"); // el mismo arreglo no se pide dos veces
     if (e.sinPermiso) ps.push({ web: w, urgencia: 3, que: "Conéctala para ver aquí sus cambios", hacer: `En GitHub, marca «${w.repo?.split("/")[1]}» en el token de la app`, enlace: "https://github.com/settings/personal-access-tokens" });
     if (!e.repo?.guardianInstalado) continue;
     const proteger = w.tipo === "prueba" ? 3 : 2; // en una web de pruebas no hay cliente que proteger
@@ -42,20 +51,20 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
     // ronda 6, mejora 5: un cambio delicado (precio, teléfono, página borrada…) espera el visto bueno
     if (ultimo?.estado === "esperando") ps.push({ web: w, urgencia: 1, tono: "acento", que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${ultimo.resultado.delicados[0]}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (ultimo?.estado === "error") ps.push({ web: w, urgencia: 1, que: "El Guardián falló al revisar el último cambio", hacer: "Mira el registro en GitHub", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
-    if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: proteger, que: "Falta la rama «contenido»: el panel no pasa por el Guardián", hacer: "Crea la rama «contenido» a partir de «main»", enlace: e.repo.url });
+    if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: proteger, que: "Falta la rama «contenido»: el panel no pasa por el Guardián", hacer: "Crea la rama «contenido» a partir de «main»", enlace: `${e.repo.url}/branches` });
     else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: proteger, que: `El panel guarda en «${e.repo.ramaPrincipal}»: lo que cambia el cliente no pasa por el Guardián`, hacer: "Pon «contenido» como rama principal en GitHub (o en Pages CMS)", enlace: `${e.repo.url}/settings` });
-    if (e.alDia === false) ps.push({ web: w, urgencia: 3, que: "Hay una versión nueva del Guardián", hacer: "Propón la actualización y acéptala en GitHub", enlace: base });
+    if (e.alDia === false && !yaSale) ps.push({ web: w, urgencia: 3, que: "Hay una versión nueva del Guardián", ...actualizarGuardian(e, "La web sigue protegida con la que tiene. Pulsa el botón y acepta la propuesta en GitHub") });
     // reglas propuestas que todavía no están en el panel de la web (si no se pudo leer el panel, por la última prueba)
-    if (e.ramasViejas?.length) ps.push({ web: w, urgencia: 3, que: `${e.ramasViejas.length === 1 ? "Queda 1 rama vieja" : `Quedan ${e.ramasViejas.length} ramas viejas`} de propuestas ya aceptadas o cerradas en GitHub (${e.ramasViejas.join(", ")})`, hacer: "Bórralas con un clic", enlace: `${base}#ramas` });
+    if (e.ramasViejas?.length) ps.push({ web: w, urgencia: 3, que: `${e.ramasViejas.length === 1 ? "Queda 1 rama vieja" : `Quedan ${e.ramasViejas.length} ramas viejas`} de propuestas ya aceptadas o cerradas en GitHub (${e.ramasViejas.join(", ")})`, hacer: "No molestan, pero ensucian. Se borran con un clic", enlace: `${base}#por-hacer`, accion: { texto: "Borrarlas", ruta: `${base}/ramas` } });
     if (e.reglasSinPoner !== undefined) {
-      if (e.reglasSinPoner > 0) ps.push({ web: w, urgencia: 3, que: `${e.reglasSinPoner} ${e.reglasSinPoner === 1 ? "regla propuesta no está" : "reglas propuestas no están"} en el panel de la web`, hacer: "Elige las que quieras y propónlas", enlace: `${base}/informe` });
+      if (e.reglasSinPoner > 0) ps.push({ web: w, urgencia: 3, que: `${e.reglasSinPoner} ${e.reglasSinPoner === 1 ? "regla propuesta no está" : "reglas propuestas no están"} en el panel de la web`, hacer: "Elige las que quieras y propónlas", enlace: `${base}/informe#reglas` });
     } else if (e.resumen && e.conReglas && e.conReglas.rompenRealistas < e.resumen.rompenRealistas)
-      ps.push({ web: w, urgencia: 3, que: `Reglas sin poner: el cliente puede romperla de ${e.resumen.rompenRealistas} formas; con las reglas, ${e.conReglas.rompenRealistas}`, hacer: "Elige las reglas y aplícalas", enlace: `${base}/informe` });
+      ps.push({ web: w, urgencia: 3, que: `Reglas sin poner: el cliente puede romperla de ${e.resumen.rompenRealistas} formas; con las reglas, ${e.conReglas.rompenRealistas}`, hacer: "Elige las reglas y aplícalas", enlace: `${base}/informe#reglas` });
     // el mismo aviso dos o más veces: el cliente tropieza siempre en lo mismo
-    const veces = new Map<string, number>();
+    const veces = new Map<string, { n: number; ultimo: number }>(); // cuántas veces y en qué cambio fue la última
     // (sin los leves que Marcos ya dio por buenos: ronda 6, mejora 3)
-    for (const p of cambios) for (const a of new Set((p.resultado?.avisos ?? []).filter((a) => !estaAceptado(w.id, a)).map((a) => `${a.donde}: ${a.que}`))) veces.set(a, (veces.get(a) ?? 0) + 1);
-    for (const [a, n] of veces) if (n >= 2) ps.push({ web: w, urgencia: 3, que: `El cliente ha tropezado ${n} veces con lo mismo (${a})`, hacer: "Pon una regla en el panel o explícaselo", enlace: `${base}/historial` });
+    for (const p of cambios) for (const a of new Set((p.resultado?.avisos ?? []).filter((a) => !estaAceptado(w.id, a)).map((a) => `${a.donde}: ${a.que}`))) veces.set(a, { n: (veces.get(a)?.n ?? 0) + 1, ultimo: veces.get(a)?.ultimo ?? p.id });
+    for (const [a, { n, ultimo }] of veces) if (n >= 2) ps.push({ web: w, urgencia: 3, que: `El cliente ha tropezado ${n} veces con lo mismo (${a})`, hacer: "Pon una regla en el panel o explícaselo", enlace: `${base}/historial?cambio=${ultimo}` });
   }
   return ps.sort((a, b) => a.urgencia - b.urgencia || (b.fecha ?? "").localeCompare(a.fecha ?? ""));
 }

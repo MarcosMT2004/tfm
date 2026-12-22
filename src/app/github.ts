@@ -536,7 +536,11 @@ export async function abrirPullRequest(
     if (!(e instanceof ErrorGitHub && e.estado === 422)) throw e;
     const [dueno] = repo.split("/");
     const abiertas = await pedir(`/repos/${repo}/pulls?head=${dueno}:${o.rama}&state=open`);
-    if (abiertas[0]) return abiertas[0].html_url;
+    if (abiertas[0]) {
+      // la propuesta de antes ya lleva lo nuevo: que su texto también lo diga
+      await enviar(`/repos/${repo}/pulls/${abiertas[0].number}`, "PATCH", { title: o.titulo, body: o.cuerpo });
+      return abiertas[0].html_url;
+    }
     throw e;
   }
 }
@@ -578,6 +582,12 @@ export async function archivosDeLaRaiz(repo: string, rama = "main"): Promise<str
 export async function actualizacionesAbiertas(repo: string): Promise<{ numero: number; titulo: string; url: string; fecha: string }[]> {
   const prs = await pedirConCache(`/repos/${repo}/pulls?state=open&per_page=50`, 300);
   return (prs as any[]).filter((p) => p.user?.login === "dependabot[bot]").map((p) => ({ numero: p.number, titulo: p.title, url: p.html_url, fecha: p.created_at }));
+}
+
+/** La propuesta de esa rama que sigue abierta y lleva ya esta versión de la herramienta (la huella va en su texto). */
+export async function propuestaAbierta(repo: string, rama: string, huella: string): Promise<string | undefined> {
+  const prs = (await pedirConCache(`/repos/${repo}/pulls?state=open&per_page=50`, 60)) as any[];
+  return prs.find((p) => p.head?.ref === rama && String(p.body ?? "").includes(huella))?.html_url;
 }
 
 /** Para programas fuera de la app (semáforo del móvil, ronda 6): leer y escribir en GitHub con el mismo token. */

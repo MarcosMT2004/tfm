@@ -102,9 +102,10 @@ test("Pendiente: el botón dice lo que hace, según a dónde lleva", async () =>
   const { textoBoton } = await import("./paginas/bandeja.js");
   assert.equal(textoBoton("/web/ana/historial?cambio=3"), "Ver el cambio");
   assert.equal(textoBoton("/web/ana/historial"), "Ver el historial");
-  assert.equal(textoBoton("/web/ana/informe"), "Elegir reglas");
-  assert.equal(textoBoton("/web/ana#ramas"), "Ver las ramas");
+  assert.equal(textoBoton("/web/ana/informe#reglas"), "Elegir reglas");
+  assert.equal(textoBoton("/web/ana#tus-cambios"), "Ver qué se rompe");
   assert.equal(textoBoton("/web/ana"), "Abrir la ficha");
+  assert.equal(textoBoton("https://github.com/yo/ana/pull/9"), "Abrir la propuesta");
   assert.equal(textoBoton("/token"), "Cambiar el token");
   assert.equal(textoBoton("https://github.com/yo/ana/settings"), "Abrir en GitHub");
   assert.equal(textoBoton("https://ana.example/"), "Abrir la web");

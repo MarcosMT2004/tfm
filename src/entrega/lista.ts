@@ -33,7 +33,7 @@ export function listaDeEntrega(o: {
   if (o.repo?.guardianInstalado) {
     // Pages CMS abre la rama principal del repositorio: si es «main», lo que guarde el cliente se publica sin revisar
     poner("rama", o.repo.ramaContenido && o.repo.ramaPrincipal === "contenido", "El panel guarda donde lo revisa el Guardián", `El panel se abre en «${o.repo.ramaPrincipal}» y publica sin esperar al Guardián`, "En GitHub, Settings › General › Default branch: pon «contenido»");
-    if (o.alDia !== undefined) poner("version", o.alDia, "El Guardián está al día", "El Guardián de la web es de una versión anterior", "Ponlo al día con «Proponer la actualización»", o.instalar);
+    if (o.alDia !== undefined) poner("version", o.alDia, "El Guardián está al día", "El Guardián de la web es de una versión anterior", "Ponlo al día con «Actualizar el Guardián»", o.instalar);
   }
   if (!o.examen) l.push({ id: "examen", estado: "mal", que: "La web publicada no se ha mirado", hacer: "Prepara la entrega para examinarla" });
   else {

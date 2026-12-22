@@ -953,7 +953,7 @@ h2 + .cifras { margin: 0 -32px 32px; }
   .tarjeta-foto { aspect-ratio: 2 / 1; }
   .tareas { margin: 0 -20px; }
   .tarea { grid-template-columns: 16px minmax(0, 1fr); padding: 16px 20px; }
-  .tarea > .boton { grid-column: 2; justify-self: start; margin-top: 10px; }
+  .tarea > .boton, .tarea > form { grid-column: 2; justify-self: start; margin-top: 10px; }
   .ficha-principal .lista-cambios a { grid-template-columns: 1fr auto; }
   h2 + .cifras { margin: 0 -20px 24px; }
   .barra-historial { margin: -8px 0 16px; }
@@ -1076,6 +1076,10 @@ h2 { font-size: 19px; }
 .tarea:hover { background: var(--alto); }
 .tarea > .punto { align-self: center; width: 44px; height: 44px; margin: 0; padding: 11px; border-radius: 50%; background: color-mix(in srgb, var(--tono) 18%, var(--fondo)); }
 .tarea h3 { font-size: 17px; font-weight: 600; }
+#por-hacer { margin-bottom: 32px; }
+.resumen-estado + .tareas { margin-top: 12px; }
+/* al llegar desde Pendiente a un sitio concreto, se señala dónde está */
+h2:target { width: fit-content; padding-bottom: 6px; border-bottom: 4px solid var(--neon); }
 
 /* Un cambio (ficha e historial): la cabecera, del color de cómo acabó */
 .detalle-cabeza { --tono: var(--linea-fuerte); --tinta: var(--texto); margin-bottom: 20px; padding: 20px 24px; border-radius: 14px; background: var(--tono); color: var(--tinta); }
@@ -1125,7 +1129,7 @@ h2 { font-size: 19px; }
   .cifra b { font-size: 32px; }
   .tarea { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 14px; padding: 16px; }
   .tarea > .punto { align-self: start; width: 36px; height: 36px; padding: 9px; }
-  .tarea > .boton { grid-column: 2; justify-self: start; }
+  .tarea > .boton, .tarea > form { grid-column: 2; justify-self: start; }
   .detalle .detalle-cabeza h2 { font-size: 22px; }
   .detalle-cabeza, .formulario { padding: 18px 20px; }
   .fallo { padding: 16px; }
@@ -1139,6 +1143,7 @@ h2 { font-size: 19px; }
 .ficha-principal .resumen-estado { margin: 0 0 16px; }
 .ficha-principal .cifras { margin: 0 0 32px; }
 .ficha-principal .cifra b { font-size: 38px; }
+@media (max-width: 640px) { .ficha-principal .cifra b { font-size: 28px; } }
 .estado-vacio { max-width: none; border: 0; border-radius: 14px; background: var(--alto); }
 .estado-vacio.con-dibujo { max-width: none; padding: 40px; gap: 40px; }
 .estado-vacio h2 { font-size: 24px; }
@@ -1449,7 +1454,7 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .personas li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; padding: 14px 0; border-top: 1px solid var(--linea-fuerte); } .personas b { font: 650 22px/1 var(--titulos); } .personas strong { margin-left: auto; font: 650 22px/1 var(--titulos); }
 .casillas-persona { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--suave); font-size: 14px; }
 .tarea-usuario { margin: 24px 0; padding: 36px 40px; border-radius: 14px; background: var(--neon); color: #0a0b0d; }
-.tarea-texto { max-width: 26em; margin: 0 0 24px; font: 600 clamp(22px, 2.6vw, 34px)/1.25 var(--titulos); text-wrap: pretty; }
+.tarea-usuario .tarea-texto { max-width: 26em; margin: 0 0 24px; font: 600 clamp(22px, 2.6vw, 34px)/1.25 var(--titulos); text-wrap: pretty; }
 .tarea-usuario .boton-principal { background: #0a0b0d; color: #fff; } .tarea-usuario .boton:not(.boton-principal) { border-color: #0a0b0d; color: #0a0b0d; background: none; }
 .cronometro { margin: 0; font: 650 88px/.9 var(--titulos); letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .toca-pista::after { content: "dale la pista"; margin-left: 18px; font-size: 22px; letter-spacing: 0; }
 .cuestionario { display: grid; gap: 14px; margin-top: 24px; } .cuestionario fieldset { margin: 0; padding: 22px 26px; border: 0; border-radius: 14px; background: var(--alto); }

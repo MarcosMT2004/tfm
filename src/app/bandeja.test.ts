@@ -56,7 +56,7 @@ test("pendientes: las ramas viejas que dejó la app se pueden borrar (poco urgen
   const ps = pendientes([web({ ramasViejas: ["guardian-actualizar"] })]);
   const p = ps.find((x) => x.que.includes("rama"));
   assert.equal(p?.urgencia, 3);
-  assert.match(p!.enlace, /#ramas$/);
+  assert.deepEqual(p!.accion, { texto: "Borrarlas", ruta: "/web/w/ramas" }); // se arregla desde la propia fila
 });
 
 test("pendientes (ronda 6): un cambio delicado que espera tu visto bueno es urgente y lleva al cambio", () => {
@@ -80,4 +80,59 @@ test("pendientes (ronda 6): un aviso leve repetido que diste por bueno ya no pid
   aceptar("w", leve, process.env.GUARDIAN_ACEPTADOS);
   assert.ok(!pendientes([web({ pasos: [paso(3, "publicado-con-avisos", [leve]), paso(2, "publicado-con-avisos", [leve])] })]).some((p) => /tropezado/.test(p.que)));
   delete process.env.GUARDIAN_ACEPTADOS;
+});
+
+// 22-12: Marcos abrió «lo de ahora» y la ficha le dijo «Todo en orden». Cada cosa se arregla donde se ve.
+const sinRevisar = { urgencia: 1 as const, que: "2 cambios del cliente se publicaron sin revisar", hacer: "Actualiza", enlace: "/web/w#por-hacer", arreglo: "guardian" as const };
+
+test("pendientes: nada lleva a la ficha «a secas»: o se arregla desde la fila o abre el sitio exacto", () => {
+  const av = [{ grave: false, donde: "Novedades › Título", que: "se sale", hacer: "acórtala" }];
+  const ps = pendientes([
+    web({ alDia: false, ramasViejas: ["guardian-reglas"], reglas: 9, reglasSinPoner: 3, pendientesExtra: [sinRevisar], pasos: [paso(3, "publicado-con-avisos", av), paso(2, "publicado-con-avisos", av)] }),
+    web({ alDia: false }),
+  ]);
+  for (const p of ps) assert.ok(p.accion || /[#?]/.test(p.enlace) || /^https:/.test(p.enlace), `${p.que} → ${p.enlace}`);
+  assert.equal(ps.find((p) => /tropezado/.test(p.que))!.enlace, "/web/w/historial?cambio=3"); // el último en el que pasó
+  assert.equal(ps.find((p) => /reglas propuestas/.test(p.que))!.enlace, "/web/w/informe#reglas");
+});
+
+test("pendientes: si el arreglo es actualizar el Guardián, sale una sola vez, con su botón", () => {
+  const ps = pendientes([web({ alDia: false, pendientesExtra: [sinRevisar] })]);
+  assert.equal(ps.length, 1);
+  assert.equal(ps[0].urgencia, 1);
+  assert.deepEqual(ps[0].accion, { texto: "Actualizar el Guardián", ruta: "/web/w/guardian" });
+});
+
+test("pendientes: con la propuesta ya abierta, lo que falta es aceptarla y el botón lleva a ella", () => {
+  const url = "https://github.com/yo/web/pull/9";
+  for (const extra of [undefined, [sinRevisar]]) {
+    const [p] = pendientes([web({ alDia: false, propuestaGuardian: url, pendientesExtra: extra })]);
+    assert.equal(p.accion, undefined);
+    assert.equal(p.enlace, url);
+    assert.match(p.hacer, /Merge pull request/);
+  }
+});
+
+test("filaPendiente: con arreglo directo, el botón manda el formulario; si no, es un enlace", async () => {
+  const { filaPendiente } = await import("./paginas/bandeja.js");
+  const base = { tono: "mal" as const, de: "Ana", que: "algo", hacer: "arréglalo", enlace: "/web/w#por-hacer" };
+  assert.match(String(filaPendiente({ ...base, accion: { texto: "Actualizar el Guardián", ruta: "/web/w/guardian" } })), /<form method="post" action="\/web\/w\/guardian">[^]*Actualizar el Guardián/);
+  assert.doesNotMatch(String(filaPendiente(base)), /<form/);
+});
+
+test("ficha: arriba sale lo que hay que arreglar, y con algo pendiente de ahora nunca pone «Todo en orden»", async () => {
+  const { porHacer } = await import("./paginas/webs.js");
+  const rojo = String(porHacer(web({ alDia: false, pendientesExtra: [sinRevisar] }), []));
+  assert.match(rojo, /id="por-hacer"[^]*resumen-mal[^]*1 cosa que arreglar[^]*sin revisar[^]*Actualizar el Guardián/);
+  assert.doesNotMatch(rojo, /Todo en orden/);
+  const mejora = String(porHacer(web({ alDia: false }), [{ que: "La web en internet", valor: "Funciona", tono: "bien" }]));
+  assert.match(mejora, /resumen-bien[^]*Todo en orden[^]*1 mejora[^]*Actualizar el Guardián/);
+  assert.doesNotMatch(String(porHacer(web({}), [])), /class="tareas"/);
+});
+
+test("Mis webs: con algo de «ahora», arriba se dice qué es y no «Todo en orden»", async () => {
+  const { resumenDelDia } = await import("./paginas/webs.js");
+  const h = String(resumenDelDia([web({ alDia: false, pendientesExtra: [sinRevisar] })]));
+  assert.doesNotMatch(h, /Todo en orden/);
+  assert.match(h, /resumen-mal[^]*href="\/pendiente"[^]*Web de Ana[^]*sin revisar[^]*Actualizar el Guardián/);
 });
