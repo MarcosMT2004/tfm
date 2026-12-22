@@ -73,13 +73,13 @@ ${markdown(md).toString()}
 }
 
 /** Guarda la página como PDF (A4) con Chromium. */
-export async function pdfDelInforme(html: string, salida: string, margen = { top: "18mm", bottom: "18mm", left: "16mm", right: "16mm" }): Promise<void> {
+export async function pdfDelInforme(html: string, salida: string, margen = { top: "18mm", bottom: "18mm", left: "16mm", right: "16mm" }, papel: "A4" | "A5" = "A4"): Promise<void> {
   const { chromium } = await import("playwright");
   const navegador = await chromium.launch();
   try {
     const pagina = await navegador.newPage();
     await pagina.setContent(html, { waitUntil: "load" });
-    await pagina.pdf({ path: salida, format: "A4", printBackground: true, margin: margen });
+    await pagina.pdf({ path: salida, format: papel, printBackground: true, margin: margen });
   } finally {
     await navegador.close();
   }

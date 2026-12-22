@@ -15,6 +15,7 @@ import { fotosSinUsar, type SinUsar } from "../sin-usar.js";
 import { sitio } from "../../examen/informe.js";
 import { lineasDeRedireccion, type Mudanza } from "../../mudanza/mudanza.js";
 import { dondeSePublica } from "../../guardian/aviso-web.js";
+import { qrSvg } from "../../carta/qr.js";
 import { A_MANO, listaDeEntrega } from "../../entrega/lista.js";
 import { estadoWeb } from "../estado.js";
 import type { Aligerado } from "../aligerar.js";
@@ -50,7 +51,7 @@ export const elegirWeb = (ruta: string, actual?: Web) =>
 export const sinWebs = () => vacio("Aún no hay ninguna web", "Añade una web con su repositorio de GitHub para usar esta herramienta.", ["/anadir", "Añadir web"], "sin-webs");
 
 /** Lo que falla al hablar con GitHub, dicho siempre igual. */
-function noSePudo(titulo: string, e: any, volver: string): Html {
+export function noSePudo(titulo: string, e: any, volver: string): Html {
   return e instanceof ErrorGitHub && [401, 403].includes(e.estado)
     ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], e.message)
     : fallo(titulo, e?.message ?? String(e), [volver, "Volver"]);
@@ -89,6 +90,12 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
     nombre: "Buscar y cambiar",
     que: "Un teléfono, un año o una marca en los textos de todas tus webs a la vez.",
     dibujo: html`<div class="dib-buscar"><p>Abierto desde <mark>2025</mark> en Madridejos</p><p>Tarifas de <mark>2025</mark></p><p>Temporada <mark>2025</mark> completa</p></div>`,
+  },
+  {
+    ruta: "carta",
+    nombre: "Carta e impresos con QR",
+    que: "La carta o el catálogo en PDF, con lo que hay en el panel. El QR lleva a la web.",
+    dibujo: html`<div class="dib-carta"><b>Carta</b><p><span>Gazpacho</span><i></i><span>6,50</span></p><p><span>Pisto</span><i></i><span>8,00</span></p><p><span>Flan</span><i></i><span>3,50</span></p>${crudo(qrSvg("https://a.es"))}</div>`,
   },
   {
     ruta: "panel",

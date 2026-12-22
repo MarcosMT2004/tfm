@@ -21,6 +21,7 @@ import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
+import { impreso, paginaCarta, pdfCarta } from "./paginas/carta.js";
 import { paginaPanelHecho, paginaPonerPanel, ponerPanelTarea, portadaDelPanel } from "./paginas/poner-panel.js";
 import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, fotoSinUsar, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaComparar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, pdfComparar, portadaHerramientas, prepararEntrega, proponerBorrarFotos, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
 import { repasar } from "./repasar.js";
@@ -206,6 +207,15 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/examen\/([\w.-]+)\/movil\.jpg$/, "GET", (m) => {
     const jpg = archivoExamen(m[1], "movil.jpg");
     return jpg && { jpg };
+  }],
+  [/^\/herramientas\/carta$/, "GET", async (_m, _r, url) => ({ html: await paginaCarta(Object.fromEntries(url.searchParams)) })],
+  [/^\/herramientas\/carta\/vista$/, "GET", async (_m, _r, url) => {
+    const h = await impreso(Object.fromEntries(url.searchParams));
+    return h ? { html: h } : undefined;
+  }],
+  [/^\/herramientas\/carta\/carta\.pdf$/, "GET", async (_m, _r, url) => {
+    const pdf = await pdfCarta(Object.fromEntries(url.searchParams));
+    return pdf && { pdf };
   }],
   [/^\/herramientas\/panel$/, "GET", () => ({ html: paginaPonerPanel() })],
   [/^\/herramientas\/panel$/, "POST", async (_m, req) => {

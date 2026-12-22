@@ -34,7 +34,8 @@ addEventListener("click", (e) => {
   if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== location.origin || a.href.split("#")[0] === location.href.split("#")[0]) return;
   cargando();
 });
-addEventListener("submit", (e) => !e.defaultPrevented && !e.submitter?.dataset.descarga && cargando());
+const descarga = (b) => !!b && ("descarga" in b.dataset || "descarga" in (b.form?.dataset ?? {})); // baja un archivo: la pantalla se queda como está
+addEventListener("submit", (e) => !e.defaultPrevented && !descarga(e.submitter) && cargando());
 
 // Onda al pulsar, desde el punto exacto.
 addEventListener("pointerdown", (e) => {
@@ -147,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
   for (const f of document.querySelectorAll("form"))
     f.addEventListener("submit", (e) => {
       const b = e.submitter ?? f.querySelector("button[type=submit]"); // el que se ha pulsado, si hay varios
-      if (b?.dataset.descarga) return; // baja un archivo: la pantalla se queda como está
+      if (descarga(b)) return;
       if (b?.ariaBusy === "true") return e.preventDefault();
       if (b) {
         b.ariaBusy = "true";
@@ -283,3 +284,16 @@ setInterval(() => {
     t.textContent = s < 60 ? "ahora mismo" : s < 3600 ? `hace ${Math.round(s / 60)} min` : s < 86400 ? `hace ${Math.round(s / 3600)} h` : `hace ${d} ${d === 1 ? "día" : "días"}`;
   }
 }, 60 * 1000);
+
+// Vista previa que se rehace al cambiar el formulario (carta para imprimir). Cambiar de lista cambia también los
+// campos, así que ahí se recarga la pantalla.
+{
+  const f = document.querySelector("form[data-vista]");
+  const vista = document.querySelector(".hoja-previa iframe");
+  let espera;
+  f?.addEventListener("input", (e) => {
+    if ("recarga" in e.target.dataset) return f.submit();
+    clearTimeout(espera);
+    espera = setTimeout(() => (vista.src = `${f.dataset.vista}?${new URLSearchParams(new FormData(f))}`), 350);
+  });
+}
