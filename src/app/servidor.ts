@@ -21,7 +21,7 @@ import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
-import { aligerarFotos, archivoExamen, archivoMudanza, examinar, fotoAligerada, mudar, paginaAviso, paginaBuscar, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, portadaHerramientas, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
+import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, portadaHerramientas, prepararEntrega, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
@@ -218,6 +218,19 @@ const RUTAS: Ruta[] = [
   }],
   [/^\/herramientas\/mudanza\/[\w.-]+\/archivo$/, "POST", async (_m, req) => ({ texto: archivoMudanza(await formulario(req)) })],
   [/^\/herramientas\/mudanza\/([\w.-]+)\/proponer$/, "POST", async (m, req) => ({ html: await proponerMudanza(m[1], await formulario(req)) })],
+  [/^\/herramientas\/entrega$/, "GET", async (_m, _r, url) => ({ html: await paginaEntrega(url.searchParams.get("web") ?? undefined) })],
+  [/^\/herramientas\/entrega$/, "POST", async (_m, req) => {
+    const r = await prepararEntrega(await formulario(req));
+    return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: errorEntrega(r.error!) };
+  }],
+  [/^\/herramientas\/entrega\/([\w-]+)\/marcar$/, "POST", async (m, req) => {
+    marcarEntrega(m[1], (await formulario(req)).que ?? "");
+    return { redirigir: `/herramientas/entrega?web=${m[1]}` };
+  }],
+  [/^\/herramientas\/entrega\/([\w-]+)\/guia\.pdf$/, "GET", (m) => {
+    const pdf = guiaEntrega(m[1]);
+    return pdf && { pdf };
+  }],
   [/^\/herramientas\/fotos$/, "GET", (_m, _r, url) => ({ html: paginaFotos(url.searchParams.get("web") ?? undefined) })],
   [/^\/herramientas\/fotos$/, "POST", async (_m, req) => {
     const t = aligerarFotos(await formulario(req));

@@ -25,7 +25,12 @@ datos/estudio/
 
 # Guías del panel (idea 1): se regeneran con mapa.ts; capturas con datos de las webs, no se suben
 resultados/manual/*/*.png
+resultados/manual/*/*.jpg
+resultados/manual/*/secciones.json
 resultados/manual/*/index.html
 
 # Exámenes de webs (npm run examen): son de otras personas, solo en este ordenador
 resultados/examenes/
+
+# Lo que se ha marcado a mano al entregar cada web
+datos/entregas.json

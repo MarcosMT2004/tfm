@@ -1332,3 +1332,21 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .direcciones select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--control); border-radius: 6px; background: var(--fondo); color: var(--texto); font: inherit; }
 .direcciones .chip { justify-self: end; }
 @media (max-width: 640px) { .direcciones li { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 14px 16px; } .direcciones li > div { grid-column: 1 / -1; } }
+
+/* Entregar una web */
+.dib-lista { display: grid; gap: 9px; width: min(260px, 100%); }
+.dib-lista span { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 8px; background: var(--linea); color: var(--suave); font-size: 14px; }
+.dib-lista i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--control); }
+.dib-lista .si { color: var(--texto); } .dib-lista .si i { border-color: var(--neon); background: var(--neon); }
+.sin-margen { margin: 0 !important; }
+.guia-lista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.guia-lista > div { flex: 1 1 280px; } .guia-lista p { margin: 0; color: var(--suave); } .guia-lista h2 { margin: 0 0 4px; }
+.puntos { list-style: none; margin: 20px 0; padding: 0; border-radius: 14px; background: var(--alto); }
+.puntos li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 22px; border-top: 1px solid var(--linea-fuerte); }
+.puntos li:first-child { border: 0; }
+.puntos p { margin: 2px 0 0; color: var(--suave); font-size: 14px; }
+.puntos .punto { width: 22px; height: 22px; justify-self: center; }
+.puntos .punto-bien strong { font-weight: 400; color: var(--suave); }
+.marca-hecha { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 2px solid var(--neon); border-radius: 50%; background: none; cursor: pointer; }
+.marca-hecha:hover { background: color-mix(in srgb, var(--neon) 22%, transparent); }
+.punto-bien .marca-hecha { border-color: transparent; }

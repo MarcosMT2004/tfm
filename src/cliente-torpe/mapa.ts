@@ -261,8 +261,8 @@ async function main() {
               await page.evaluate(`document.getElementById("mapa-zona")?.remove()`);
               continue;
             }
-            const captura = `campo-${r.marca}.png`;
-            await page.screenshot({ path: join(salidaManual, captura), clip: { x: 0, y: Math.min(400, Math.max(0, k.y - 150 - arriba)), width: 1366, height: 500 } });
+            const captura = `campo-${r.marca}.jpg`;
+            await page.screenshot({ path: join(salidaManual, captura), type: "jpeg", quality: 80, clip: { x: 0, y: Math.min(400, Math.max(0, k.y - 150 - arriba)), width: 1366, height: 500 } });
             await page.evaluate(`document.getElementById("mapa-zona")?.remove()`);
             capturas.set(r.marca, { pagina: p, captura });
           }
@@ -300,6 +300,7 @@ async function main() {
     s.campos.push({ etiqueta: m.etiqueta, que: queEs(c.def), limite: limiteEnPalabras(c.def), donde: m.paginas.map((p) => ({ pagina: p, captura: p === capturas.get(m.n)?.pagina ? m.captura : undefined })), escondido: !m.paginas.length && enHtml.has(m.n) });
   }
   writeFileSync(join(salidaManual, "index.html"), manualHtml(cfg.nombre, secciones));
+  writeFileSync(join(salidaManual, "secciones.json"), JSON.stringify(secciones, null, 2)); // para la guía en PDF (src/entrega)
   const marcados = mapa.filter((m) => m.marcado);
   const resumen = { web: cfg.nombre, campos: campos.length, marcados: marcados.length, seVen: marcados.filter((m) => m.paginas.length).length, escondidos: marcados.filter((m) => !m.paginas.length && enHtml.has(m.n)).length, noSeVen: marcados.filter((m) => !m.paginas.length).map((m) => m.campo), generaciones, sinGenerar, minutos: +((Date.now() - t0) / 60000).toFixed(1) };
   writeFileSync(join(salidaManual, "mapa.json"), JSON.stringify({ ...resumen, mapa }, null, 2));

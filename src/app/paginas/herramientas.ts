@@ -3,7 +3,7 @@
 // hasta que él lo acepta. Aquí solo están las pantallas; lo que hace cada una está en su archivo:
 //   aviso con fechas → poner-aviso.ts     buscar y cambiar → buscar.ts     Excel → tabla.ts
 //   examen de una web → src/examen/       fotos ligeras → aligerar.ts
-import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { archivosDelPanel, textosDelPanel } from "../../guardian/cambios.js";
 import { escribirDatos, leerDatos } from "../../cliente-torpe/datos.js";
@@ -12,6 +12,8 @@ import { AREAS, veredicto, type Examen } from "../../examen/puntuar.js";
 import { sitio } from "../../examen/informe.js";
 import { lineasDeRedireccion, type Mudanza } from "../../mudanza/mudanza.js";
 import { dondeSePublica } from "../../guardian/aviso-web.js";
+import { A_MANO, listaDeEntrega } from "../../entrega/lista.js";
+import { estadoWeb } from "../estado.js";
 import type { Aligerado } from "../aligerar.js";
 import { buscarEnTextos, cambiarTexto, trozo, type TextoDelPanel } from "../buscar.js";
 import { bajarContenido, leerVarios, listaDeArchivos } from "../contenido-web.js";
@@ -96,6 +98,12 @@ const HERRAMIENTAS: { ruta: string; nombre: string; que: string; dibujo: Html }[
     nombre: "Mudanza de web",
     que: "Cambias la web vieja por una nueva: qué direcciones se perderían y a dónde llevar cada una.",
     dibujo: html`<div class="dib-mudanza"><span>/contact</span><b>→</b><span class="si">/contacto</span><span>/la-carta-2019</span><b>→</b><span class="si">/carta</span><span>/about-us</span><b>→</b><span class="si">/el-bar</span></div>`,
+  },
+  {
+    ruta: "entrega",
+    nombre: "Entregar una web",
+    que: "Lo que se olvida al publicar, comprobado solo, y una guía en PDF para que el cliente use su panel.",
+    dibujo: html`<div class="dib-lista"><span class="si"><i></i>Tiene candado</span><span class="si"><i></i>Sale en Google</span><span><i></i>Probar el formulario</span></div>`,
   },
   {
     ruta: "fotos",
@@ -645,6 +653,91 @@ export async function proponerMudanza(host: string, v: Record<string, string>): 
   }
   return pantalla(`Mudanza de ${host}`, w?.nombre ?? "", cuerpo);
 }
+
+// ───────────────────────── Entregar una web ─────────────────────────
+
+const carpetaEntrega = (id: string) => join("datos", "cache", "entregas", id);
+const ENTREGAS = "datos/entregas.json"; // lo que Marcos ha marcado a mano, por web
+const leerHechas = (): Record<string, string[]> => (existsSync(ENTREGAS) ? JSON.parse(readFileSync(ENTREGAS, "utf-8")) : {});
+const urlDe = (e: { web: Web; repo?: { web?: string } }) => e.web.url ?? e.repo?.web;
+
+export const guiaEntrega = (id: string) => {
+  const f = join(carpetaEntrega(id), "guia.pdf");
+  return buscarWeb(id) && existsSync(f) ? { datos: readFileSync(f), nombre: `guia-${id}.pdf` } : undefined;
+};
+
+export async function paginaEntrega(id?: string): Promise<string> {
+  const w = webDe(id);
+  let cuerpo = html``;
+  if (w) {
+    const e = await estadoWeb(w, false);
+    const f = join(carpetaEntrega(w.id), "examen.json");
+    const examen: Examen | undefined = existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
+    const lista = listaDeEntrega({ repo: e.repo, alDia: e.alDia, examen, hechas: leerHechas()[w.id] ?? [], instalar: `/web/${w.id}/instalar` });
+    const faltan = lista.filter((p) => p.estado === "mal").length;
+    const tuyas = lista.filter((p) => p.estado === "tuya").length;
+    const guia = existsSync(join(carpetaEntrega(w.id), "guia.pdf"));
+    cuerpo = html`
+      ${examen ? bloque(faltan ? "aviso" : tuyas ? "marca" : "bien", faltan ? `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.aviso}</svg>` : DIBUJO_BIEN, faltan ? `${mayuscula(cuantos(faltan, "cosa que arreglar", "cosas que arreglar"))}` : tuyas ? "Falta tu parte" : "Lista para entregar", tuyas ? `${mayuscula(cuantos(tuyas, "cosa solo la puedes", "cosas solo las puedes"))} comprobar tú. Mirada el ${fecha(examen.fecha)}.` : `Mirada el ${fecha(examen.fecha)}.`) : ""}
+      ${guia ? html`<section class="bloque guia-lista"><div><h2>La guía del cliente</h2><p>Cómo entrar en su panel, qué cambia cada campo y dónde sale en la web, con capturas.</p></div><a class="boton boton-principal" href="/herramientas/entrega/${w.id}/guia.pdf" download>Descargar el PDF</a></section>` : ""}
+      ${
+        examen
+          ? html`<ul class="puntos">${lista.map((p) => html`<li class="punto-${p.estado}">${p.estado === "tuya" || A_MANO.some((a) => a.id === p.id) ? html`<form method="post" action="/herramientas/entrega/${w.id}/marcar"><input type="hidden" name="que" value="${p.id}"><button type="submit" class="marca-hecha" aria-label="${p.estado === "bien" ? "Quitar la marca" : "Marcar como hecho"}: ${p.que}">${p.estado === "bien" ? punto("bien") : ""}</button></form>` : punto(p.estado === "bien" ? "bien" : "aviso")}<div><strong>${p.que}</strong>${p.hacer ? html`<p>${p.hacer}.</p>` : ""}</div>${p.enlace ? html`<a class="boton" href="${p.enlace}">Ir</a>` : ""}</li>`)}</ul>`
+          : ""
+      }
+      <form class="formulario" method="post" action="/herramientas/entrega" data-espera="Empezando…"><input type="hidden" name="web" value="${w.id}">
+        <h2 class="sin-margen">${examen ? "Prepararla otra vez" : "Preparar la entrega"}</h2>
+        <p class="nota">Se visita la web publicada como un cliente más${w.copia && w.config && existsSync(w.copia) ? " y se hacen las capturas de la guía en la copia de este ordenador. Tarda unos minutos" : ". En este ordenador no hay copia de la web, así que la guía irá sin capturas"}.</p>
+        <div class="campo-doble"><div class="campo"><label for="marca">Quién firma la guía</label><input type="text" id="marca" name="marca" placeholder="Tu nombre o tu marca" maxlength="60"></div><div class="campo"><label for="colorguia">Color</label><input type="color" id="colorguia" name="color" value="#00463c"></div></div>
+        <div class="campo"><label for="contacto">Cómo te piden ayuda</label><input type="text" id="contacto" name="contacto" placeholder="Escríbeme y te contesto en el día" maxlength="160"></div>
+        <div><button class="boton${examen ? "" : " boton-principal"}" type="submit">Preparar</button></div>
+      </form>`;
+  }
+  return pantalla("Entregar una web", "Lo que hay que mirar antes de darle la web al cliente y la guía para que la use sin llamarte.", webs().length ? html`${elegirWeb("/herramientas/entrega", w)}${cuerpo}` : sinWebs());
+}
+
+export function marcarEntrega(id: string, que: string) {
+  if (!buscarWeb(id) || !A_MANO.some((p) => p.id === que)) return;
+  const todas = leerHechas();
+  const suyas = new Set(todas[id] ?? []);
+  if (!suyas.delete(que)) suyas.add(que);
+  writeFileSync(ENTREGAS, JSON.stringify({ ...todas, [id]: [...suyas] }, null, 2) + "\n");
+}
+
+export async function prepararEntrega(v: Record<string, string>): Promise<{ tarea?: Tarea; error?: string }> {
+  const w = webDe(v.web);
+  if (!w) return { error: "Elige una web." };
+  const id = `entrega-${w.id}`;
+  const ya = enCurso(id);
+  if (ya) return { tarea: ya };
+  const e = await estadoWeb(w, false);
+  const url = urlDe(e);
+  if (!url) return { error: "No se sabe la dirección de esta web. Ponla en GitHub, en «Website» del repositorio." };
+  const carpeta = carpetaEntrega(w.id);
+  mkdirSync(carpeta, { recursive: true });
+  const panel = await leerArchivo(w.repo, ".pages.yml", "main").catch(() => undefined);
+  const guia = [TSX, "src/entrega/main.ts", "--nombre", w.nombre, "--panel", `https://app.pagescms.org/github/${w.repo}/contenido`, "--web", url, "--carpeta", carpeta];
+  if (panel?.includes("deshacer.yml")) guia.push("--botones");
+  if (v.marca?.trim()) guia.push("--marca", v.marca.trim());
+  if (/^#[0-9a-f]{6}$/i.test(v.color ?? "")) guia.push("--color", v.color);
+  if (v.contacto?.trim()) guia.push("--contacto", v.contacto.trim());
+  const conCopia = w.copia && w.config && existsSync(w.copia) && existsSync(w.config);
+  return {
+    tarea: lanzar({
+      titulo: `Preparar la entrega de ${w.nombre}`,
+      webId: id,
+      pasos: [
+        { titulo: "Mirar la web publicada", orden: process.execPath, args: [TSX, "src/examen/main.ts", "--url", url, "--carpeta", carpeta] },
+        // si la copia no se puede generar, la guía sale sin capturas en vez de quedarse sin guía
+        ...(conCopia ? [{ titulo: "Capturas de la guía", orden: process.execPath, args: [TSX, "src/cliente-torpe/mapa.ts", "--web", w.config!, "--copia", w.copia!, "--salida", join(carpeta, "guia")], codigosBien: [1] }] : []),
+        { titulo: "Guía en PDF", orden: process.execPath, args: guia },
+      ],
+      resultado: { url: `/herramientas/entrega?web=${w.id}`, texto: "Ver la lista" },
+    }),
+  };
+}
+
+export const errorEntrega = (error: string) => pantalla("Entregar una web", "", fallo("No se puede preparar", error, ["/herramientas/entrega", "Volver"]));
 
 // ───────────────────────── Aligerar fotos ─────────────────────────
 
