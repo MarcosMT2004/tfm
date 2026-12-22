@@ -26,12 +26,12 @@ test("elige los campos solo, y solo si se ven en la web", () => {
 
 test("cada caso tiene un nombre distinto y hay malos y normales de las dos familias", () => {
   assert.equal(new Set(CASOS.map((c) => c.id)).size, CASOS.length);
-  for (const f of ["conocida", "nueva"]) for (const m of [true, false]) assert.ok(CASOS.filter((c) => c.familia === f && c.malo === m).length >= 8);
+  for (const f of ["conocida", "nueva", "final"]) for (const m of [true, false]) assert.ok(CASOS.filter((c) => c.familia === f && c.malo === m).length >= 8);
 });
 
 test("los cambios de un campo cambian ese campo y nada más", () => {
   const campos = elegirCampos("plantillas/demo", ".pages.yml", web, web);
-  for (const k of casosDe(campos).filter((c) => c.valor)) {
+  for (const k of casosDe(campos, ["conocida", "nueva", "final"]).filter((c) => c.valor)) {
     const carpeta = copiaDemo();
     const x = { carpeta, campos, idioma: "es" as const, fotos: "" };
     ponerValor(x, campos[k.campo] as Elegido, (v) => k.valor!(v, x));

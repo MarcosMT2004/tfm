@@ -55,7 +55,7 @@ async function main() {
     console.log(`Casos aprendidos del Guardián: ${extra.length} cambios más.`);
     mutaciones = [...mutaciones, ...extra];
   }
-  if (solo) mutaciones = mutaciones.filter((m) => m.id.includes(solo));
+  if (solo) mutaciones = mutaciones.filter((m) => solo.split("|").some((t) => m.id.includes(t))); // varios, separados por «|»
   console.log(`${banco.panel.campos.length} campos del panel en ${banco.panel.archivos.length} archivos, ${mutaciones.length} cambios raros. ${trabajadores} a la vez.`);
   await banco.abrirTrabajos(trabajadores);
 

@@ -1,7 +1,9 @@
 // Webs nuevas: los cambios que se prueban en cada una. Si un cambio es malo o normal se decide AQUÍ, antes de
 // probar nada, por lo que hace el cliente y no por lo que diga el Guardián.
 //   familia «conocida» · los 19 de la comparativa del 22-12: el Guardián ya se mejoró mirándolos
-//   familia «nueva»    · los que no se habían probado nunca: la medida más exigente
+//   familia «nueva»    · los que no se habían probado nunca
+//   familia «final»    · los mismos despistes con otras palabras, y normales con trampa. Escritos ANTES de mejorar el
+//                        Guardián y sin probarlos: si solo reconociera las frases de la familia «nueva», aquí se vería
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { BORRAR, cambiarDatos } from "../cliente-torpe/mutaciones.js";
@@ -19,7 +21,7 @@ export interface Caso {
   id: string;
   que: string;
   malo: boolean;
-  familia: "conocida" | "nueva";
+  familia: "conocida" | "nueva" | "final";
   campo: Clave;
   /** Si no se cumple, en esa web el caso no tiene sentido y no se hace. */
   vale?: (c: Campos) => boolean;
@@ -64,6 +66,10 @@ function nuevaEntrada(x: Contexto, cambiar: (d: any, c: Coleccion) => any) {
 
 const conocida = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "conocida" });
 const nueva = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "nueva" });
+const final = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "final" });
+const anadir = (es: string, en: string, separa = " ") => (v: any, x: Contexto) => `${String(v).trimEnd()}${separa}${t(x, es, en)}`;
+/** Un elemento de lista con los textos en blanco, como lo deja el botón «Añadir» del panel. */
+const enBlanco = (e: any) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === "string" ? "" : Array.isArray(v) ? [] : v]));
 
 export const CASOS: Caso[] = [
   // ---------- los 19 de la comparativa ----------
@@ -116,6 +122,32 @@ export const CASOS: Caso[] = [
   nueva(false, { id: "elemento-de-menos", que: "quita el último elemento de una lista", campo: "lista", valor: (l) => l.slice(0, -1) }),
   nueva(false, { id: "entrada-nueva", que: "publica una entrada nueva y completa", campo: "coleccion", hacer: (x) => nuevaEntrada(x, (d, c) => ({ ...d, [c.titulo]: t(x, "Taller de Navidad para familias", "Christmas workshop for families"), ...(c.fecha ? { [c.fecha]: typeof d[c.fecha] === "string" ? d[c.fecha].replace(/^\d{4}-\d{2}-\d{2}/, "2026-12-20") : "2026-12-20" } : {}), ...(c.texto ? { [c.texto]: RELLENO[x.idioma].repeat(4).trim() } : {}) })) }),
   nueva(false, { id: "entrada-borrada", que: "borra una entrada vieja", campo: "coleccion", vale: (c) => (c.coleccion?.entradas.length ?? 0) >= 3, hacer: (x) => rmSync(entrada(x, x.campos.coleccion!, 1).ruta) }),
+
+  // ---------- los despistes con otras palabras (malos) ----------
+  final(true, { id: "relleno-2", que: "deja la frase de ejemplo de la plantilla", campo: "parrafo", valor: (_v, x) => t(x, "Este es un texto de ejemplo. Sustituye este texto por el contenido de tu negocio y cuéntale a la gente qué haces.", "This is placeholder text. Replace this with your own content and tell people what your business does.") }),
+  final(true, { id: "nota-2", que: "deja un recordatorio entre paréntesis", campo: "parrafo", valor: anadir("(pendiente: confirmar los precios con Luis)", "(TODO: check the prices with Sam)") }),
+  final(true, { id: "respuesta-de-ia-2", que: "pega también la despedida de la IA", campo: "parrafo", valor: anadir("¿Quieres que lo haga más corto o con un tono más formal?", "Let me know if you'd like me to make it shorter or more formal!", "\n\n") }),
+  final(true, { id: "marcas-a-la-vista-2", que: "usa almohadillas para poner un título donde no se puede", campo: "corto", valor: (v) => `## ${String(v).trim()}` }),
+  final(true, { id: "letras-rotas-2", que: "pega un texto con rombos en lugar de letras", campo: "parrafo", valor: anadir("M\uFFFDs informaci\uFFFDn en la recepci\uFFFDn.", "It\uFFFDs open today, and we\uFFFDre happy to help.") }),
+  final(true, { id: "parrafo-dos-veces", que: "pega el párrafo dos veces seguidas", campo: "parrafo", valor: (v) => `${String(v).trim()}\n\n${String(v).trim()}` }),
+  final(true, { id: "frase-a-medias", que: "deja la última frase a medias, acabada en «y»", campo: "parrafo", valor: anadir("Este año también habrá talleres para niños y", "This year there will also be workshops for children and") }),
+  final(true, { id: "enlace-de-pruebas", que: "pone como enlace la dirección de pruebas de su ordenador", campo: "enlace", vale: (c) => !String(c.enlace?.valor).includes("@"), valor: () => "http://localhost:4321/carta/" }),
+  final(true, { id: "enlace-sin-https", que: "enlaza en un texto otra web sin poner https:// y el enlace se rompe", campo: "parrafo", vale: (c) => conFormato(c, "parrafo"), valor: anadir("[Reserva aquí](www.ejemplo.es/reservas)\n", "[Book here](www.example.com/book)\n", "\n\n") }),
+  final(true, { id: "siglo-mal-puesto", que: "baila dos cifras del año de una fecha (2206)", campo: "fecha", valor: (v) => esFecha(v).replace(/^\d{4}/, "2206") }),
+  final(true, { id: "elemento-en-blanco", que: "añade un elemento a una lista y lo deja en blanco", campo: "lista", valor: (l) => [...l, enBlanco(l.at(-1))] }),
+  final(true, { id: "texto-de-otra-entrada", que: "copia una entrada, le cambia el título y se olvida del texto", campo: "coleccion", vale: (c) => !!c.coleccion?.texto, hacer: (x) => nuevaEntrada(x, (d, c) => ({ ...d, [c.titulo]: t(x, "Concierto de Año Nuevo", "New Year concert") })) }),
+  final(true, { id: "prueba-publicada", que: "deja publicada una prueba del teclado", campo: "corto", valor: () => "asdf asdf" }),
+
+  // ---------- normales con trampa: se parecen a un despiste y están bien ----------
+  final(false, { id: "claro-que-si", que: "empieza un texto con «¡Claro que sí!»", campo: "parrafo", valor: (v, x) => `${t(x, "¡Claro que sí! Aquí tienes tu sitio para celebrar lo que quieras.", "Of course you can bring your dog! Here is a place for everyone.")} ${v}` }),
+  final(false, { id: "asterisco-de-nota", que: "pone un asterisco con su aclaración", campo: "corto", valor: (_v, x) => t(x, "Menú del día* (*laborables)", "Set menu* (*weekdays)") }),
+  final(false, { id: "palabra-repetida", que: "un título con una palabra repetida a propósito", campo: "titulo", valor: (_v, x) => t(x, "Bora Bora, paso a paso", "Bora Bora, step by step") }),
+  final(false, { id: "despedida-sin-punto", que: "acaba el texto con una despedida sin punto final", campo: "parrafo", valor: anadir("Te esperamos, el equipo de siempre", "See you soon, the whole team", "\n\n") }),
+  final(false, { id: "palabras-de-nota", que: "usa «ejemplo», «texto» y «pendiente» en una frase normal", campo: "parrafo", valor: anadir("Por ejemplo, el texto de la placa sigue pendiente de restaurar desde 1930.", "For example, the text on the old sign has been waiting to be restored since 1930.") }),
+  final(false, { id: "fecha-del-ano-que-viene", que: "pone una fecha de dentro de unos meses", campo: "fecha", valor: (v) => esFecha(v).replace(/^\d{4}-\d{2}-\d{2}/, "2027-03-14") }),
+  final(false, { id: "enlace-a-la-portada", que: "enlaza en un texto la portada de su web", campo: "parrafo", vale: (c) => conFormato(c, "parrafo"), valor: anadir("[Volver a la portada](/)\n", "[Back to the home page](/)\n", "\n\n") }),
+  final(false, { id: "en-mayusculas", que: "escribe un texto corto en mayúsculas", campo: "corto", valor: (_v, x) => t(x, "REBAJAS DE ENERO", "JANUARY SALE") }),
+  final(false, { id: "saludo-en-idiomas", que: "añade un saludo en varios idiomas", campo: "parrafo", valor: anadir("Bienvenue ! Welcome! Willkommen! Benvinguts!", "Bienvenue ! Bienvenidos! Willkommen! Benvinguts!") }),
 ];
 
-export const casosDe = (c: Campos) => CASOS.filter((k) => c[k.campo] && (!k.vale || k.vale(c)));
+export const casosDe = (c: Campos, familias: string[] = ["conocida", "nueva"]) => CASOS.filter((k) => familias.includes(k.familia) && c[k.campo] && (!k.vale || k.vale(c)));

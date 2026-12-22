@@ -58,7 +58,7 @@ export function elegirCampos(carpeta: string, archivoPanel: string, textoWeb: st
     parrafo,
     corto: cortos.find((e) => e !== titulo),
     // una foto de la propia web que está puesta y existe
-    foto: todos.find((e) => e.campo.def.type === "image" && !e.campo.def.list && typeof e.valor === "string" && !/^https?:/.test(e.valor) && archivoDeLaFoto(carpeta, e)),
+    foto: todos.find((e) => e.campo.def.type === "image" && !e.campo.def.list && typeof e.valor === "string" && /\.\w+$/.test(e.valor) && !/^https?:/.test(e.valor) && archivoDeLaFoto(carpeta, e)),
     enlace: enlaces.find((e) => CORREO.test(e.valor.trim())) ?? enlaces.find((e) => /^https?:\/\/\S+$/.test(e.valor.trim())),
     dato: todos.find((e) => ["string", "text"].includes(e.campo.def.type) && !e.campo.def.list && typeof e.valor === "string" && e.valor.trim().length >= 9 && TELEFONO.test(e.valor.trim()) && !/^\d{4}-\d{2}/.test(e.valor) && seVe(e.valor)) ?? todos.find((e) => /pre(cio|ço)|price/i.test(nombre(e)) && !e.campo.def.list && PRECIO.test(String(e.valor ?? ""))),
     fecha: todos.find((e) => e.campo.def.type === "date" && /^\d{4}-\d{2}-\d{2}/.test(e.valor instanceof Date ? e.valor.toISOString() : String(e.valor ?? ""))),

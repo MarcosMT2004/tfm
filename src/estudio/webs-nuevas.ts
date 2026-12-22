@@ -9,7 +9,9 @@
 //
 //   npx tsx src/estudio/webs-nuevas.ts --web <carpeta de webs-de-prueba> [--idioma en] [--ver] [--solo texto] [--salida resultados/webs-nuevas]
 //
+// --familias final: los de esa familia (sin esto, «conocida» y «nueva»).
 // --ver: enseña los campos elegidos y no prueba nada.
+// --solo-reglas: vuelve a mirar qué impiden las reglas (tras pasar el Cliente Torpe) y deja lo demás como estaba.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -98,7 +100,7 @@ async function main() {
   const publicada = join(base, cfg.salida);
   const texto = cfg.construir.trim() ? [...paginasHtml(publicada).values()].join(" ") : await textoPintado(publicada, cfg.paginas ?? ["index.html"]);
   const campos = elegirCampos(copia, cfg.panel, texto, [...htmlDeLaWeb(publicada).values()].join(" "));
-  const casos = casosDe(campos).filter((c) => !arg("solo") || c.id.includes(arg("solo")!));
+  const casos = casosDe(campos, arg("familias")?.split(",")).filter((c) => !arg("solo") || c.id.includes(arg("solo")!));
   for (const [k, e] of Object.entries(campos)) if (e) console.log(`${id} · ${k}: ${"campo" in e ? `${e.campo.archivo} › ${e.campo.ruta.join(".")} = ${sinDatosPersonales(JSON.stringify(e.valor)).slice(0, 90)}` : `${e.carpeta} (${e.entradas.length} entradas)`}`);
   console.log(`${id} · ${casos.length} casos`);
   if (process.argv.includes("--ver")) return;
@@ -110,6 +112,8 @@ async function main() {
   copiar(conReglas, true);
   writeFileSync(join(conReglas, cfg.panel), aplicarReglas(readFileSync(join(copia, cfg.panel), "utf-8"), reglas));
 
+  const archivoFilas = join(salida, `${id}.json`);
+  const previas: FilaNueva[] = process.argv.includes("--solo-reglas") ? JSON.parse(readFileSync(archivoFilas, "utf-8")) : [];
   const filas: FilaNueva[] = [];
   copiar(trabajo);
   for (const k of casos) {
@@ -123,6 +127,12 @@ async function main() {
     if (k.hacer) k.hacer(x);
     else ponerValor(x, campos[k.campo] as Elegido, (v) => (nuevo = k.valor!(v, x)));
     if (nuevo !== undefined && JSON.stringify(nuevo) === JSON.stringify((campos[k.campo] as Elegido).valor)) continue; // no cambia nada en esta web
+    const previa = previas.find((f) => f.caso === k.id);
+    if (previa) {
+      filas.push({ ...previa, reglas: !loDeja(conReglas, cfg.panel, k, campos, nuevo, fotos) });
+      writeFileSync(archivoFilas, JSON.stringify(filas, null, 1) + "\n");
+      continue;
+    }
     const json = join(tmp, "guardian.json");
     rmSync(json, { force: true });
     // cada web en su carpeta: el Guardián usa siempre la misma carpeta temporal, dentro de la de trabajo
@@ -143,7 +153,7 @@ async function main() {
     filas.push(fila);
     console.log(`${id} · ${k.id} (${k.malo ? "malo" : "normal"}): ${["panelDeHoy", "nada", "reglas", "guardian", "frenado"].filter((n) => (fila as any)[n]).join(", ") || "nadie dice nada"}`);
     mkdirSync(salida, { recursive: true });
-    writeFileSync(join(salida, `${id}.json`), JSON.stringify(filas, null, 1) + "\n");
+    writeFileSync(archivoFilas, JSON.stringify(filas, null, 1) + "\n");
   }
   rmSync(tmp, { recursive: true, force: true });
 }
