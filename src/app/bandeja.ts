@@ -20,7 +20,7 @@ export interface Pendiente {
 }
 
 /** Para el número del menú: cuántas cosas son y si alguna está mal ahora. `vigilante`: los avisos de la vigilancia. */
-export function contarPendientes(ps: { urgencia: number; tono?: "acento" }[], vigilante: { urgencia: number }[] = []): [cuantas: number, urgente: boolean] {
+export function contarPendientes(ps: { urgencia: number; tono?: "acento" }[], vigilante: { urgencia: number; tono?: "acento" }[] = []): [cuantas: number, urgente: boolean] {
   const todo: typeof ps = [...ps, ...vigilante];
   return [todo.length, todo.some((p) => p.urgencia === 1 && p.tono !== "acento")];
 }

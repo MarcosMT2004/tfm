@@ -61,6 +61,40 @@ content:
             type: text
             options: { maxlength: 200 }
             pattern: { regex: "^[^<>]*$", message: "Sin signos < >" }
+          - name: precio
+            label: Precio (si quieres que salga; por ejemplo, 12 €)
+            type: string
+            options: { maxlength: 14 }
+            pattern: { regex: "^[^<>]*$", message: "Sin signos < >" }
+      - name: galeria
+        label: Más fotos (hasta 5)
+        type: object
+        list: { max: 5 }
+        fields:
+          - name: foto
+            label: Foto
+            type: image
+            required: true
+          - name: alt
+            label: Qué se ve en la foto
+            type: string
+            options: { maxlength: 120 }
+            pattern: { regex: "^[^<>]*$", message: "Sin signos < >" }
+      - name: direccion
+        label: Dirección
+        type: string
+        options: { maxlength: 120 }
+        pattern: { regex: "^(?![\\s\\S]*\\S{31})[^<>]*$", message: "Sin palabras de más de 30 letras seguidas ni signos < >" }
+      - name: horario
+        label: Horario (una línea por cada tramo)
+        type: text
+        options: { maxlength: 200 }
+        pattern: { regex: "^[^<>]*$", message: "Sin signos < >" }
+      - name: telefono
+        label: Teléfono
+        type: string
+        options: { maxlength: 20 }
+        pattern: { regex: "^[+0-9 ]*$", message: "Solo números y espacios" }
       - name: contacto
         label: Texto de contacto
         type: string

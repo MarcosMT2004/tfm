@@ -111,10 +111,24 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
     dibujo: html`<div class="dib-nota"><b>64</b><div><i style="--v:90%"></i><i style="--v:45%"></i><i style="--v:72%"></i><i style="--v:30%"></i></div></div>`,
   },
   {
+    ruta: "maqueta",
+    nueva: true,
+    nombre: "Así quedaría tu web",
+    que: "El nombre de un negocio, unas fotos y ya tienes su portada para enseñársela. Si dice que sí, esa misma es su web.",
+    dibujo: html`<div class="dib-maqueta"><div><b>Casa Remedios</b><i></i></div><div><b>Casa<br>Remedios</b><i></i></div></div>`,
+  },
+  {
+    ruta: "clientes",
+    nueva: true,
+    nombre: "Clientes y cobros",
+    que: "En qué punto está cada uno, qué toca hacer hoy y qué te deben. Te avisa en Pendiente.",
+    dibujo: html`<div class="dib-clientes"><p><span>Bar Olmo</span><i style="--v:80%"></i></p><p><span>Taller Ruiz</span><i style="--v:45%"></i></p><p><span>Casa Lola</span><i style="--v:20%"></i></p></div>`,
+  },
+  {
     ruta: "nueva",
     nueva: true,
-    nombre: "Presupuesto de una web",
-    que: "Tipo de web, extras y tus precios. Sale una hoja en PDF para mandársela al cliente.",
+    nombre: "Presupuesto y encargo",
+    que: "Tipo de web, extras y tus precios. Sale el presupuesto y, cuando acepta, la hoja de encargo para firmar.",
     dibujo: html`<div class="dib-carta dib-cuenta"><b>Web nueva</b><p><span>Restaurante</span><i></i><span>···</span></p><p><span>Logo</span><i></i><span>···</span></p><p><strong>Total</strong><i></i><strong>··· €</strong></p></div>`,
   },
   {
@@ -151,6 +165,13 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
     nombre: "Entregar una web",
     que: "Lo que se olvida al publicar, comprobado solo, y una guía en PDF para que el cliente use su panel.",
     dibujo: html`<div class="dib-lista"><span class="si"><i></i>Tiene candado</span><span class="si"><i></i>Sale en Google</span><span><i></i>Probar el formulario</span></div>`,
+  },
+  {
+    ruta: "resenas",
+    nueva: true,
+    nombre: "Cartel para pedir reseñas",
+    que: "Un cartel o tarjetas con un QR que abre la reseña en Google. Un detalle para dar al entregar la web.",
+    dibujo: html`<div class="dib-resenas"><b>¿Has estado a gusto?</b>${crudo(qrSvg("https://g.page/r/x"))}</div>`,
   },
   {
     ruta: "demo",

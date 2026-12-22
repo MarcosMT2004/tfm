@@ -27,7 +27,7 @@ let espera;
 const FRASES = [
   [/\/ramas$/, "Borrando las ramas viejas"], [/\/guardian$/, "Preparando la actualización"], [/^\/(actualizar|sin-internet)$/, "Leyendo GitHub"],
   [/\/reglas$|\/arreglo-css$|\/arreglar\//, "Preparando la propuesta"], [/\/aprobar\//, "Publicando el cambio"], [/\/deshacer$/, "Deshaciendo el cambio"],
-  [/\/token$/, "Comprobando el token"], [/\/borrar$/, "Borrando"],
+  [/\/token$/, "Comprobando el token"], [/\/borrar$/, "Borrando"], [/\/convertir$/, "Creando su web"],
 ];
 function pantallaDeEspera(frase) {
   if (document.querySelector(".espera")) return;
@@ -325,7 +325,7 @@ setInterval(() => {
     clearTimeout(espera);
     espera = setTimeout(() => {
       const url = `${f.dataset.vista}?${new URLSearchParams(new FormData(f))}`;
-      document.querySelector(".hoja-previa iframe").contentWindow.location.replace(url); // sin llenar el botón «atrás»
+      for (const i of document.querySelectorAll(".hoja-previa iframe")) i.contentWindow.location.replace(url); // sin llenar el botón «atrás»
     }, 350);
   });
 }
@@ -362,3 +362,82 @@ addEventListener("submit", async (e) => {
   e.target.querySelector("button").textContent = "Copiado: pégalo en tu mensaje";
   setTimeout(() => e.target.submit(), 1200);
 });
+
+// «Así quedaría tu web»: las fotos se reducen aquí, en el navegador, y se mandan de una en una a la app
+{
+  const RUTA = "/herramientas/maqueta/foto";
+  const pintar = (f) => {
+    const ids = f.fotos.value.split(",").filter(Boolean);
+    f.querySelector(".fotos-maqueta").replaceChildren(...ids.map((id) => {
+      const li = document.createElement("li"), b = document.createElement("button"), img = new Image();
+      b.type = "button";
+      b.dataset.foto = id;
+      b.setAttribute("aria-label", "Quitar esta foto");
+      img.src = `${RUTA}/${id}.jpg`;
+      img.alt = "";
+      b.append(img);
+      li.append(b);
+      return li;
+    }));
+    f.fotos.dispatchEvent(new Event("input", { bubbles: true })); // rehace la vista previa
+  };
+  /** Una foto de móvil pesa 5 MB; para una web sobran 1.600 píxeles de lado. */
+  const reducir = async (archivo) => {
+    const foto = await createImageBitmap(archivo, { imageOrientation: "from-image" });
+    const escala = Math.min(1, 1600 / Math.max(foto.width, foto.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(foto.width * escala);
+    c.height = Math.round(foto.height * escala);
+    c.getContext("2d").drawImage(foto, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  };
+  const subir = async (f, archivos) => {
+    const caja = f.querySelector(".soltar"), texto = caja.querySelector("span"), antes = texto.textContent;
+    let mal = 0;
+    caja.ariaBusy = "true";
+    for (const [n, a] of archivos.entries()) {
+      if (f.fotos.value.split(",").filter(Boolean).length >= 6) break;
+      texto.textContent = `Preparando la foto ${n + 1} de ${archivos.length}…`;
+      try {
+        const r = await fetch(RUTA, { method: "POST", body: new URLSearchParams({ foto: await reducir(a) }) });
+        const { id } = await r.json();
+        if (!id) throw new Error();
+        const ids = f.fotos.value.split(",").filter(Boolean);
+        if (!ids.includes(id)) f.fotos.value = [...ids, id].join(",");
+      } catch {
+        mal++; // las HEIC del iPhone no las abre el navegador
+      }
+    }
+    caja.ariaBusy = null;
+    texto.textContent = mal ? `${mal === 1 ? "Una foto no se puede abrir" : `${mal} fotos no se pueden abrir`}. Prueba en JPG o PNG.` : antes;
+    pintar(f);
+  };
+  addEventListener("change", (e) => {
+    const f = e.target.closest?.("form[data-maqueta]");
+    if (!f) return;
+    if (e.target.type === "file") {
+      subir(f, [...e.target.files]);
+      e.target.value = ""; // para poder elegir otra vez la misma
+    } else if (e.target.name === "sector") {
+      // cada sector trae el estilo y el color que mejor le van; luego se cambian
+      const { estilo, color } = e.target.selectedOptions[0].dataset;
+      f.estilo.value = estilo;
+      f.color.value = color;
+      f.color.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+  addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-foto]");
+    if (!b) return;
+    const f = b.closest("form");
+    f.fotos.value = f.fotos.value.split(",").filter((id) => id !== b.dataset.foto).join(",");
+    pintar(f);
+  });
+  for (const que of ["dragover", "drop"])
+    addEventListener(que, (e) => {
+      const f = e.target.closest?.("form[data-maqueta]");
+      if (!f) return;
+      e.preventDefault();
+      if (que === "drop") subir(f, [...e.dataTransfer.files].filter((a) => a.type.startsWith("image/")));
+    });
+}

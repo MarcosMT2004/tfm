@@ -20,6 +20,7 @@ import { leerMarcas } from "../uso-real.js";
 import { leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { contarPendientes, pendientes } from "../bandeja.js";
+import { pendientesDeClientes } from "./clientes.js";
 import { pedirMiniatura } from "../miniatura.js";
 import type { Vigilancia } from "../../vigilar/vigilar.js";
 import { leerRegresion } from "../repasar.js";
@@ -42,7 +43,7 @@ export async function misWebs(): Promise<string> {
   const problemas = await problemasDeLaVigilancia().catch(() => []);
   // ronda 6, mejora 1: si la vigilancia o el token fallan, va arriba del todo (el resto está en Pendiente)
   const vigilante = problemas.filter((p) => p.urgencia === 1);
-  apuntarPendientes(...contarPendientes(pendientes(estados), problemas));
+  apuntarPendientes(...contarPendientes(pendientes(estados), [...problemas, ...pendientesDeClientes()]));
   const caidas = mias.flatMap((e) => {
     const s = semaforo(e, vigilancia?.webs ?? []);
     return s.luz === "rojo" && s.publicada ? [{ e, porque: s.publicada }] : [];

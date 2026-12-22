@@ -26,6 +26,9 @@ import { comoFunciona } from "./paginas/como.js";
 import { impreso, paginaCarta, pdfCarta } from "./paginas/carta.js";
 import { apuntarPersona, borrarPersona, empezarPersona, paginaBloqueada, paginaPersona, paginaUsuarios, pruebaEnMarcha, tablasUsuarios, valeEnPrueba } from "./paginas/usuarios.js";
 import { anadirMaterial, cambiarMaterial, paginaMaterial } from "./paginas/material.js";
+import { anadirCliente, cambiarCliente, paginaClientes } from "./paginas/clientes.js";
+import { archivoMaqueta, borrarMaqueta, convertirMaqueta, fotoMaqueta, guardarFoto, imagenMaqueta, paginaMaqueta, vistaMaqueta } from "./paginas/maqueta.js";
+import { paginaResenas, pdfResenas, vistaResenas } from "./paginas/resenas.js";
 import { paginaNueva, pdfNueva, vistaNueva } from "./paginas/nueva.js";
 import { paginaPresupuesto, pdfPresupuesto, vistaPresupuesto } from "./paginas/presupuesto.js";
 import { fotoDemo, guardarDemo, paginaDemo, vistaDemo } from "./paginas/demo.js";
@@ -252,10 +255,10 @@ const RUTAS: Ruta[] = [
     return a ? { redirigir: a } : undefined;
   }],
   [/^\/cifras\/usuarios\/(P\d+)\/borrar$/, "POST", (m) => ({ redirigir: borrarPersona(m[1]) })],
-  [/^\/herramientas\/material$/, "GET", () => ({ html: paginaMaterial() })],
+  [/^\/herramientas\/material$/, "GET", (_m, _r, url) => ({ html: paginaMaterial(url.searchParams.get("cliente") ?? "") })],
   [/^\/herramientas\/material$/, "POST", async (_m, req) => ({ redirigir: anadirMaterial(await formulario(req)) })],
   [/^\/herramientas\/material\/([\w-]+)\/(cosa|pedido|quitar)$/, "POST", async (m, req) => ({ redirigir: cambiarMaterial(m[1], m[2], await formulario(req)) })],
-  [/^\/herramientas\/nueva$/, "GET", () => ({ html: paginaNueva() })],
+  [/^\/herramientas\/nueva$/, "GET", (_m, _r, url) => ({ html: paginaNueva(url.searchParams.get("cliente") ?? "", url.searchParams.get("hoja") ?? "") })],
   [/^\/herramientas\/nueva\/vista$/, "GET", (_m, _r, url) => ({ html: vistaNueva(Object.fromEntries(url.searchParams)) })],
   [/^\/herramientas\/nueva\/presupuesto\.pdf$/, "POST", async (_m, req) => ({ pdf: await pdfNueva(await formulario(req)) })],
   [/^\/herramientas\/presupuesto\/([\w.-]+)$/, "GET", (m) => {
@@ -270,6 +273,27 @@ const RUTAS: Ruta[] = [
     const pdf = await pdfPresupuesto({ ...(await formulario(req)), web: m[1] });
     return pdf && { pdf };
   }],
+  // «Así quedaría tu web»: las fotos llegan ya reducidas por el navegador, de una en una
+  [/^\/herramientas\/maqueta$/, "GET", (_m, _r, url) => ({ html: paginaMaqueta(Object.fromEntries(url.searchParams)) })],
+  [/^\/herramientas\/maqueta\/vista$/, "GET", (_m, _r, url) => ({ html: vistaMaqueta(Object.fromEntries(url.searchParams)) })],
+  [/^\/herramientas\/maqueta\/foto$/, "POST", async (_m, req) => {
+    const json = guardarFoto(await formulario(req, 8_000_000));
+    return json ? { json } : { estado: 400, json: { error: "No es una foto" } };
+  }],
+  [/^\/herramientas\/maqueta\/foto\/([0-9a-f]{16})\.jpg$/, "GET", (m) => {
+    const jpg = fotoMaqueta(m[1]);
+    return jpg && { jpg };
+  }],
+  [/^\/herramientas\/maqueta\/archivo$/, "POST", async (_m, req) => ({ texto: archivoMaqueta(await formulario(req)) })],
+  [/^\/herramientas\/maqueta\/imagen$/, "POST", async (_m, req) => ({ texto: await imagenMaqueta(await formulario(req)) })],
+  [/^\/herramientas\/maqueta\/convertir$/, "POST", async (_m, req) => ({ html: convertirMaqueta(await formulario(req)) })],
+  [/^\/herramientas\/maqueta\/([\w-]+)\/borrar$/, "POST", (m) => ({ redirigir: borrarMaqueta(m[1]) })],
+  [/^\/herramientas\/clientes$/, "GET", () => ({ html: paginaClientes() })],
+  [/^\/herramientas\/clientes$/, "POST", async (_m, req) => ({ redirigir: anadirCliente(await formulario(req)) })],
+  [/^\/herramientas\/clientes\/([\w-]+)\/(fase|hecho|siguiente|trato|pago\/\d|cuotas|cuotas-no|fijo|quitar)$/, "POST", async (m, req, url) => ({ redirigir: cambiarCliente(m[1], m[2], await formulario(req), url.searchParams.get("desde") ?? "") })],
+  [/^\/herramientas\/resenas$/, "GET", (_m, _r, url) => ({ html: paginaResenas(Object.fromEntries(url.searchParams)) })],
+  [/^\/herramientas\/resenas\/vista$/, "GET", (_m, _r, url) => ({ html: vistaResenas(Object.fromEntries(url.searchParams)) })],
+  [/^\/herramientas\/resenas\/cartel\.pdf$/, "POST", async (_m, req) => pdfResenas(await formulario(req))],
   [/^\/herramientas\/demo$/, "GET", () => ({ html: paginaDemo() })],
   [/^\/herramientas\/demo$/, "POST", async (_m, req) => {
     const v = await formulario(req);

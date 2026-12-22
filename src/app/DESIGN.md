@@ -164,6 +164,13 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Lo que falta del cliente** (`.material`): una caja por cliente con cuánto ha llegado en grande, su barra y, a la derecha, el mensaje ya escrito. Lo que llega se tacha con un clic.
 - **Herramientas con siete tarjetas** (`.de-7`): la primera ocupa la fila entera, con su dibujo al lado.
 
+## Conseguir y cobrar webs (22-12-2026, ronda 14)
+
+- **Así quedaría tu web** (`.maqueta`): a la izquierda lo que se escribe; a la derecha la web en un ordenador y en un móvil, que cambia al escribir. Lo imprescindible a la vista (nombre, sector, pueblo, fotos, estilo y color); los textos, plegados. En el móvil, la vista previa va primero.
+- **Los tres diseños de las webs** (`plantillas/web-nueva/`): Directo (color a toda la pantalla y letra muy ancha), Cálido (mitad papel, mitad foto) y Elegante (foto entera y letra fina). No usan ni el color ni las letras de la app: son del negocio. Sin fotos, un dibujo de líneas de su oficio. El color se oscurece lo justo para que se lea (4,5 a 1).
+- **Clientes y cobros** (`.cliente`): una caja por cliente con el camino de cinco puntos, que se pulsan. A la izquierda, qué toca; a la derecha, el dinero. Lo que debe, arriba y en lima.
+- **En Pendiente**, «Con tus clientes, hoy» va en lima: toca hacerlo, pero no hay nada roto. Se marca desde su fila.
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

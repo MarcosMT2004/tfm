@@ -1,5 +1,6 @@
 // Pantalla «Presupuesto de una web nueva» (ronda 13, función 2): se elige el tipo de web y los extras, y la hoja se ve
 // al momento. Al descargar el PDF se guardan los precios y la firma de Marcos; del cliente no se guarda nada.
+import { htmlDelEncargo } from "../../presupuesto/encargo.js";
 import { htmlDeWebNueva, leerTarifas, guardarPrecios, type WebNueva } from "../../presupuesto/nueva.js";
 import { leerNumero } from "../../presupuesto/presupuesto.js";
 import { crudo, html, num } from "../vista.js";
@@ -18,38 +19,40 @@ export function vistaNueva(v: Record<string, string>): string {
     iva: Math.min(100, leerNumero(v.iva) ?? 0),
     aCuenta: Math.min(100, leerNumero(v.aCuenta) ?? 0),
     rondas: leerNumero(v.rondas) ?? 0,
+    semanas: leerNumero(v.semanas) ?? 0,
     cuota: leerNumero(v.cuota) ?? 0,
     tipo: { ...t.tipos[i], precio: leerNumero(v[`t${i}`]) ?? 0 },
     extras: [...t.extras.flatMap((x, n) => (v[`e${n}`] ? [{ nombre: x.nombre, precio: leerNumero(v[`x${n}`]) ?? 0 }] : [])), ...(v.extra?.trim() ? [{ nombre: v.extra.trim().slice(0, 160), precio: leerNumero(v.pextra) ?? 0 }] : [])],
   };
-  return htmlDeWebNueva(d);
+  return v.hoja === "encargo" ? htmlDelEncargo(d) : htmlDeWebNueva(d);
 }
 
 export async function pdfNueva(v: Record<string, string>): Promise<{ datos: Buffer; nombre: string }> {
   guardarPrecios(v);
   guardarFirma(v);
-  return { datos: await pdfDeHoja(vistaNueva(v)), nombre: "presupuesto-web-nueva.pdf" };
+  return { datos: await pdfDeHoja(vistaNueva(v)), nombre: v.hoja === "encargo" ? "hoja-de-encargo.pdf" : "presupuesto-web-nueva.pdf" };
 }
 
-export function paginaNueva(): string {
+export function paginaNueva(cliente = "", hoja = ""): string {
   const t = leerTarifas();
   const suya = firma();
   const precio = (n: number) => (n ? num(n, 2) : "");
-  const v: Record<string, string> = { tipo: "0", ...suya, cuota: precio(t.cuota) || suya.cuota, aCuenta: String(t.aCuenta), rondas: String(t.rondas), ...Object.fromEntries([...t.tipos.map((x, i) => [`t${i}`, precio(x.precio)]), ...t.extras.map((x, i) => [`x${i}`, precio(x.precio)])]) };
+  const v: Record<string, string> = { tipo: "0", cliente, hoja: hoja === "encargo" ? hoja : "presupuesto", ...suya, cuota: precio(t.cuota) || suya.cuota, aCuenta: String(t.aCuenta), rondas: String(t.rondas), semanas: String(t.semanas), ...Object.fromEntries([...t.tipos.map((x, i) => [`t${i}`, precio(x.precio)]), ...t.extras.map((x, i) => [`x${i}`, precio(x.precio)])]) };
   const campo = (k: string, texto: string, ejemplo = "", numero = false) => html`<div class="campo"><label for="${k}">${texto}</label><input type="text" id="${k}" name="${k}" value="${v[k] ?? ""}" maxlength="80" placeholder="${ejemplo}"${crudo(numero ? ' inputmode="decimal"' : "")}></div>`;
   const euros = (k: string, de: string) => html`<label class="horas"><input type="text" inputmode="decimal" name="${k}" value="${v[k] ?? ""}" maxlength="8" placeholder="0" aria-label="Precio de ${de}, en euros"> €</label>`;
   const sinPrecios = [...t.tipos, ...t.extras].every((x) => !x.precio);
   return pantalla(
     "Presupuesto de una web nueva",
-    "Elige qué web es y qué extras lleva. Sale una hoja lista para mandar.",
+    "Elige qué web es y qué extras lleva. Sale el presupuesto y, cuando diga que sí, la hoja de encargo para firmar.",
     html`<div class="dos-columnas carta-pantalla">
       <form class="formulario" method="post" action="/herramientas/nueva/presupuesto.pdf" data-vista="/herramientas/nueva/vista" data-descarga>
         ${sinPrecios ? html`<p class="nota">Pon tus precios una vez: al descargar el PDF se quedan guardados en este ordenador.</p>` : ""}
         <fieldset class="elegir-precio"><legend>Qué web es</legend><ul class="partidas-elegir">${t.tipos.map((x, i) => html`<li><label class="casilla"><input type="radio" name="tipo" value="${i}"${crudo(i ? "" : " checked")}><span>${x.nombre}<small>${x.incluye.join(". ")}</small></span></label>${euros(`t${i}`, x.nombre)}</li>`)}</ul></fieldset>
         <fieldset class="elegir-precio"><legend>Extras</legend><ul class="partidas-elegir">${t.extras.map((x, i) => html`<li><label class="casilla"><input type="checkbox" name="e${i}" value="si"><span>${x.nombre}</span></label>${euros(`x${i}`, x.nombre)}</li>`)}
           <li class="otra"><input type="text" name="extra" maxlength="160" placeholder="Otra cosa: traducción, mudanza…" aria-label="Otro extra">${euros("pextra", "el otro extra")}</li></ul></fieldset>
-        <div class="columnas-carta">${campo("cliente", "Para quién", "Bar Pepe")}${campo("cuota", "Cuota al mes (€)", "sin cuota", true)}${campo("aCuenta", "Al empezar (%)", "0", true)}${campo("rondas", "Rondas de cambios", "0", true)}${campo("iva", "IVA (%)", "0", true)}${campo("dias", "Vale (días)", "30", true)}</div>
+        <div class="columnas-carta">${campo("cliente", "Para quién", "Bar Pepe")}${campo("cuota", "Cuota al mes (€)", "sin cuota", true)}${campo("aCuenta", "Al empezar (%)", "0", true)}${campo("rondas", "Rondas de cambios", "0", true)}${campo("semanas", "Se entrega en (semanas)", "3", true)}${campo("iva", "IVA (%)", "0", true)}${campo("dias", "Vale (días)", "30", true)}</div>
         <div class="campo-doble">${campo("marca", "Quién lo firma", "Tu nombre o tu marca")}<div class="campo"><label for="color">Color</label><input type="color" id="color" name="color" value="${v.color}"></div></div>
+        <fieldset class="elegir-hoja"><legend>Qué hoja quieres</legend><label class="casilla"><input type="radio" name="hoja" value="presupuesto"${crudo(v.hoja === "encargo" ? "" : " checked")}><span>Presupuesto<small>Para que se decida.</small></span></label><label class="casilla"><input type="radio" name="hoja" value="encargo"${crudo(v.hoja === "encargo" ? " checked" : "")}><span>Hoja de encargo<small>Cuando dice que sí: plazos, cambios, pagos y de quién es la web. Que la revise antes alguien que sepa de leyes.</small></span></label></fieldset>
         <div><button class="boton boton-principal" type="submit">Descargar el PDF</button></div>
       </form>
       <div class="hoja-previa"><iframe title="Vista previa" src="/herramientas/nueva/vista?${new URLSearchParams(v).toString()}" sandbox></iframe></div>

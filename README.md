@@ -71,6 +71,12 @@ npm run app          # abre http://localhost:4321
 | `tareas.ts`, `clonar.mjs`, `instalar-dependencias.mjs` | Tareas largas en segundo plano con progreso en directo |
 | `paginas/` | Una pantalla por archivo |
 
+### Conseguir y cobrar webs (ronda 14, 22-12)
+En Herramientas: **«Así quedaría tu web»** (la portada de un negocio con su nombre y sus fotos; si dice que sí, esa misma
+pasa a ser su web, con panel y Guardián: `src/maqueta/` y `plantillas/web-nueva/diseno.mjs`), **Clientes y cobros**
+(`src/clientes/`; lo de hoy sale en Pendiente; no hace facturas), la **hoja de encargo** (`src/presupuesto/encargo.ts`) y el
+**cartel para pedir reseñas** con QR (`src/resenas/`). Los datos de clientes se quedan en `datos/`, que no se sube.
+
 ## Cliente Torpe (versión de la fase 0)
 
 ```bash

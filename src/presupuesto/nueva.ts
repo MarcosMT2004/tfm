@@ -23,6 +23,8 @@ export interface Tarifas {
   /** Qué parte se paga al empezar, en %. */
   aCuenta: number;
   rondas: number;
+  /** En cuántas semanas se entrega (sale en la hoja de encargo). */
+  semanas: number;
 }
 
 const ARCHIVO = join("datos", "tarifas.json");
@@ -42,6 +44,7 @@ export const DE_SERIE: Tarifas = {
   cuota: 0,
   aCuenta: 50,
   rondas: 2,
+  semanas: 3,
 };
 
 export const leerTarifas = (archivo = ARCHIVO): Tarifas => (existsSync(archivo) ? { ...DE_SERIE, ...JSON.parse(readFileSync(archivo, "utf-8")) } : DE_SERIE);
@@ -55,6 +58,7 @@ export function guardarPrecios(v: Record<string, string>, archivo = ARCHIVO) {
     cuota: leerNumero(v.cuota) ?? 0,
     aCuenta: Math.min(100, leerNumero(v.aCuenta) ?? 0),
     rondas: leerNumero(v.rondas) ?? 0,
+    semanas: leerNumero(v.semanas) ?? t.semanas,
   };
   mkdirSync(dirname(archivo), { recursive: true });
   writeFileSync(archivo, JSON.stringify(nuevas, null, 2) + "\n");
@@ -75,23 +79,30 @@ export interface WebNueva {
   iva: number;
   aCuenta: number;
   rondas: number;
+  semanas?: number;
   cuota: number;
   tipo: TipoDeWeb;
   extras: Extra[];
 }
 
+const partidasDe = (d: WebNueva) => [{ que: `Web nueva: ${d.tipo.nombre.toLowerCase()}`, precio: d.tipo.precio }, ...d.extras.map((x) => ({ que: x.nombre, precio: x.precio }))];
+/** Lo que se paga, en céntimos. Lo usan el presupuesto y la hoja de encargo: así nunca dicen cosas distintas. */
+// «una hora» a ese precio: así las cuentas (y el redondeo) son las mismas que en el otro presupuesto
+export const totalDe = (d: WebNueva) => cuentas([{ que: "", horas: 1 }], partidasDe(d).reduce((n, p) => n + Math.round(p.precio * 100), 0) / 100, d.iva);
+/** Todo lo que lleva la web, sin contar los extras. */
+export const incluido = (d: WebNueva) => [...d.tipo.incluye, ...SIEMPRE];
+
 export function htmlDeWebNueva(d: WebNueva): string {
-  const partidas = [{ que: `Web nueva: ${d.tipo.nombre.toLowerCase()}`, precio: d.tipo.precio }, ...d.extras.map((x) => ({ que: x.nombre, precio: x.precio }))];
-  // «una hora» a ese precio: así las cuentas (y el redondeo) son las mismas que en el otro presupuesto
+  const partidas = partidasDe(d);
   const lineas = partidas.map((p) => Math.round(p.precio * 100));
-  const c = cuentas([{ que: "", horas: 1 }], lineas.reduce((a, b) => a + b, 0) / 100, d.iva);
+  const c = totalDe(d);
   const [primero, segundo] = plazos(c.total, d.aCuenta);
   const hasta = new Date(Date.parse(d.fecha) + d.dias * 86_400_000);
   return `${cabecera(colorBueno(d.color), `Presupuesto${d.cliente ? ` para ${esc(d.cliente)}` : ""}`)}
 <section class="portada"><p>${d.marca ? `${esc(d.marca)} · ` : ""}${dia(new Date(d.fecha))}</p><h1>Una web nueva${d.cliente ? `<br>para ${esc(d.cliente)}` : ""}</h1><p>Presupuesto cerrado: lo que pone aquí es lo que cuesta.</p></section>
 <main class="nueva">
 <h2>Qué incluye</h2>
-<ul class="incluye">${[...d.tipo.incluye, ...SIEMPRE, ...(d.rondas ? [`${d.rondas === 1 ? "Una ronda" : `${d.rondas} rondas`} de cambios antes de publicarla`] : [])].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+<ul class="incluye">${[...incluido(d), ...(d.rondas ? [`${d.rondas === 1 ? "Una ronda" : `${d.rondas} rondas`} de cambios antes de publicarla`] : [])].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
 <h2>Cuánto cuesta</h2>
 <ul class="partidas">${partidas.map((p, i) => `<li><div><h3>${esc(mayuscula(p.que))}</h3></div><b>${euros(lineas[i])}</b></li>`).join("")}</ul>
 <div class="total">${d.iva ? `<span>Sin IVA</span><span>${euros(c.base)}</span><span>IVA (${d.iva} %)</span><span>${euros(c.iva)}</span>` : ""}<strong>Total</strong><b>${euros(c.total)}</b></div>

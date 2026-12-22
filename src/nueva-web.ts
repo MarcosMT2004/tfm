@@ -4,8 +4,8 @@
 //
 //   npm run nueva-web -- --nombre "Panadería Luna" --carpeta ../web-panaderia-luna
 //
-// La web es lo más sencillo que se puede explicar: un JSON con los textos (lo que edita el cliente), una
-// plantilla en build.mjs (solo Node, sin dependencias) y un CSS. Después se cambia el diseño a mano, como
+// La web es lo más sencillo que se puede explicar: un JSON con los textos (lo que edita el cliente), la página
+// en diseno.mjs, un build.mjs que las junta (solo Node, sin dependencias) y un CSS. Después se cambia el diseño a mano, como
 // en cualquier web; lo que importa es que el Guardián y el panel ya vienen puestos y probados.
 import { conAvisoEnElPanel, conEtiqueta, guionDelAviso } from "./guardian/aviso-web.js";
 import { conBotones } from "./guardian/botones.js";
@@ -100,8 +100,8 @@ export function crearWeb(nombre: string, carpeta: string, raiz = "."): string[] 
   const panel = join(carpeta, ".pages.yml");
   writeFileSync(panel, conAvisoEnElPanel(readFileSync(panel, "utf-8"), "public/aviso.json")!);
   // el aviso con fechas («Cerrado del 1 al 15 de agosto»), que el cliente pone desde su panel (ronda 8)
-  const generador = join(carpeta, "build.mjs");
-  writeFileSync(generador, conEtiqueta("build.mjs", readFileSync(generador, "utf-8"), "/aviso.js")!);
+  const pagina = join(carpeta, "diseno.mjs");
+  writeFileSync(pagina, conEtiqueta("diseno.mjs", readFileSync(pagina, "utf-8"), "/aviso.js")!);
   ponerAviso(join(carpeta, "public"), raiz);
   writeFileSync(join(carpeta, "LEEME.md"), LEEME(nombre, id));
   ponerGuardian(carpeta, raiz);

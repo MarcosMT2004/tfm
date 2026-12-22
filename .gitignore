@@ -52,3 +52,9 @@ datos/tarifas.json
 # Lo que falta por llegar de cada cliente: lleva sus nombres
 datos/material.json
 plantillas/demo/dist/
+
+# Clientes, cobros y avisos de renovación (Clientes y cobros)
+datos/clientes.json
+
+# Maquetas para enseñar a negocios: llevan sus nombres y fotos
+datos/maquetas/
