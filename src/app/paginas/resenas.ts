@@ -2,7 +2,8 @@
 import { avisoDelEnlace, FRASE, htmlDelCartel, type Cartel } from "../../resenas/resenas.js";
 import { crudo, html } from "../vista.js";
 import { pantalla } from "./herramientas.js";
-import { firma, pdfDeHoja } from "./presupuesto.js";
+import { firma } from "./firma.js";
+import { pdfDeHoja } from "./presupuesto.js";
 
 const deLaPantalla = (v: Record<string, string>): Cartel => ({ negocio: (v.cliente ?? "").trim().slice(0, 60), frase: (v.frase ?? "").trim().slice(0, 60), enlace: (v.enlace ?? "").trim(), color: v.color ?? "", tarjetas: v.formato === "tarjetas" });
 export const vistaResenas = (v: Record<string, string>): string => htmlDelCartel(deLaPantalla(v));
@@ -23,7 +24,7 @@ export function paginaResenas(de: Record<string, string> = {}, error = ""): stri
     html`<div class="dos-columnas carta-pantalla">
       <form class="formulario" method="post" action="/herramientas/resenas/cartel.pdf" data-vista="/herramientas/resenas/vista" data-descarga>
         ${error ? html`<p class="error" role="alert">${error}.</p>` : ""}
-        <div class="campo-doble"><div class="campo"><label for="cliente">Negocio</label><input type="text" id="cliente" name="cliente" value="${v.cliente ?? ""}" maxlength="60" placeholder="Bar Pepe"></div><div class="campo"><label for="color">Color</label><input type="color" id="color" name="color" value="${v.color}"></div></div>
+        <div class="campo-doble"><div class="campo"><label for="cliente">Negocio</label><input type="text" id="cliente" name="cliente" value="${v.cliente ?? ""}" maxlength="60" placeholder="Bar Pepe" list="clientes" autocomplete="off"></div><div class="campo"><label for="color">Color</label><input type="color" id="color" name="color" value="${v.color}"></div></div>
         <div class="campo"><label for="enlace">Enlace para dejar la reseña</label><input type="text" inputmode="url" id="enlace" name="enlace" value="${v.enlace ?? ""}" maxlength="200" required pattern="https://.+" placeholder="https://g.page/r/…/review"><p class="ayuda">Lo da Google al dueño, en su perfil de empresa: «Pedir reseñas».</p></div>
         <div class="campo"><label for="frase">Frase</label><input type="text" id="frase" name="frase" value="${v.frase ?? ""}" maxlength="60" placeholder="${FRASE}"></div>
         <fieldset class="elegir-hoja"><legend>Tamaño</legend>${radio("cartel", "Un cartel", "Una hoja A4. En A5 también se lee: elígelo al imprimir.")}${radio("tarjetas", "Ocho tarjetas", "En una hoja A4, con las líneas para cortar.")}</fieldset>

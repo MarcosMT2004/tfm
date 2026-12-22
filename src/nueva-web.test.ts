@@ -12,6 +12,8 @@ import { leerPanel } from "./cliente-torpe/panel.js";
 test("idDe: un nombre de cliente a un nombre de carpeta y de proyecto («Panadería Luna» → panaderia-luna)", () => {
   assert.equal(idDe("Panadería Luna"), "panaderia-luna");
   assert.equal(idDe("  Taller  Ñandú & Cía. "), "taller-nandu-cia");
+  assert.equal(idDe(`Bar ${"á".repeat(300)}`).length, 58, "Cloudflare no admite más, y Windows tampoco una carpeta larguísima");
+  assert.equal(idDe(`${"a".repeat(57)} b`), "a".repeat(57), "sin guion al final");
 });
 
 test("crearWeb: deja la web con panel, Guardián (los tres flujos), herramienta y su nombre puesto", () => {

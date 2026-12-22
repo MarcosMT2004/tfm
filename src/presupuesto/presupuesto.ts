@@ -28,10 +28,12 @@ export interface Presupuesto {
 /** Unas horas para empezar; Marcos las cambia en la pantalla. */
 export const horasDeEntrada = (p: Peso): number => ({ importante: 3, medio: 1.5, detalle: 0.5 })[p];
 
+/** ¿El punto separa los miles? «1.200» son mil doscientos; «12.5», doce y medio. */
+export const conMiles = (t: string) => /^\d{1,3}(\.\d{3})+$/.test(t);
 /** «1.250,50», «1250.5» o «1,5». Lo que no es un número positivo no vale. */
 export function leerNumero(t: string | undefined): number | undefined {
   const s = (t ?? "").trim().replace(/\s|€/g, "");
-  const n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s);
+  const n = Number(s.includes(",") || conMiles(s) ? s.replace(/\./g, "").replace(",", ".") : s);
   return s && Number.isFinite(n) && n >= 0 ? n : undefined;
 }
 

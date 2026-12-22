@@ -2,7 +2,7 @@
 // competencia), y la misma web antes y después de arreglarla. Solo junta exámenes ya hechos (puntuar.ts).
 import { fuente, type Marca } from "../app/informe-pdf.js";
 import { esc } from "../app/vista.js";
-import { veredicto, type Examen, type Visita } from "./puntuar.js";
+import { conTope, veredicto, type Examen, type Visita } from "./puntuar.js";
 
 export interface NotaAnterior {
   fecha: string;
@@ -54,7 +54,7 @@ export function conHistorial(anterior: ExamenGuardado | undefined, nuevo: Examen
   if (!anterior) return [];
   const antes = anterior.historial ?? [];
   if (anterior.fecha.slice(0, 10) === nuevo.fecha.slice(0, 10)) return antes;
-  return [...antes, { fecha: anterior.fecha, nota: anterior.nota, areas: anterior.areas.map(({ nombre, nota }) => ({ nombre, nota })) }].slice(-20);
+  return [...antes, { fecha: anterior.fecha, nota: conTope(anterior.nota, anterior.hallazgos), areas: anterior.areas.map(({ nombre, nota }) => ({ nombre, nota })) }].slice(-20);
 }
 
 const COLOR = { bien: "#1d7a46", aviso: "#b26a00", mal: "#c0362c" };

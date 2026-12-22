@@ -77,6 +77,11 @@ pasa a ser su web, con panel y Guardián: `src/maqueta/` y `plantillas/web-nueva
 (`src/clientes/`; lo de hoy sale en Pendiente; no hace facturas), la **hoja de encargo** (`src/presupuesto/encargo.ts`) y el
 **cartel para pedir reseñas** con QR (`src/resenas/`). Los datos de clientes se quedan en `datos/`, que no se sube.
 
+**Cargar un Excel** admite el `.xlsx` tal cual y enseña, fila a fila, lo que hay y lo que habrá antes de proponer nada; se
+corrige allí mismo. **Buscar y cambiar** enseña cada texto ya cambiado. **Examinar** pone una nota con tope: con algo
+importante sin arreglar no puede salir «Muy bien». Clientes, precios, firma y maquetas solo están en el ordenador: en
+«Conexión con GitHub» se descargan en un `.zip` para llevarlos a otro (el token nunca va dentro).
+
 ## Cliente Torpe (versión de la fase 0)
 
 ```bash

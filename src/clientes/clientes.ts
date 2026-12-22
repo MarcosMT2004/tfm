@@ -22,12 +22,19 @@ export interface Cliente {
   siguiente?: { que: string; fecha: string };
   pagos: Pago[];
   cuota?: { centimos: number; desde: string; pagadas: string[] }; // meses «2026-12»
+  /** El último que se le hizo: su precio (con IVA) y lo que se puso en la pantalla, para volver a abrirlo. */
+  presupuesto?: { centimos: number; aCuenta: number; cuota: number; fecha: string; pantalla: string; valores: Record<string, string> };
   /** Cuándo se renueva el dominio (cada año, el mismo día). */
   renueva?: string;
 }
 
 export const sumarDias = (dia: string, n: number) => new Date(Date.parse(dia) + n * 86_400_000).toISOString().slice(0, 10);
 export const nuevoCliente = (nombre: string, ocupados: string[], hoy: string): Cliente => ({ id: idDesde(nombre, ocupados), nombre, fase: POR_HABLAR, creado: hoy, pagos: [] });
+
+const mesSiguiente = (hoy: string) => {
+  const [a, m] = hoy.split("-").map(Number);
+  return m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, "0")}`;
+};
 
 /** Al cambiar de punto se apunta solo lo que toca después: lo que más se olvida es volver a preguntar. */
 export function pasarA(c: Cliente, fase: number, hoy: string, trato?: { centimos: number; aCuenta: number }): Cliente {
@@ -42,7 +49,9 @@ export function pasarA(c: Cliente, fase: number, hoy: string, trato?: { centimos
     pagos = [...(primero ? [{ que: "Al empezar", centimos: primero, vence: hoy }] : []), ...(segundo ? [{ que: "Al entregarla", centimos: segundo }] : [])];
   }
   if (fase === PUBLICADA) pagos = pagos.map((p) => (p.vence ? p : { ...p, vence: hoy })); // al entregarla toca el resto
-  return { ...c, fase, pagos, siguiente: sig[fase] };
+  // la cuota que se presupuestó empieza el mes después de publicarla
+  const cuota = c.cuota ?? (fase === PUBLICADA && c.presupuesto?.cuota ? { centimos: c.presupuesto.cuota, desde: mesSiguiente(hoy), pagadas: [] } : undefined);
+  return { ...c, fase, pagos, siguiente: sig[fase], ...(cuota ? { cuota } : {}) };
 }
 
 /** Los meses de cuota que ya tocan y no están pagados. */
@@ -77,7 +86,7 @@ export interface Toca {
   accion?: { texto: string; ruta: string };
 }
 export const NOMBRE_MES = (mes: string) => new Date(`${mes}-15T12:00:00Z`).toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
-export const eur = (c: number) => `${(c / 100).toLocaleString("es-ES", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+export const eur = (c: number) => `${(c / 100).toLocaleString("es-ES", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2, useGrouping: "always" } as Intl.NumberFormatOptions)} €`;
 
 /** Lo que toca hoy (o tocaba antes y sigue sin hacer), de lo más viejo a lo más nuevo. */
 export function loQueToca(cs: Cliente[], hoy: string): Toca[] {

@@ -8,6 +8,7 @@ import { leerBinario } from "../github.js";
 import { pdfDelInforme } from "../informe-pdf.js";
 import type { Web } from "../registro.js";
 import { crudo, html, vacio, type Html } from "../vista.js";
+import { firma } from "./firma.js";
 import { elegirWeb, noSePudo, pantalla, sinWebs, webDe, webs } from "./herramientas.js";
 
 const FOTOS = join("datos", "cache", "carta");
@@ -91,7 +92,7 @@ export async function impreso(v: Record<string, string>): Promise<string | undef
   return htmlDeLaCarta({
     titulo: v.nombre?.trim() || p.w.nombre,
     frase: v.frase?.trim(),
-    color: v.color ?? "#00463c",
+    color: v.color ?? firma().color,
     papel: v.papel === "A5" ? "A5" : "A4",
     grupos: paraImprimir(p.l, p.col),
     url: /^https?:\/\/\S+$/i.test(url) ? url : undefined,
@@ -121,7 +122,7 @@ export async function paginaCarta(v: Record<string, string>): Promise<string> {
         const { l, col, listas } = p;
         const opciones = (k: keyof Columnas) => [["", k === "grupo" ? "Sin grupos" : k === "foto" ? "Sin fotos" : "No sale"], ...(k === "grupo" && l.filas[0]["@grupo"] ? [["@grupo", "Su apartado"]] : []), ...l.campos.filter((c) => (k === "foto" ? c.type === "image" : c.type !== "image")).map((c) => [c.name, (c.label ?? c.name).replace(/\s*\(.*$/, "")])];
         // la vista previa y el PDF salen de lo mismo que hay escrito en el formulario
-        const consulta = new URLSearchParams({ web: w.id, lista: l.id, de: l.id, ...Object.fromEntries(COLUMNAS.map(([k]) => [k, col[k] ?? ""])), nombre: v.nombre ?? w.nombre, frase: v.frase ?? "", color: v.color ?? "#00463c", papel: v.papel ?? "A4", url: v.url ?? w.url ?? "" });
+        const consulta = new URLSearchParams({ web: w.id, lista: l.id, de: l.id, ...Object.fromEntries(COLUMNAS.map(([k]) => [k, col[k] ?? ""])), nombre: v.nombre ?? w.nombre, frase: v.frase ?? "", color: v.color ?? firma().color, papel: v.papel ?? "A4", url: v.url ?? w.url ?? "" });
         cuerpo = html`<div class="dos-columnas carta-pantalla">
           <form class="formulario" method="get" action="/herramientas/carta" data-vista="/herramientas/carta/vista">
             <input type="hidden" name="web" value="${w.id}"><input type="hidden" name="de" value="${l.id}">
@@ -130,7 +131,7 @@ export async function paginaCarta(v: Record<string, string>): Promise<string> {
             <div class="campo"><label for="frase">Frase de debajo</label><input type="text" id="frase" name="frase" value="${v.frase ?? ""}" maxlength="120" placeholder="Cocina de siempre"></div></div>
             <div class="columnas-carta">${COLUMNAS.filter(([k]) => opciones(k).length > 1).map(([k, t]) => html`<div class="campo"><label for="c-${k}">${t}</label><select id="c-${k}" name="${k}">${opciones(k).map(([valor, texto]) => html`<option value="${valor}"${crudo((col[k] ?? "") === valor ? " selected" : "")}>${texto}</option>`)}</select></div>`)}
               <div class="campo"><label for="papel">Papel</label><select id="papel" name="papel"><option>A4</option><option${crudo(v.papel === "A5" ? " selected" : "")}>A5</option></select></div>
-              <div class="campo"><label for="color">Color</label><input type="color" id="color" name="color" value="${v.color ?? "#00463c"}"></div></div>
+              <div class="campo"><label for="color">Color</label><input type="color" id="color" name="color" value="${v.color ?? firma().color}"></div></div>
             <div class="campo"><label for="url">A dónde lleva el QR</label><input type="text" inputmode="url" id="url" name="url" value="${v.url ?? w.url ?? ""}" placeholder="https://…"><div class="ayuda">Mejor la página de la carta que la portada. Vacío, sin QR.</div></div>
             <div><button class="boton boton-principal" type="submit" formaction="/herramientas/carta/carta.pdf" data-descarga>Descargar el PDF</button></div>
           </form>

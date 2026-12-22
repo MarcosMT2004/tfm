@@ -83,6 +83,6 @@ ${e.hallazgos.length ? `<h2 style="margin-top:0">Todo lo que se ha encontrado</h
   }).join("")}` : ""}
 ${e.bien.length ? `<h2>Lo que ya está bien</h2><ul class="bien">${e.bien.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
 </main>
-<footer>Cómo se ha hecho: se ha mirado la web (${e.paginas} ${e.paginas === 1 ? "página" : "páginas"}) con un navegador de móvil, sin tocar nada de la web. Cada apartado (${Object.values(AREAS).join(", ").toLowerCase()}) empieza en 100 y baja por cada cosa encontrada: 35 puntos si es importante, 15 si conviene arreglarla y 6 si es un detalle. La nota es la media. No es una nota de Google ni una revisión legal.</footer>
+<footer>Cómo se ha hecho: se ha mirado la web (${e.paginas} ${e.paginas === 1 ? "página" : "páginas"}) con un navegador de móvil, sin tocar nada de la web. Cada apartado (${Object.values(AREAS).join(", ").toLowerCase().replace("google", "Google")}) empieza en 100 y baja por cada cosa encontrada: 35 puntos si es importante, 15 si conviene arreglarla y 6 si es un detalle. La nota es la media, pero con algo importante sin arreglar no pasa de 80 (con dos cosas, de 65, y con tres, de 50). No es una nota de Google ni una revisión legal.</footer>
 </body></html>`;
 }

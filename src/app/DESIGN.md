@@ -171,6 +171,14 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Clientes y cobros** (`.cliente`): una caja por cliente con el camino de cinco puntos, que se pulsan. A la izquierda, qué toca; a la derecha, el dinero. Lo que debe, arriba y en lima.
 - **En Pendiente**, «Con tus clientes, hoy» va en lima: toca hacerlo, pero no hay nada roto. Se marca desde su fila.
 
+## Herramientas pulidas (22-12-2026, ronda 15)
+
+- **Antes de proponer, se ve el cambio.** En Excel (`.hoja`) y en Buscar, cada texto sale con lo que hay tachado y lo que habrá en lima. Lo que no cabe se corrige en su casilla, con el motivo debajo. Se desmarca lo que no se quiera.
+- **Portada de Herramientas** en tres pasos: conseguir un cliente, hacerle la web y entregarla, y llevarla. Arriba, un buscador («/» para escribir, Intro para abrir) y las que más se usan.
+- **Lo que se escribe una vez** (nombre del cliente, quién firma, color) sale ya puesto en las demás.
+- **Formularios:** la caja llega hasta el borde, como las listas de debajo; los campos no pasan de 664 px. Las notas nunca van pegadas a una caja.
+- **Nota de Examinar:** con dos cosas importantes ya no puede salir en verde.
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

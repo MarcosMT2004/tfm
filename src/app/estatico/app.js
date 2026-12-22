@@ -59,7 +59,7 @@ const cargando = (frase, ms = 300) => {
 };
 addEventListener("click", (e) => {
   const a = e.target.closest?.("a[href]");
-  if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== location.origin || a.href.split("#")[0] === location.href.split("#")[0]) return;
+  if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute("download") || a.origin !== location.origin || a.href.split("#")[0] === location.href.split("#")[0]) return;
   cargando();
 });
 const descarga = (b) => !!b && ("descarga" in b.dataset || "descarga" in (b.form?.dataset ?? {})); // baja un archivo: la pantalla se queda como está
@@ -440,4 +440,116 @@ addEventListener("submit", async (e) => {
       e.preventDefault();
       if (que === "drop") subir(f, [...e.dataTransfer.files].filter((a) => a.type.startsWith("image/")));
     });
+}
+
+// «Cargar un Excel»: el archivo que se suelta o se elige se manda entero a la app, que es quien lo lee
+{
+  const mandar = async (f, archivo) => {
+    const caja = f.querySelector(".soltar"), texto = caja.querySelector("span");
+    const maximo = Number(f.dataset.maximo ?? 8);
+    if (archivo.size > maximo * 1048576) return void (texto.textContent = `Pesa más de ${maximo} MB. Quítale las fotos y vuelve a probar.`);
+    caja.ariaBusy = "true";
+    texto.textContent = archivo.name;
+    f.archivo.value = await new Promise((ok) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result.split(",")[1] ?? "");
+      r.readAsDataURL(archivo);
+    });
+    if (f.tabla) f.tabla.required = false;
+    f.requestSubmit();
+  };
+  const deHoja = (e) => e.target.closest?.("form[data-hoja]");
+  addEventListener("change", (e) => deHoja(e) && e.target.type === "file" && e.target.files[0] && mandar(deHoja(e), e.target.files[0]));
+  for (const que of ["dragover", "drop"])
+    addEventListener(que, (e) => {
+      const f = deHoja(e);
+      if (!f || !e.dataTransfer?.types.includes("Files")) return;
+      e.preventDefault();
+      if (que === "drop" && e.dataTransfer.files[0]) mandar(f, e.dataTransfer.files[0]);
+    });
+  // al marcar una fila o cambiar una columna, se vuelve a comparar sin moverse del sitio
+  addEventListener("change", async (e) => {
+    const f = e.target.closest?.("form[data-revisar]");
+    if (!f || !e.target.matches("select, input[type=checkbox]") || /^c\d/.test(e.target.name)) return;
+    const nombre = e.target.name, main = document.querySelector("main"), hoja = f.querySelector(".hoja");
+    const [x, y] = [hoja?.scrollLeft ?? 0, hoja?.scrollTop ?? 0];
+    main.ariaBusy = "true";
+    try {
+      const r = await fetch(f.action, { method: "POST", body: new URLSearchParams(new FormData(f)) });
+      const nuevo = new DOMParser().parseFromString(await r.text(), "text/html").querySelector("main");
+      main.replaceChildren(...nuevo.childNodes);
+      main.querySelector(".hoja")?.scrollTo(x, y);
+      main.querySelector(`[data-revisar] [name="${nombre}"]`)?.focus({ preventScroll: true });
+    } finally {
+      main.ariaBusy = null;
+    }
+  });
+}
+
+// «Buscar y cambiar»: al escribir lo nuevo se ve cómo queda cada texto. Lo calcula la app, no el navegador, para
+// que lo que se enseña sea justo lo que se propone; aquí solo se cambia el resultado y se respeta lo desmarcado.
+{
+  let espera, turno = 0;
+  const alDia = () => {
+    const b = document.querySelector('[data-buscar] [form="cambiar"]'), f = document.getElementById("cambiar");
+    if (b && f) b.disabled = !f.nuevo.value.trim() || !f.querySelector("input[type=checkbox]:checked");
+    for (const s of document.querySelectorAll(".encontrados")) {
+      const m = s.querySelector("[data-marcar]");
+      if (m) m.textContent = s.querySelector("input:checked") ? "Quitar la marca a todos" : "Marcar todos";
+    }
+  };
+  addEventListener("input", (e) => {
+    const f = e.target.closest?.("form[data-buscar]");
+    if (!f || !document.getElementById("cambiar") || e.target.name === "q") return;
+    clearTimeout(espera);
+    const mio = ++turno;
+    espera = setTimeout(async () => {
+      const url = `${f.getAttribute("action")}?${new URLSearchParams(new FormData(f))}`;
+      const pagina = new DOMParser().parseFromString(await (await fetch(url)).text(), "text/html");
+      if (mio !== turno) return; // ya se ha escrito otra letra
+      const sinMarcar = new Set([...document.querySelectorAll("#cambiar input[type=checkbox]:not(:checked, :disabled)")].map((c) => c.name));
+      const puestas = new Set([...document.querySelectorAll("#cambiar input[type=checkbox]:checked")].map((c) => c.name));
+      document.getElementById("resultado").replaceChildren(...pagina.getElementById("resultado").childNodes);
+      for (const c of document.querySelectorAll("#cambiar input[type=checkbox]:not(:disabled)")) c.checked = puestas.has(c.name) || (c.checked && !sinMarcar.has(c.name));
+      history.replaceState(history.state, "", url);
+      alDia();
+    }, 250);
+  });
+  addEventListener("change", (e) => e.target.closest?.("#cambiar") && alDia());
+  addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-marcar]");
+    if (!b) return;
+    const todas = [...b.closest(".encontrados").querySelectorAll("input[type=checkbox]:not(:disabled)")];
+    const poner = !todas.some((c) => c.checked);
+    for (const c of todas) c.checked = poner;
+    alDia();
+  });
+}
+
+// «Herramientas»: encontrar una por lo que se quiere hacer, y las que más se usan arriba (se cuenta en este navegador)
+{
+  const USO = "herramientas-usadas";
+  let uso = {};
+  try { uso = JSON.parse(localStorage.getItem(USO)) ?? {}; } catch { /* guardado a medias: se empieza de cero */ }
+  const esta = location.pathname.match(/^\/herramientas\/([\w-]+)$/)?.[1];
+  if (esta && !document.referrer.endsWith(location.pathname)) localStorage.setItem(USO, JSON.stringify({ ...uso, [esta]: (uso[esta] ?? 0) + 1 }));
+  const normal = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  addEventListener("DOMContentLoaded", () => {
+    const caja = document.querySelector("[data-encontrar]");
+    if (!caja) return;
+    caja.hidden = false;
+    const campo = caja.querySelector("input"), todas = [...document.querySelectorAll(".herramientas > li")];
+    const mas = todas.map((li) => li.querySelector("a")).filter((a) => uso[a.pathname.split("/").pop()] > 1).sort((a, b) => uso[b.pathname.split("/").pop()] - uso[a.pathname.split("/").pop()]).slice(0, 4);
+    caja.querySelector("nav").replaceChildren(...mas.map((a) => Object.assign(document.createElement("a"), { href: a.href, textContent: a.querySelector("h3").textContent })));
+    campo.addEventListener("input", () => {
+      const palabras = normal(campo.value).split(/\s+/).filter(Boolean);
+      document.documentElement.classList.toggle("encontrando", palabras.length > 0);
+      for (const li of todas) li.hidden = !palabras.every((p) => normal(li.dataset.palabras).includes(p));
+      for (const s of document.querySelectorAll(".fase-herramientas")) s.hidden = !s.querySelector("li:not([hidden])");
+      document.querySelector(".nada-encontrado").hidden = todas.some((li) => !li.hidden);
+    });
+    // Intro abre la primera; «/» lleva al buscador, como en casi todas las webs
+    campo.addEventListener("keydown", (e) => e.key === "Enter" && campo.value.trim() && todas.find((li) => !li.hidden)?.querySelector("a").click());
+    addEventListener("keydown", (e) => e.key === "/" && !e.target.closest("input, textarea, select") && (e.preventDefault(), campo.focus()));
+  });
 }

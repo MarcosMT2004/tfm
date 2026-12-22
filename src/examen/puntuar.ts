@@ -2,7 +2,9 @@
 // de lo que se ha medido al visitarla (visitar.ts). Está separado para poder probarlo sin abrir un navegador.
 //
 // Cada apartado empieza en 100 y pierde puntos por cada cosa encontrada: 35 si es importante, 15 si es media y
-// 6 si es un detalle. La nota de la web es la media de los seis. Es una regla sencilla, para poder explicarla;
+// 6 si es un detalle. La nota de la web es la media de los seis, con un tope: con una cosa importante sin arreglar
+// no pasa de 80 («Bien»), con dos de 65 («Regular») y con tres o más, de 50 (ronda 15). Sin el tope, una web que no
+// sale en Google o sin candado sacaba un 94: es lo que hace también SSL Labs con sus notas. Es una regla sencilla, para poder explicarla;
 // no es la nota de Google ni una auditoría legal, y el informe lo dice.
 
 export interface PaginaVisitada {
@@ -92,6 +94,11 @@ export const ACCESIBILIDAD: Record<string, [que: string, arreglo: string]> = {
   "button-name": ["botones sin nombre, que un lector de pantalla no sabe decir", "poner nombre a esos botones"],
   label: ["casillas de formulario sin nombre", "poner una etiqueta a cada casilla"],
   "meta-viewport": ["la web no deja ampliar la letra con los dedos", "quitar ese bloqueo de la configuración"],
+};
+
+export const conTope = (media: number, hallazgos: Pick<Hallazgo, "peso">[]): number => {
+  const importantes = hallazgos.filter((h) => h.peso === "importante").length;
+  return importantes ? Math.min(media, Math.max(50, 95 - 15 * importantes)) : media;
 };
 
 export function puntuar(v: Visita, hoy = new Date(v.fecha)): Examen {
@@ -188,7 +195,7 @@ export function puntuar(v: Visita, hoy = new Date(v.fecha)): Examen {
   return {
     url: v.url,
     fecha: v.fecha,
-    nota: Math.round(areas.reduce((s, a) => s + a.nota, 0) / areas.length),
+    nota: conTope(Math.round(areas.reduce((s, a) => s + a.nota, 0) / areas.length), hallazgos),
     areas,
     hallazgos: hallazgos.sort((a, b) => orden.indexOf(a.peso) - orden.indexOf(b.peso)),
     bien,

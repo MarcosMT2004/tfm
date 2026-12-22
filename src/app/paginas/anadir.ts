@@ -14,7 +14,7 @@ import { agruparAvisos } from "../aviso.js";
 import { leerAviso } from "./probar.js";
 
 export function formularioAnadir(error?: string, valores: Record<string, string> = {}): string {
-  const recientes = todas().slice(0, 6);
+  const recientes = todas().filter((t) => t.webId !== "probar-demo").slice(0, 6); // la de «Enséñalo» se repite mucho y no es de ninguna web
   return pagina({
     titulo: "Añadir web",
     seccion: "webs",

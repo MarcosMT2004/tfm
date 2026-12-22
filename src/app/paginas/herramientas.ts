@@ -1,14 +1,13 @@
 // «Herramientas» (rondas 8 y 9): lo que le ahorra a Marcos trabajo a mano, aparte de vigilar. Sus pantallas y la
 // portada. Todas funcionan igual: se elige la web, se ve qué va a cambiar y se propone en GitHub; nada cambia
 // hasta que él lo acepta. Aquí solo están las pantallas; lo que hace cada una está en su archivo:
-//   aviso con fechas → poner-aviso.ts     buscar y cambiar → buscar.ts     Excel → tabla.ts
+//   aviso con fechas → poner-aviso.ts     buscar y cambiar → buscar.ts     Excel → excel.ts
 //   examen de una web → src/examen/       fotos ligeras → aligerar.ts
-import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { archivosDelPanel, textosDelPanel } from "../../guardian/cambios.js";
 import { escribirDatos, leerDatos } from "../../cliente-torpe/datos.js";
-import type { CampoPanel } from "../../cliente-torpe/panel.js";
-import { AREAS, veredicto, type Examen } from "../../examen/puntuar.js";
+import { AREAS, conTope, veredicto, type Examen } from "../../examen/puntuar.js";
 import { compararWebs, htmlDeLaComparacion, type ExamenGuardado } from "../../examen/comparar.js";
 import { pdfDelInforme } from "../informe-pdf.js";
 import { fotosSinUsar, type SinUsar } from "../sin-usar.js";
@@ -19,29 +18,31 @@ import { qrSvg } from "../../carta/qr.js";
 import { A_MANO, listaDeEntrega } from "../../entrega/lista.js";
 import { estadoWeb } from "../estado.js";
 import type { Aligerado } from "../aligerar.js";
-import { buscarEnTextos, cambiarTexto, trozo, type TextoDelPanel } from "../buscar.js";
+import { buscarEnTextos, cambiarTexto, defDe, porQueNoCabe, trozos, type TextoDelPanel } from "../buscar.js";
 import { bajarContenido, leerVarios, listaDeArchivos } from "../contenido-web.js";
 import { abrirPullRequest, ErrorGitHub, leerArchivo, leerBinario, versionesDe } from "../github.js";
 import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
 import { archivoMiniatura } from "../miniatura.js";
 import { archivosDelAviso } from "../poner-aviso.js";
 import { buscarWeb, leerWebs, type Web } from "../registro.js";
-import { aplicarTabla, destinos, emparejarColumnas, leerTabla, revisarTabla, type Destino } from "../tabla.js";
 import { claveRecuperable, fotosQueFaltan, loQueHabia, meses, recuperar, type Recuperable } from "../tiempo.js";
 import { enCurso, lanzar, type Tarea } from "../tareas.js";
+import { leerClientes } from "./clientes.js";
+import { campoFirma, firma, guardarFirma } from "./firma.js";
 import { bloque, chip, crudo, cuantos, fallo, fecha, html, inicial, mayuscula, num, pagina, punto, vacio, type Html } from "../vista.js";
 
 /** Solo las webs que son suyas o de un cliente: en las del experimento no se propone nada. */
-type ConRepo = Web & { repo: string };
+export type ConRepo = Web & { repo: string };
 export const webs = () => leerWebs().filter((w): w is ConRepo => !!w.repo && w.tipo !== "ajena");
 export const webDe = (id: string | undefined) => webs().find((w) => w.id === id) ?? (webs().length === 1 ? webs()[0] : undefined);
-const DIBUJO_BIEN = `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`;
+export const DIBUJO_BIEN = `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`;
+export const DIBUJO_MAL = `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.mal}</svg>`;
 
 export function pantalla(titulo: string, subtitulo: string, cuerpo: Html): string {
   return pagina({
     titulo,
     seccion: "herramientas",
-    cuerpo: html`<div class="banda"><div class="migas"><a href="/herramientas">Herramientas</a> / ${titulo}</div><div class="encabezado"><div><h1>${titulo}</h1><p class="subtitulo">${subtitulo}</p></div></div></div>${cuerpo}`,
+    cuerpo: html`<div class="banda"><div class="migas"><a href="/herramientas">Herramientas</a> / ${titulo}</div><div class="encabezado"><div><h1>${titulo}</h1><p class="subtitulo">${subtitulo}</p></div></div></div>${cuerpo}<datalist id="clientes">${[...new Set([...leerClientes(), ...webs()].map((x) => x.nombre))].map((n) => html`<option value="${n}"></option>`)}</datalist>`,
   });
 }
 
@@ -58,130 +59,158 @@ export function noSePudo(titulo: string, e: any, volver: string): Html {
 }
 
 /** Una rama nueva cada vez: así una propuesta sin aceptar no se machaca con la siguiente. */
-const ramaNueva = (que: string) => `guardian-${que}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`;
+export const ramaNueva = (que: string) => `guardian-${que}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`;
 
-const propuestaLista = (texto: string, url: string) =>
+export const propuestaLista = (texto: string, url: string) =>
   html`${bloque("bien", DIBUJO_BIEN, "Propuesta lista", texto)}<p class="acciones-herramienta"><a class="boton boton-principal" href="${url}">Abrir en GitHub</a> <a class="boton" href="/herramientas">Volver a Herramientas</a></p>`;
 
 // ───────────────────────── Portada ─────────────────────────
 
 // Cada dibujo enseña lo que hace la herramienta (decorativos: el texto de la tarjeta ya lo dice)
-const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string; dibujo: Html }[] = [
+/** En qué momento se usa cada una, que es como se buscan. */
+const FASES = { conseguir: "Conseguir un cliente", hacer: "Hacerle la web y entregarla", llevar: "Cada día, con las webs que ya llevas" } as const;
+/** `palabras`: otras maneras de llamarla, para el buscador de la portada. */
+const HERRAMIENTAS: { ruta: string; fase: keyof typeof FASES; nombre: string; que: string; palabras: string; dibujo: Html }[] = [
   {
     ruta: "revision",
+    fase: "llevar",
+    palabras: "seguridad enlaces rotos ssl candado dominio lunes",
     nombre: "Revisión semanal",
     que: "Seguridad, enlaces, Google y faltas en tus webs publicadas. Te dice solo lo que es nuevo.",
     dibujo: html`<div class="dib-revision"><p><mark>Nuevo</mark><span></span></p><p class="si"><i></i><s></s></p><p class="si"><i></i><s></s></p></div>`,
   },
   {
     ruta: "aviso",
+    fase: "llevar",
+    palabras: "vacaciones cerrado festivo cartel banner",
     nombre: "Aviso con fechas",
     que: "«Cerrado del 1 al 15 de agosto». El cliente lo escribe en su panel; sale y se quita solo.",
     dibujo: html`<div class="dib-web"><i></i><i></i><i></i><span>Cerrado del 1 al 15 de agosto</span></div>`,
   },
   {
     ruta: "tiempo",
+    fase: "llevar",
+    palabras: "recuperar deshacer copia borrado antes historial",
     nombre: "Máquina del tiempo",
     que: "Elige un día y mira qué decía la web. Recupera un texto o algo borrado sin perder lo nuevo.",
     dibujo: html`<div class="dib-tiempo">${Array.from({ length: 21 }, (_, i) => html`<i${crudo([3, 8, 9, 17].includes(i) ? ' class="hay"' : i === 12 ? ' class="este"' : "")}></i>`)}</div>`,
   },
   {
     ruta: "excel",
+    fase: "llevar",
+    palabras: "precios carta catálogo csv hoja actualizar tarifa menú",
     nombre: "Cargar un Excel",
-    que: "Pega la carta o el catálogo que te manda el cliente. Se revisa celda a celda y entra de golpe.",
+    que: "Los precios o la carta que te manda el cliente. Ves qué cambia, qué es nuevo, y entra de golpe.",
     dibujo: html`<div class="dib-tabla"><b>Plato</b><b>Precio</b><span>Gazpacho</span><span>6,50</span><span>Pisto</span><span>8,00</span><span class="mal">Ajo blanco</span><span class="mal">seis</span></div>`,
   },
   {
     ruta: "buscar",
+    fase: "llevar",
+    palabras: "reemplazar sustituir texto teléfono",
     nombre: "Buscar y cambiar",
     que: "Un teléfono, un año o una marca en los textos de todas tus webs a la vez.",
     dibujo: html`<div class="dib-buscar"><p>Abierto desde <mark>2025</mark> en Madridejos</p><p>Tarifas de <mark>2025</mark></p><p>Temporada <mark>2025</mark> completa</p></div>`,
   },
   {
     ruta: "carta",
+    fase: "llevar",
+    palabras: "imprimir menú pdf precios catálogo",
     nombre: "Carta e impresos con QR",
     que: "La carta o el catálogo en PDF, con lo que hay en el panel. El QR lleva a la web.",
     dibujo: html`<div class="dib-carta"><b>Carta</b><p><span>Gazpacho</span><i></i><span>6,50</span></p><p><span>Pisto</span><i></i><span>8,00</span></p><p><span>Flan</span><i></i><span>3,50</span></p>${crudo(qrSvg("https://a.es"))}</div>`,
   },
   {
     ruta: "examen",
-    nueva: true,
+    fase: "conseguir",
+    palabras: "analizar nota competencia comparar seo auditoría",
     nombre: "Examinar una web",
     que: "La de cualquiera, solo con su dirección. Nota, fallos, comparación con otras y, si interesa, el presupuesto. Todo en PDF.",
     dibujo: html`<div class="dib-nota"><b>64</b><div><i style="--v:90%"></i><i style="--v:45%"></i><i style="--v:72%"></i><i style="--v:30%"></i></div></div>`,
   },
   {
     ruta: "maqueta",
-    nueva: true,
+    fase: "conseguir",
+    palabras: "diseño prueba ejemplo propuesta boceto",
     nombre: "Así quedaría tu web",
     que: "El nombre de un negocio, unas fotos y ya tienes su portada para enseñársela. Si dice que sí, esa misma es su web.",
     dibujo: html`<div class="dib-maqueta"><div><b>Casa Remedios</b><i></i></div><div><b>Casa<br>Remedios</b><i></i></div></div>`,
   },
   {
     ruta: "clientes",
-    nueva: true,
+    fase: "conseguir",
+    palabras: "dinero pagos facturas cuota deben agenda seguimiento",
     nombre: "Clientes y cobros",
     que: "En qué punto está cada uno, qué toca hacer hoy y qué te deben. Te avisa en Pendiente.",
     dibujo: html`<div class="dib-clientes"><p><span>Bar Olmo</span><i style="--v:80%"></i></p><p><span>Taller Ruiz</span><i style="--v:45%"></i></p><p><span>Casa Lola</span><i style="--v:20%"></i></p></div>`,
   },
   {
     ruta: "nueva",
-    nueva: true,
+    fase: "conseguir",
+    palabras: "precio cuánto cobrar contrato oferta tarifas",
     nombre: "Presupuesto y encargo",
     que: "Tipo de web, extras y tus precios. Sale el presupuesto y, cuando acepta, la hoja de encargo para firmar.",
     dibujo: html`<div class="dib-carta dib-cuenta"><b>Web nueva</b><p><span>Restaurante</span><i></i><span>···</span></p><p><span>Logo</span><i></i><span>···</span></p><p><strong>Total</strong><i></i><strong>··· €</strong></p></div>`,
   },
   {
     ruta: "material",
-    nueva: true,
+    fase: "hacer",
+    palabras: "fotos textos pedir recordatorio logo",
     nombre: "Lo que falta del cliente",
     que: "Fotos, textos, precios… Marcas lo que llega y el recordatorio se escribe solo.",
     dibujo: html`<div class="dib-lista"><span class="si"><i></i>El logo</span><span class="si"><i></i>La carta con precios</span><span><i></i>Las fotos</span></div>`,
   },
   {
     ruta: "panel",
-    nueva: true,
+    fase: "hacer",
+    palabras: "pages cms editar",
     nombre: "Ponerle panel a una web",
     que: "Una web hecha en HTML pasa a tener panel: textos, fotos y tarjetas que el cliente cambia solo. Se ve igual.",
     dibujo: html`<div class="dib-panel"><div><i></i><i></i><i></i></div><b></b><div><span>Título</span><span>Foto</span><span>Precio</span></div></div>`,
   },
   {
     ruta: "mudanza",
-    nueva: true,
+    fase: "hacer",
+    palabras: "migrar redirecciones cambiar dominio wordpress",
     nombre: "Mudanza de web",
     que: "Cambias la web vieja por una nueva: qué direcciones se perderían y a dónde llevar cada una.",
     dibujo: html`<div class="dib-mudanza"><span>/contact</span><b>→</b><span class="si">/contacto</span><span>/la-carta-2019</span><b>→</b><span class="si">/carta</span><span>/about-us</span><b>→</b><span class="si">/el-bar</span></div>`,
   },
   {
     ruta: "legal",
-    nueva: true,
+    fase: "hacer",
+    palabras: "cookies privacidad aviso rgpd ley",
     nombre: "Páginas legales",
     que: "Aviso legal, privacidad y cookies con los datos del negocio y lo que de verdad usa su web.",
     dibujo: html`<div class="dib-legal"><b>Aviso legal</b><i></i><i></i><i></i><p><span>Rechazar</span><span>Aceptar</span></p></div>`,
   },
   {
     ruta: "entrega",
-    nueva: true,
+    fase: "hacer",
+    palabras: "publicar guía manual lista terminar",
     nombre: "Entregar una web",
     que: "Lo que se olvida al publicar, comprobado solo, y una guía en PDF para que el cliente use su panel.",
     dibujo: html`<div class="dib-lista"><span class="si"><i></i>Tiene candado</span><span class="si"><i></i>Sale en Google</span><span><i></i>Probar el formulario</span></div>`,
   },
   {
     ruta: "resenas",
-    nueva: true,
+    fase: "hacer",
+    palabras: "google opiniones estrellas qr",
     nombre: "Cartel para pedir reseñas",
     que: "Un cartel o tarjetas con un QR que abre la reseña en Google. Un detalle para dar al entregar la web.",
     dibujo: html`<div class="dib-resenas"><b>¿Has estado a gusto?</b>${crudo(qrSvg("https://g.page/r/x"))}</div>`,
   },
   {
     ruta: "demo",
-    nueva: true,
+    fase: "conseguir",
+    palabras: "enseñar presentación demostración tribunal",
     nombre: "Enséñalo",
     que: "Un bar inventado que cualquiera puede romper delante de ti. El Guardián lo revisa en segundos, sin internet.",
     dibujo: html`<div class="dib-demo"><p>Casa Olmo</p><p class="roto">Restaurante Casa Ol</p></div>`,
   },
   {
     ruta: "fotos",
+    fase: "llevar",
+    palabras: "imágenes peso lenta rapidez velocidad comprimir",
     nombre: "Aligerar fotos",
     que: "Reduce de una vez las fotos que hacen lenta una web y encuentra las que ya nadie usa.",
     dibujo: html`<div class="dib-peso"><span style="--v:100%">5,2 MB</span><span class="bien" style="--v:16%">0,6 MB</span></div>`,
@@ -189,15 +218,16 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
 ];
 
 const tarjetas = (hs: typeof HERRAMIENTAS) =>
-  html`<ul class="herramientas de-${hs.length}">${hs.map((h) => html`<li><a class="herramienta" href="/herramientas/${h.ruta}"><div class="herramienta-dibujo" aria-hidden="true">${h.dibujo}</div><h3>${h.nombre}</h3><p>${h.que}</p></a></li>`)}</ul>`;
+  html`<ul class="herramientas de-${hs.length}">${hs.map((h) => html`<li data-palabras="${`${h.nombre} ${h.que} ${h.palabras}`}"><a class="herramienta" href="/herramientas/${h.ruta}"><div class="herramienta-dibujo" aria-hidden="true">${h.dibujo}</div><h3>${h.nombre}</h3><p>${h.que}</p></a></li>`)}</ul>`;
 
 export function portadaHerramientas(): string {
   return pagina({
     titulo: "Herramientas",
     seccion: "herramientas",
     cuerpo: html`<div class="banda"><div class="encabezado"><div><h1>Herramientas</h1><p class="subtitulo">Trabajo que ya no haces a mano. Todo se propone en GitHub: nada cambia hasta que lo aceptas.</p></div></div></div>
-      <h2 class="grupo-herramientas">Con las webs que ya llevas</h2>${tarjetas(HERRAMIENTAS.filter((h) => !h.nueva))}
-      <h2 class="grupo-herramientas">Para conseguir y entregar webs</h2>${tarjetas(HERRAMIENTAS.filter((h) => h.nueva))}`,
+      <div class="encontrar" data-encontrar hidden><label class="solo-lector" for="encontrar">Encontrar una herramienta</label><input type="search" id="encontrar" placeholder="¿Qué quieres hacer? Precios, cookies, cobrar…" autocomplete="off"><nav aria-label="Las que más usas"></nav></div>
+      ${(Object.keys(FASES) as (keyof typeof FASES)[]).map((f) => html`<section class="fase-herramientas"><h2 class="grupo-herramientas">${FASES[f]}</h2>${tarjetas(HERRAMIENTAS.filter((h) => h.fase === f))}</section>`)}
+      <p class="nota nada-encontrado" role="status" hidden>No hay ninguna con esa palabra. Prueba con otra o borra lo escrito para verlas todas.</p>`,
   });
 }
 
@@ -341,22 +371,30 @@ export async function proponerRecuperar(v: Record<string, string>): Promise<stri
 
 // ───────────────────────── Buscar y cambiar ─────────────────────────
 
-/** Todos los textos del panel de una web, tal como están en «contenido». */
+/** Todos los textos del panel de una web, tal como están en «contenido». Las rutas de las fotos no: cambiarlas las rompe. */
 async function textosDe(w: ConRepo, fresco = false) {
   const c = await bajarContenido(w.repo, "contenido", fresco);
   const archivos = archivosDelPanel(c.carpeta, ".pages.yml").filter((a) => existsSync(join(c.carpeta, a.archivo)));
-  return { carpeta: c.carpeta, textos: textosDelPanel(c.carpeta, archivos) as TextoDelPanel[] };
+  const textos = (textosDelPanel(c.carpeta, archivos) as TextoDelPanel[]).map((t) => ({ ...t, def: defDe(archivos.find((a) => a.archivo === t.archivo)?.campos ?? [], t.ruta) }));
+  return { carpeta: c.carpeta, textos: textos.filter((t) => t.def?.type !== "image" && t.def?.type !== "file") };
 }
 const claveDe = (t: TextoDelPanel) => `${t.archivo}|${JSON.stringify(t.ruta)}`;
+/** «Ficha (opcional; por ejemplo…)» → «Ficha»: para saber dónde está basta el nombre. El «(nº 2)» se queda. */
+const sinAyudas = (etiqueta: string) => etiqueta.replace(/\s*\((?!nº )[^()]*(\([^()]*\)[^()]*)*\)/g, "");
+/** ¿Está dentro de una dirección? Cambiar «2025» ahí deja un enlace que no lleva a ningún sitio. */
+const esEnlace = (t: string) => /^(https?:\/\/|www\.|\/|mailto:|#)\S*$/i.test(t.trim());
 
-export async function paginaBuscar(q = ""): Promise<string> {
-  q = q.trim().slice(0, 200);
+export async function paginaBuscar(v: Record<string, string>): Promise<string> {
+  const q = (v.q ?? "").trim().slice(0, 200);
+  const nuevo = (v.nuevo ?? "").slice(0, 500);
+  const enteras = v.enteras === "si";
   let resultado = html``;
+  let hayAlgo = false;
   if (q.length > 1) {
     const todas = await Promise.all(
       webs().map(async (w) => {
         try {
-          return { w, hay: buscarEnTextos((await textosDe(w)).textos, q) };
+          return { w, hay: buscarEnTextos((await textosDe(w)).textos, q, enteras) };
         } catch (e: any) {
           return { w, hay: [], error: e.message as string };
         }
@@ -365,19 +403,22 @@ export async function paginaBuscar(q = ""): Promise<string> {
     const total = todas.reduce((s, x) => s + x.hay.length, 0);
     const conAlgo = todas.filter((x) => x.hay.length);
     const sinLeer = todas.filter((x) => x.error);
+    const cambia = !!nuevo.trim();
+    hayAlgo = total > 0;
     resultado = html`
       ${sinLeer.length ? html`<p class="nota">${punto("aviso")} No se ha podido mirar en ${sinLeer.map((x) => x.w.nombre).join(" ni en ")}.</p>` : ""}
       ${
         !total
-          ? vacio(`«${q}» no sale en ninguna web`, "Se busca en lo que se escribe desde el panel, sin fijarse en tildes ni mayúsculas. El código de las webs no se mira.")
-          : html`<form method="post" action="/herramientas/buscar" data-espera="Proponiendo…">
-        <input type="hidden" name="q" value="${q}">
+          ? vacio(`«${q}» no sale en ninguna web`, enteras ? "Prueba a quitar «Solo palabras enteras». Se busca en lo que se escribe desde el panel, sin fijarse en tildes ni mayúsculas." : "Se busca en lo que se escribe desde el panel, sin fijarse en tildes ni mayúsculas. El código de las webs no se mira.")
+          : html`<form method="post" action="/herramientas/buscar" data-espera="Proponiendo…" id="cambiar">
+        <input type="hidden" name="q" value="${q}"><input type="hidden" name="nuevo" value="${nuevo}"><input type="hidden" name="enteras" value="${enteras ? "si" : ""}">
         <p class="cuantos"><strong>${cuantos(total, "texto", "textos")}</strong> en ${cuantos(conAlgo.length, "web", "webs")}</p>
-        ${conAlgo.map(({ w, hay }) => html`<section class="bloque encontrados"><h2>${w.nombre}</h2>${hay.slice(0, 200).map((t) => {
-          const p = trozo(t.valor, q);
-          return html`<label><input type="checkbox" name="${w.id}|${claveDe(t)}" value="si" checked><span><small>${t.etiqueta}${t.veces > 1 ? ` · ${t.veces} veces` : ""}</small>${p.antes}<mark>${p.encontrado}</mark>${p.despues}</span></label>`;
+        ${conAlgo.map(({ w, hay }) => html`<section class="bloque encontrados"><div class="titulo-con-boton"><h2>${w.nombre}</h2>${hay.length > 1 ? html`<button type="button" class="boton boton-chico" data-marcar>Quitar la marca a todos</button>` : ""}</div>${hay.slice(0, 200).map((t) => {
+          const pega = cambia ? porQueNoCabe(cambiarTexto(t.valor, q, nuevo, enteras), t.def) : undefined;
+          const enlace = esEnlace(t.valor);
+          const donde = trozos(t.valor, q, nuevo, enteras);
+          return html`<label${pega ? html` class="no-cabe"` : ""}><input type="checkbox" name="${w.id}|${claveDe(t)}" value="si"${crudo(pega ? " disabled" : enlace ? "" : " checked")}><span><small>${sinAyudas(t.etiqueta)}${t.veces > 1 ? ` · ${t.veces} veces` : ""}${enlace ? " · es un enlace: si lo cambias, comprueba que lleva a algún sitio" : ""}</small>${donde.slice(0, 5).map((p) => html`<span class="trozo">${p.antes}${cambia ? html`<del>${p.encontrado}</del><ins>${p.nuevo}</ins>` : html`<mark>${p.encontrado}</mark>`}${p.despues}</span>`)}${pega ? html`<strong class="pega">No se puede: ${pega}.</strong>` : ""}</span></label>`;
         })}${hay.length > 200 ? html`<p class="nota">Y ${hay.length - 200} más: busca algo más concreto.</p>` : ""}</section>`)}
-        <div class="formulario cambiar-por"><div class="campo"><label for="nuevo">Cambiar lo marcado por</label><input type="text" id="nuevo" name="nuevo" required maxlength="500" autocomplete="off"></div><div><button class="boton boton-principal" type="submit">Proponer el cambio</button></div></div>
       </form>`
       }`;
   }
@@ -385,7 +426,12 @@ export async function paginaBuscar(q = ""): Promise<string> {
     "Buscar y cambiar",
     "En los textos que se escriben desde el panel, en todas tus webs a la vez.",
     webs().length
-      ? html`<form class="buscador" method="get" action="/herramientas/buscar" role="search"><label class="solo-lector" for="q">Qué buscar</label><input type="search" id="q" name="q" value="${q}" required minlength="2" placeholder="Un teléfono, un año, un nombre…" autocomplete="off"><button class="boton boton-principal" type="submit">Buscar</button></form>${resultado}`
+      ? html`<form class="buscar-cambiar${hayAlgo ? " con-resultado" : ""}" method="get" action="/herramientas/buscar" role="search" data-buscar>
+          <div class="campo"><label for="q">Buscar</label><input type="search" id="q" name="q" value="${q}" required minlength="2" placeholder="Un teléfono, un año, un nombre…" autocomplete="off"></div>
+          <div class="campo"><label for="nuevo">Cambiar por</label><input type="text" id="nuevo" name="nuevo" value="${nuevo}" maxlength="500" autocomplete="off" placeholder="Vacío, solo busca"></div>
+          <div class="acciones"><button class="boton${hayAlgo ? "" : " boton-principal"}" type="submit">Buscar</button>${hayAlgo ? html`<button class="boton boton-principal" type="submit" form="cambiar"${crudo(nuevo.trim() ? "" : " disabled")}>Proponer el cambio</button>` : ""}</div>
+          <label class="casilla"><input type="checkbox" name="enteras" value="si"${crudo(enteras ? " checked" : "")}><span>Solo palabras enteras</span></label>
+        </form><div id="resultado" aria-live="polite">${resultado}</div>`
       : sinWebs(),
   );
 }
@@ -399,20 +445,21 @@ export function ponerValor(datos: any, ruta: (string | number)[], valor: unknown
 
 export async function proponerCambio(v: Record<string, string>): Promise<string> {
   const { q = "", nuevo = "" } = v;
-  const volver = `/herramientas/buscar?q=${encodeURIComponent(q)}`;
+  const enteras = v.enteras === "si";
+  const volver = `/herramientas/buscar?${new URLSearchParams({ q, nuevo, ...(enteras ? { enteras: "si" } : {}) })}`;
   const hechas: Html[] = [];
   for (const w of webs()) {
     const elegidos = new Set(Object.keys(v).filter((k) => k.startsWith(`${w.id}|`)).map((k) => k.slice(w.id.length + 1)));
     if (!elegidos.size || !q.trim() || !nuevo.trim()) continue;
     try {
       const { carpeta, textos } = await textosDe(w, true);
-      const cambios = buscarEnTextos(textos, q).filter((t) => elegidos.has(claveDe(t)));
+      const cambios = buscarEnTextos(textos, q, enteras).filter((t) => elegidos.has(claveDe(t)) && !porQueNoCabe(cambiarTexto(t.valor, q, nuevo, enteras), t.def));
       if (!cambios.length) throw new Error("Esos textos han cambiado mientras tanto. Vuelve a buscar.");
       const archivos = new Map<string, Buffer>();
       for (const archivo of new Set(cambios.map((t) => t.archivo))) {
         const suyos = cambios.filter((t) => t.archivo === archivo);
         const datos = leerDatos(join(carpeta, archivo), suyos[0].formato);
-        for (const t of suyos) ponerValor(datos, t.ruta, cambiarTexto(t.valor, q, nuevo));
+        for (const t of suyos) ponerValor(datos, t.ruta, cambiarTexto(t.valor, q, nuevo, enteras));
         escribirDatos(join(carpeta, archivo), suyos[0].formato, datos);
         archivos.set(archivo, readFileSync(join(carpeta, archivo)));
       }
@@ -435,128 +482,19 @@ export async function proponerCambio(v: Record<string, string>): Promise<string>
   );
 }
 
-// ───────────────────────── Cargar un Excel ─────────────────────────
-
-/** «Fecha (opcional; sin fecha sale la primera)» → «Fecha»: en la hoja solo hace falta el nombre. */
-const nombreCorto = (c: CampoPanel) => (c.label ?? c.name).replace(/\s*\([^)]*\)/g, "").trim() || c.name;
-
-const ayudaCampo = (c: CampoPanel): string => {
-  const o = (c.options ?? {}) as Record<string, any>;
-  return [
-    c.required ? "obligatorio" : "",
-    c.type === "number" ? "número" : c.type === "date" ? "día/mes/año" : c.type === "boolean" ? "sí o no" : c.type === "select" ? (o.values ?? []).map((x: any) => x?.label ?? x?.value ?? x).join(" / ") : c.type === "image" ? "ruta de una foto ya subida" : o.maxlength ? `hasta ${o.maxlength} letras` : "",
-  ].filter(Boolean).join(", ");
-};
-
-/** La hoja en blanco para mandársela al cliente: con «;», que es como abre los CSV el Excel en español. */
-export async function plantillaExcel(id: string, destino: string): Promise<{ datos: Buffer; nombre: string } | undefined> {
-  const w = webDe(id);
-  if (!w) return undefined;
-  const { carpeta } = await bajarContenido(w.repo);
-  const d = destinos(carpeta, ".pages.yml").find((x) => x.id === destino);
-  if (!d) return undefined;
-  const celda = (t: string) => (/[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t);
-  // la marca del principio (BOM) hace que Excel lea bien las tildes
-  return { datos: Buffer.from("\uFEFF" + d.campos.map((c) => celda(nombreCorto(c))).join(";") + "\r\n"), nombre: `${w.id}-${d.etiqueta.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tabla"}.csv` };
-}
-
-/** El formulario y, si ya se ha pegado algo, la tabla revisada. */
-export async function paginaExcel(v: Record<string, string>): Promise<string> {
-  const w = webDe(v.web);
-  let cuerpo = html``;
-  if (w)
-    try {
-      const { carpeta } = await bajarContenido(w.repo);
-      const sitios = destinos(carpeta, ".pages.yml");
-      const d = sitios.find((x) => x.id === v.destino) ?? sitios[0];
-      cuerpo = !d
-        ? vacio("Esta web no tiene ninguna lista", "En su panel no hay ningún apartado donde se puedan añadir varias cosas (platos, noticias, servicios…).")
-        : v.tabla?.trim()
-          ? tablaRevisada(w, d, v)
-          : html`
-        <nav class="filtros-sueltos" aria-label="Dónde se carga">${sitios.map((x) => html`<a href="/herramientas/excel?web=${w.id}&destino=${encodeURIComponent(x.id)}"${crudo(x.id === d.id ? ' aria-current="true"' : "")}>${x.etiqueta} <small>${x.hay}</small></a>`)}</nav>
-        <div class="dos-columnas">
-          <form class="formulario" method="post" action="/herramientas/excel" data-espera="Revisando…">
-            <input type="hidden" name="web" value="${w.id}"><input type="hidden" name="destino" value="${d.id}">
-            <div class="campo"><label for="tabla">Pega aquí las celdas</label><textarea id="tabla" name="tabla" rows="10" required spellcheck="false" class="pegar" placeholder="${d.campos.slice(0, 3).map(nombreCorto).join("\t")}"></textarea><div class="ayuda">En Excel o Google Sheets, selecciona la tabla con la fila de los títulos, copia y pega. Todavía no se cambia nada.</div></div>
-            <div><button class="boton boton-principal" type="submit">Revisar la tabla</button></div>
-          </form>
-          <section class="bloque"><h2>Columnas que reconoce</h2><ul class="columnas">${d.campos.map((c) => html`<li><strong>${nombreCorto(c)}</strong> <span>${ayudaCampo(c)}</span></li>`)}</ul>
-          <p>¿Aún no tienes la tabla? Manda al cliente la hoja en blanco, con estas columnas ya puestas.</p><p><a class="boton" href="/herramientas/excel/hoja.csv?web=${w.id}&destino=${encodeURIComponent(d.id)}" download>Descargar la hoja</a></p></section>
-        </div>`;
-    } catch (e) {
-      cuerpo = noSePudo("No se ha podido leer la web", e, "/herramientas");
-    }
-  return pantalla("Cargar un Excel", "La carta, el catálogo o las noticias que te mandan en una hoja, sin copiar campo a campo.", webs().length ? html`${elegirWeb("/herramientas/excel", w)}${cuerpo}` : sinWebs());
-}
-
-/** Qué campo lleva cada columna: lo que se haya elegido a mano o, si no, lo que se reconoce por el título. */
-function columnasDe(tabla: string[][], d: Destino, v: Record<string, string>): (string | undefined)[] {
-  const solas = emparejarColumnas(tabla[0] ?? [], d.campos);
-  return solas.map((c, i) => (v[`col${i}`] === undefined ? c : d.campos.find((x) => x.name === v[`col${i}`])?.name));
-}
-
-function tablaRevisada(w: ConRepo, d: Destino, v: Record<string, string>): Html {
-  const tabla = leerTabla(v.tabla);
-  const columnas = columnasDe(tabla, d, v);
-  const { filas, fallos } = revisarTabla(tabla, columnas, d.campos);
-  const repetidas = columnas.filter((c, i) => c && columnas.indexOf(c) !== i);
-  const sobran = d.maximo ? d.hay + filas.length - d.maximo : 0;
-  const vale = filas.length > 0 && !fallos.length && columnas.some(Boolean) && !repetidas.length && sobran <= 0;
-  const mal = new Map(fallos.map((f) => [`${f.fila}|${f.columna}`, f.que]));
-  const VISTAS = 60;
-  const titulo = vale ? `${mayuscula(cuantos(filas.length, "fila lista", "filas listas"))}` : !filas.length ? "Falta la fila de los títulos" : !columnas.some(Boolean) ? "No se reconoce ninguna columna" : sobran > 0 ? `Sobran ${sobran}: en «${d.etiqueta}» caben ${d.maximo}` : repetidas.length ? "Hay dos columnas para el mismo campo" : `${cuantos(fallos.length, "cosa que corregir", "cosas que corregir")}`;
-  const texto = vale ? `Se añaden al final de «${d.etiqueta}», que ahora tiene ${d.hay}.` : !filas.length ? "Copia también la primera fila, la que dice qué es cada columna." : !columnas.some(Boolean) ? "Elige arriba de cada columna a qué campo va." : "Corrígelo en tu hoja y vuelve a pegarla, o cambia aquí a qué campo va cada columna.";
-  return html`
-    ${bloque(vale ? "bien" : "mal", vale ? DIBUJO_BIEN : `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.mal}</svg>`, titulo, texto)}
-    ${fallos.length ? html`<section class="bloque"><h2>Qué corregir</h2><ul class="corregir">${fallos.slice(0, 20).map((f) => html`<li><strong>Fila ${f.fila}, ${f.columna}:</strong> ${f.que}</li>`)}</ul>${fallos.length > 20 ? html`<p class="nota">Y ${fallos.length - 20} más.</p>` : ""}</section>` : ""}
-    <form method="post" action="/herramientas/excel" data-espera="Revisando…">
-      <input type="hidden" name="web" value="${w.id}"><input type="hidden" name="destino" value="${d.id}"><textarea name="tabla" hidden>${v.tabla}</textarea>
-      <div class="hoja" tabindex="0" role="region" aria-label="La tabla pegada"><table><thead><tr><th scope="col"><span class="solo-lector">Fila</span></th>${(tabla[0] ?? []).map((c, i) => html`<th scope="col"><span>${c || "(sin título)"}</span><select name="col${i}" aria-label="Campo para la columna «${c || i + 1}»"><option value="">No se usa</option>${d.campos.map((x) => html`<option value="${x.name}"${crudo(x.name === columnas[i] ? " selected" : "")}>${nombreCorto(x)}</option>`)}</select></th>`)}</tr></thead>
-      <tbody>${tabla.slice(1, VISTAS + 1).map((f, i) => html`<tr><th scope="row">${i + 2}</th>${(tabla[0] ?? []).map((c, k) => {
-        const que = mal.get(`${i + 2}|${c}`);
-        return html`<td class="${que ? "mal" : columnas[k] ? "" : "fuera"}"${que ? html` title="${mayuscula(que)}"` : ""}>${f[k] ?? ""}</td>`;
-      })}</tr>`)}</tbody></table></div>
-      ${tabla.length - 1 > VISTAS ? html`<p class="nota">Se ven las ${VISTAS} primeras de ${tabla.length - 1} filas; se han revisado todas.</p>` : ""}
-      <p class="acciones-herramienta">${vale ? html`<button class="boton boton-principal" type="submit" formaction="/herramientas/excel/proponer">Proponer en la web</button>` : ""}<button class="boton" type="submit">Volver a revisar</button><a class="boton" href="/herramientas/excel?web=${w.id}&destino=${encodeURIComponent(d.id)}">Pegar otra</a></p>
-    </form>`;
-}
-
-export async function proponerExcel(v: Record<string, string>): Promise<string> {
-  const w = webDe(v.web);
-  if (!w || !v.tabla) return paginaExcel(v);
-  let cuerpo: Html;
-  try {
-    // otra vez desde el principio con lo último de la web: el cliente ha podido guardar algo mientras tanto
-    const { carpeta } = await bajarContenido(w.repo, "contenido", true);
-    const d = destinos(carpeta, ".pages.yml").find((x) => x.id === v.destino);
-    if (!d) throw new Error("Ese apartado ya no está en el panel.");
-    const tabla = leerTabla(v.tabla);
-    const { filas, fallos } = revisarTabla(tabla, columnasDe(tabla, d, v), d.campos);
-    if (fallos.length || !filas.length) return paginaExcel(v);
-    const tocados = aplicarTabla(carpeta, d, filas);
-    const url = await abrirPullRequest(w.repo, {
-      rama: ramaNueva("excel"),
-      base: "contenido",
-      titulo: `${d.etiqueta}: ${cuantos(filas.length, "entrada nueva", "entradas nuevas")} desde Excel`,
-      cuerpo: [`${cuantos(filas.length, "fila", "filas")} en «${d.etiqueta}», revisadas con las reglas del panel.`, "", "Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
-      archivos: new Map(tocados.map((a) => [a, readFileSync(join(carpeta, a))])),
-    });
-    cuerpo = propuestaLista(`${mayuscula(cuantos(filas.length, "fila", "filas"))} en «${d.etiqueta}» de ${w.nombre}. Al aceptarla, el Guardián revisa la web y la publica.`, url);
-  } catch (e) {
-    cuerpo = noSePudo("No se ha podido cargar la tabla", e, `/herramientas/excel?web=${w.id}`);
-  }
-  return pantalla("Cargar un Excel", w.nombre, cuerpo);
-}
-
 // ───────────────────────── Examinar una web ─────────────────────────
 
-const EXAMENES = join("resultados", "examenes");
+const EXAMENES = process.env.EXAMENES ?? join("resultados", "examenes");
 const carpetaExamen = (host: string) => join(EXAMENES, host);
 export const leerExamen = (host: string): ExamenGuardado | undefined => {
   const f = join(carpetaExamen(host), "examen.json");
-  return /^[\w.-]+$/.test(host) && !host.includes("..") && existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
+  return /^[\w.-]+$/.test(host) && !host.includes("..") && existsSync(f) ? conNotaDeHoy(JSON.parse(readFileSync(f, "utf-8"))) : undefined;
 };
+/** Los exámenes guardados antes de la ronda 15 no tenían el tope de la nota. */
+const conNotaDeHoy = (e: ExamenGuardado): ExamenGuardado => ({ ...e, nota: conTope(e.nota, e.hallazgos) });
+export function quitarExamen(host: string) {
+  if (leerExamen(host)) rmSync(carpetaExamen(host), { recursive: true });
+}
 export const archivoExamen = (host: string, cual: "examen.pdf" | "movil.jpg") => (leerExamen(host) && existsSync(join(carpetaExamen(host), cual)) ? readFileSync(join(carpetaExamen(host), cual)) : undefined);
 
 export function paginaExaminar(error?: string, v: Record<string, string> = {}): string {
@@ -573,8 +511,7 @@ export function paginaExaminar(error?: string, v: Record<string, string> = {}): 
       <form class="formulario" method="post" action="/herramientas/examen" data-espera="Empezando…">
         <div class="campo"><label for="url">Dirección de la web</label><input type="text" id="url" name="url" required placeholder="ejemplo.es" value="${v.url ?? ""}" autocomplete="off" spellcheck="false" inputmode="url"></div>
         <div class="campo"><label for="rivales">Compararla con <span class="opcional">(opcional)</span></label><input type="text" id="rivales" name="rivales" placeholder="otro-bar.es, bar-de-al-lado.com" value="${v.rivales ?? ""}" autocomplete="off" spellcheck="false"><div class="ayuda">Hasta tres webs de la competencia, separadas por comas.</div></div>
-        <div class="campo-doble"><div class="campo"><label for="marca">Quién firma el PDF</label><input type="text" id="marca" name="marca" value="${v.marca ?? ""}" placeholder="Tu nombre o tu marca" maxlength="60"></div>
-        <div class="campo"><label for="colorpdf">Color del PDF</label><input type="color" id="colorpdf" name="color" value="${v.color ?? "#00463c"}"></div></div>
+        ${campoFirma("Quién firma el PDF", { ...firma(), ...v })}
         <div><button class="boton boton-principal" type="submit">Examinar</button></div>
       </form>
       ${
@@ -607,6 +544,7 @@ export function examinar(v: Record<string, string>): { tarea?: Tarea; error?: st
   const rivales = escritas.map(hostDe);
   if (rivales.includes(undefined)) return { error: `«${escritas[rivales.indexOf(undefined)]}» no parece una dirección de internet.` };
   if (escritas.length > 3) return { error: "Se puede comparar con tres webs como mucho." };
+  guardarFirma(v);
   const id = `examen-${host.replace(/\./g, "-")}`;
   const ya = enCurso(id);
   if (ya) return { tarea: ya };
@@ -647,7 +585,8 @@ export function paginaExamen(host: string): string | undefined {
         return de.length ? html`<section class="bloque hallazgos"><h2>${punto(PESOS[p][1])} ${PESOS[p][0]}</h2>${de.map((h) => html`<div><h3>${mayuscula(h.que)}</h3><p>${mayuscula(h.porque)}. <strong>Arreglo:</strong> ${h.arreglo}.</p>${h.donde.length ? html`<small>${h.donde.slice(0, 5).map(sitio).join(" · ")}</small>` : ""}</div>`)}</section>` : "";
       })}
       ${e.bien.length ? html`<section class="bloque"><h2>${punto("bien")} Lo que ya está bien</h2><ul class="corregir">${e.bien.map((b) => html`<li>${b}</li>`)}</ul></section>` : ""}
-      <p class="nota">Cada apartado (${Object.values(AREAS).join(", ").toLowerCase()}) empieza en 100 y baja 35 puntos por cada cosa importante, 15 por cada una que conviene y 6 por cada detalle. No es una nota de Google ni una revisión legal.</p>`,
+      <p class="nota">Cada apartado (${Object.values(AREAS).join(", ").toLowerCase().replace("google", "Google")}) empieza en 100 y baja 35 puntos por cada cosa importante, 15 por cada una que conviene y 6 por cada detalle. La nota es la media; con algo importante sin arreglar no pasa de 80; con dos cosas, de 65, y con tres, de 50. No es una nota de Google ni una revisión legal.</p>
+      <div class="acciones-herramienta otra-vez"><form method="post" action="/herramientas/examen" data-espera="Empezando"><input type="hidden" name="url" value="${e.url}"><button class="boton" type="submit">Examinarla otra vez</button></form><details><summary>Quitarla de la lista</summary><form method="post" action="/herramientas/examen/${host}/quitar"><p class="nota">Se borra su examen y sus notas de antes de este ordenador. La web no se toca.</p><button class="boton boton-peligro" type="submit">Quitarla</button></form></details></div>`,
   );
 }
 
@@ -666,13 +605,14 @@ export function paginaComparar(hosts: string[]): string {
       ${c.tiene.map((t) => html`<tr><th scope="row">${t.que}</th>${t.cada.map((x) => html`<td>${si(x)}</td>`)}</tr>`)}
     </tbody></table></div>
     ${c.leFalta.length ? html`<section class="bloque"><h2>Lo que otras tienen y ${c.webs[0].host} no</h2><ul class="corregir">${c.leFalta.map((t) => html`<li>${t}</li>`)}</ul></section>` : ""}
-    <form class="formulario" method="get" action="/herramientas/comparar/comparacion.pdf" data-descarga>${c.webs.map((w) => html`<input type="hidden" name="web" value="${w.host}">`)}<h2 class="sin-margen">Para enseñársela al dueño</h2><div class="campo-doble"><div class="campo"><label for="marca">Quién firma el PDF</label><input type="text" id="marca" name="marca" placeholder="Tu nombre o tu marca" maxlength="60"></div><div class="campo"><label for="colorpdf">Color del PDF</label><input type="color" id="colorpdf" name="color" value="#00463c"></div></div><div><button class="boton boton-principal" type="submit">Descargar el PDF</button></div></form>`,
+    <form class="formulario" method="get" action="/herramientas/comparar/comparacion.pdf" data-descarga>${c.webs.map((w) => html`<input type="hidden" name="web" value="${w.host}">`)}<h2 class="sin-margen">Para enseñársela al dueño</h2>${campoFirma("Quién firma el PDF")}<div><button class="boton boton-principal" type="submit">Descargar el PDF</button></div></form>`,
   );
 }
 
 export async function pdfComparar(url: URL): Promise<{ datos: Buffer; nombre: string } | undefined> {
   const es = paraComparar(url.searchParams.getAll("web"));
   if (es.length < 2) return undefined;
+  guardarFirma(Object.fromEntries(url.searchParams));
   const c = compararWebs(es);
   const salida = join(EXAMENES, `comparacion-${c.webs[0].host}.pdf`);
   await pdfDelInforme(htmlDeLaComparacion(c, { nombre: url.searchParams.get("marca") ?? undefined, color: url.searchParams.get("color") ?? undefined }, es[0].fecha), salida, { top: "0", bottom: "0", left: "0", right: "0" });
@@ -811,8 +751,8 @@ export async function paginaEntrega(id?: string): Promise<string> {
       <form class="formulario" method="post" action="/herramientas/entrega" data-espera="Empezando…"><input type="hidden" name="web" value="${w.id}">
         <h2 class="sin-margen">${examen ? "Prepararla otra vez" : "Preparar la entrega"}</h2>
         <p class="nota">Se visita la web publicada como un cliente más${w.copia && w.config && existsSync(w.copia) ? " y se hacen las capturas de la guía en la copia de este ordenador. Tarda unos minutos" : ". En este ordenador no hay copia de la web, así que la guía irá sin capturas"}.</p>
-        <div class="campo-doble"><div class="campo"><label for="marca">Quién firma la guía</label><input type="text" id="marca" name="marca" placeholder="Tu nombre o tu marca" maxlength="60"></div><div class="campo"><label for="colorguia">Color</label><input type="color" id="colorguia" name="color" value="#00463c"></div></div>
-        <div class="campo"><label for="contacto">Cómo te piden ayuda</label><input type="text" id="contacto" name="contacto" placeholder="Escríbeme y te contesto en el día" maxlength="160"></div>
+        ${campoFirma("Quién firma la guía")}
+        <div class="campo"><label for="contacto">Cómo te piden ayuda</label><input type="text" id="contacto" name="contacto" value="${firma().contacto}" placeholder="Escríbeme y te contesto en el día" maxlength="160"></div>
         <div><button class="boton${examen ? "" : " boton-principal"}" type="submit">Preparar</button></div>
       </form>`;
   }
@@ -830,6 +770,7 @@ export function marcarEntrega(id: string, que: string) {
 export async function prepararEntrega(v: Record<string, string>): Promise<{ tarea?: Tarea; error?: string }> {
   const w = webDe(v.web);
   if (!w) return { error: "Elige una web." };
+  guardarFirma(v);
   const id = `entrega-${w.id}`;
   const ya = enCurso(id);
   if (ya) return { tarea: ya };

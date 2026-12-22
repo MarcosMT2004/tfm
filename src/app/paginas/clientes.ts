@@ -16,11 +16,27 @@ const guardar = (cs: Cliente[]) => {
   mkdirSync("datos", { recursive: true });
   writeFileSync(ARCHIVO(), JSON.stringify(cs, null, 2) + "\n");
 };
+const igual = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+export const clienteLlamado = (nombre = ""): Cliente | undefined => (nombre.trim() ? leerClientes().find((c) => igual(c.nombre) === igual(nombre)) : undefined);
 /** El día de hoy donde está Marcos, no en Greenwich: a las doce y media de la noche no es lo mismo. */
 export const hoyAqui = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
 const dia = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "long", ...(d.slice(0, 4) === hoyAqui().slice(0, 4) ? {} : { year: "numeric" }), timeZone: "UTC" });
 const esDia = (d: string | undefined) => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? "") && !Number.isNaN(Date.parse(d!)) ? d : undefined);
 const centimos = (t: string | undefined) => Math.round((leerNumero(t) ?? 0) * 100);
+
+/** En los presupuestos: al descargarlo, el cliente queda apuntado con su precio. Se puede quitar la marca. */
+export const casillaApuntar = html`<label class="casilla apuntar"><input type="checkbox" name="apuntar" value="si" checked><span>Apuntarlo en Clientes y cobros<small>Con el precio, para seguirlo y cobrarlo. Solo en este ordenador.</small></span></label>`;
+
+/** Guarda el presupuesto en su cliente (o lo crea) y lo pasa a «Presupuesto enviado» si aún no había llegado ahí. */
+export function apuntarPresupuesto(nombre: string | undefined, p: Omit<NonNullable<Cliente["presupuesto"]>, "fecha">) {
+  const quien = (nombre ?? "").trim().slice(0, 60), hoy = hoyAqui();
+  if (!quien) return;
+  const cs = leerClientes(), ya = clienteLlamado(quien);
+  const { marca: _m, color: _c, cliente: _n, hoja: _h, apuntar: _a, web: _w, ...valores } = p.valores;
+  const c = { ...(ya ?? nuevoCliente(quien, cs.map((x) => x.id), hoy)), presupuesto: { ...p, valores, fecha: hoy } };
+  const alDia = c.fase < PRESUPUESTO || c.fase === PERDIDO ? pasarA(c, PRESUPUESTO, hoy) : c;
+  guardar(ya ? cs.map((x) => (x.id === ya.id ? alDia : x)) : [...cs, alDia]);
+}
 
 /** Lo que toca hoy con los clientes, para Pendiente: cada cosa se marca desde su propia fila. */
 export const pendientesDeClientes = () =>
@@ -40,6 +56,10 @@ function tarjeta(c: Cliente, hoy: string): Html {
   const { deben } = cuentasDe([c], hoy), meses = cuotasPendientes(c, hoy), renueva = proximaRenovacion(c, hoy);
   const tarde = !!c.siguiente && c.siguiente.fecha <= hoy;
   const ultima = c.cuota?.pagadas.at(-1);
+  const p = c.presupuesto;
+  const conNombre = (r: string) => `/herramientas/${r}${r.includes("?") ? "&" : "?"}${new URLSearchParams({ cliente: c.nombre }).toString()}`;
+  // la hoja de encargo es para webs nuevas; un arreglo va solo con su presupuesto
+  const ayudas = (AYUDA[c.fase] ?? []).filter(([r]) => !(r.includes("encargo") && p && p.pantalla !== "nueva"));
   return html`<section class="bloque cliente${c.fase === PERDIDO ? " cliente-fuera" : ""}" id="${c.id}">
     <header>${inicial(c.nombre)}<h2>${c.nombre}</h2>${deben ? html`<b class="cliente-debe">${eur(deben)}<small> por cobrar</small></b>` : ""}</header>
     <form method="post" action="${a("fase")}"><ol class="camino" aria-label="En qué punto está ${c.nombre}">${FASES.slice(0, PERDIDO).map((f, i) => html`<li${crudo(i < c.fase && c.fase !== PERDIDO ? ' class="pasado"' : "")}><button type="submit" name="fase" value="${i}"${crudo(i === c.fase ? ' aria-current="step"' : "")}><i aria-hidden="true"></i>${f}</button></li>`)}</ol></form>
@@ -50,14 +70,15 @@ function tarjeta(c: Cliente, hoy: string): Html {
       <div><h3>Qué toca</h3>
         ${c.siguiente ? html`<div class="cliente-toca${tarde ? " ya" : ""}"><p><strong>${c.siguiente.que}</strong><span>${tarde ? (c.siguiente.fecha === hoy ? "Hoy" : `Era para el ${dia(c.siguiente.fecha)}`) : mayuscula(`el ${dia(c.siguiente.fecha)}`)}</span></p><form method="post" action="${a("hecho")}"><button class="boton${tarde ? " boton-principal" : ""}" type="submit">Hecho</button></form></div>` : html`<p class="nota">Nada apuntado.</p>`}
         <details><summary>${c.siguiente ? "Cambiarlo" : "Apuntar algo"}</summary><form class="cliente-linea" method="post" action="${a("siguiente")}"><input type="text" name="que" required maxlength="120" value="${c.siguiente?.que ?? ""}" placeholder="Llamarle" aria-label="Qué toca con ${c.nombre}"><input type="date" name="fecha" required value="${c.siguiente?.fecha ?? hoy}" aria-label="Qué día"><button class="boton" type="submit">Guardar</button></form></details>
-        <p class="cliente-ayuda">${(AYUDA[c.fase] ?? []).map(([r, t]) => html`<a class="boton" href="/herramientas/${r}${r.includes("?") ? "&" : "?"}${new URLSearchParams({ cliente: c.nombre }).toString()}">${t}</a>`)}</p>
+        <p class="cliente-ayuda">${ayudas.map(([r, t]) => html`<a class="boton" href="${conNombre(r)}">${t}</a>`)}</p>
       </div>
       <div><h3>Dinero</h3>
+        ${p ? html`<p class="cliente-presupuesto">Presupuesto de <strong>${eur(p.centimos)}</strong>${p.cuota ? ` y ${eur(p.cuota)} al mes` : ""}, del ${dia(p.fecha)}. <a href="${conNombre(p.pantalla)}">Verlo</a></p>` : ""}
         ${
           c.pagos.length
             ? html`<ul class="pagos-cliente">${c.pagos.map((p, i) => html`<li${crudo(p.pagado ? ' class="pagado"' : "")}><span>${p.que}<small>${p.pagado ? `Pagado el ${dia(p.pagado)}` : p.vence ? "Ya se puede cobrar" : "Todavía no toca"}</small></span><b>${eur(p.centimos)}</b><form method="post" action="${a(`pago/${i}`)}"><button class="boton" type="submit" aria-label="${p.pagado ? "Deshacer el pago" : "Marcar como pagado"}: ${p.que}, ${c.nombre}">${p.pagado ? "Deshacer" : "Pagado"}</button></form></li>`)}</ul>`
             : c.fase >= PRESUPUESTO
-              ? html`<form class="cliente-linea" method="post" action="${a("trato")}"><label>Precio (€)<input type="text" inputmode="decimal" name="precio" required maxlength="9"></label><label>Al empezar (%)<input type="text" inputmode="decimal" name="aCuenta" value="${leerTarifas().aCuenta}" maxlength="3"></label><button class="boton boton-principal" type="submit">Ha dicho que sí</button></form>`
+              ? html`<form class="cliente-linea" method="post" action="${a("trato")}"><label>Precio (€)<input type="text" inputmode="decimal" name="precio" required maxlength="9" value="${p ? eur(p.centimos).replace(" €", "") : ""}"></label><label>Al empezar (%)<input type="text" inputmode="decimal" name="aCuenta" value="${p?.aCuenta ?? leerTarifas().aCuenta}" maxlength="3"></label><button class="boton boton-principal" type="submit">Ha dicho que sí</button></form>`
               : html`<p class="nota">Cuando tenga el presupuesto, aquí apuntas el precio.</p>`
         }
         ${c.cuota ? html`<div class="cuota-cliente"><p><strong>${eur(c.cuota.centimos)} al mes</strong><small>${meses.length ? `${meses.length === 1 ? `Falta ${NOMBRE_MES(meses[0])}` : `Faltan ${meses.length} meses, desde ${NOMBRE_MES(meses[0])}`}` : "Al día"}</small></p>${meses.length ? html`<form method="post" action="${a("cuotas")}"><button class="boton" type="submit">Pagado</button></form>` : ultima ? html`<form method="post" action="${a("cuotas-no")}"><button class="boton boton-texto" type="submit">Deshacer ${NOMBRE_MES(ultima).split(" ")[0]}</button></form>` : ""}</div>` : ""}
@@ -84,7 +105,7 @@ export function paginaClientes(): string {
         ? bloque(toca.length ? "marca" : "bien", toca.length ? ICONOS_MENU.pendiente : `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`, toca.length ? `${mayuscula(cuantos(toca.length, "cosa", "cosas"))} para hoy` : "Hoy no toca nada", toca.length ? `${toca[0].nombre}: ${toca[0].que.charAt(0).toLowerCase()}${toca[0].que.slice(1)}.` : "Cuando toque algo, sale aquí y en Pendiente.", [[eur(cuentas.deben), "te deben"], [eur(cuentas.alMes), "cada mes"], [eur(cuentas.cobrado), `cobrado en ${hoy.slice(0, 4)}`]])
         : ""
     }${nuevo}${cs.length ? cs.map((c) => tarjeta(c, hoy)) : vacio("Todavía no hay nadie", "Apunta el primer negocio con el que quieras hablar. La app te va recordando el siguiente paso, hasta que cobres.", undefined, "nada-pendiente")}
-    <p class="nota nota-clientes">Son cuentas para ti, no facturas. Para facturar hace falta un programa adaptado a Veri*Factu.</p>`,
+    <p class="nota nota-clientes">Solo están en este ordenador: puedes <a href="/token#otro-ordenador">llevarlas a otro</a>. Son cuentas para ti, no facturas. Para facturar hace falta un programa adaptado a Veri*Factu.</p>`,
   );
 }
 

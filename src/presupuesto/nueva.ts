@@ -27,7 +27,7 @@ export interface Tarifas {
   semanas: number;
 }
 
-const ARCHIVO = join("datos", "tarifas.json");
+const ARCHIVO = process.env.TARIFAS ?? join("datos", "tarifas.json");
 
 /** Lo que lleva cualquiera, sea del tipo que sea. */
 const SIEMPRE = ["Diseño hecho para tu negocio, no una plantilla", "Se ve bien en el móvil", "Un panel para que cambies tú los textos y las fotos", "Preparada para salir en Google", "Aviso legal, privacidad y cookies"];

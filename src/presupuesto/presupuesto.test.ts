@@ -13,6 +13,8 @@ test("se entienden los números escritos en español", () => {
   assert.equal(leerNumero("1,5"), 1.5);
   assert.equal(leerNumero("1.250,50"), 1250.5);
   assert.equal(leerNumero("35.5"), 35.5);
+  assert.equal(leerNumero("1.200"), 1200); // mil doscientos euros, no uno con veinte
+  assert.equal(leerNumero("1.250.000 €"), 1250000);
   assert.equal(leerNumero("tres"), undefined);
   assert.equal(leerNumero("-2"), undefined);
   assert.equal(leerNumero(""), undefined);

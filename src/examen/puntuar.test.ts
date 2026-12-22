@@ -1,7 +1,7 @@
 // Pruebas de la nota del examen de una web (ronda 8, función 6).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { puntuar, veredicto, type PaginaVisitada, type Visita } from "./puntuar.js";
+import { conTope, puntuar, veredicto, type PaginaVisitada, type Visita } from "./puntuar.js";
 
 const pagina = (x: Partial<PaginaVisitada> = {}): PaginaVisitada => ({
   ruta: "/", estado: 200, titulo: "Panadería Luna", descripcion: "Pan de leña", h1: 1, idioma: "es", viewport: true, noindex: false, compartir: true,
@@ -22,7 +22,15 @@ test("puntuar: lo importante va primero, y cada cosa baja solo la nota de su apa
   const e = puntuar(visita([pagina({ viewport: false, fotosSinAlt: 1 })]));
   assert.deepEqual(e.hallazgos.map((h) => [h.area, h.peso]), [["movil", "importante"], ["todos", "detalle"]]);
   assert.deepEqual(e.areas.map((a) => a.nota), [100, 65, 100, 100, 100, 94]);
-  assert.equal(e.nota, 93);
+  assert.equal(e.nota, 80); // la media da 93, pero con algo importante sin arreglar no puede salir «Muy bien»
+});
+
+test("conTope: cuantas más cosas importantes sin arreglar, más baja es la nota que puede sacar", () => {
+  const n = (k: number) => Array.from({ length: k }, () => ({ peso: "importante" as const }));
+  assert.deepEqual([0, 1, 2, 3, 9].map((k) => conTope(95, n(k))), [95, 80, 65, 50, 50]);
+  assert.equal(conTope(41, n(1)), 41);
+  assert.equal(conTope(95, [{ peso: "detalle" }]), 95);
+  assert.equal(puntuar(visita([pagina({ noindex: true })])).nota, 80, "no sale en Google");
 });
 
 test("puntuar: la web que no se abre saca un 0, no un 80 por lo que no se pudo mirar", () => {

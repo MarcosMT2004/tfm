@@ -12,7 +12,8 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { borrarRamasViejas, edadDeLoServido, guardarToken, imagenDelArtefacto, modoSinInternet, problemasDeLaVigilancia, vaciarCache } from "./github.js";
-import { paginaToken } from "./paginas/token.js";
+import { empaquetarDatos } from "./llevar-datos.js";
+import { paginaToken, traerDatos } from "./paginas/token.js";
 import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
@@ -34,7 +35,8 @@ import { paginaPresupuesto, pdfPresupuesto, vistaPresupuesto } from "./paginas/p
 import { fotoDemo, guardarDemo, paginaDemo, vistaDemo } from "./paginas/demo.js";
 import { archivoLegal, paginaLegal, vistaLegal } from "./paginas/legal.js";
 import { paginaPanelHecho, paginaPonerPanel, ponerPanelTarea, portadaDelPanel } from "./paginas/poner-panel.js";
-import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, fotoSinUsar, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaComparar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, pdfComparar, portadaHerramientas, prepararEntrega, proponerBorrarFotos, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
+import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, fotoSinUsar, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaComparar, paginaEntrega, paginaExamen, paginaExaminar, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, pdfComparar, portadaHerramientas, prepararEntrega, quitarExamen, proponerBorrarFotos, proponerAviso, proponerCambio, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
+import { paginaExcel, plantillaExcel, proponerExcel } from "./paginas/excel.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
@@ -50,7 +52,7 @@ const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 const codigoCambiado = vigilarCodigo(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
-type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; jpg?: Buffer; pdf?: { datos: Buffer; nombre: string }; csv?: { datos: Buffer; nombre: string }; texto?: { datos: Buffer; nombre: string } };
+type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; jpg?: Buffer; pdf?: { datos: Buffer; nombre: string }; xlsx?: { datos: Buffer; nombre: string }; texto?: { datos: Buffer; nombre: string } };
 type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
 
 const conWeb = (f: (w: NonNullable<ReturnType<typeof buscarWeb>>, m: RegExpMatchArray, url: URL) => Promise<string | undefined> | string | undefined) => async (m: RegExpMatchArray, _req: IncomingMessage, url: URL) => {
@@ -193,14 +195,14 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/aviso$/, "POST", async (_m, req) => ({ html: await proponerAviso(await formulario(req)) })],
   [/^\/herramientas\/tiempo$/, "GET", async (_m, _r, url) => ({ html: await paginaTiempo(url.searchParams.get("web") ?? undefined, url.searchParams.get("version") ?? undefined) })],
   [/^\/herramientas\/tiempo$/, "POST", async (_m, req) => ({ html: await proponerRecuperar(await formulario(req)) })],
-  [/^\/herramientas\/buscar$/, "GET", async (_m, _r, url) => ({ html: await paginaBuscar(url.searchParams.get("q") ?? "") })],
+  [/^\/herramientas\/buscar$/, "GET", async (_m, _r, url) => ({ html: await paginaBuscar(Object.fromEntries(url.searchParams)) })],
   [/^\/herramientas\/buscar$/, "POST", async (_m, req) => ({ html: await proponerCambio(await formulario(req)) })],
   [/^\/herramientas\/excel$/, "GET", async (_m, _r, url) => ({ html: await paginaExcel({ web: url.searchParams.get("web") ?? "", destino: url.searchParams.get("destino") ?? "" }) })],
   [/^\/herramientas\/excel$/, "POST", async (_m, req) => ({ html: await paginaExcel(await formulario(req, TABLA_MAXIMA)) })],
   [/^\/herramientas\/excel\/proponer$/, "POST", async (_m, req) => ({ html: await proponerExcel(await formulario(req, TABLA_MAXIMA)) })],
-  [/^\/herramientas\/excel\/hoja\.csv$/, "GET", async (_m, _r, url) => {
-    const csv = await plantillaExcel(url.searchParams.get("web") ?? "", url.searchParams.get("destino") ?? "");
-    return csv && { csv };
+  [/^\/herramientas\/excel\/hoja\.xlsx$/, "GET", async (_m, _r, url) => {
+    const xlsx = await plantillaExcel(url.searchParams.get("web") ?? "", url.searchParams.get("destino") ?? "", url.searchParams.get("llena") === "si");
+    return xlsx && { xlsx };
   }],
   [/^\/herramientas\/revision$/, "GET", () => ({ html: paginaRevision() })],
   [/^\/herramientas\/revision$/, "POST", () => ({ redirigir: `/tarea/${lanzarRevision().id}` })],
@@ -222,6 +224,10 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/examen\/([\w.-]+)$/, "GET", (m) => {
     const h = paginaExamen(m[1]);
     return h ? { html: h } : undefined;
+  }],
+  [/^\/herramientas\/examen\/([\w.-]+)\/quitar$/, "POST", (m) => {
+    quitarExamen(m[1]);
+    return { redirigir: "/herramientas/examen" };
   }],
   [/^\/herramientas\/examen\/([\w.-]+)\/examen\.pdf$/, "GET", (m) => {
     const datos = archivoExamen(m[1], "examen.pdf");
@@ -261,8 +267,8 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/nueva$/, "GET", (_m, _r, url) => ({ html: paginaNueva(url.searchParams.get("cliente") ?? "", url.searchParams.get("hoja") ?? "") })],
   [/^\/herramientas\/nueva\/vista$/, "GET", (_m, _r, url) => ({ html: vistaNueva(Object.fromEntries(url.searchParams)) })],
   [/^\/herramientas\/nueva\/presupuesto\.pdf$/, "POST", async (_m, req) => ({ pdf: await pdfNueva(await formulario(req)) })],
-  [/^\/herramientas\/presupuesto\/([\w.-]+)$/, "GET", (m) => {
-    const h = paginaPresupuesto(m[1]);
+  [/^\/herramientas\/presupuesto\/([\w.-]+)$/, "GET", (m, _r, url) => {
+    const h = paginaPresupuesto(m[1], url.searchParams.get("cliente") ?? "");
     return h ? { html: h } : undefined;
   }],
   [/^\/herramientas\/presupuesto\/([\w.-]+)\/vista$/, "GET", (m, _r, url) => {
@@ -387,6 +393,8 @@ const RUTAS: Ruta[] = [
       return { redirigir: `/probar?web=${encodeURIComponent(t.webId.replace(/^probar-/, ""))}&aprendido=${nuevos}` };
     },
   ],
+  [/^\/datos\/mis-datos\.zip$/, "GET", () => ({ texto: { datos: empaquetarDatos(), nombre: `guardian-mis-datos-${new Date().toLocaleDateString("sv-SE")}.zip` } })],
+  [/^\/datos\/traer$/, "POST", async (_m, req) => ({ html: traerDatos(await formulario(req, 90_000_000)) })],
   [/^\/token$/, "GET", () => ({ html: paginaToken() })],
   [
     /^\/token$/,
@@ -410,7 +418,7 @@ const RUTAS: Ruta[] = [
   }],
 ];
 
-const TABLA_MAXIMA = 2_000_000; // una hoja de Excel pegada: cabe un catálogo de miles de filas
+const TABLA_MAXIMA = 12_000_000; // un Excel de hasta 8 MB o una hoja pegada con miles de filas
 
 /** Lee un formulario enviado (application/x-www-form-urlencoded), con un límite de tamaño. */
 function formulario(req: IncomingMessage, maximo = 100_000): Promise<Record<string, string>> {
@@ -485,8 +493,8 @@ export function crearServidor() {
         if (!r) break;
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
         if (r.pdf) return void res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${r.pdf.nombre}"`, "Cache-Control": "no-store" }).end(r.pdf.datos);
-        const bajar = r.csv ?? r.texto;
-        if (bajar) return void res.writeHead(200, { "Content-Type": r.csv ? "text/csv; charset=utf-8" : "application/octet-stream", "Content-Disposition": adjunto(bajar.nombre), "Cache-Control": "no-store" }).end(bajar.datos);
+        const bajar = r.xlsx ?? r.texto;
+        if (bajar) return void res.writeHead(200, { "Content-Type": r.xlsx ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/octet-stream", "Content-Disposition": adjunto(bajar.nombre), "Cache-Control": "no-store" }).end(bajar.datos);
         if (r.png) return void res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "max-age=86400" }).end(r.png);
         if (r.jpg) return void res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "no-cache" }).end(r.jpg);
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));

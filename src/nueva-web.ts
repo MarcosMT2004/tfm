@@ -21,7 +21,9 @@ export function idDe(nombre: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+/, "")
+    .slice(0, 58) // lo más largo que admite el nombre de un proyecto de Cloudflare Pages
+    .replace(/-+$/, "");
 }
 
 /** Todos los archivos de una carpeta, con su ruta relativa. */

@@ -33,3 +33,48 @@ export function leerZip(zip: Buffer): Map<string, Buffer> {
   }
   return archivos;
 }
+
+/** La suma de comprobación que lleva cada archivo de un ZIP (CRC-32). */
+function crc32(b: Buffer): number {
+  let c = ~0;
+  for (const x of b) {
+    c ^= x;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+  }
+  return ~c >>> 0;
+}
+
+/** Hace un ZIP con estos archivos, sin comprimir (método 0): para una hoja de cálculo o unos datos sobra. */
+export function crearZip(archivos: Map<string, Buffer>): Buffer {
+  const cuerpo: Buffer[] = [];
+  const indice: Buffer[] = [];
+  let donde = 0;
+  for (const [ruta, datos] of archivos) {
+    const nombre = Buffer.from(ruta);
+    // lo que se repite en la cabecera de cada archivo y en el índice: versión, nombre en UTF-8, método, fecha, suma y tamaños
+    const comun = Buffer.alloc(26);
+    comun.writeUInt16LE(20, 0);
+    comun.writeUInt16LE(0x0800, 2);
+    comun.writeUInt16LE(0x21, 8); // 1 de enero de 1980: la fecha no importa y así el archivo sale siempre igual
+    comun.writeUInt32LE(crc32(datos), 10);
+    comun.writeUInt32LE(datos.length, 14);
+    comun.writeUInt32LE(datos.length, 18);
+    comun.writeUInt16LE(nombre.length, 22);
+    const entrada = Buffer.alloc(46);
+    entrada.writeUInt32LE(0x02014b50, 0);
+    entrada.writeUInt16LE(20, 4);
+    comun.copy(entrada, 6);
+    entrada.writeUInt32LE(donde, 42);
+    indice.push(entrada, nombre);
+    cuerpo.push(Buffer.from([0x50, 0x4b, 3, 4]), comun, nombre, datos);
+    donde += 30 + nombre.length + datos.length;
+  }
+  const dentro = Buffer.concat(indice);
+  const fin = Buffer.alloc(22);
+  fin.writeUInt32LE(0x06054b50, 0);
+  fin.writeUInt16LE(archivos.size, 8);
+  fin.writeUInt16LE(archivos.size, 10);
+  fin.writeUInt32LE(dentro.length, 12);
+  fin.writeUInt32LE(donde, 16);
+  return Buffer.concat([...cuerpo, dentro, fin]);
+}
