@@ -22,6 +22,7 @@ import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
 import { impreso, paginaCarta, pdfCarta } from "./paginas/carta.js";
+import { apuntarPersona, borrarPersona, empezarPersona, paginaBloqueada, paginaPersona, paginaUsuarios, pruebaEnMarcha, tablasUsuarios, valeEnPrueba } from "./paginas/usuarios.js";
 import { archivoLegal, paginaLegal, vistaLegal } from "./paginas/legal.js";
 import { paginaPanelHecho, paginaPonerPanel, ponerPanelTarea, portadaDelPanel } from "./paginas/poner-panel.js";
 import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, fotoSinUsar, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaComparar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, pdfComparar, portadaHerramientas, prepararEntrega, proponerBorrarFotos, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
@@ -218,6 +219,21 @@ const RUTAS: Ruta[] = [
     const pdf = await pdfCarta(Object.fromEntries(url.searchParams));
     return pdf && { pdf };
   }],
+  [/^\/cifras\/usuarios$/, "GET", () => ({ html: paginaUsuarios() })],
+  [/^\/cifras\/usuarios$/, "POST", async (_m, req) => {
+    const a = empezarPersona(await formulario(req));
+    return a ? { redirigir: a } : undefined;
+  }],
+  [/^\/cifras\/usuarios\/resultados\.md$/, "GET", () => ({ texto: tablasUsuarios() })],
+  [/^\/cifras\/usuarios\/(P\d+)$/, "GET", (m) => {
+    const h = paginaPersona(m[1]);
+    return h ? { html: h } : undefined;
+  }],
+  [/^\/cifras\/usuarios\/(P\d+)$/, "POST", async (m, req) => {
+    const a = apuntarPersona(m[1], await formulario(req));
+    return a ? { redirigir: a } : undefined;
+  }],
+  [/^\/cifras\/usuarios\/(P\d+)\/borrar$/, "POST", (m) => ({ redirigir: borrarPersona(m[1]) })],
   [/^\/herramientas\/legal$/, "GET", (_m, _r, url) => ({ html: paginaLegal(url.searchParams.get("web") ?? undefined) })],
   [/^\/herramientas\/legal\/vista$/, "GET", (_m, _r, url) => ({ html: vistaLegal(Object.fromEntries(url.searchParams)) })],
   [/^\/herramientas\/legal\/archivo$/, "POST", async (_m, req) => {
@@ -375,6 +391,8 @@ export function crearServidor() {
     try {
       // Un botón de la app solo vale pulsado desde la app: otra página abierta en el navegador no puede mandarle nada
       if (req.method === "POST" && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return void res.writeHead(403).end();
+      // Mientras alguien hace la prueba con usuarios, sus clics no proponen ni apuntan nada de verdad
+      if (req.method === "POST" && !valeEnPrueba(url.pathname) && pruebaEnMarcha()) return void res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(paginaBloqueada());
       const est = url.pathname.match(/^\/estatico\/((?:fuentes\/)?[\w-]+\.(css|js|woff2|svg))$/);
       if (est) {
         // pulido 12-12: antes, un archivo que no existe tiraba la app entera (fallaba tras escribir la cabecera)

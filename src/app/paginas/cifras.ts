@@ -106,6 +106,7 @@ export async function cifras(): Promise<string> {
           : ""
       }
 
+      <section class="bloque"><h2>Prueba con usuarios</h2><p>¿Se entiende la app sin ayuda? Tareas, cronómetro y cuestionario, con la nota hecha.</p><p class="acciones-herramienta"><a class="boton" href="/cifras/usuarios">Abrir la prueba</a></p></section>
       ${ajenas.length ? html`<section class="bloque"><h2 id="experimento">Webs del experimento</h2>
       <p class="nota">Webs de otras personas (con licencia libre) en las que se probó el Cliente Torpe. No son clientes: el Guardián no las vigila.</p>
       <div class="tablero">

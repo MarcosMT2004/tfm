@@ -1432,3 +1432,29 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .descargas-titulo { margin: 0 0 12px; font-size: 20px; }
 .lado-legal { display: grid; gap: 14px; justify-items: center; align-content: start; } .lado-legal .nota { max-width: 445px; margin: 0; }
 @media (min-width: 1100px) { .carta-pantalla > :last-child { position: sticky; top: 24px; align-self: start; } }
+
+/* Prueba con usuarios */
+.nota-sus { display: block; } .nota-sus .resultado-cifra b { letter-spacing: -.03em; }
+.escala-sus { position: relative; height: 26px; margin: 34px 0 30px; border-radius: 13px; background: #0a0b0d2e; }
+.escala-sus .entre { position: absolute; top: 0; bottom: 0; border-radius: 13px; background: #0a0b0d40; }
+.escala-sus .punto { position: absolute; top: 5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #0a0b0d; }
+.escala-sus span { position: absolute; top: -8px; bottom: -8px; padding: 42px 0 0 0; border-left: 2px solid #0a0b0d; font-size: 14px; white-space: nowrap; text-indent: 6px; }
+.empezar-prueba { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin: 24px 0; }
+.empezar-prueba h2, .empezar-prueba p { margin: 0; }
+.tareas-usuarios, .personas { list-style: none; margin: 0; padding: 0; }
+.tareas-usuarios li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 32px; align-items: center; padding: 16px 0; border-top: 1px solid var(--linea-fuerte); } .tareas-usuarios li:first-child, .personas li:first-child { border: 0; }
+.tareas-usuarios p { margin: 0; } .tareas-usuarios div { display: flex; align-items: center; gap: 14px; } .tareas-usuarios small { min-width: 52px; color: var(--suave); text-align: right; }
+.gente { display: inline-flex; gap: 5px; vertical-align: -2px; } .gente .medio { background: linear-gradient(90deg, var(--neon) 50%, transparent 50%); border-color: var(--neon); } .gente .nada { border-style: dotted; } .gente i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--control); } .gente .si { border-color: var(--neon); background: var(--neon); }
+.personas li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; padding: 14px 0; border-top: 1px solid var(--linea-fuerte); } .personas b { font: 650 22px/1 var(--titulos); } .personas strong { margin-left: auto; font: 650 22px/1 var(--titulos); }
+.casillas-persona { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--suave); font-size: 14px; }
+.tarea-usuario { margin: 24px 0; padding: 36px 40px; border-radius: 14px; background: var(--neon); color: #0a0b0d; }
+.tarea-texto { max-width: 26em; margin: 0 0 24px; font: 600 clamp(22px, 2.6vw, 34px)/1.25 var(--titulos); text-wrap: pretty; }
+.tarea-usuario .boton-principal { background: #0a0b0d; color: #fff; } .tarea-usuario .boton:not(.boton-principal) { border-color: #0a0b0d; color: #0a0b0d; background: none; }
+.cronometro { margin: 0; font: 650 88px/.9 var(--titulos); letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .toca-pista::after { content: "dale la pista"; margin-left: 18px; font-size: 22px; letter-spacing: 0; }
+.cuestionario { display: grid; gap: 14px; margin-top: 24px; } .cuestionario fieldset { margin: 0; padding: 22px 26px; border: 0; border-radius: 14px; background: var(--alto); }
+.cuestionario legend { float: left; width: 100%; margin-bottom: 16px; padding: 0; font-size: 19px; font-weight: 600; }
+.escala { clear: both; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .escala small { color: var(--suave); font-size: 14px; }
+.escala label { position: relative; cursor: pointer; } .escala input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.escala span { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--control); border-radius: 10px; font: 650 20px/1 var(--titulos); }
+.escala input:checked + span { background: var(--neon); border-color: var(--neon); color: #0a0b0d; } .escala input:focus-visible + span { outline: 2px solid var(--neon); outline-offset: 3px; }
+@media (max-width: 640px) { .tarea-usuario { padding: 24px 20px; } .cronometro { font-size: 64px; } .tareas-usuarios li { grid-template-columns: minmax(0, 1fr); } .escala { display: grid; grid-template-columns: repeat(5, 1fr); } .escala small { order: 1; grid-column: span 2; } .escala small:last-child { grid-column: 4 / span 2; text-align: right; } .escala span { width: 100%; } }

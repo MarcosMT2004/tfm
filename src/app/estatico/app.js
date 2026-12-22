@@ -300,3 +300,12 @@ setInterval(() => {
     }, 350);
   });
 }
+
+// Cronómetro de la prueba con usuarios: cuenta desde la hora que guardó la app, así aguanta una recarga.
+setInterval(() => {
+  const c = document.querySelector(".cronometro");
+  if (!c) return;
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(c.dataset.desde)) / 1000));
+  c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  c.classList.toggle("toca-pista", s >= 180);
+}, 500);

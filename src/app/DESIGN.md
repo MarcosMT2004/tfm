@@ -46,6 +46,7 @@ Lo que ahorra trabajo a mano, aparte de vigilar: aviso con fechas, máquina del 
 - **Al comparar,** la primera columna es la web de la que se habla y lleva fondo; el lima marca quién gana en cada fila.
 - **Lo que se imprime o se publica se ve mientras se escribe** (`.hoja-previa`): formulario a la izquierda, hoja blanca a la derecha que se queda quieta al bajar. Lo usan «Carta e impresos» y «Páginas legales». En la hoja, el amarillo marca un dato que falta por escribir.
 - **Un panel nuevo se enseña con sus campos dibujados** (`.muestra-panel`), un apartado plegado por página.
+- **Prueba con usuarios** (en Resultados): la tarea se lee en grande sobre el bloque verde, con el cronómetro debajo; bola llena, lo hizo sola; media, con ayuda; vacía, no le salió.
 - En el móvil, «Herramientas» en el menú de abajo se llama «Útiles», para que quepan cinco.
 
 ## Armazón

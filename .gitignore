@@ -37,3 +37,6 @@ datos/entregas.json
 
 # Datos de los negocios para sus páginas legales: solo en este ordenador
 datos/legales.json
+
+# Prueba con usuarios: respuestas de personas (con códigos P1, P2…), solo en este ordenador
+datos/prueba-usuarios.json
