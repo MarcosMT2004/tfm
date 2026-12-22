@@ -10,7 +10,7 @@ process.env.GITHUB_API = "http://127.0.0.1:9"; // nada escucha ahí: GitHub «no
 process.env.GITHUB_TOKEN = "ghp_sinconexion";
 
 const PANTALLAS = { movil: { width: 390, height: 844 }, ordenador: { width: 1366, height: 900 } };
-const PAGINAS = ["/", "/como-funciona", "/pendiente", "/web/victorcorts", "/web/victorcorts/informe", "/web/guardian-prueba", "/web/guardian-prueba/historial", "/probar", "/cifras", "/anadir"];
+const PAGINAS = ["/", "/como-funciona", "/pendiente", "/web/victorcorts", "/web/victorcorts/informe", "/web/guardian-prueba", "/web/guardian-prueba/historial", "/probar", "/cifras", "/anadir", "/herramientas", "/herramientas/panel", "/herramientas/legal?web=victorcorts"];
 
 async function conApp(f: (base: string, b: Browser) => Promise<void>) {
   const { crearServidor } = await import("./servidor.js");
@@ -142,5 +142,17 @@ test("navegador: fluidez: el contenido sale de golpe (nada escalonado), el menú
     const quieto = await b.newPage({ viewport: PANTALLAS.ordenador, reducedMotion: "reduce" });
     await quieto.goto(base + "/web/guardian-prueba/historial");
     assert.equal(await quieto.evaluate(() => getComputedStyle(document.querySelector("main > :not(.banda)")!).animationName), "none");
+  });
+});
+
+test("navegador: la vista previa de las páginas legales cambia mientras se escribe", async () => {
+  await conApp(async (base, b) => {
+    const page = await b.newPage();
+    await page.goto(`${base}/herramientas/legal?web=victorcorts`);
+    const hoja = page.frameLocator(".hoja-previa iframe");
+    await page.fill("#titular", "Titular de prueba");
+    await hoja.getByText("Titular: Titular de prueba").waitFor({ timeout: 5000 });
+    await page.check("[name=s-analytics]");
+    await hoja.getByText("_ga", { exact: true }).waitFor({ timeout: 5000 });
   });
 });

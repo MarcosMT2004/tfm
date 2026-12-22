@@ -288,12 +288,15 @@ setInterval(() => {
 // Vista previa que se rehace al cambiar el formulario (carta para imprimir). Cambiar de lista cambia también los
 // campos, así que ahí se recarga la pantalla.
 {
-  const f = document.querySelector("form[data-vista]");
-  const vista = document.querySelector(".hoja-previa iframe");
   let espera;
-  f?.addEventListener("input", (e) => {
+  addEventListener("input", (e) => {
+    const f = e.target.closest?.("form[data-vista]");
+    if (!f) return;
     if ("recarga" in e.target.dataset) return f.submit();
     clearTimeout(espera);
-    espera = setTimeout(() => (vista.src = `${f.dataset.vista}?${new URLSearchParams(new FormData(f))}`), 350);
+    espera = setTimeout(() => {
+      const url = `${f.dataset.vista}?${new URLSearchParams(new FormData(f))}`;
+      document.querySelector(".hoja-previa iframe").contentWindow.location.replace(url); // sin llenar el botón «atrás»
+    }, 350);
   });
 }

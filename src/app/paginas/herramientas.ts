@@ -119,6 +119,13 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
     dibujo: html`<div class="dib-mudanza"><span>/contact</span><b>→</b><span class="si">/contacto</span><span>/la-carta-2019</span><b>→</b><span class="si">/carta</span><span>/about-us</span><b>→</b><span class="si">/el-bar</span></div>`,
   },
   {
+    ruta: "legal",
+    nueva: true,
+    nombre: "Páginas legales",
+    que: "Aviso legal, privacidad y cookies con los datos del negocio y lo que de verdad usa su web.",
+    dibujo: html`<div class="dib-legal"><b>Aviso legal</b><i></i><i></i><i></i><p><span>Rechazar</span><span>Aceptar</span></p></div>`,
+  },
+  {
     ruta: "entrega",
     nueva: true,
     nombre: "Entregar una web",
@@ -498,7 +505,7 @@ export async function proponerExcel(v: Record<string, string>): Promise<string> 
 
 const EXAMENES = join("resultados", "examenes");
 const carpetaExamen = (host: string) => join(EXAMENES, host);
-const leerExamen = (host: string): ExamenGuardado | undefined => {
+export const leerExamen = (host: string): ExamenGuardado | undefined => {
   const f = join(carpetaExamen(host), "examen.json");
   return /^[\w.-]+$/.test(host) && !host.includes("..") && existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
 };

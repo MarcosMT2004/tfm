@@ -34,3 +34,6 @@ resultados/examenes/
 
 # Lo que se ha marcado a mano al entregar cada web
 datos/entregas.json
+
+# Datos de los negocios para sus páginas legales: solo en este ordenador
+datos/legales.json

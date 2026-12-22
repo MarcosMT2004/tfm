@@ -22,6 +22,7 @@ import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
 import { impreso, paginaCarta, pdfCarta } from "./paginas/carta.js";
+import { archivoLegal, paginaLegal, vistaLegal } from "./paginas/legal.js";
 import { paginaPanelHecho, paginaPonerPanel, ponerPanelTarea, portadaDelPanel } from "./paginas/poner-panel.js";
 import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, fotoSinUsar, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaComparar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, pdfComparar, portadaHerramientas, prepararEntrega, proponerBorrarFotos, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
 import { repasar } from "./repasar.js";
@@ -216,6 +217,12 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/carta\/carta\.pdf$/, "GET", async (_m, _r, url) => {
     const pdf = await pdfCarta(Object.fromEntries(url.searchParams));
     return pdf && { pdf };
+  }],
+  [/^\/herramientas\/legal$/, "GET", (_m, _r, url) => ({ html: paginaLegal(url.searchParams.get("web") ?? undefined) })],
+  [/^\/herramientas\/legal\/vista$/, "GET", (_m, _r, url) => ({ html: vistaLegal(Object.fromEntries(url.searchParams)) })],
+  [/^\/herramientas\/legal\/archivo$/, "POST", async (_m, req) => {
+    const texto = archivoLegal(await formulario(req));
+    return texto && { texto };
   }],
   [/^\/herramientas\/panel$/, "GET", () => ({ html: paginaPonerPanel() })],
   [/^\/herramientas\/panel$/, "POST", async (_m, req) => {

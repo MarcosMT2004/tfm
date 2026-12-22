@@ -36,14 +36,16 @@ Marcos: «los mensajes amarillos me dan la impresión de que algo está fallando
 - **Verde:** bien. **Gris:** no se sabe o no importa (una web sin conectar, una de pruebas).
 Nada se esconde: una web sin conectar no se cuenta en «Todo en orden en 2 webs» y se dice al lado.
 
-## Herramientas (22-12, rondas 8 y 9)
+## Herramientas (22-12, rondas 8 a 10)
 Lo que ahorra trabajo a mano, aparte de vigilar: aviso con fechas, máquina del tiempo, cargar un Excel, buscar y cambiar, examinar y comparar webs, mudanza, entregar una web y aligerar fotos.
-- **La portada son ocho tarjetas (dos grandes y dos filas de tres) con un dibujo que enseña el resultado** (`.herramienta`), no un icono ni una lista: el aviso puesto en una web, la palabra marcada, la tabla, la nota, los megas de antes y de después. Se entiende sin leer.
+- **La portada son dos grupos, «Con las webs que ya llevas» (seis tarjetas) y «Para conseguir y entregar webs» (cinco: dos grandes y tres), cada una con un dibujo que enseña el resultado** (`.herramienta`), no un icono ni una lista: el aviso puesto en una web, la palabra marcada, la tabla, la nota, los megas de antes y de después. Se entiende sin leer.
 - **Los dibujos usan solo los grises y el lima.** El lima marca lo que hace la herramienta.
 - **Todas funcionan igual:** eliges la web, ves qué va a cambiar y se propone en GitHub. Nada cambia hasta que lo aceptas.
 - **El bloque de color** sale cuando hay un resultado (la nota, los megas), no antes.
 - **Lo que hay que hacer va en una lista** (`.puntos`): primero lo que falla (arco ámbar), después lo que marca la persona (círculo lima vacío) y al final, en gris, lo que ya está bien.
 - **Al comparar,** la primera columna es la web de la que se habla y lleva fondo; el lima marca quién gana en cada fila.
+- **Lo que se imprime o se publica se ve mientras se escribe** (`.hoja-previa`): formulario a la izquierda, hoja blanca a la derecha que se queda quieta al bajar. Lo usan «Carta e impresos» y «Páginas legales». En la hoja, el amarillo marca un dato que falta por escribir.
+- **Un panel nuevo se enseña con sus campos dibujados** (`.muestra-panel`), un apartado plegado por página.
 - En el móvil, «Herramientas» en el menú de abajo se llama «Útiles», para que quepan cinco.
 
 ## Armazón
