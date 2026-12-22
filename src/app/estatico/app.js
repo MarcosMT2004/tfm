@@ -22,12 +22,40 @@ addEventListener("pagereveal", (e) => e.viewTransition && marcarNombre(window.na
 
 // Si una pantalla tarda en llegar (hay que leer GitHub), se nota que está cargando.
 let espera;
-const cargando = () => {
+// Pantalla de espera (22-12): al pulsar un botón que tarda, el logo en grande y qué se está haciendo. Los
+// formularios pueden traer su frase (data-espera); si no, sale de a dónde se mandan.
+const FRASES = [
+  [/\/ramas$/, "Borrando las ramas viejas"], [/\/guardian$/, "Preparando la actualización"], [/^\/(actualizar|sin-internet)$/, "Leyendo GitHub"],
+  [/\/reglas$|\/arreglo-css$|\/arreglar\//, "Preparando la propuesta"], [/\/aprobar\//, "Publicando el cambio"], [/\/deshacer$/, "Deshaciendo el cambio"],
+  [/\/token$/, "Comprobando el token"], [/\/borrar$/, "Borrando"],
+];
+function pantallaDeEspera(frase) {
+  if (document.querySelector(".espera")) return;
+  const d = document.createElement("div");
+  d.className = "espera";
+  d.setAttribute("role", "status");
+  const logo = document.querySelector(".marca svg")?.cloneNode(true);
+  if (logo) {
+    // dos ecos del arco salen de él, como un radar
+    const cuerpo = logo.querySelector(".cuerpo");
+    for (const n of [1, 2]) { const eco = cuerpo.cloneNode(); eco.setAttribute("class", `eco eco-${n}`); logo.prepend(eco); }
+    d.append(logo);
+  }
+  const p = document.createElement("p"), nota = document.createElement("small");
+  p.textContent = frase.replace(/…$/, "") + "…";
+  d.append(p, nota);
+  document.body.append(d);
+  document.documentElement.classList.add("con-espera");
+  setTimeout(() => (nota.textContent = "Sigue en marcha. No hace falta que pulses nada."), 5000);
+}
+const cargando = (frase, ms = 300) => {
   clearTimeout(espera);
   espera = setTimeout(() => {
     document.documentElement.classList.add("cargando");
     document.querySelector("main")?.setAttribute("aria-busy", "true");
-  }, 300);
+    if (frase) pantallaDeEspera(frase);
+    else espera = setTimeout(() => pantallaDeEspera("Abriendo la pantalla"), 1500); // un enlace casi siempre es rápido
+  }, ms);
 };
 addEventListener("click", (e) => {
   const a = e.target.closest?.("a[href]");
@@ -35,7 +63,7 @@ addEventListener("click", (e) => {
   cargando();
 });
 const descarga = (b) => !!b && ("descarga" in b.dataset || "descarga" in (b.form?.dataset ?? {})); // baja un archivo: la pantalla se queda como está
-addEventListener("submit", (e) => !e.defaultPrevented && !descarga(e.submitter) && cargando());
+addEventListener("submit", (e) => !e.defaultPrevented && !descarga(e.submitter) && cargando(e.target.dataset.espera || (FRASES.find(([r]) => r.test(new URL(e.target.action).pathname)) ?? [, "Trabajando en ello"])[1]));
 
 // Onda al pulsar, desde el punto exacto.
 addEventListener("pointerdown", (e) => {
@@ -167,7 +195,8 @@ document.addEventListener("DOMContentLoaded", () => {
 addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
   clearTimeout(espera);
-  document.documentElement.classList.remove("trabajando", "cargando");
+  document.documentElement.classList.remove("trabajando", "cargando", "con-espera");
+  document.querySelector(".espera")?.remove();
   document.querySelectorAll("[aria-busy]").forEach((b) => b.removeAttribute("aria-busy"));
 });
 

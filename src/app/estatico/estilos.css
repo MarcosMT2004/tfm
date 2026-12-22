@@ -1043,7 +1043,7 @@ h2 { font-size: 19px; }
 /* Resultados: el dato del TFM, en grande */
 .resultado { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 56px; align-items: center; }
 .resultado .resultado-cifra { margin: 0; font-size: 17px; line-height: 1.35; }
-.resultado-cifra b { display: block; margin-bottom: 8px; font: 650 104px/.9 var(--titulos); letter-spacing: -.05em; white-space: nowrap; }
+.resultado-cifra b { display: block; margin-bottom: 8px; font: 650 72px/.9 var(--titulos); letter-spacing: -.05em; white-space: nowrap; }
 .resultado-barras { display: grid; gap: 12px; margin: 0; }
 .resultado-barras dt { font-size: 14px; }
 .resultado-barras dd { display: grid; grid-template-columns: minmax(0, 1fr) 56px; align-items: center; gap: 12px; margin: 4px 0 0; }
@@ -1123,7 +1123,7 @@ h2:target { width: fit-content; padding-bottom: 6px; border-bottom: 4px solid va
   .bloque .tablero { margin: 8px -20px -8px; }
   .bloque .web, .bloque .web-cabecera { padding-left: 20px; padding-right: 20px; }
   .resultado { grid-template-columns: minmax(0, 1fr); }
-  .resultado-cifra b { font-size: 80px; }
+  .resultado-cifra b { font-size: 60px; }
   .cifras, h2 + .cifras, .nota + .cifras { gap: 10px; margin: 16px 0 24px; }
   .cifra, .cifra + .cifra { grid-template-columns: 124px minmax(0, 1fr); padding: 16px 20px; border: 0; }
   .cifra b { font-size: 32px; }
@@ -1547,3 +1547,20 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .material textarea { display: block; width: 100%; field-sizing: content; margin-bottom: 12px; resize: vertical; }
 .material details { margin-top: 18px; } .material summary { cursor: pointer; color: var(--suave); font-size: 14px; }
 @media (max-width: 800px) { .material-nuevo, .material-cuerpo { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Pantalla de espera (22-12). Ver DESIGN.md ---------- */
+.espera { position: fixed; z-index: 5; inset: 0 0 0 236px; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; pointer-events: none; animation: fundir-espera .25s ease-out; }
+.espera svg { width: 148px; height: 148px; margin-bottom: 26px; overflow: visible; color: var(--neon); }
+.espera .c { fill: currentColor; }
+.espera .cuerpo { animation: respirar 4s ease-in-out infinite; }
+.espera .pupila { animation: rondar .7s ease-in-out infinite alternate; }
+.espera .eco { fill: none; stroke: currentColor; stroke-width: 5; transform-origin: 309px 309px; animation: eco 2.4s ease-out infinite; }
+.espera .eco-2 { animation-delay: 1.2s; }
+.espera p { margin: 0; font: 650 30px/1.15 var(--titulos); letter-spacing: -.02em; }
+.espera small { min-height: 1.5em; color: var(--suave); font-size: 15px; }
+.con-espera main::after { display: none; }
+@keyframes eco { from { transform: scale(1); opacity: .6; } to { transform: scale(1.75); opacity: 0; } }
+@keyframes fundir-espera { from { opacity: 0; } }
+@media (max-width: 860px) { .espera { inset: 0 0 64px; } .espera svg { width: 112px; height: 112px; } .espera p { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .espera, .espera * { animation: none !important; } .espera .eco { display: none; } }
+@media print { .espera { display: none; } }

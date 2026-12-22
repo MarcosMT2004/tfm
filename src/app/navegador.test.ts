@@ -156,3 +156,21 @@ test("navegador: la vista previa de las páginas legales cambia mientras se escr
     await hoja.getByText("_ga", { exact: true }).waitFor({ timeout: 5000 });
   });
 });
+
+test("navegador: si un botón tarda, sale la pantalla de espera diciendo qué se está haciendo", async () => {
+  await conApp(async (base, b) => {
+    const page = await b.newPage({ viewport: PANTALLAS.ordenador });
+    const tarda = 1500;
+    await page.route("**/actualizar", async (r) => { await new Promise((ok) => setTimeout(ok, tarda)); await r.fulfill({ status: 303, headers: { location: "/pendiente" } }).catch(() => {}); });
+    // Playwright no mira la página mientras espera la respuesta: la propia página apunta lo que se ha visto
+    await page.addInitScript(() => new MutationObserver(() => {
+      const d = document.querySelector(".espera");
+      if (d) sessionStorage.setItem("visto", `${d.getAttribute("role")}: ${d.textContent}`);
+    }).observe(document, { childList: true, subtree: true }));
+    await page.goto(base + "/pendiente", { waitUntil: "load" });
+    await page.locator('form[action="/actualizar"] button').click();
+    await page.waitForLoadState("load");
+    assert.match((await page.evaluate(() => sessionStorage.getItem("visto"))) ?? "", /^status: Leyendo GitHub…/);
+    assert.equal(await page.locator(".espera").count(), 0, "en la pantalla nueva ya no está");
+  });
+});

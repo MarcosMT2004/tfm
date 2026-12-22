@@ -163,11 +163,13 @@ export function edadDeLoServido(): number {
   return edad;
 }
 
-/** Olvida lo leído de GitHub (en memoria y en el disco) para que la próxima pantalla lo pida de nuevo. */
-function olvidarLoLeido() {
+/**
+ * Olvida lo leído de GitHub (en memoria y en el disco) para que la próxima pantalla lo pida de nuevo. Con un
+ * repositorio, solo lo suyo: si no, después de cada botón había que volver a leer todas las webs.
+ */
+function olvidarLoLeido(repo?: string) {
   cargarMemoria();
-  memoria.clear();
-  fallos.clear();
+  for (const m of [memoria, fallos]) for (const k of [...m.keys()]) if (!repo || k.includes(repo)) m.delete(k);
   guardarMemoria();
 }
 
@@ -419,7 +421,7 @@ export async function ultimaVigilancia(repo = REPO_VIGILANCIA): Promise<InformeV
  */
 export async function lanzarFlujo(repo: string, flujo: string, rama: string, entradas: Record<string, string> = {}): Promise<void> {
   await enviar(`/repos/${repo}/actions/workflows/${flujo}/dispatches`, "POST", { ref: rama, inputs: entradas });
-  olvidarLoLeido(); // el historial cambia: que se vuelva a leer
+  olvidarLoLeido(repo); // el historial cambia: que se vuelva a leer
 }
 
 async function resultadoDelArtefacto(repo: string, id: number): Promise<Resultado | undefined> {
@@ -449,19 +451,19 @@ async function resultadoDelRegistro(repo: string, id: number): Promise<{ resulta
 export async function ramasViejas(repo: string): Promise<string[]> {
   const dueno = repo.split("/")[0];
   const ramas = ((await pedirConCache(`/repos/${repo}/branches?per_page=100`, 300)) as any[]).map((b) => b.name as string).filter((n) => /^guardian-[\w-]+$/.test(n));
-  const viejas: string[] = [];
-  for (const rama of ramas) {
+  // se pregunta por todas a la vez: una detrás de otra se notaba al esperar
+  const cerrada = await Promise.all(ramas.map(async (rama) => {
     const prs = (await pedirConCache(`/repos/${repo}/pulls?head=${dueno}:${rama}&state=all`, 300)) as any[];
-    if (prs.length && prs.every((p) => p.state === "closed")) viejas.push(rama);
-  }
-  return viejas;
+    return prs.length > 0 && prs.every((p) => p.state === "closed");
+  }));
+  return ramas.filter((_, i) => cerrada[i]);
 }
 
 /** Borra esas ramas (la app nunca toca otras). Devuelve las borradas. */
 export async function borrarRamasViejas(repo: string): Promise<string[]> {
   const viejas = await ramasViejas(repo);
   for (const rama of viejas) await enviar(`/repos/${repo}/git/refs/heads/${rama}`, "DELETE");
-  vaciarCache();
+  olvidarLoLeido(repo);
   return viejas;
 }
 
@@ -518,7 +520,7 @@ export async function abrirPullRequest(
   const nuevoArbol = await enviar(`/repos/${repo}/git/trees`, "POST", { base_tree: commitBase.tree.sha, tree: arbol });
   if (nuevoArbol.sha === commitBase.tree.sha) {
     // la web ya lo tiene (p. ej. la PR se aceptó en GitHub): lo guardado de antes ya no vale
-    olvidarLoLeido();
+    olvidarLoLeido(repo);
     throw new ErrorGitHub(200, "No hay nada que cambiar: la web ya tiene estos archivos");
   }
   const commit = await enviar(`/repos/${repo}/git/commits`, "POST", { message: o.titulo, tree: nuevoArbol.sha, parents: [base] });
@@ -529,7 +531,7 @@ export async function abrirPullRequest(
     if (!(e instanceof ErrorGitHub && e.estado === 422)) throw e;
     await enviar(`/repos/${repo}/git/refs/heads/${o.rama}`, "PATCH", { sha: commit.sha, force: true });
   }
-  olvidarLoLeido();
+  olvidarLoLeido(repo);
   try {
     return (await enviar(`/repos/${repo}/pulls`, "POST", { title: o.titulo, head: o.rama, base: destino, body: o.cuerpo })).html_url;
   } catch (e) {
