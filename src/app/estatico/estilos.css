@@ -1525,3 +1525,20 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .elegir-precio { margin: 0; padding: 0; border: 0; } .elegir-precio legend { margin-bottom: 8px; padding: 0; font-weight: 600; font-size: 17px; }
 .elegir-precio li:first-child { border-top: 0; }
 .herramienta .dib-cuenta p:last-child { margin-top: 10px; font-size: 17px; }
+/* Lo que falta del cliente */
+.material-nuevo { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; max-width: none; }
+.material > header { display: flex; align-items: center; gap: 14px; } .material > header h2, .material > header p { margin: 0; } .material > header p { color: var(--suave); }
+.material-cuenta { margin-left: auto; font: 650 38px/1 var(--titulos); } .material-cuenta small { font-size: 16px; color: var(--suave); }
+.material-barra { display: block; height: 10px; margin: 16px 0 20px; border-radius: 5px; background: linear-gradient(var(--neon) 0 0) 0 / var(--v) 100% no-repeat var(--linea-fuerte); }
+.material-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; } .material-cuerpo form { margin: 0; }
+.material ul { margin: 0; padding: 0; list-style: none; }
+.material li button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.material li button:hover { background: var(--linea); }
+.material li i { flex: none; width: 22px; height: 22px; border: 2px solid var(--control); border-radius: 50%; }
+.material [aria-pressed="true"] { color: var(--suave); } .material [aria-pressed="true"] span { text-decoration: line-through; } .material [aria-pressed="true"] i { border-color: var(--neon); background: var(--neon); }
+.material-otra { display: flex; gap: 8px; margin-top: 12px; } .material-otra input { flex: 1; min-width: 0; }
+.material-otra input, .material textarea { padding: 10px 14px; border: 1px solid var(--control); border-radius: var(--radio); background: var(--fondo); color: var(--texto); font: inherit; }
+.resumen-estado + .material-nuevo { margin-top: 20px; }
+.material textarea { display: block; width: 100%; field-sizing: content; margin-bottom: 12px; resize: vertical; }
+.material details { margin-top: 18px; } .material summary { cursor: pointer; color: var(--suave); font-size: 14px; }
+@media (max-width: 800px) { .material-nuevo, .material-cuerpo { grid-template-columns: minmax(0, 1fr); } }

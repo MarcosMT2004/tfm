@@ -158,6 +158,7 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Lo nuevo manda:** solo lo que ha aparecido desde la última revisión lleva la marca lima («Nuevo») y va primero. Lo que sigue abierto va en gris y sin amarillo: que haya algo pendiente en una web no es que la app falle.
 - **El bloque de arriba:** rojo si hay algo grave, lima si hay algo nuevo y verde si no hay nada nuevo.
 - **Las semanas** (`.semanas`): un cuadro por revisión con cuántas cosas había abiertas; el último, en lima.
+- **Lo que falta del cliente** (`.material`): una caja por cliente con cuánto ha llegado en grande, su barra y, a la derecha, el mensaje ya escrito. Lo que llega se tacha con un clic.
 - **Herramientas con siete tarjetas** (`.de-7`): la primera ocupa la fila entera, con su dibujo al lado.
 
 ## Imprimir

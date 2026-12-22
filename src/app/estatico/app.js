@@ -322,3 +322,14 @@ addEventListener("click", (e) => {
   }
   f.presentacion?.dispatchEvent(new Event("input", { bubbles: true })); // rehace la vista previa
 });
+
+// «Lo que falta del cliente»: copia el mensaje y luego apunta que se ha pedido hoy
+addEventListener("submit", async (e) => {
+  if (!("copia" in e.target.dataset) || e.target.dataset.copiado) return;
+  e.preventDefault();
+  const t = e.target.querySelector("textarea");
+  await navigator.clipboard.writeText(t.value).catch(() => (t.select(), document.execCommand("copy")));
+  e.target.dataset.copiado = "si";
+  e.target.querySelector("button").textContent = "Copiado: pégalo en tu mensaje";
+  setTimeout(() => e.target.submit(), 1200);
+});

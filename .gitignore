@@ -48,4 +48,7 @@ datos/prueba-usuarios.json
 # Firma y precios de Marcos para los presupuestos
 datos/firma.json
 datos/tarifas.json
+
+# Lo que falta por llegar de cada cliente: lleva sus nombres
+datos/material.json
 plantillas/demo/dist/

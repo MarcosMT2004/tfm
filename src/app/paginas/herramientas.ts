@@ -118,6 +118,13 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
     dibujo: html`<div class="dib-carta dib-cuenta"><b>Web nueva</b><p><span>Restaurante</span><i></i><span>···</span></p><p><span>Logo</span><i></i><span>···</span></p><p><strong>Total</strong><i></i><strong>··· €</strong></p></div>`,
   },
   {
+    ruta: "material",
+    nueva: true,
+    nombre: "Lo que falta del cliente",
+    que: "Fotos, textos, precios… Marcas lo que llega y el recordatorio se escribe solo.",
+    dibujo: html`<div class="dib-lista"><span class="si"><i></i>El logo</span><span class="si"><i></i>La carta con precios</span><span><i></i>Las fotos</span></div>`,
+  },
+  {
     ruta: "panel",
     nueva: true,
     nombre: "Ponerle panel a una web",
