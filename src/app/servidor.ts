@@ -21,7 +21,7 @@ import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
-import { aligerarFotos, archivoExamen, examinar, fotoAligerada, paginaAviso, paginaBuscar, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaTiempo, plantillaExcel, portadaHerramientas, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerRecuperar } from "./paginas/herramientas.js";
+import { aligerarFotos, archivoExamen, archivoMudanza, examinar, fotoAligerada, mudar, paginaAviso, paginaBuscar, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, portadaHerramientas, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
@@ -37,7 +37,7 @@ const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 const codigoCambiado = vigilarCodigo(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
-type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; jpg?: Buffer; pdf?: { datos: Buffer; nombre: string }; csv?: { datos: Buffer; nombre: string } };
+type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; jpg?: Buffer; pdf?: { datos: Buffer; nombre: string }; csv?: { datos: Buffer; nombre: string }; texto?: { datos: Buffer; nombre: string } };
 type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
 
 const conWeb = (f: (w: NonNullable<ReturnType<typeof buscarWeb>>, m: RegExpMatchArray, url: URL) => Promise<string | undefined> | string | undefined) => async (m: RegExpMatchArray, _req: IncomingMessage, url: URL) => {
@@ -206,6 +206,18 @@ const RUTAS: Ruta[] = [
     const jpg = archivoExamen(m[1], "movil.jpg");
     return jpg && { jpg };
   }],
+  [/^\/herramientas\/mudanza$/, "GET", () => ({ html: paginaMudanza() })],
+  [/^\/herramientas\/mudanza$/, "POST", async (_m, req) => {
+    const v = await formulario(req);
+    const r = mudar(v);
+    return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: paginaMudanza(r.error, v) };
+  }],
+  [/^\/herramientas\/mudanza\/([\w.-]+)$/, "GET", (m) => {
+    const h = paginaMudanzaDe(m[1]);
+    return h ? { html: h } : undefined;
+  }],
+  [/^\/herramientas\/mudanza\/[\w.-]+\/archivo$/, "POST", async (_m, req) => ({ texto: archivoMudanza(await formulario(req)) })],
+  [/^\/herramientas\/mudanza\/([\w.-]+)\/proponer$/, "POST", async (m, req) => ({ html: await proponerMudanza(m[1], await formulario(req)) })],
   [/^\/herramientas\/fotos$/, "GET", (_m, _r, url) => ({ html: paginaFotos(url.searchParams.get("web") ?? undefined) })],
   [/^\/herramientas\/fotos$/, "POST", async (_m, req) => {
     const t = aligerarFotos(await formulario(req));
@@ -326,7 +338,8 @@ export function crearServidor() {
         if (!r) break;
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
         if (r.pdf) return void res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${r.pdf.nombre}"`, "Cache-Control": "no-store" }).end(r.pdf.datos);
-        if (r.csv) return void res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${r.csv.nombre}"`, "Cache-Control": "no-store" }).end(r.csv.datos);
+        const bajar = r.csv ?? r.texto;
+        if (bajar) return void res.writeHead(200, { "Content-Type": r.csv ? "text/csv; charset=utf-8" : "application/octet-stream", "Content-Disposition": `attachment; filename="${bajar.nombre}"`, "Cache-Control": "no-store" }).end(bajar.datos);
         if (r.png) return void res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "max-age=86400" }).end(r.png);
         if (r.jpg) return void res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "no-cache" }).end(r.jpg);
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));

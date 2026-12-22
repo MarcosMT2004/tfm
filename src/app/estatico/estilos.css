@@ -1316,3 +1316,19 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .dias a:hover { outline: 2px solid var(--texto); outline-offset: 1px; }
 .recuperables .recortado { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .recuperables .hoy { color: var(--suave); font-size: 14px; }
+
+/* Mudanza */
+.dib-mudanza { display: grid; grid-template-columns: 1fr 20px 1fr; gap: 8px; align-items: center; width: min(290px, 100%); font: 500 13px var(--mono); }
+.dib-mudanza span { padding: 9px 10px; border-radius: 8px; background: var(--linea); color: var(--suave); white-space: nowrap; overflow: hidden; }
+.dib-mudanza .si { background: var(--neon); color: #0a0b0d; }
+.dib-mudanza b { color: var(--rotulo); text-align: center; }
+.casilla { display: flex; gap: 12px; font-weight: 500; cursor: pointer; margin-top: -10px; }
+.casilla input { flex: none; margin: 2px 0 0; }
+.casilla small { display: block; color: var(--suave); font-size: 14px; font-weight: 400; }
+.direcciones { list-style: none; margin: 20px 0 12px; padding: 0; border-radius: 14px; background: var(--alto); }
+.direcciones li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 100px; gap: 16px; align-items: center; padding: 14px 22px; border-top: 1px solid var(--linea-fuerte); }
+.direcciones li:first-child { border: 0; }
+.direcciones small { display: block; margin-top: 4px; color: var(--rotulo); font-size: 13px; overflow-wrap: anywhere; }
+.direcciones select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--control); border-radius: 6px; background: var(--fondo); color: var(--texto); font: inherit; }
+.direcciones .chip { justify-self: end; }
+@media (max-width: 640px) { .direcciones li { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 14px 16px; } .direcciones li > div { grid-column: 1 / -1; } }

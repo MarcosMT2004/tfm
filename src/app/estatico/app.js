@@ -34,7 +34,7 @@ addEventListener("click", (e) => {
   if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== location.origin || a.href.split("#")[0] === location.href.split("#")[0]) return;
   cargando();
 });
-addEventListener("submit", (e) => !e.defaultPrevented && cargando());
+addEventListener("submit", (e) => !e.defaultPrevented && !e.submitter?.dataset.descarga && cargando());
 
 // Onda al pulsar, desde el punto exacto.
 addEventListener("pointerdown", (e) => {
@@ -147,6 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
   for (const f of document.querySelectorAll("form"))
     f.addEventListener("submit", (e) => {
       const b = e.submitter ?? f.querySelector("button[type=submit]"); // el que se ha pulsado, si hay varios
+      if (b?.dataset.descarga) return; // baja un archivo: la pantalla se queda como está
       if (b?.ariaBusy === "true") return e.preventDefault();
       if (b) {
         b.ariaBusy = "true";
