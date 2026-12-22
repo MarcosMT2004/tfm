@@ -36,6 +36,14 @@ Marcos: «los mensajes amarillos me dan la impresión de que algo está fallando
 - **Verde:** bien. **Gris:** no se sabe o no importa (una web sin conectar, una de pruebas).
 Nada se esconde: una web sin conectar no se cuenta en «Todo en orden en 2 webs» y se dice al lado.
 
+## Herramientas (22-12, ronda 8)
+Lo que ahorra trabajo a mano, aparte de vigilar: poner un aviso con fechas, buscar y cambiar en todas las webs, cargar un Excel, examinar una web y aligerar fotos.
+- **La portada son cinco tarjetas con un dibujo que enseña el resultado** (`.herramienta`), no un icono ni una lista: el aviso puesto en una web, la palabra marcada, la tabla, la nota, los megas de antes y de después. Se entiende sin leer.
+- **Los dibujos usan solo los grises y el lima.** El lima marca lo que hace la herramienta.
+- **Todas funcionan igual:** eliges la web, ves qué va a cambiar y se propone en GitHub. Nada cambia hasta que lo aceptas.
+- **El bloque de color** sale cuando hay un resultado (la nota, los megas), no antes.
+- En el móvil, «Herramientas» en el menú de abajo se llama «Útiles», para que quepan cinco.
+
 ## Armazón
 - **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con su inicial y, a la derecha, el icono de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.
 - **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales). Las dos barras son fijas y translúcidas (el contenido pasa por debajo, desenfocado) y el apartado elegido lleva una raya arriba. En la ficha, las pestañas se quedan justo debajo del logo. Las pestañas y los filtros que no caben se deslizan de lado y se difuminan en el borde.
@@ -95,7 +103,7 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 Un arco blando e irregular (la puerta que vigila el Guardián) con una pupila: un ser que vigila. Marcos (11-12-2026): le gusta «la irregularidad», no lo geométrico. Sale de mezclar las propuestas 6 y 8 de Higgsfield (Recraft V4.1), vectorizadas (`estatico/icono.svg` es la mezcla). Un solo color: lima neón, sin halo (en la pestaña, un lima algo más oscuro si el navegador está en claro). Nunca con degradado, sombra ni caja.
 
 ## Menú
-Webs, Pendiente, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú. (El selector de tema Auto/Claro/Oscuro se quitó el 12-12-2026: con «Noche neón» solo hay tema oscuro.)
+Webs, Pendiente, Herramientas, Probar y Resultados. «Añadir web» es un botón dentro de Webs; la conexión con GitHub está al pie del menú. (El selector de tema Auto/Claro/Oscuro se quitó el 12-12-2026: con «Noche neón» solo hay tema oscuro.)
 «Mis webs» es para trabajar: clientes y pruebas. Las webs del experimento del TFM están en Resultados («Webs del experimento»). «Cómo funciona» (`/como-funciona`) no va en el menú: se enlaza al pie de Mis webs; son los tres pasos con su cifra real y la puerta con un ejemplo frenado y otro publicado, para explicarlo en un minuto (por ejemplo, al tribunal).
 
 ## Movimiento

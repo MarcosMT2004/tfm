@@ -68,7 +68,7 @@ async function main() {
   mkdirSync(salida, { recursive: true });
   writeFileSync(join(salida, "resumen.json"), JSON.stringify({ ...r, repo, rama, fecha: new Date().toISOString() }, null, 2));
   const mb = (k: "antes" | "despues") => r.fotos.reduce((s, f) => s + f[k].bytes, 0) / 1048576;
-  console.log(r.fotos.length ? `${r.fotos.length} fotos: de ${mb("antes").toFixed(1)} MB a ${mb("despues").toFixed(1)} MB` : "Ninguna foto se puede aligerar más: ya están bien.");
+  console.log(r.fotos.length ? `${r.fotos.length === 1 ? "1 foto" : `${r.fotos.length} fotos`}: de ${mb("antes").toFixed(1)} MB a ${mb("despues").toFixed(1)} MB` : "Ninguna foto se puede aligerar más: ya están bien.");
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("app/aligerar.ts")) main().catch((e) => { console.error((e as Error).message); process.exit(1); });

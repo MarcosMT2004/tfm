@@ -214,8 +214,8 @@ test("iconos del menú: salen del arco del logo y cada uno tiene su dibujo", asy
   const h = pagina({ titulo: "x", seccion: "webs", cuerpo: html`` });
   const menu = h.slice(h.indexOf('<nav class="menu"'), h.indexOf("</nav>", h.indexOf('<nav class="menu"')));
   const iconos = menu.match(/<svg class="icono"[^]*?<\/svg>/g) ?? [];
-  assert.equal(iconos.length, 4);
-  assert.equal(new Set(iconos).size, 4, "cuatro dibujos distintos");
+  assert.equal(iconos.length, 5);
+  assert.equal(new Set(iconos).size, 5, "cinco dibujos distintos");
   assert.ok(iconos.some((i) => i.includes(ARCO.slice(0, 40))), "usan el arco del logo");
 });
 

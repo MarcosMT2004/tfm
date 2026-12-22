@@ -1,0 +1,535 @@
+// «Herramientas» (ronda 8): lo que le ahorra a Marcos trabajo a mano, aparte de vigilar. Cinco pantallas y su
+// portada. Todas funcionan igual: se elige la web, se ve qué va a cambiar y se propone en GitHub; nada cambia
+// hasta que él lo acepta. Aquí solo están las pantallas; lo que hace cada una está en su archivo:
+//   aviso con fechas → poner-aviso.ts     buscar y cambiar → buscar.ts     Excel → tabla.ts
+//   examen de una web → src/examen/       fotos ligeras → aligerar.ts
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { archivosDelPanel, textosDelPanel } from "../../guardian/cambios.js";
+import { escribirDatos, leerDatos } from "../../cliente-torpe/datos.js";
+import type { CampoPanel } from "../../cliente-torpe/panel.js";
+import { AREAS, veredicto, type Examen } from "../../examen/puntuar.js";
+import { sitio } from "../../examen/informe.js";
+import type { Aligerado } from "../aligerar.js";
+import { buscarEnTextos, cambiarTexto, trozo, type TextoDelPanel } from "../buscar.js";
+import { bajarContenido, leerVarios, listaDeArchivos } from "../contenido-web.js";
+import { abrirPullRequest, ErrorGitHub, leerArchivo } from "../github.js";
+import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
+import { archivoMiniatura } from "../miniatura.js";
+import { archivosDelAviso } from "../poner-aviso.js";
+import { buscarWeb, leerWebs, type Web } from "../registro.js";
+import { aplicarTabla, destinos, emparejarColumnas, leerTabla, revisarTabla, type Destino } from "../tabla.js";
+import { enCurso, lanzar, type Tarea } from "../tareas.js";
+import { bloque, crudo, cuantos, fallo, fecha, html, inicial, mayuscula, num, pagina, punto, vacio, type Html } from "../vista.js";
+
+/** Solo las webs que son suyas o de un cliente: en las del experimento no se propone nada. */
+type ConRepo = Web & { repo: string };
+const webs = () => leerWebs().filter((w): w is ConRepo => !!w.repo && w.tipo !== "ajena");
+const webDe = (id: string | undefined) => webs().find((w) => w.id === id) ?? (webs().length === 1 ? webs()[0] : undefined);
+const DIBUJO_BIEN = `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`;
+
+function pantalla(titulo: string, subtitulo: string, cuerpo: Html): string {
+  return pagina({
+    titulo,
+    seccion: "herramientas",
+    cuerpo: html`<div class="banda"><div class="migas"><a href="/herramientas">Herramientas</a> / ${titulo}</div><div class="encabezado"><div><h1>${titulo}</h1><p class="subtitulo">${subtitulo}</p></div></div></div>${cuerpo}`,
+  });
+}
+
+const elegirWeb = (ruta: string, actual?: Web) =>
+  html`<nav class="elegir-web" aria-label="Elige una web">${webs().map((x) => html`<a href="${ruta}?web=${x.id}"${crudo(x.id === actual?.id ? ' aria-current="true"' : "")}>${inicial(x.nombre)}${x.nombre}</a>`)}</nav>${actual ? "" : html`<p class="nota">Elige la web.</p>`}`;
+
+const sinWebs = () => vacio("Aún no hay ninguna web", "Añade una web con su repositorio de GitHub para usar esta herramienta.", ["/anadir", "Añadir web"], "sin-webs");
+
+/** Lo que falla al hablar con GitHub, dicho siempre igual. */
+function noSePudo(titulo: string, e: any, volver: string): Html {
+  return e instanceof ErrorGitHub && [401, 403].includes(e.estado)
+    ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], e.message)
+    : fallo(titulo, e?.message ?? String(e), [volver, "Volver"]);
+}
+
+/** Una rama nueva cada vez: así una propuesta sin aceptar no se machaca con la siguiente. */
+const ramaNueva = (que: string) => `guardian-${que}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`;
+
+const propuestaLista = (texto: string, url: string) =>
+  html`${bloque("bien", DIBUJO_BIEN, "Propuesta lista", texto)}<p class="acciones-herramienta"><a class="boton boton-principal" href="${url}">Abrir en GitHub</a> <a class="boton" href="/herramientas">Volver a Herramientas</a></p>`;
+
+// ───────────────────────── Portada ─────────────────────────
+
+// Cada dibujo enseña lo que hace la herramienta (decorativos: el texto de la tarjeta ya lo dice)
+const HERRAMIENTAS: { ruta: string; nombre: string; que: string; dibujo: Html }[] = [
+  {
+    ruta: "aviso",
+    nombre: "Aviso con fechas",
+    que: "«Cerrado del 1 al 15 de agosto». El cliente lo escribe en su panel; sale y se quita solo.",
+    dibujo: html`<div class="dib-web"><i></i><i></i><i></i><span>Cerrado del 1 al 15 de agosto</span></div>`,
+  },
+  {
+    ruta: "excel",
+    nombre: "Cargar un Excel",
+    que: "Pega la carta o el catálogo que te manda el cliente. Se revisa celda a celda y entra de golpe.",
+    dibujo: html`<div class="dib-tabla"><b>Plato</b><b>Precio</b><span>Gazpacho</span><span>6,50</span><span>Pisto</span><span>8,00</span><span class="mal">Ajo blanco</span><span class="mal">seis</span></div>`,
+  },
+  {
+    ruta: "buscar",
+    nombre: "Buscar y cambiar",
+    que: "Un teléfono, un año o una marca en los textos de todas tus webs a la vez.",
+    dibujo: html`<div class="dib-buscar"><p>Abierto desde <mark>2025</mark> en Madridejos</p><p>Tarifas de <mark>2025</mark></p><p>Temporada <mark>2025</mark> completa</p></div>`,
+  },
+  {
+    ruta: "examen",
+    nombre: "Examinar una web",
+    que: "La de cualquiera, solo con su dirección. Nota, fallos y un PDF para enseñárselo a un posible cliente.",
+    dibujo: html`<div class="dib-nota"><b>64</b><div><i style="--v:90%"></i><i style="--v:45%"></i><i style="--v:72%"></i><i style="--v:30%"></i></div></div>`,
+  },
+  {
+    ruta: "fotos",
+    nombre: "Aligerar fotos",
+    que: "Reduce de una vez las fotos que hacen lenta una web. Se ven igual y pesan mucho menos.",
+    dibujo: html`<div class="dib-peso"><span style="--v:100%">5,2 MB</span><span class="bien" style="--v:16%">0,6 MB</span></div>`,
+  },
+];
+
+export function portadaHerramientas(): string {
+  return pagina({
+    titulo: "Herramientas",
+    seccion: "herramientas",
+    cuerpo: html`<div class="banda"><div class="encabezado"><div><h1>Herramientas</h1><p class="subtitulo">Trabajo que ya no haces a mano. Todo se propone en GitHub: nada cambia hasta que lo aceptas.</p></div></div></div>
+      <ul class="herramientas">${HERRAMIENTAS.map((h) => html`<li><a class="herramienta" href="/herramientas/${h.ruta}"><div class="herramienta-dibujo" aria-hidden="true">${h.dibujo}</div><h2>${h.nombre}</h2><p>${h.que}</p></a></li>`)}</ul>`,
+  });
+}
+
+// ───────────────────────── Aviso con fechas ─────────────────────────
+
+/** ¿Se ve hoy el aviso? Las fechas del panel son «2026-08-01» y se comparan como textos. */
+export function estadoDelAviso(a: { texto?: string; desde?: string; hasta?: string }, hoy: string): { tono: "bien" | "neutro" | "acento"; que: string } {
+  if (!a.texto?.trim()) return { tono: "neutro", que: "No hay ningún aviso escrito" };
+  if (a.desde && hoy < a.desde.slice(0, 10)) return { tono: "acento", que: `Saldrá solo el ${fecha(a.desde, false)}` };
+  if (a.hasta && hoy > a.hasta.slice(0, 10)) return { tono: "neutro", que: `Se quitó solo el ${fecha(a.hasta, false)}` };
+  return { tono: "bien", que: a.hasta ? `Se está viendo, hasta el ${fecha(a.hasta, false)}` : "Se está viendo (sin fecha de fin)" };
+}
+
+export async function paginaAviso(id?: string): Promise<string> {
+  const w = webDe(id);
+  let cuerpo = html``;
+  if (w)
+    try {
+      const archivos = await listaDeArchivos(w.repo, "contenido");
+      const puesto = archivos.find((a) => /(^|\/)aviso\.json$/.test(a.ruta) && archivos.some((b) => b.ruta === a.ruta.replace(/json$/, "js")));
+      if (puesto) {
+        const a = JSON.parse((await leerArchivo(w.repo, puesto.ruta, "contenido")) || "{}");
+        const e = estadoDelAviso(a, new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Madrid" }));
+        cuerpo = html`<section class="bloque"><h2>${punto(e.tono)} ${e.que}</h2>${a.texto ? html`<blockquote class="aviso-puesto">${a.texto}</blockquote>` : ""}<p>Lo escribe el cliente en su panel, en «Aviso con fechas»: el texto y, si quiere, desde y hasta qué día.</p><p><a class="boton" href="https://app.pagescms.org/github/${w.repo}/contenido">Abrir el panel</a></p></section>`;
+      } else
+        cuerpo = html`<div class="dos-columnas">
+          <form class="formulario" method="post" action="/herramientas/aviso" data-espera="Preparando…">
+            <input type="hidden" name="web" value="${w.id}">
+            <div class="campo"><label for="color">Color del aviso</label><input type="color" id="color" name="color" value="#1f2937" data-muestra><div class="ayuda">El que pegue con la web. La letra sale blanca o negra, la que mejor se lea.</div></div>
+            <div class="campo"><label for="ejemplo">Prueba un texto</label><input type="text" id="ejemplo" value="Cerrado por vacaciones del 1 al 15 de agosto" maxlength="160" data-texto-muestra><div class="ayuda">Solo para verlo aquí. El de verdad lo escribe el cliente en su panel.</div></div>
+            <div><button class="boton boton-principal" type="submit">Poner el aviso en esta web</button></div>
+          </form>
+          <figure class="muestra-aviso" id="muestra">${existsSync(archivoMiniatura(w.id)) ? html`<img src="/web/${w.id}/portada.jpg" alt="Portada de ${w.nombre}">` : ""}<figcaption><span>Cerrado por vacaciones del 1 al 15 de agosto</span><b aria-hidden="true">×</b></figcaption></figure>
+        </div>`;
+    } catch (e) {
+      cuerpo = noSePudo("No se ha podido leer la web", e, "/herramientas");
+    }
+  return pantalla("Aviso con fechas", "Un aviso que sale el día que toca y se quita solo. Sin cookies y sin servicios de fuera.", webs().length ? html`${elegirWeb("/herramientas/aviso", w)}${cuerpo}` : sinWebs());
+}
+
+export async function proponerAviso(v: Record<string, string>): Promise<string> {
+  const w = webDe(v.web);
+  if (!w) return paginaAviso();
+  let cuerpo: Html;
+  try {
+    const color = /^#[0-9a-f]{6}$/i.test(v.color ?? "") ? v.color : "#1f2937";
+    // va a «main» porque cambia el código de la web, no lo que escribe el cliente; el Guardián lo pasa a «contenido»
+    const archivos = await listaDeArchivos(w.repo, "main", true);
+    const panel = await leerArchivo(w.repo, ".pages.yml", "main", true);
+    if (!panel) throw new Error("Esta web no tiene panel (.pages.yml).");
+    const salida = JSON.parse((await leerArchivo(w.repo, ".guardian.json", "main", true)) ?? "{}").salida ?? ".";
+    const r = await archivosDelAviso({ archivos, salida, panel, color, leer: (rutas) => leerVarios(w.repo, rutas, "main", true) });
+    const url = await abrirPullRequest(w.repo, {
+      rama: ramaNueva("aviso"),
+      titulo: "Aviso con fechas en el panel",
+      cuerpo: ["Añade al panel el apartado «Aviso con fechas»: el cliente escribe el texto y, si quiere, desde y hasta qué día. La web lo enseña solo esos días.", "", `Se carga desde: ${r.paginas.map((p) => `\`${p}\``).join(", ")}`, "", "Mientras no haya nada escrito, la web se ve igual que antes."].join("\n"),
+      archivos: r.archivos,
+    });
+    cuerpo = propuestaLista(`Al aceptarla, el panel de ${w.nombre} tendrá el apartado «Aviso con fechas». Hasta que el cliente escriba algo, la web se ve igual.`, url);
+  } catch (e) {
+    cuerpo = noSePudo("No se ha podido poner el aviso", e, `/herramientas/aviso?web=${w.id}`);
+  }
+  return pantalla("Aviso con fechas", w.nombre, cuerpo);
+}
+
+// ───────────────────────── Buscar y cambiar ─────────────────────────
+
+/** Todos los textos del panel de una web, tal como están en «contenido». */
+async function textosDe(w: ConRepo, fresco = false) {
+  const c = await bajarContenido(w.repo, "contenido", fresco);
+  const archivos = archivosDelPanel(c.carpeta, ".pages.yml").filter((a) => existsSync(join(c.carpeta, a.archivo)));
+  return { carpeta: c.carpeta, textos: textosDelPanel(c.carpeta, archivos) as TextoDelPanel[] };
+}
+const claveDe = (t: TextoDelPanel) => `${t.archivo}|${JSON.stringify(t.ruta)}`;
+
+export async function paginaBuscar(q = ""): Promise<string> {
+  q = q.trim().slice(0, 200);
+  let resultado = html``;
+  if (q.length > 1) {
+    const todas = await Promise.all(
+      webs().map(async (w) => {
+        try {
+          return { w, hay: buscarEnTextos((await textosDe(w)).textos, q) };
+        } catch (e: any) {
+          return { w, hay: [], error: e.message as string };
+        }
+      }),
+    );
+    const total = todas.reduce((s, x) => s + x.hay.length, 0);
+    const conAlgo = todas.filter((x) => x.hay.length);
+    const sinLeer = todas.filter((x) => x.error);
+    resultado = html`
+      ${sinLeer.length ? html`<p class="nota">${punto("aviso")} No se ha podido mirar en ${sinLeer.map((x) => x.w.nombre).join(" ni en ")}.</p>` : ""}
+      ${
+        !total
+          ? vacio(`«${q}» no sale en ninguna web`, "Se busca en lo que se escribe desde el panel, sin fijarse en tildes ni mayúsculas. El código de las webs no se mira.")
+          : html`<form method="post" action="/herramientas/buscar" data-espera="Proponiendo…">
+        <input type="hidden" name="q" value="${q}">
+        <p class="cuantos"><strong>${cuantos(total, "texto", "textos")}</strong> en ${cuantos(conAlgo.length, "web", "webs")}</p>
+        ${conAlgo.map(({ w, hay }) => html`<section class="bloque encontrados"><h2>${w.nombre}</h2>${hay.slice(0, 200).map((t) => {
+          const p = trozo(t.valor, q);
+          return html`<label><input type="checkbox" name="${w.id}|${claveDe(t)}" value="si" checked><span><small>${t.etiqueta}${t.veces > 1 ? ` · ${t.veces} veces` : ""}</small>${p.antes}<mark>${p.encontrado}</mark>${p.despues}</span></label>`;
+        })}${hay.length > 200 ? html`<p class="nota">Y ${hay.length - 200} más: busca algo más concreto.</p>` : ""}</section>`)}
+        <div class="formulario cambiar-por"><div class="campo"><label for="nuevo">Cambiar lo marcado por</label><input type="text" id="nuevo" name="nuevo" required maxlength="500" autocomplete="off"></div><div><button class="boton boton-principal" type="submit">Proponer el cambio</button></div></div>
+      </form>`
+      }`;
+  }
+  return pantalla(
+    "Buscar y cambiar",
+    "En los textos que se escriben desde el panel, en todas tus webs a la vez.",
+    webs().length
+      ? html`<form class="buscador" method="get" action="/herramientas/buscar" role="search"><label class="solo-lector" for="q">Qué buscar</label><input type="search" id="q" name="q" value="${q}" required minlength="2" placeholder="Un teléfono, un año, un nombre…" autocomplete="off"><button class="boton boton-principal" type="submit">Buscar</button></form>${resultado}`
+      : sinWebs(),
+  );
+}
+
+/** Pone un valor en un sitio de los datos («servicios», 2, «nombre»). */
+export function ponerValor(datos: any, ruta: (string | number)[], valor: unknown) {
+  let o = datos;
+  for (const k of ruta.slice(0, -1)) o = o[k];
+  o[ruta[ruta.length - 1]] = valor;
+}
+
+export async function proponerCambio(v: Record<string, string>): Promise<string> {
+  const { q = "", nuevo = "" } = v;
+  const volver = `/herramientas/buscar?q=${encodeURIComponent(q)}`;
+  const hechas: Html[] = [];
+  for (const w of webs()) {
+    const elegidos = new Set(Object.keys(v).filter((k) => k.startsWith(`${w.id}|`)).map((k) => k.slice(w.id.length + 1)));
+    if (!elegidos.size || !q.trim() || !nuevo.trim()) continue;
+    try {
+      const { carpeta, textos } = await textosDe(w, true);
+      const cambios = buscarEnTextos(textos, q).filter((t) => elegidos.has(claveDe(t)));
+      if (!cambios.length) throw new Error("Esos textos han cambiado mientras tanto. Vuelve a buscar.");
+      const archivos = new Map<string, Buffer>();
+      for (const archivo of new Set(cambios.map((t) => t.archivo))) {
+        const suyos = cambios.filter((t) => t.archivo === archivo);
+        const datos = leerDatos(join(carpeta, archivo), suyos[0].formato);
+        for (const t of suyos) ponerValor(datos, t.ruta, cambiarTexto(t.valor, q, nuevo));
+        escribirDatos(join(carpeta, archivo), suyos[0].formato, datos);
+        archivos.set(archivo, readFileSync(join(carpeta, archivo)));
+      }
+      const url = await abrirPullRequest(w.repo, {
+        rama: ramaNueva("buscar"),
+        base: "contenido",
+        titulo: `Cambiar «${q.slice(0, 40)}» por «${nuevo.slice(0, 40)}»`,
+        cuerpo: [`En ${cuantos(cambios.length, "texto", "textos")}:`, "", ...cambios.slice(0, 100).map((t) => `- ${t.etiqueta}`), "", "Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
+        archivos,
+      });
+      hechas.push(html`<li>${punto("bien")}<div><strong>${w.nombre}</strong><p>${cuantos(cambios.length, "texto cambiado", "textos cambiados")}</p></div><a class="boton boton-principal" href="${url}">Abrir en GitHub</a></li>`);
+    } catch (e: any) {
+      hechas.push(html`<li>${punto("mal")}<div><strong>${w.nombre}</strong><p>${e.message}</p></div><a class="boton" href="${volver}">Volver</a></li>`);
+    }
+  }
+  return pantalla(
+    "Buscar y cambiar",
+    `«${q}» por «${nuevo}»`,
+    hechas.length ? html`<ul class="propuestas">${hechas}</ul><p class="nota">Cada web tiene su propuesta. Al aceptarla, el Guardián la revisa antes de publicar.</p>` : fallo("No se ha cambiado nada", "Marca algún texto y escribe por qué se cambia.", [volver, "Volver"]),
+  );
+}
+
+// ───────────────────────── Cargar un Excel ─────────────────────────
+
+/** «Fecha (opcional; sin fecha sale la primera)» → «Fecha»: en la hoja solo hace falta el nombre. */
+const nombreCorto = (c: CampoPanel) => (c.label ?? c.name).replace(/\s*\([^)]*\)/g, "").trim() || c.name;
+
+const ayudaCampo = (c: CampoPanel): string => {
+  const o = (c.options ?? {}) as Record<string, any>;
+  return [
+    c.required ? "obligatorio" : "",
+    c.type === "number" ? "número" : c.type === "date" ? "día/mes/año" : c.type === "boolean" ? "sí o no" : c.type === "select" ? (o.values ?? []).map((x: any) => x?.label ?? x?.value ?? x).join(" / ") : c.type === "image" ? "ruta de una foto ya subida" : o.maxlength ? `hasta ${o.maxlength} letras` : "",
+  ].filter(Boolean).join(", ");
+};
+
+/** La hoja en blanco para mandársela al cliente: con «;», que es como abre los CSV el Excel en español. */
+export async function plantillaExcel(id: string, destino: string): Promise<{ datos: Buffer; nombre: string } | undefined> {
+  const w = webDe(id);
+  if (!w) return undefined;
+  const { carpeta } = await bajarContenido(w.repo);
+  const d = destinos(carpeta, ".pages.yml").find((x) => x.id === destino);
+  if (!d) return undefined;
+  const celda = (t: string) => (/[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t);
+  // la marca del principio (BOM) hace que Excel lea bien las tildes
+  return { datos: Buffer.from("\uFEFF" + d.campos.map((c) => celda(nombreCorto(c))).join(";") + "\r\n"), nombre: `${w.id}-${d.etiqueta.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tabla"}.csv` };
+}
+
+/** El formulario y, si ya se ha pegado algo, la tabla revisada. */
+export async function paginaExcel(v: Record<string, string>): Promise<string> {
+  const w = webDe(v.web);
+  let cuerpo = html``;
+  if (w)
+    try {
+      const { carpeta } = await bajarContenido(w.repo);
+      const sitios = destinos(carpeta, ".pages.yml");
+      const d = sitios.find((x) => x.id === v.destino) ?? sitios[0];
+      cuerpo = !d
+        ? vacio("Esta web no tiene ninguna lista", "En su panel no hay ningún apartado donde se puedan añadir varias cosas (platos, noticias, servicios…).")
+        : v.tabla?.trim()
+          ? tablaRevisada(w, d, v)
+          : html`
+        <nav class="filtros-sueltos" aria-label="Dónde se carga">${sitios.map((x) => html`<a href="/herramientas/excel?web=${w.id}&destino=${encodeURIComponent(x.id)}"${crudo(x.id === d.id ? ' aria-current="true"' : "")}>${x.etiqueta} <small>${x.hay}</small></a>`)}</nav>
+        <div class="dos-columnas">
+          <form class="formulario" method="post" action="/herramientas/excel" data-espera="Revisando…">
+            <input type="hidden" name="web" value="${w.id}"><input type="hidden" name="destino" value="${d.id}">
+            <div class="campo"><label for="tabla">Pega aquí las celdas</label><textarea id="tabla" name="tabla" rows="10" required spellcheck="false" class="pegar" placeholder="${d.campos.slice(0, 3).map(nombreCorto).join("\t")}"></textarea><div class="ayuda">En Excel o Google Sheets, selecciona la tabla con la fila de los títulos, copia y pega. Todavía no se cambia nada.</div></div>
+            <div><button class="boton boton-principal" type="submit">Revisar la tabla</button></div>
+          </form>
+          <section class="bloque"><h2>Columnas que reconoce</h2><ul class="columnas">${d.campos.map((c) => html`<li><strong>${nombreCorto(c)}</strong> <span>${ayudaCampo(c)}</span></li>`)}</ul>
+          <p>¿Aún no tienes la tabla? Manda al cliente la hoja en blanco, con estas columnas ya puestas.</p><p><a class="boton" href="/herramientas/excel/hoja.csv?web=${w.id}&destino=${encodeURIComponent(d.id)}" download>Descargar la hoja</a></p></section>
+        </div>`;
+    } catch (e) {
+      cuerpo = noSePudo("No se ha podido leer la web", e, "/herramientas");
+    }
+  return pantalla("Cargar un Excel", "La carta, el catálogo o las noticias que te mandan en una hoja, sin copiar campo a campo.", webs().length ? html`${elegirWeb("/herramientas/excel", w)}${cuerpo}` : sinWebs());
+}
+
+/** Qué campo lleva cada columna: lo que se haya elegido a mano o, si no, lo que se reconoce por el título. */
+function columnasDe(tabla: string[][], d: Destino, v: Record<string, string>): (string | undefined)[] {
+  const solas = emparejarColumnas(tabla[0] ?? [], d.campos);
+  return solas.map((c, i) => (v[`col${i}`] === undefined ? c : d.campos.find((x) => x.name === v[`col${i}`])?.name));
+}
+
+function tablaRevisada(w: ConRepo, d: Destino, v: Record<string, string>): Html {
+  const tabla = leerTabla(v.tabla);
+  const columnas = columnasDe(tabla, d, v);
+  const { filas, fallos } = revisarTabla(tabla, columnas, d.campos);
+  const repetidas = columnas.filter((c, i) => c && columnas.indexOf(c) !== i);
+  const sobran = d.maximo ? d.hay + filas.length - d.maximo : 0;
+  const vale = filas.length > 0 && !fallos.length && columnas.some(Boolean) && !repetidas.length && sobran <= 0;
+  const mal = new Map(fallos.map((f) => [`${f.fila}|${f.columna}`, f.que]));
+  const VISTAS = 60;
+  const titulo = vale ? `${mayuscula(cuantos(filas.length, "fila lista", "filas listas"))}` : !filas.length ? "Falta la fila de los títulos" : !columnas.some(Boolean) ? "No se reconoce ninguna columna" : sobran > 0 ? `Sobran ${sobran}: en «${d.etiqueta}» caben ${d.maximo}` : repetidas.length ? "Hay dos columnas para el mismo campo" : `${cuantos(fallos.length, "cosa que corregir", "cosas que corregir")}`;
+  const texto = vale ? `Se añaden al final de «${d.etiqueta}», que ahora tiene ${d.hay}.` : !filas.length ? "Copia también la primera fila, la que dice qué es cada columna." : !columnas.some(Boolean) ? "Elige arriba de cada columna a qué campo va." : "Corrígelo en tu hoja y vuelve a pegarla, o cambia aquí a qué campo va cada columna.";
+  return html`
+    ${bloque(vale ? "bien" : "mal", vale ? DIBUJO_BIEN : `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.mal}</svg>`, titulo, texto)}
+    ${fallos.length ? html`<section class="bloque"><h2>Qué corregir</h2><ul class="corregir">${fallos.slice(0, 20).map((f) => html`<li><strong>Fila ${f.fila}, ${f.columna}:</strong> ${f.que}</li>`)}</ul>${fallos.length > 20 ? html`<p class="nota">Y ${fallos.length - 20} más.</p>` : ""}</section>` : ""}
+    <form method="post" action="/herramientas/excel" data-espera="Revisando…">
+      <input type="hidden" name="web" value="${w.id}"><input type="hidden" name="destino" value="${d.id}"><textarea name="tabla" hidden>${v.tabla}</textarea>
+      <div class="hoja" tabindex="0" role="region" aria-label="La tabla pegada"><table><thead><tr><th scope="col"><span class="solo-lector">Fila</span></th>${(tabla[0] ?? []).map((c, i) => html`<th scope="col"><span>${c || "(sin título)"}</span><select name="col${i}" aria-label="Campo para la columna «${c || i + 1}»"><option value="">No se usa</option>${d.campos.map((x) => html`<option value="${x.name}"${crudo(x.name === columnas[i] ? " selected" : "")}>${nombreCorto(x)}</option>`)}</select></th>`)}</tr></thead>
+      <tbody>${tabla.slice(1, VISTAS + 1).map((f, i) => html`<tr><th scope="row">${i + 2}</th>${(tabla[0] ?? []).map((c, k) => {
+        const que = mal.get(`${i + 2}|${c}`);
+        return html`<td class="${que ? "mal" : columnas[k] ? "" : "fuera"}"${que ? html` title="${mayuscula(que)}"` : ""}>${f[k] ?? ""}</td>`;
+      })}</tr>`)}</tbody></table></div>
+      ${tabla.length - 1 > VISTAS ? html`<p class="nota">Se ven las ${VISTAS} primeras de ${tabla.length - 1} filas; se han revisado todas.</p>` : ""}
+      <p class="acciones-herramienta">${vale ? html`<button class="boton boton-principal" type="submit" formaction="/herramientas/excel/proponer">Proponer en la web</button>` : ""}<button class="boton" type="submit">Volver a revisar</button><a class="boton" href="/herramientas/excel?web=${w.id}&destino=${encodeURIComponent(d.id)}">Pegar otra</a></p>
+    </form>`;
+}
+
+export async function proponerExcel(v: Record<string, string>): Promise<string> {
+  const w = webDe(v.web);
+  if (!w || !v.tabla) return paginaExcel(v);
+  let cuerpo: Html;
+  try {
+    // otra vez desde el principio con lo último de la web: el cliente ha podido guardar algo mientras tanto
+    const { carpeta } = await bajarContenido(w.repo, "contenido", true);
+    const d = destinos(carpeta, ".pages.yml").find((x) => x.id === v.destino);
+    if (!d) throw new Error("Ese apartado ya no está en el panel.");
+    const tabla = leerTabla(v.tabla);
+    const { filas, fallos } = revisarTabla(tabla, columnasDe(tabla, d, v), d.campos);
+    if (fallos.length || !filas.length) return paginaExcel(v);
+    const tocados = aplicarTabla(carpeta, d, filas);
+    const url = await abrirPullRequest(w.repo, {
+      rama: ramaNueva("excel"),
+      base: "contenido",
+      titulo: `${d.etiqueta}: ${cuantos(filas.length, "entrada nueva", "entradas nuevas")} desde Excel`,
+      cuerpo: [`${cuantos(filas.length, "fila", "filas")} en «${d.etiqueta}», revisadas con las reglas del panel.`, "", "Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
+      archivos: new Map(tocados.map((a) => [a, readFileSync(join(carpeta, a))])),
+    });
+    cuerpo = propuestaLista(`${mayuscula(cuantos(filas.length, "fila", "filas"))} en «${d.etiqueta}» de ${w.nombre}. Al aceptarla, el Guardián revisa la web y la publica.`, url);
+  } catch (e) {
+    cuerpo = noSePudo("No se ha podido cargar la tabla", e, `/herramientas/excel?web=${w.id}`);
+  }
+  return pantalla("Cargar un Excel", w.nombre, cuerpo);
+}
+
+// ───────────────────────── Examinar una web ─────────────────────────
+
+const EXAMENES = join("resultados", "examenes");
+const carpetaExamen = (host: string) => join(EXAMENES, host);
+const leerExamen = (host: string): Examen | undefined => {
+  const f = join(carpetaExamen(host), "examen.json");
+  return /^[\w.-]+$/.test(host) && !host.includes("..") && existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
+};
+export const archivoExamen = (host: string, cual: "examen.pdf" | "movil.jpg") => (leerExamen(host) && existsSync(join(carpetaExamen(host), cual)) ? readFileSync(join(carpetaExamen(host), cual)) : undefined);
+
+export function paginaExaminar(error?: string, v: Record<string, string> = {}): string {
+  const hechos = (existsSync(EXAMENES) ? readdirSync(EXAMENES) : [])
+    .flatMap((host) => {
+      const e = leerExamen(host);
+      return e ? [{ host, e }] : [];
+    })
+    .sort((a, b) => b.e.fecha.localeCompare(a.e.fecha));
+  return pantalla(
+    "Examinar una web",
+    "Cómo está la web de cualquiera, solo con su dirección. Se mira como un visitante más: no se toca nada ni se envían formularios.",
+    html`${error ? html`<p class="error" role="alert">${error}</p>` : ""}
+      <form class="formulario" method="post" action="/herramientas/examen" data-espera="Empezando…">
+        <div class="campo"><label for="url">Dirección de la web</label><input type="text" id="url" name="url" required placeholder="ejemplo.es" value="${v.url ?? ""}" autocomplete="off" spellcheck="false" inputmode="url"></div>
+        <div class="campo-doble"><div class="campo"><label for="marca">Quién firma el PDF</label><input type="text" id="marca" name="marca" value="${v.marca ?? ""}" placeholder="Tu nombre o tu marca" maxlength="60"></div>
+        <div class="campo"><label for="colorpdf">Color del PDF</label><input type="color" id="colorpdf" name="color" value="${v.color ?? "#00463c"}"></div></div>
+        <div><button class="boton boton-principal" type="submit">Examinar</button></div>
+      </form>
+      ${
+        hechos.length
+          ? html`<h2>Webs examinadas</h2><ul class="examinadas">${hechos.map(({ host, e }) => {
+              const t = veredicto(e.nota);
+              return html`<li><a href="/herramientas/examen/${host}"><b class="nota-${t.tono}">${e.nota}</b><span><strong>${host}</strong><small>${t.texto} · ${fecha(e.fecha, false)}</small></span></a></li>`;
+            })}</ul>`
+          : ""
+      }`,
+  );
+}
+
+/** Solo direcciones web normales: ni archivos del ordenador ni órdenes. */
+export function hostDe(direccion: string): string | undefined {
+  try {
+    const u = new URL(/^[a-z]+:\/\//i.test(direccion.trim()) ? direccion.trim() : `https://${direccion.trim()}`);
+    return /^https?:$/.test(u.protocol) && /^[\w.-]+\.[a-z]{2,}$/i.test(u.hostname) ? u.hostname.replace(/^www\./, "") : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const TSX = resolve("node_modules/tsx/dist/cli.mjs");
+
+export function examinar(v: Record<string, string>): { tarea?: Tarea; error?: string } {
+  const host = hostDe(v.url ?? "");
+  if (!host) return { error: "Eso no parece una dirección de internet. Escribe algo como «ejemplo.es»." };
+  const id = `examen-${host.replace(/\./g, "-")}`;
+  const ya = enCurso(id);
+  if (ya) return { tarea: ya };
+  const args = [TSX, "src/examen/main.ts", "--url", v.url.trim(), "--carpeta", carpetaExamen(host)];
+  if (v.marca?.trim()) args.push("--marca", v.marca.trim());
+  if (/^#[0-9a-f]{6}$/i.test(v.color ?? "")) args.push("--color", v.color);
+  return { tarea: lanzar({ titulo: `Examinar ${host}`, webId: id, pasos: [{ titulo: "Visitar la web", orden: process.execPath, args }], resultado: { url: `/herramientas/examen/${host}`, texto: "Ver el examen" } }) };
+}
+
+const PESOS = { importante: ["Importante", "mal"], medio: ["Conviene", "aviso"], detalle: ["Detalles", "neutro"] } as const;
+
+export function paginaExamen(host: string): string | undefined {
+  const e = leerExamen(host);
+  if (!e) return undefined;
+  const t = veredicto(e.nota);
+  return pantalla(
+    host,
+    `Examinada el ${fecha(e.fecha)}. ${mayuscula(cuantos(e.paginas, "página mirada", "páginas miradas"))}.`,
+    html`<section class="examen-cabeza examen-${t.tono}">
+        <div><b class="examen-nota">${e.nota}</b><h2>${t.texto}</h2><p>${e.hallazgos.length ? cuantos(e.hallazgos.length, "cosa que mejorar", "cosas que mejorar") : "Nada que mejorar"} · sobre 100</p>
+        <p class="acciones-herramienta"><a class="boton boton-oscuro" href="/herramientas/examen/${host}/examen.pdf" download>Descargar el PDF</a></p></div>
+        ${archivoExamen(host, "movil.jpg") ? html`<img src="/herramientas/examen/${host}/movil.jpg" alt="${host} vista en un móvil" width="390" height="844">` : ""}
+      </section>
+      <ul class="areas">${e.areas.map((a) => html`<li class="area-${a.nota >= 80 ? "bien" : a.nota >= 50 ? "aviso" : "mal"}"><span>${a.nombre}</span><b>${a.nota}</b><i style="--v:${a.nota}%"></i></li>`)}</ul>
+      ${(["importante", "medio", "detalle"] as const).map((p) => {
+        const de = e.hallazgos.filter((h) => h.peso === p);
+        return de.length ? html`<section class="bloque hallazgos"><h2>${punto(PESOS[p][1])} ${PESOS[p][0]}</h2>${de.map((h) => html`<div><h3>${mayuscula(h.que)}</h3><p>${mayuscula(h.porque)}. <strong>Arreglo:</strong> ${h.arreglo}.</p>${h.donde.length ? html`<small>${h.donde.slice(0, 5).map(sitio).join(" · ")}</small>` : ""}</div>`)}</section>` : "";
+      })}
+      ${e.bien.length ? html`<section class="bloque"><h2>${punto("bien")} Lo que ya está bien</h2><ul class="corregir">${e.bien.map((b) => html`<li>${b}</li>`)}</ul></section>` : ""}
+      <p class="nota">Cada apartado (${Object.values(AREAS).join(", ").toLowerCase()}) empieza en 100 y baja 35 puntos por cada cosa importante, 15 por cada una que conviene y 6 por cada detalle. No es una nota de Google ni una revisión legal.</p>`,
+  );
+}
+
+// ───────────────────────── Aligerar fotos ─────────────────────────
+
+const carpetaFotos = (id: string) => join("datos", "cache", "fotos", id);
+type ResumenFotos = Aligerado & { repo: string; rama: string; fecha: string };
+const leerFotos = (id: string): ResumenFotos | undefined => {
+  const f = join(carpetaFotos(id), "resumen.json");
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
+};
+const megas = (b: number) => `${num(b / 1048576)} MB`;
+
+/** Una foto de antes o de después, solo si está en la lista (no vale cualquier ruta del ordenador). */
+export function fotoAligerada(id: string, cual: "antes" | "despues", n: number): { datos: Buffer; png: boolean } | undefined {
+  const f = buscarWeb(id) && leerFotos(id)?.fotos[n];
+  const ruta = f && join(carpetaFotos(id), cual === "antes" ? "originales" : "nuevas", f.archivo);
+  return ruta && existsSync(ruta) ? { datos: readFileSync(ruta), png: /\.png$/i.test(ruta) } : undefined;
+}
+
+export function paginaFotos(id?: string): string {
+  const w = webDe(id);
+  const r = w && leerFotos(w.id);
+  const total = (k: "antes" | "despues") => r!.fotos.reduce((s, f) => s + f[k].bytes, 0);
+  let cuerpo = html``;
+  if (w && r?.fotos.length) {
+    const [antes, despues] = [total("antes"), total("despues")];
+    cuerpo = html`
+      ${bloque("marca", ICONOS_MENU.herramientas, `De ${megas(antes)} a ${megas(despues)}`, `${mayuscula(cuantos(r.fotos.length, "foto pesa", "fotos pesan"))} un ${Math.round((1 - despues / antes) * 100)} % menos. Mantienen su nombre y su forma, con 2000 píxeles como mucho.`)}
+      <form class="acciones-herramienta" method="post" action="/herramientas/fotos/proponer" data-espera="Subiendo las fotos…"><input type="hidden" name="web" value="${w.id}"><button class="boton boton-principal" type="submit">Proponer en la web</button><button class="boton" type="submit" formaction="/herramientas/fotos">Mirar otra vez</button></form>
+      <ul class="galeria">${r.fotos.slice(0, 60).map((f, i) => html`<li><div class="antes-despues"><img loading="lazy" src="/herramientas/fotos/${w.id}/antes/${i}" alt="Antes"><img loading="lazy" src="/herramientas/fotos/${w.id}/despues/${i}" alt="Después"></div><p><strong>${f.archivo.split("/").pop()}</strong><span>${megas(f.antes.bytes)} → ${megas(f.despues.bytes)}</span></p></li>`)}</ul>
+      ${r.fotos.length > 60 ? html`<p class="nota">Y ${r.fotos.length - 60} más.</p>` : ""}
+      ${r.fallidas.length ? html`<p class="nota">No se han podido abrir: ${r.fallidas.join(", ")}.</p>` : ""}`;
+  } else if (w)
+    cuerpo = html`${r ? bloque("bien", DIBUJO_BIEN, "Las fotos ya están bien", `${r.miradas ? `Se han mirado las ${r.miradas} que pesan más de 300 KB y no se gana nada reduciéndolas` : "Ninguna pesa más de 300 KB"} (${fecha(r.fecha)}).`) : ""}
+      <section class="bloque"><h2>${r ? "Mirarlo otra vez" : "Buscar fotos pesadas"}</h2><p>Se bajan las fotos de más de 300 KB, se reducen en este ordenador y se enseñan las de antes y las de después. En la web no cambia nada hasta que aceptas la propuesta.</p>
+      <form method="post" action="/herramientas/fotos" data-espera="Empezando…"><input type="hidden" name="web" value="${w.id}"><button class="boton boton-principal" type="submit">Buscar en ${w.nombre}</button></form></section>`;
+  return pantalla("Aligerar fotos", "Las fotos pesadas son lo que más tarda en cargar una web, sobre todo en el móvil.", webs().length ? html`${elegirWeb("/herramientas/fotos", w)}${cuerpo}` : sinWebs());
+}
+
+export function aligerarFotos(v: Record<string, string>): Tarea | undefined {
+  const w = webDe(v.web);
+  if (!w) return undefined;
+  const id = `fotos-${w.id}`;
+  return (
+    enCurso(id) ??
+    lanzar({
+      titulo: `Aligerar las fotos de ${w.nombre}`,
+      webId: id,
+      pasos: [{ titulo: "Reducir las fotos", orden: process.execPath, args: [TSX, "src/app/aligerar.ts", "--repo", w.repo, "--rama", "contenido", "--salida", carpetaFotos(w.id)] }],
+      resultado: { url: `/herramientas/fotos?web=${w.id}`, texto: "Ver las fotos" },
+    })
+  );
+}
+
+export async function proponerFotos(v: Record<string, string>): Promise<string> {
+  const w = webDe(v.web);
+  const r = w && leerFotos(w.id);
+  if (!w || !r?.fotos.length) return paginaFotos(v.web);
+  let cuerpo: Html;
+  try {
+    // si el cliente ha cambiado una foto desde entonces, esa se deja como está
+    const ahora = new Map((await listaDeArchivos(w.repo, "contenido", true)).map((a) => [a.ruta, a.sha]));
+    const siguen = r.fotos.filter((f) => ahora.get(f.archivo) === f.huella);
+    if (!siguen.length) throw new Error("Las fotos de la web han cambiado desde que se miraron. Vuelve a buscar.");
+    const suma = (k: "antes" | "despues") => megas(siguen.reduce((s, f) => s + f[k].bytes, 0));
+    const url = await abrirPullRequest(w.repo, {
+      rama: ramaNueva("fotos"),
+      base: "contenido",
+      titulo: `Fotos más ligeras: de ${suma("antes")} a ${suma("despues")}`,
+      cuerpo: [`${cuantos(siguen.length, "foto", "fotos")} con el mismo nombre y la misma forma, reducidas a 2000 píxeles como mucho.`, "", "| Foto | Antes | Después |", "|---|---|---|", ...siguen.map((f) => `| ${f.archivo} | ${megas(f.antes.bytes)} | ${megas(f.despues.bytes)} |`), "", "Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
+      archivos: new Map(siguen.map((f) => [f.archivo, readFileSync(join(carpetaFotos(w.id), "nuevas", f.archivo))])),
+    });
+    cuerpo = propuestaLista(`${mayuscula(cuantos(siguen.length, "foto", "fotos"))} de ${w.nombre}: de ${suma("antes")} a ${suma("despues")}.`, url);
+  } catch (e) {
+    cuerpo = noSePudo("No se han podido proponer las fotos", e, `/herramientas/fotos?web=${w.id}`);
+  }
+  return pantalla("Aligerar fotos", w.nombre, cuerpo);
+}

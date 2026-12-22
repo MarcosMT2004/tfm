@@ -22,10 +22,11 @@ const bola = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r
 const svg = (clase: string, dentro: string, tam = 16) =>
   `<svg class="${clase}" viewBox="0 0 16 16" width="${tam}" height="${tam}" fill="currentColor" aria-hidden="true">${dentro}</svg>`;
 
-/** Menú lateral: cuatro dibujos bien distintos a 16 px. */
+/** Menú lateral: cinco dibujos bien distintos a 16 px. */
 export const ICONOS_MENU = {
   webs: svg("icono", arco(1, 2.6, 14)), // la puerta
   pendiente: svg("icono", arco(1, 5, 11) + bola(12.6, 3.6, 2.5)), // la puerta con algo esperando
+  herramientas: svg("icono", arco(0.6, 1.6, 6.6) + arco(8.8, 1.6, 6.6) + arco(0.6, 9.4, 6.6) + bola(12.1, 12, 2.7)), // varias puertas y la bola: donde se elige
   probar: svg("icono", `<path d="M3 14.6V8.2a5 5 0 0 1 10 0v6.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>` + bola(8, 11.4, 2.4)), // se prueba el paso
   cifras: svg("icono", arcoAlto(0.8, 14.6, 4.3, 6) + arcoAlto(5.85, 14.6, 4.3, 9.5) + arcoAlto(10.9, 14.6, 4.3, 13)), // tres puertas que suben
 };

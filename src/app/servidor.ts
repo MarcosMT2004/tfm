@@ -21,6 +21,7 @@ import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
+import { aligerarFotos, archivoExamen, examinar, fotoAligerada, paginaAviso, paginaBuscar, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, plantillaExcel, portadaHerramientas, proponerAviso, proponerCambio, proponerExcel, proponerFotos } from "./paginas/herramientas.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
@@ -36,7 +37,7 @@ const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 const codigoCambiado = vigilarCodigo(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const TIPOS: Record<string, string> = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", svg: "image/svg+xml" };
 
-type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; jpg?: Buffer; pdf?: { datos: Buffer; nombre: string } };
+type Respuesta = { estado?: number; html?: string; json?: unknown; redirigir?: string; png?: Buffer; jpg?: Buffer; pdf?: { datos: Buffer; nombre: string }; csv?: { datos: Buffer; nombre: string } };
 type Ruta = [RegExp, "GET" | "POST", (m: RegExpMatchArray, req: IncomingMessage, url: URL) => Promise<Respuesta | undefined> | Respuesta | undefined];
 
 const conWeb = (f: (w: NonNullable<ReturnType<typeof buscarWeb>>, m: RegExpMatchArray, url: URL) => Promise<string | undefined> | string | undefined) => async (m: RegExpMatchArray, _req: IncomingMessage, url: URL) => {
@@ -172,6 +173,47 @@ const RUTAS: Ruta[] = [
       return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: formularioProbar(v.web, r.error, v) };
     },
   ],
+  // ronda 8: Herramientas
+  [/^\/herramientas$/, "GET", () => ({ html: portadaHerramientas() })],
+  [/^\/herramientas\/aviso$/, "GET", async (_m, _r, url) => ({ html: await paginaAviso(url.searchParams.get("web") ?? undefined) })],
+  [/^\/herramientas\/aviso$/, "POST", async (_m, req) => ({ html: await proponerAviso(await formulario(req)) })],
+  [/^\/herramientas\/buscar$/, "GET", async (_m, _r, url) => ({ html: await paginaBuscar(url.searchParams.get("q") ?? "") })],
+  [/^\/herramientas\/buscar$/, "POST", async (_m, req) => ({ html: await proponerCambio(await formulario(req)) })],
+  [/^\/herramientas\/excel$/, "GET", async (_m, _r, url) => ({ html: await paginaExcel({ web: url.searchParams.get("web") ?? "", destino: url.searchParams.get("destino") ?? "" }) })],
+  [/^\/herramientas\/excel$/, "POST", async (_m, req) => ({ html: await paginaExcel(await formulario(req, TABLA_MAXIMA)) })],
+  [/^\/herramientas\/excel\/proponer$/, "POST", async (_m, req) => ({ html: await proponerExcel(await formulario(req, TABLA_MAXIMA)) })],
+  [/^\/herramientas\/excel\/hoja\.csv$/, "GET", async (_m, _r, url) => {
+    const csv = await plantillaExcel(url.searchParams.get("web") ?? "", url.searchParams.get("destino") ?? "");
+    return csv && { csv };
+  }],
+  [/^\/herramientas\/examen$/, "GET", () => ({ html: paginaExaminar() })],
+  [/^\/herramientas\/examen$/, "POST", async (_m, req) => {
+    const v = await formulario(req);
+    const r = examinar(v);
+    return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: paginaExaminar(r.error, v) };
+  }],
+  [/^\/herramientas\/examen\/([\w.-]+)$/, "GET", (m) => {
+    const h = paginaExamen(m[1]);
+    return h ? { html: h } : undefined;
+  }],
+  [/^\/herramientas\/examen\/([\w.-]+)\/examen\.pdf$/, "GET", (m) => {
+    const datos = archivoExamen(m[1], "examen.pdf");
+    return datos && { pdf: { datos, nombre: `examen-${m[1]}.pdf` } };
+  }],
+  [/^\/herramientas\/examen\/([\w.-]+)\/movil\.jpg$/, "GET", (m) => {
+    const jpg = archivoExamen(m[1], "movil.jpg");
+    return jpg && { jpg };
+  }],
+  [/^\/herramientas\/fotos$/, "GET", (_m, _r, url) => ({ html: paginaFotos(url.searchParams.get("web") ?? undefined) })],
+  [/^\/herramientas\/fotos$/, "POST", async (_m, req) => {
+    const t = aligerarFotos(await formulario(req));
+    return t && { redirigir: `/tarea/${t.id}` };
+  }],
+  [/^\/herramientas\/fotos\/proponer$/, "POST", async (_m, req) => ({ html: await proponerFotos(await formulario(req)) })],
+  [/^\/herramientas\/fotos\/([\w-]+)\/(antes|despues)\/(\d+)$/, "GET", (m) => {
+    const f = fotoAligerada(m[1], m[2] as "antes" | "despues", Number(m[3]));
+    return f && (f.png ? { png: f.datos } : { jpg: f.datos });
+  }],
   [/^\/cifras$/, "GET", async () => ({ html: await cifras() })],
   [/^\/pendiente$/, "GET", async () => ({ html: await bandeja() })],
   [/^\/como-funciona$/, "GET", async () => ({ html: await comoFunciona() })],
@@ -212,13 +254,15 @@ const RUTAS: Ruta[] = [
   }],
 ];
 
+const TABLA_MAXIMA = 2_000_000; // una hoja de Excel pegada: cabe un catálogo de miles de filas
+
 /** Lee un formulario enviado (application/x-www-form-urlencoded), con un límite de tamaño. */
-function formulario(req: IncomingMessage): Promise<Record<string, string>> {
+function formulario(req: IncomingMessage, maximo = 100_000): Promise<Record<string, string>> {
   return new Promise((ok, mal) => {
     let cuerpo = "";
     req.on("data", (c) => {
       cuerpo += c;
-      if (cuerpo.length > 100_000) {
+      if (cuerpo.length > maximo) {
         mal(new Error("Formulario demasiado grande"));
         req.destroy();
       }
@@ -260,6 +304,8 @@ export function crearServidor() {
   return createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {
+      // Un botón de la app solo vale pulsado desde la app: otra página abierta en el navegador no puede mandarle nada
+      if (req.method === "POST" && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return void res.writeHead(403).end();
       const est = url.pathname.match(/^\/estatico\/((?:fuentes\/)?[\w-]+\.(css|js|woff2|svg))$/);
       if (est) {
         // pulido 12-12: antes, un archivo que no existe tiraba la app entera (fallaba tras escribir la cabecera)
@@ -278,6 +324,7 @@ export function crearServidor() {
         if (!r) break;
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
         if (r.pdf) return void res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${r.pdf.nombre}"`, "Cache-Control": "no-store" }).end(r.pdf.datos);
+        if (r.csv) return void res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${r.csv.nombre}"`, "Cache-Control": "no-store" }).end(r.csv.datos);
         if (r.png) return void res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "max-age=86400" }).end(r.png);
         if (r.jpg) return void res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "no-cache" }).end(r.jpg);
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));

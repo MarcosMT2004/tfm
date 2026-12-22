@@ -154,7 +154,7 @@ export function markdown(md: string): Html {
 
 export interface Pagina {
   titulo: string;
-  seccion?: "webs" | "cifras" | "probar" | "pendiente";
+  seccion?: "webs" | "cifras" | "probar" | "pendiente" | "herramientas";
   webId?: string; // la web que se está viendo, para marcarla en el menú
   cuerpo: Html;
 }
@@ -195,6 +195,7 @@ export function apuntarPendientes(cuantas: number, urgente: boolean) {
 const MENU: [Pagina["seccion"], string, string, string][] = [
   ["webs", "/", "Webs", ICONOS_MENU.webs],
   ["pendiente", "/pendiente", "Pendiente", ICONOS_MENU.pendiente],
+  ["herramientas", "/herramientas", "Herramientas", ICONOS_MENU.herramientas],
   ["probar", "/probar", "Probar", ICONOS_MENU.probar],
   ["cifras", "/cifras", "Resultados", ICONOS_MENU.cifras],
 ];
@@ -205,7 +206,9 @@ function entradaMenu([seccion, href, texto, icono]: (typeof MENU)[number], p: Pa
   const n = seccion === "pendiente" ? porHacer.cuantas : 0;
   const describe = n ? ` aria-description="${cuantos(n, "cosa pendiente", "cosas pendientes")}"` : "";
   const contador = n ? `<b class="contador${porHacer.urgente ? " contador-mal" : ""}" aria-hidden="true">${n}</b>` : "";
-  return `<a href="${href}"${actual}${describe}>${icono}${texto}${contador}</a>`;
+  // en el móvil no cabe «Herramientas» entre cinco entradas: se ve «Útiles» (el lector de pantalla lee el largo)
+  const nombre = seccion === "herramientas" ? `<span class="nombre-largo">${texto}</span><span class="nombre-corto" aria-hidden="true">Útiles</span>` : texto;
+  return `<a href="${href}"${actual}${describe}>${icono}${nombre}${contador}</a>`;
 }
 
 function menuWebs(actual?: string): Html {

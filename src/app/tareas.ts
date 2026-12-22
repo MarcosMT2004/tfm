@@ -33,6 +33,8 @@ export interface Tarea {
   alAcabar?: () => void;
   /** Aviso del Guardián para enseñarlo al acabar (pantalla «Probar un cambio»). */
   aviso?: string;
+  /** A dónde ir al acabar, si no es la ficha de una web (Herramientas). */
+  resultado?: { url: string; texto: string };
 }
 
 const CARPETA = "datos/tareas";

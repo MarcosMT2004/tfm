@@ -151,14 +151,14 @@ export function paginaTarea(id: string): string | undefined {
   const esPrueba = !!t.aviso;
   return pagina({
     titulo: t.titulo,
-    seccion: esPrueba ? "probar" : "webs",
+    seccion: esPrueba ? "probar" : t.resultado ? "herramientas" : "webs",
     cuerpo: html`
-      <div class="banda"><div class="migas">${esPrueba ? html`<a href="/probar">Probar un cambio</a>` : html`<a href="/anadir">Añadir web</a>`} / ${t.titulo}</div>
+      <div class="banda"><div class="migas">${esPrueba ? html`<a href="/probar">Probar un cambio</a>` : t.resultado ? html`<a href="/herramientas">Herramientas</a>` : html`<a href="/anadir">Añadir web</a>`} / ${t.titulo}</div>
       <div class="encabezado"><div>
         <h1>${t.titulo}</h1>
         <p class="subtitulo" data-estado-tarea>${t.estado === "en-curso" ? `En curso desde ${fecha(t.inicio)}. Puedes cerrar esta página: sigue en segundo plano.` : t.estado === "bien" ? `Terminada en ${duracion(Math.round(((t.fin ?? 0) - t.inicio) / 1000))}.` : "Se ha parado por un error. Mira el final del registro."}</p>
       </div>
-      ${t.estado === "bien" && !t.aviso ? html`<a class="boton boton-principal" href="/web/${t.webId}">Ver la web</a>` : ""}
+      ${t.estado === "bien" && !t.aviso ? html`<a class="boton boton-principal" href="${t.resultado?.url ?? `/web/${t.webId}`}">${t.resultado?.texto ?? "Ver la web"}</a>` : ""}
       ${t.aviso ? html`<div class="acciones">${frenado(t) ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a></div>` : ""}
       </div></div>
       ${t.estado !== "en-curso" && leerAviso(t.aviso) ? (resultadoDe(t) ? resultadoPrueba(resultadoDe(t)!, leerAviso(t.aviso)!) : html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>`) : ""}

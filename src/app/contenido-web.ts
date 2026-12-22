@@ -1,6 +1,6 @@
 // Ronda 8: leer de GitHub los archivos de una web sin copiarla entera (la de Víctor pesa 300 MB, casi todo
 // fotos). Se pide la lista de archivos y después solo los que hacen falta.
-import { leerArchivo, pedirConCache } from "./github.js";
+import { leerArchivo, pedirConCache, pedirGitHub } from "./github.js";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { textoDelPanel } from "../cliente-torpe/panel.js";
@@ -13,18 +13,19 @@ export interface ArchivoDelRepo {
 }
 
 /** Todos los archivos de una rama, con lo que pesan. */
-export async function listaDeArchivos(repo: string, rama: string): Promise<ArchivoDelRepo[]> {
-  const r = await pedirConCache(`/repos/${repo}/git/trees/${rama}?recursive=1`, 60);
+export async function listaDeArchivos(repo: string, rama: string, fresco = false): Promise<ArchivoDelRepo[]> {
+  const camino = `/repos/${repo}/git/trees/${rama}?recursive=1`;
+  const r = fresco ? await pedirGitHub(camino) : await pedirConCache(camino, 60);
   return (r.tree as any[]).filter((x) => x.type === "blob").map((x) => ({ ruta: x.path, bytes: x.size ?? 0, sha: x.sha }));
 }
 
 /** El texto de varios archivos, de ocho en ocho para que GitHub no se queje. */
-export async function leerVarios(repo: string, rutas: string[], rama: string): Promise<Map<string, string>> {
+export async function leerVarios(repo: string, rutas: string[], rama: string, fresco = false): Promise<Map<string, string>> {
   const salida = new Map<string, string>();
   for (let i = 0; i < rutas.length; i += 8)
     await Promise.all(
       rutas.slice(i, i + 8).map(async (ruta) => {
-        const texto = await leerArchivo(repo, ruta.split("/").map(encodeURIComponent).join("/"), rama);
+        const texto = await leerArchivo(repo, ruta.split("/").map(encodeURIComponent).join("/"), rama, fresco);
         if (texto !== undefined) salida.set(ruta, texto);
       }),
     );
@@ -51,17 +52,20 @@ export interface CopiaDelContenido {
   config: Partial<ConfigWeb>;
 }
 
+let lecturas = 0;
+
 /**
  * Baja lo que edita el cliente (rama «contenido», que es lo último que ha guardado) a una carpeta, para usar
- * con ella las mismas funciones que usa el Guardián: leer el panel, sus campos y sus textos.
+ * con ella las mismas funciones que usa el Guardián: leer el panel, sus campos y sus textos. `fresco`: sin usar
+ * lo guardado de hace un momento; hace falta para proponer un cambio, o se desharía lo que el cliente acaba de guardar.
  */
-export async function bajarContenido(repo: string, rama = "contenido"): Promise<CopiaDelContenido> {
-  const archivos = await listaDeArchivos(repo, rama);
+export async function bajarContenido(repo: string, rama = "contenido", fresco = false): Promise<CopiaDelContenido> {
+  const archivos = await listaDeArchivos(repo, rama, fresco);
   const rutas = archivos.map((a) => a.ruta);
   if (!rutas.includes(".pages.yml")) throw new Error("Esta web no tiene panel (.pages.yml).");
-  const base = await leerVarios(repo, [".pages.yml", ".guardian.json"].filter((r) => rutas.includes(r)), rama);
-  const textos = await leerVarios(repo, archivosDeContenido(textoDelPanel(base.get(".pages.yml")!), rutas), rama);
-  const carpeta = join("datos", "cache", "contenido", repo.replace("/", "__"));
+  const base = await leerVarios(repo, [".pages.yml", ".guardian.json"].filter((r) => rutas.includes(r)), rama, fresco);
+  const textos = await leerVarios(repo, archivosDeContenido(textoDelPanel(base.get(".pages.yml")!), rutas), rama, fresco);
+  const carpeta = join("datos", "cache", "contenido", `${repo.replace("/", "__")}-${lecturas++ % 4}`); // dos lecturas a la vez no se pisan
   rmSync(carpeta, { recursive: true, force: true });
   for (const [ruta, texto] of [...base, ...textos]) {
     mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });

@@ -38,7 +38,7 @@ addEventListener("submit", (e) => !e.defaultPrevented && cargando());
 
 // Onda al pulsar, desde el punto exacto.
 addEventListener("pointerdown", (e) => {
-  const el = e.target.closest?.(".boton, .web, .tarjeta-enlace, .opcion");
+  const el = e.target.closest?.(".boton, .web, .tarjeta-enlace, .herramienta, .opcion");
   if (!el || QUIETO || e.button !== 0) return;
   const r = el.getBoundingClientRect();
   const radio = Math.hypot(r.width, r.height);
@@ -113,6 +113,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const campo = document.querySelector("select#campo");
   const valor = document.querySelector("textarea#valor");
   if (campo && valor) campo.addEventListener("change", () => (valor.value = campo.selectedOptions[0]?.dataset.valor ?? ""));
+  // «Aviso con fechas»: la muestra cambia con el color y el texto que se eligen (la letra, como en aviso.js)
+  const muestra = document.getElementById("muestra");
+  if (muestra) {
+    const color = document.querySelector("[data-muestra]");
+    const texto = document.querySelector("[data-texto-muestra]");
+    const pintar = () => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.value.slice(i, i + 2), 16));
+      muestra.style.setProperty("--aviso-color", color.value);
+      muestra.style.setProperty("--aviso-letra", (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111" : "#fff");
+      muestra.querySelector("figcaption span").textContent = texto.value;
+    };
+    color.addEventListener("input", pintar);
+    texto.addEventListener("input", pintar);
+    pintar();
+  }
   // las cifras grandes suben hasta su número
   if (!QUIETO)
     for (const b of document.querySelectorAll(".cifra b")) {
@@ -131,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // al enviar un formulario, el botón enseña que está trabajando y no se puede pulsar dos veces
   for (const f of document.querySelectorAll("form"))
     f.addEventListener("submit", (e) => {
-      const b = f.querySelector("button[type=submit]");
+      const b = e.submitter ?? f.querySelector("button[type=submit]"); // el que se ha pulsado, si hay varios
       if (b?.ariaBusy === "true") return e.preventDefault();
       if (b) {
         b.ariaBusy = "true";
