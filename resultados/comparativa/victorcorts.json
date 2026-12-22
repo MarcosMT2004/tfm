@@ -337,11 +337,9 @@
   "enlaces": false,
   "html": false,
   "capturas": true,
-  "guardian": true,
+  "guardian": false,
   "frenado": false,
-  "motivo": [
-   "Portada y Conóceme › Obras que se ven en la portada (sala) (nº 1) › Ficha (opcional; por ejemplo «2025 · Óleo sobre lienzo · 120 × 100 cm»; sale al ampliar la foto): el cambio se publica, pero no aparece en la web: la web no lo enseña en ninguna página (puede que la portada solo enseñe las últimas, o que esa sección no se muestre)"
-  ],
+  "motivo": [],
   "detalle": {
    "rotos": [],
    "distinto": 0.9356
