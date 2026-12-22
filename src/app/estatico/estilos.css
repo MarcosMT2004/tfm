@@ -1026,3 +1026,108 @@ h2 { font-size: 19px; }
   .resumen-cifras { flex-wrap: wrap; gap: 12px 16px; }
   .resumen-cifras b { font-size: 28px; }
 }
+
+/* ===== Lo mismo en las demás pantallas (22-12-2026, noche). Ver DESIGN.md =====
+   Un bloque de color por pantalla y, debajo, bloques un escalón más claros en vez de rayas. */
+.tarjetas { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.tarjeta { max-width: 640px; }
+[data-avisos] .boton { display: block; margin-top: 14px; }
+.resumen-marca { --tono: var(--neon); }
+.bloque { margin: 20px 0 0; padding: 24px 28px 28px; border-radius: 14px; background: var(--alto); }
+.bloque > h2:first-child { margin: 0 0 8px; }
+.bloque details { margin-top: 12px; }
+.bloque .tablero { margin: 8px -28px -12px; border: 0; }
+.bloque .web, .bloque .web-cabecera { padding-left: 28px; padding-right: 28px; }
+.bloque .web:last-child { border: 0; }
+
+/* Resultados: el dato del TFM, en grande */
+.resultado { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 56px; align-items: center; }
+.resultado .resultado-cifra { margin: 0; font-size: 17px; line-height: 1.35; }
+.resultado-cifra b { display: block; margin-bottom: 8px; font: 650 104px/.9 var(--titulos); letter-spacing: -.05em; white-space: nowrap; }
+.resultado-barras { display: grid; gap: 12px; margin: 0; }
+.resultado-barras dt { font-size: 14px; }
+.resultado-barras dd { display: grid; grid-template-columns: minmax(0, 1fr) 56px; align-items: center; gap: 12px; margin: 4px 0 0; }
+.resultado-barras i { height: 30px; min-width: 4px; border-radius: 4px; background: var(--tinta); }
+.resultado-barras b { font: 650 28px/1 var(--titulos); }
+.resultado .resultado-nota { grid-column: 1 / -1; margin: 0; font-size: 14px; max-width: none; }
+.grafico .barra-doble, .barra-pista { height: 18px; }
+.barra-doble i, .barra-relleno { border-radius: 4px; }
+.barra-doble .con-reglas, .leyenda .con-reglas { background: var(--texto); }
+.barra-doble .con-reglas { box-shadow: 3px 0 0 var(--alto); }
+.barra-pista, .barra-con-tope { background: none; border-radius: 4px; }
+.barra-con-tope { background: var(--linea-fuerte); }
+.bloque .grafico { margin-bottom: 0; }
+
+/* Cifras: bloques sueltos con el número grande */
+.cifras, h2 + .cifras, .nota + .cifras { gap: 16px; margin: 24px 0 32px; border: 0; }
+.cifra, .cifra + .cifra { padding: 22px 24px; border: 0; border-radius: 14px; background: var(--alto); }
+.cifra b { font-size: 44px; font-weight: 650; line-height: 1; }
+.cifra span { font-size: 14px; }
+.cifra-enlace:hover { background: var(--linea); }
+
+/* Pendiente: cada cosa en su bloque, con el dibujo del estado en grande */
+.grupo-titulo { font: 600 19px/1.25 var(--titulos); letter-spacing: -.015em; color: var(--texto); margin: 36px 0 12px; }
+.tareas { display: grid; gap: 10px; margin: 0; border: 0; }
+.tarea { --tono: var(--suave); grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 18px; padding: 18px 22px; border: 0; border-radius: 14px; background: var(--alto); }
+.tarea:has(> .punto-mal) { --tono: var(--mal); }
+.tarea:has(> .punto-aviso) { --tono: var(--aviso); }
+.tarea:has(> .punto-bien) { --tono: var(--bien); }
+.tarea:has(> .punto-acento) { --tono: var(--neon); }
+.tarea:hover { background: var(--alto); }
+.tarea > .punto { align-self: center; width: 44px; height: 44px; margin: 0; padding: 11px; border-radius: 50%; background: color-mix(in srgb, var(--tono) 18%, var(--fondo)); }
+.tarea h3 { font-size: 17px; font-weight: 600; }
+
+/* Un cambio (ficha e historial): la cabecera, del color de cómo acabó */
+.detalle-cabeza { --tono: var(--linea-fuerte); --tinta: var(--texto); margin-bottom: 20px; padding: 20px 24px; border-radius: 14px; background: var(--tono); color: var(--tinta); }
+.detalle-bien { --tono: var(--bien); --tinta: #0a0b0d; }
+.detalle-aviso { --tono: var(--aviso); --tinta: #0a0b0d; }
+.detalle-mal { --tono: var(--mal); --tinta: #0a0b0d; }
+.detalle-cabeza .estado { padding: 0; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 600; }
+.detalle-cabeza .estado .punto { width: 16px; height: 16px; color: inherit; }
+.detalle .detalle-cabeza h2 { margin: 6px 0; font-size: 26px; line-height: 1.15; }
+.detalle-cabeza .ruta > span, .detalle-cabeza .nota { color: inherit; }
+.detalle-cabeza .nota { margin: 0; }
+.puerta { border: 0; border-radius: 14px; background: var(--alto); }
+.puerta dd { font-size: 18px; }
+.aviso { border-radius: 14px; padding: 18px 20px; }
+.ficha-lado .tarjeta-foto { border: 0; border-radius: 14px; }
+.salud { border: 0; padding: 6px 18px; border-radius: 14px; background: var(--alto); }
+.salud > div:last-child { border: 0; }
+.recado { border-radius: 14px; }
+
+/* Fallos y reglas */
+.fallos { display: grid; gap: 10px; border: 0; }
+.fallo { grid-template-columns: 20px minmax(0, 1fr); padding: 18px 22px; border: 0; border-radius: 14px; background: var(--alto); }
+.fallo .punto { width: 20px; height: 20px; margin-top: 1px; }
+.fallo-frase { font-size: 16px; font-weight: 600; }
+
+/* Formularios, cómo funciona y lo demás */
+.formulario { padding: 26px 28px 28px; border-radius: 14px; background: var(--alto); max-width: 720px; }
+.elegir-web { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+.elegir-web a { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 20px 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--alto); font-weight: 600; text-decoration: none; transition: border-color .15s; }
+.elegir-web a:hover { border-color: var(--control); }
+.elegir-web a[aria-current] { border-color: var(--neon); }
+.como { gap: 16px; }
+.como li { display: flex; flex-direction: column; padding: 22px 24px; border-radius: 14px; background: var(--alto); }
+.como strong { font: 600 19px/1.25 var(--titulos); margin-bottom: 8px; }
+.como-cifra { margin-top: auto; padding-top: 18px; border: 0; font-size: 14px; }
+.como-cifra b { font: 650 40px/1.1 var(--titulos); color: var(--neon); }
+.lista-cambios a { min-height: 56px; }
+
+@media (max-width: 860px) {
+  .bloque { padding: 20px; }
+  .bloque .tablero { margin: 8px -20px -8px; }
+  .bloque .web, .bloque .web-cabecera { padding-left: 20px; padding-right: 20px; }
+  .resultado { grid-template-columns: minmax(0, 1fr); }
+  .resultado-cifra b { font-size: 80px; }
+  .cifras, h2 + .cifras, .nota + .cifras { gap: 10px; margin: 16px 0 24px; }
+  .cifra, .cifra + .cifra { grid-template-columns: 124px minmax(0, 1fr); padding: 16px 20px; border: 0; }
+  .cifra b { font-size: 32px; }
+  .tarea { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 14px; padding: 16px; }
+  .tarea > .punto { align-self: start; width: 36px; height: 36px; padding: 9px; }
+  .tarea > .boton { grid-column: 2; justify-self: start; }
+  .detalle .detalle-cabeza h2 { font-size: 22px; }
+  .detalle-cabeza, .formulario { padding: 18px 20px; }
+  .fallo { padding: 16px; }
+}
+@media (max-width: 420px) { .tarjetas { grid-template-columns: minmax(0, 1fr); } }

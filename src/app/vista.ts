@@ -292,3 +292,15 @@ ${p.cuerpo}
 </body>
 </html>`;
 }
+
+/**
+ * El bloque de color que abre una pantalla (uno por pantalla, ver DESIGN.md): el color del estado, una frase
+ * grande y hasta tres cifras. «marca» (lima) es para lo que no es un estado, como los resultados.
+ */
+export function bloque(tono: "bien" | "aviso" | "mal" | "marca", dibujo: string, titulo: Html | string, texto: Html | string, cifras: [number | string, string, string?][] = []): Html {
+  return html`<section class="resumen-estado resumen-${tono}">
+    <span class="resumen-icono" aria-hidden="true">${crudo(dibujo)}</span>
+    <div><h2>${titulo}</h2><p>${texto}</p></div>
+    ${cifras.length ? html`<dl class="resumen-cifras">${cifras.map(([n, t, enlace]) => html`<div><dt>${enlace ? html`<a href="${enlace}"><b>${n}</b> ${t}</a>` : html`<b>${n}</b> ${t}`}</dt></div>`)}</dl>` : ""}
+  </section>`;
+}

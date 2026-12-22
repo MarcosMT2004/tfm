@@ -10,7 +10,7 @@ import { Campo, leerPanel, rutaTexto } from "../../cliente-torpe/panel.js";
 import { buscarWeb, leerWebs, Web } from "../registro.js";
 import { leerAprendido } from "../../cliente-torpe/aprendido.js";
 import { lanzar, Tarea, todas } from "../tareas.js";
-import { html, pagina, vacio } from "../vista.js";
+import { crudo, html, inicial, pagina, vacio } from "../vista.js";
 
 const TIPOS_SENCILLOS = new Set(["string", "text", "rich-text", "code", "number", "date", "select", "boolean", "image", "file"]);
 
@@ -46,7 +46,7 @@ const EJEMPLOS: [string, string][] = [
 export function formularioProbar(webId?: string, error?: string, valores: Record<string, string> = {}, aprendidoAhora?: string): string {
   const aprendidos = leerAprendido();
   const webs = leerWebs().filter(sePuedeProbar);
-  const w = webId ? buscarWeb(webId) : undefined;
+  const w = webId ? buscarWeb(webId) : webs.length === 1 ? webs[0] : undefined; // si solo hay una, ya está elegida
   const campos = w && sePuedeProbar(w) ? camposSencillos(w) : [];
   const elegido = campos.find((c) => c.id === valores.campo) ?? campos[0];
   return pagina({
@@ -63,16 +63,8 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
         !webs.length
           ? vacio("No hay ninguna copia donde probar", "Las pruebas se hacen en una copia de la web, y en este ordenador no hay ninguna. Al añadir una web se hace sola.", ["/anadir", "Añadir web"], "sin-copia")
           : html`
-        <form class="formulario" method="get" action="/probar">
-          <div class="campo">
-            <label for="web">Web</label>
-            <select id="web" name="web" onchange="this.form.submit()">
-              <option value="">Elige una web…</option>
-              ${webs.map((x) => html`<option value="${x.id}" ${x.id === w?.id ? "selected" : ""}>${x.nombre}</option>`)}
-            </select>
-          </div>
-          <noscript><button class="boton" type="submit">Elegir</button></noscript>
-        </form>
+        <nav class="elegir-web" aria-label="Elige una web">${webs.map((x) => html`<a href="/probar?web=${x.id}"${crudo(x.id === w?.id ? ' aria-current="true"' : "")}>${inicial(x.nombre)}${x.nombre}</a>`)}</nav>
+        ${w ? "" : html`<p class="nota">Elige en qué web quieres probar.</p>`}
         ${
           w && campos.length
             ? html`

@@ -43,6 +43,9 @@ export const DIBUJOS_ESTADO = {
   hueco: `<path d="M2.5 14.5V8.5a5.5 5.5 0 0 1 11 0v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>`,
 };
 
+/** El arco con la bola dentro, para lo que se prueba (reglas y resultados). */
+export const DIBUJO_PROBAR = ICONOS_MENU.probar;
+
 /** El arco del logo en grande, detrás de la inicial de una web sin foto. */
 export const ARCO_GRANDE = svg("arco-grande", arco(1, 2.6, 14));
 

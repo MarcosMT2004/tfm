@@ -26,9 +26,9 @@ import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { bloqueAviso, puerta, tira } from "../puerta.js";
 import { filaPendiente } from "./bandeja.js";
-import { apuntarPendientes, chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, inicial, markdown, num, pagina, punto, ruta, type Tono, vacio } from "../vista.js";
+import { apuntarPendientes, bloque, chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, inicial, markdown, num, pagina, punto, ruta, type Tono, vacio } from "../vista.js";
 import { agruparAvisos } from "../aviso.js";
-import { ARCO_GRANDE, ICONO_ORDEN } from "../iconos.js";
+import { ARCO_GRANDE, DIBUJO_PROBAR, ICONO_ORDEN } from "../iconos.js";
 
 export async function misWebs(): Promise<string> {
   const webs = leerWebs();
@@ -144,20 +144,16 @@ export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0, caidas: { e
   if (!vigiladas) return html``;
   const semana = estados.flatMap((e) => cambiosDelCliente(e.pasos)).filter((p) => Date.now() - Date.parse(p.fecha) < 7 * 864e5).length;
   const sinLeer = estados.filter((e) => e.web.tipo !== "ajena" && e.errorGitHub);
-  const [tono, titulo, texto] = caidas.length
+  const [tono, titulo, texto]: ["bien" | "aviso" | "mal", Html | string, string] = caidas.length
     ? ["mal", html`La web publicada de <a href="/web/${caidas[0].e.web.id}">${caidas[0].e.web.nombre}</a> falla`, `${mayuscula(caidas[0].porque)}.`]
     : sinLeer.length
       ? ["aviso", html`No se puede ver <a href="/web/${sinLeer[0].web.id}">${sinLeer[0].web.nombre}</a>`, `${mayuscula(sinLeer[0].errorGitHub!)}. ${sinLeer.length > 1 ? `Y ${sinLeer.length - 1} más.` : "Las demás están en orden."}`]
       : ["bien", "Todo en orden", "Ningún cambio frenado sin arreglar."];
-  return html`<section class="resumen-estado resumen-${tono}">
-    <span class="resumen-icono" aria-hidden="true">${crudo(ICONO_ORDEN)}</span>
-    <div><h2>${titulo}</h2><p>${texto} <span data-avisos></span></p></div>
-    <dl class="resumen-cifras">
-      <div><dt><b>${vigiladas}</b> ${vigiladas === 1 ? "web vigilada" : "webs vigiladas"}</dt></div>
-      <div><dt><b>${semana}</b> ${semana === 1 ? "cambio esta semana" : "cambios esta semana"}</dt></div>
-      ${pendientesN ? html`<div><dt><a href="/pendiente"><b>${pendientesN}</b> por mejorar</a></dt></div>` : ""}
-    </dl>
-  </section>`;
+  return bloque(tono, ICONO_ORDEN, titulo, html`${texto} <span data-avisos></span>`, [
+    [vigiladas, vigiladas === 1 ? "web vigilada" : "webs vigiladas"],
+    [semana, semana === 1 ? "cambio esta semana" : "cambios esta semana"],
+    ...(pendientesN ? [[pendientesN, "por mejorar", "/pendiente"] as [number, string, string]] : []),
+  ]);
 }
 
 /** «58 → 0»: lo que el cliente puede romper hoy y lo que quedaría con las reglas. */
@@ -333,8 +329,14 @@ export async function informeWeb(w: Web): Promise<string> {
     e,
     "informe",
     html`
-      <p class="subtitulo" style="margin-bottom:32px">En una copia de la web se probaron ${r.probados} cambios que podría hacer el cliente. El panel de hoy deja guardar ${r.rompenRealistas} que rompen algo${e.conReglas ? html`; con las reglas propuestas serían ${e.conReglas.rompenRealistas}` : ""}.</p>
-      <h2 style="margin-top:0">Qué puede romper el cliente</h2>
+      ${bloque(
+        r.rompenRealistas ? "aviso" : "bien",
+        DIBUJO_PROBAR,
+        r.rompenRealistas ? `El cliente puede romperla de ${cuantos(r.rompenRealistas, "forma", "formas")}` : "El cliente no puede romperla desde el panel",
+        `Se probaron ${r.probados} cambios en una copia de la web.`,
+        [[r.rompenRealistas, "hoy"], ...(e.conReglas ? [[e.conReglas.rompenRealistas, "con las reglas propuestas"] as [number, string]] : [])],
+      )}
+      <h2>Qué puede romper el cliente</h2>
       <p class="nota">${punto("mal")} Grave: la web no se publica o queda rota. &nbsp; ${punto("aviso")} Leve: se ve mal, pero se publica.</p>
       ${realistas.length ? html`<ul class="fallos">${realistas.map(filaFallo)}</ul>` : html`<p class="vacio">Ningún cambio que el panel deja guardar rompe la web.</p>`}
       ${otros.length ? html`<details class="plegado" style="margin-top:8px"><summary>${cuantos(otros.length, "fallo más", "fallos más")} que el panel ya impide</summary><ul class="fallos">${otros.map(filaFallo)}</ul></details>` : ""}
@@ -446,9 +448,9 @@ function detalleCambio(w: Web, p: Paso): Html {
   const sueltos = r ? [...r.nuevas.map((x) => `Nuevo: ${x}`), ...r.borradas.map((x) => `Borrado: ${x}`), ...r.fotosNuevas.map((x) => `Foto subida: ${x.split("/").pop()}`), ...r.fotosBorradas.map((x) => `Foto borrada: ${x.split("/").pop()}`)] : [];
   return html`
     <article class="detalle">
-      ${etiqueta(p)}
+      <header class="detalle-cabeza detalle-${ESTADO_PASO[p.estado][1]}">${etiqueta(p)}
       <h2>${p.estado === "sincronizado" ? "La rama del cliente se puso al día" : ruta(dondeCambio(p))}</h2>
-      <p class="nota">${p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p>
+      <p class="nota">${p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p></header>
       ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
       ${r?.vistaPrevia !== undefined && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio${r.vistaPrevia ? ", con lo que cambia recuadrado en rojo" : ""}" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}

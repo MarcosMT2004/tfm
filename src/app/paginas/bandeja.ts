@@ -4,7 +4,8 @@ import { estadoWeb } from "../estado.js";
 import { avisoMinutos, minutosDelMes } from "../minutos.js";
 import { problemasDeLaVigilancia } from "../github.js";
 import { leerWebs } from "../registro.js";
-import { apuntarPendientes, cuando, html, Html, mayuscula, pagina, punto, vacio, type Tono } from "../vista.js";
+import { ICONOS_MENU } from "../iconos.js";
+import { apuntarPendientes, cuando, bloque, cuantos, html, Html, mayuscula, pagina, punto, vacio, type Tono } from "../vista.js";
 
 const GRUPOS: [Pendiente["urgencia"], string, Tono][] = [
   [1, "Ahora", "mal"],
@@ -38,6 +39,16 @@ export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: s
   </li>`;
 }
 
+/** Lo primero de la pantalla: cuánto hay que hacer, del color de lo más urgente. */
+export function resumenPendiente(ahora: number, protegerN: number, mejorar: number): Html {
+  const [tono, titulo, texto] = ahora
+    ? (["mal", `${cuantos(ahora, "cosa", "cosas")} para ahora`, "Empieza por aquí: hay clientes esperando o algo que no funciona."] as const)
+    : protegerN
+      ? (["aviso", "Nada urgente", "Pero hay algo que deja una web a medio proteger."] as const)
+      : (["bien", "Nada urgente", "Lo que queda son mejoras, para cuando tengas un rato."] as const);
+  return bloque(tono, ICONOS_MENU.pendiente, titulo, texto, [[ahora, "para ahora"], [protegerN, "por proteger"], [mejorar, "por mejorar"]]);
+}
+
 const grupo = (titulo: string, filas: Html[]) => (filas.length ? html`<h2 class="grupo-titulo">${titulo} <span class="grupo-cuantas">${filas.length}</span></h2><ul class="tareas">${filas}</ul>` : "");
 
 export async function bandeja(): Promise<string> {
@@ -58,6 +69,7 @@ export async function bandeja(): Promise<string> {
         <form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form>
       </div></div>
       ${ps.length || aviso || vigilante.length ? "" : vacio("Nada pendiente", "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo.", undefined, "nada-pendiente")}
+      ${ps.length || aviso || vigilante.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), ps.filter((p) => p.urgencia === 3).length) : ""}
       ${grupo("Para todas las webs", [
         ...vigilante.map((p) => filaPendiente({ tono: p.urgencia === 1 ? "mal" : "aviso", de: "El Guardián", ...p })),
         ...(aviso ? [filaPendiente({ tono: "aviso", de: "GitHub", que: `${aviso}. Si se acaban, el Guardián deja de revisar hasta el mes que viene`, hacer: "No lances comprobaciones sin necesidad y mira qué gasta más", enlace: "/cifras#minutos" })] : []),

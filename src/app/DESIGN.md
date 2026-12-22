@@ -20,6 +20,13 @@ Marcos: «No veo la mejora gráfica». El orden había cambiado, pero todo segu�
 - **Tarjetas:** foto grande y, debajo, una franja a todo lo ancho del color del estado. Sin foto, el arco del logo recortado y la inicial.
 - La foto sale de la web publicada aunque GitHub no se pueda leer.
 
+**En las demás pantallas** (Marcos: «Me encanta que esto sea mucho más visible… ahora los demás apartados»), la misma idea: un bloque de color arriba y lo demás en bloques `--alto` de 14 px de esquina, sin rayas de lado a lado.
+- **Resultados:** el bloque es lima (la marca, porque un resultado no es un estado) con el dato del TFM a 104 px y dos barras, hoy y con reglas. Después: fallos por web, Cliente Torpe contra el azar, el Guardián en marcha, el experimento y los minutos. En las barras, lima es hoy y blanco es con reglas.
+- **Pendiente:** el bloque dice cuántas cosas hay para ahora, del color de lo más urgente. Cada cosa, en su bloque con el dibujo del estado en un círculo.
+- **Un cambio** (ficha e historial): la cabecera va del color de cómo acabó.
+- **Fallos y reglas:** de cuántas formas se puede romper la web, hoy y con las reglas.
+- **Probar:** la web se elige con botones, no con un desplegable.
+
 ## Armazón
 - **Ordenador:** menú a la izquierda (236 px) con los apartados y «Tus webs», cada una con su inicial y, a la derecha, el icono de su último estado. A la derecha, el panel oscuro con borde de 1 px y esquinas de 12 px, sobre un negro liso.
 - **Móvil (hasta 860 px):** el logo arriba y los apartados fijos abajo, todos en una fila (los que haya, a partes iguales). Las dos barras son fijas y translúcidas (el contenido pasa por debajo, desenfocado) y el apartado elegido lleva una raya arriba. En la ficha, las pestañas se quedan justo debajo del logo. Las pestañas y los filtros que no caben se deslizan de lado y se difuminan en el borde.

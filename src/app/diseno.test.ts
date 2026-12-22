@@ -247,3 +247,10 @@ test("los avisos que se van solos esperan si el ratón está encima o la pestañ
   assert.match(js, /document\.hidden/);
   assert.doesNotMatch(js, /Avisarme en el ordenador si se frena algo/);
 });
+
+test("Pendiente: el bloque de arriba va del color de lo más urgente", async () => {
+  const { resumenPendiente } = await import("./paginas/bandeja.js");
+  assert.match(String(resumenPendiente(1, 2, 3)), /resumen-mal[^]*1 cosa para ahora/);
+  assert.match(String(resumenPendiente(0, 2, 3)), /resumen-aviso[^]*Nada urgente/);
+  assert.match(String(resumenPendiente(0, 0, 3)), /resumen-bien[^]*Nada urgente/);
+});
