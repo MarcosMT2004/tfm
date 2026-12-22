@@ -74,14 +74,14 @@ export function paginaLegal(id?: string): string {
           ${campo("alojamiento", "Dónde está alojada", "Cloudflare, Inc.")}
           ${campo("recibe", "Quién reparte los mensajes del formulario", "Formspree, Web3Forms…")}
         </div></details>
-        <fieldset class="grupo-legal"><legend>Qué tiene la web</legend>${visto ? html`<p class="ayuda">Marcado con lo que vio su examen${detectado ? `: ${cuantos(detectado, "servicio", "servicios")} de otras empresas` : ""}. Repásalo.</p>` : ""}
+        <fieldset class="grupo-legal"><legend>Qué tiene la web</legend>${visto ? html`<p class="nota">Marcado con lo que vio su examen${detectado ? `: ${cuantos(detectado, "servicio", "servicios")} de otras empresas` : ""}. Repásalo.</p>` : ""}
           ${casilla("formulario", "Formulario de contacto")}${casilla("boletin", "Boletín por correo")}
           ${SERVICIOS.map((s) => casilla(`s-${s.clave}`, s.nombre, s.clave === "fuentes" ? "Mejor sube la letra con la web y desmárcalo." : ""))}
         </fieldset>
         <div class="campo-doble"><div class="campo"><label for="conservacion">Cuánto se guardan los mensajes</label><select id="conservacion" name="conservacion">${PLAZOS.map((p) => html`<option${crudo(v.conservacion === p ? " selected" : "")}>${p}</option>`)}</select></div>
         <div class="campo"><label for="formato">Formato</label><select id="formato" name="formato"><option value="html">HTML</option><option value="md"${crudo(v.formato === "md" ? " selected" : "")}>Markdown</option></select></div></div>
         <div><h2 class="descargas-titulo">Descargar</h2><div class="acciones-herramienta">${TEXTOS.map(([c, t], i) => html`<button class="boton${i ? "" : " boton-principal"}" type="submit" name="que" value="${c}">${t}</button>`)}<button class="boton" type="submit" name="que" value="aviso">Aviso para aceptar cookies</button></div>
-        <p class="ayuda">El aviso solo hace falta si la web usa cookies de otras empresas. Dentro del archivo pone cómo colocarlo.</p></div>
+        <p class="nota">El aviso solo hace falta si la web usa cookies de otras empresas. Dentro del archivo pone cómo colocarlo.</p></div>
       </form>
       <div class="lado-legal"><div class="hoja-previa"><iframe title="Vista previa" src="/herramientas/legal/vista?${new URLSearchParams(v).toString()}" sandbox></iframe></div>
       <p class="nota">Es un punto de partida, no un consejo legal: que lo repase quien lleve los papeles del negocio. Los datos se quedan en este ordenador.</p></div>

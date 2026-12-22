@@ -1,0 +1,88 @@
+// «Presupuesto» (ronda 11, función 2): del examen de una web a una hoja con lo que se arregla y lo que cuesta.
+// Los precios los pone Marcos; aquí solo se suman. Las cuentas van en céntimos enteros: con decimales,
+// 0,1 + 0,2 no da 0,3 y un total puede bailar un céntimo.
+import { fuente } from "../app/informe-pdf.js";
+import { esc } from "../app/vista.js";
+import type { Peso } from "../examen/puntuar.js";
+
+export interface Partida {
+  que: string;
+  porque?: string;
+  arreglo?: string;
+  horas: number;
+}
+export interface Presupuesto {
+  host: string;
+  nota: number;
+  cliente?: string;
+  marca?: string;
+  color: string;
+  fecha: string;
+  dias: number; // cuánto vale el precio
+  precio: number; // euros por hora
+  iva: number; // 21, 0…
+  partidas: Partida[];
+  cuota: number; // euros al mes; 0 es que no hay
+}
+
+/** Unas horas para empezar; Marcos las cambia en la pantalla. */
+export const horasDeEntrada = (p: Peso): number => ({ importante: 3, medio: 1.5, detalle: 0.5 })[p];
+
+/** «1.250,50», «1250.5» o «1,5». Lo que no es un número positivo no vale. */
+export function leerNumero(t: string | undefined): number | undefined {
+  const s = (t ?? "").trim().replace(/\s|€/g, "");
+  const n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s);
+  return s && Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+export const euros = (centimos: number): string => `${(centimos / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" } as Intl.NumberFormatOptions)} €`;
+
+export function cuentas(partidas: { que: string; horas: number }[], precio: number, iva: number): { lineas: number[]; base: number; iva: number; total: number; horas: number } {
+  const lineas = partidas.map((p) => Math.round(p.horas * precio * 100));
+  const base = lineas.reduce((a, b) => a + b, 0);
+  const impuesto = Math.round((base * iva) / 100);
+  return { lineas, base, iva: impuesto, total: base + impuesto, horas: Math.round(partidas.reduce((n, p) => n + p.horas, 0) * 100) / 100 };
+}
+
+/** Lo que de verdad hace el Guardián cada mes: es lo que se cobra en la cuota. */
+const CADA_MES = ["Un panel para que cambies tú los textos y las fotos", "Cada cambio se revisa antes de publicarse: si algo se rompe, no sale", "Vigilancia diaria de que la web se abre y sus enlaces funcionan", "Copia de todo lo anterior, para volver atrás cualquier día", "Un informe al mes con lo que se ha cambiado"];
+
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const dia = (d: Date) => d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+
+export function htmlDelPresupuesto(d: Presupuesto): string {
+  const color = /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : "#00463c";
+  const c = cuentas(d.partidas, d.precio, d.iva);
+  const hasta = new Date(Date.parse(d.fecha) + d.dias * 86_400_000);
+  return `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Presupuesto para ${esc(d.host)}</title>
+<style>
+@font-face { font-family: "Figtree"; src: ${fuente("figtree.woff2")}; font-weight: 300 900; }
+@font-face { font-family: "Bricolage Grotesque"; src: ${fuente("bricolage-grotesque.woff2")}; font-weight: 200 800; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.5 "Figtree", sans-serif; color: #1b1d21; margin: 0; }
+h1, h2, h3, .total b { font-family: "Bricolage Grotesque", sans-serif; line-height: 1.12; }
+.portada { background: ${color}; color: #fff; padding: 12mm 16mm 9mm; }
+.portada p { margin: 0; opacity: .9; } .portada h1 { font-size: 34pt; letter-spacing: -.02em; margin: 8mm 0 3mm; overflow-wrap: anywhere; }
+main { padding: 9mm 16mm 0; }
+h2 { font-size: 17pt; margin: 0 0 3mm; break-after: avoid; }
+ul { list-style: none; margin: 0; padding: 0; }
+.partidas li { display: grid; grid-template-columns: 1fr 30mm; gap: 8mm; padding: 4mm 0; border-top: 1px solid #dde1e6; break-inside: avoid; }
+.partidas h3 { font-size: 12pt; margin: 0 0 1mm; } .partidas p { margin: 0; color: #444a54; }
+.partidas b { text-align: right; font-size: 12pt; font-variant-numeric: tabular-nums; }
+.total { display: grid; grid-template-columns: 1fr auto; gap: 1.5mm 10mm; margin: 4mm 0 10mm auto; width: 82mm; padding-top: 4mm; border-top: .8mm solid ${color}; break-inside: avoid; text-align: right; font-variant-numeric: tabular-nums; }
+.total span:nth-child(odd) { text-align: left; } .total b { font-size: 22pt; color: ${color}; } .total strong { text-align: left; align-self: end; font-size: 12pt; }
+.mes { display: grid; grid-template-columns: 1fr auto; gap: 4mm 10mm; padding: 7mm 8mm; border-radius: 3mm; background: #f1f3f5; break-inside: avoid; } .mes h2 { margin: 0; } .mes > b { font: 700 17pt/1.1 "Bricolage Grotesque", sans-serif; }
+.mes ul { grid-column: 1 / -1; } .mes li { position: relative; padding: .8mm 0 .8mm 6mm; } .mes li::before { content: ""; position: absolute; left: 0; top: 3mm; width: 2.4mm; height: 2.4mm; border-radius: 50%; background: ${color}; }
+.firma { display: grid; grid-template-columns: 1fr 70mm; gap: 12mm; align-items: end; margin-top: 7mm; break-inside: avoid; } .firma p { margin: 0; color: #444a54; } .firma div { border-top: 1px solid #1b1d21; padding-top: 2mm; margin-top: 12mm; }
+</style></head><body>
+<section class="portada"><p>${d.marca ? `${esc(d.marca)} · ` : ""}${dia(new Date(d.fecha))}</p><h1>Presupuesto<br><span${d.host.length < 28 ? ' style="white-space:nowrap"' : ""}>${esc(d.host)}</span></h1><p>${d.cliente ? `Para ${esc(d.cliente)}. ` : ""}La web saca hoy ${d.nota} sobre 100 en el examen.</p></section>
+<main>
+<h2>Qué se arregla</h2>
+<ul class="partidas">${d.partidas.map((p, i) => `<li><div><h3>${esc(mayuscula(p.que))}</h3>${p.porque ? `<p>${esc(mayuscula(p.porque))}.${p.arreglo ? ` Qué se hace: ${esc(p.arreglo.replace(/, que es gratis$/, ""))}.` : ""}</p>` : ""}</div><b>${euros(c.lineas[i])}</b></li>`).join("")}</ul>
+<div class="total">${d.iva ? `<span>Sin IVA</span><span>${euros(c.base)}</span><span>IVA (${d.iva} %)</span><span>${euros(c.iva)}</span>` : ""}<strong>Total</strong><b>${euros(c.total)}</b></div>
+${d.cuota ? `<section class="mes"><h2>Cada mes, si quieres</h2><b>${euros(Math.round(d.cuota * 100))}</b><ul>${CADA_MES.map((x) => `<li>${x}</li>`).join("")}</ul></section>` : ""}
+<div class="firma"><p>Este precio vale hasta el ${dia(hasta)}.${d.iva ? (d.cuota ? " La cuota va sin IVA." : "") : " No incluye IVA."}</p><div>Conforme</div></div>
+</main></body></html>`;
+}

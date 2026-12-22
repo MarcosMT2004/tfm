@@ -1428,7 +1428,7 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .mas-legal { border-radius: 10px; background: var(--alto); } .mas-legal summary { padding: 14px 16px; font-weight: 600; cursor: pointer; }
 .mas-legal > div { display: grid; gap: 16px; padding: 4px 16px 18px; }
 .grupo-legal { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 20px; margin: 0; padding: 0; border: 0; }
-.grupo-legal legend { padding: 0; margin-bottom: 12px; font-weight: 600; } .grupo-legal > .ayuda { grid-column: 1 / -1; margin: 0; } .grupo-legal .casilla { margin: 0; }
+.grupo-legal legend { padding: 0; margin-bottom: 12px; font-weight: 600; } .grupo-legal > .nota { grid-column: 1 / -1; margin: 0; } .grupo-legal .casilla { margin: 0; }
 .descargas-titulo { margin: 0 0 12px; font-size: 20px; }
 .lado-legal { display: grid; gap: 14px; justify-items: center; align-content: start; } .lado-legal .nota { max-width: 445px; margin: 0; }
 @media (min-width: 1100px) { .carta-pantalla > :last-child { position: sticky; top: 24px; align-self: start; } }
@@ -1458,3 +1458,9 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .escala span { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--control); border-radius: 10px; font: 650 20px/1 var(--titulos); }
 .escala input:checked + span { background: var(--neon); border-color: var(--neon); color: #0a0b0d; } .escala input:focus-visible + span { outline: 2px solid var(--neon); outline-offset: 3px; }
 @media (max-width: 640px) { .tarea-usuario { padding: 24px 20px; } .cronometro { font-size: 64px; } .tareas-usuarios li { grid-template-columns: minmax(0, 1fr); } .escala { display: grid; grid-template-columns: repeat(5, 1fr); } .escala small { order: 1; grid-column: span 2; } .escala small:last-child { grid-column: 4 / span 2; text-align: right; } .escala span { width: 100%; } }
+
+/* Presupuesto */
+.boton-contorno { border-color: #0a0b0d; background: none; color: #0a0b0d; }
+.partidas-elegir { list-style: none; margin: 0; padding: 0; } .partidas-elegir li { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea-fuerte); } .partidas-elegir li:first-child { border: 0; padding-top: 0; }
+.partidas-elegir .casilla { margin: 0; } .horas { color: var(--suave); white-space: nowrap; }
+.partidas-elegir input[type=text] { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--control); border-radius: var(--radio); background: var(--fondo); color: var(--texto); font: inherit; } .partidas-elegir .horas input { width: 62px; text-align: right; }

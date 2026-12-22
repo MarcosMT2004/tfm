@@ -108,7 +108,7 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
     ruta: "examen",
     nueva: true,
     nombre: "Examinar una web",
-    que: "La de cualquiera, solo con su dirección. Nota, fallos, comparación con otras y un PDF para un posible cliente.",
+    que: "La de cualquiera, solo con su dirección. Nota, fallos, comparación con otras y, si interesa, el presupuesto. Todo en PDF.",
     dibujo: html`<div class="dib-nota"><b>64</b><div><i style="--v:90%"></i><i style="--v:45%"></i><i style="--v:72%"></i><i style="--v:30%"></i></div></div>`,
   },
   {
@@ -590,7 +590,7 @@ export function paginaExamen(host: string): string | undefined {
     `Examinada el ${fecha(e.fecha)}. ${mayuscula(cuantos(e.paginas, "página mirada", "páginas miradas"))}.`,
     html`<section class="examen-cabeza examen-${t.tono}">
         <div><b class="examen-nota">${e.nota}</b><h2>${t.texto}</h2><p>${e.hallazgos.length ? cuantos(e.hallazgos.length, "cosa que mejorar", "cosas que mejorar") : "Nada que mejorar"} · sobre 100</p>${antes ? html`<p class="examen-antes"><strong>${antes.nota}</strong> el ${fecha(antes.fecha, false)}${e.nota > antes.nota ? `: ha subido ${e.nota - antes.nota}` : e.nota < antes.nota ? `: ha bajado ${antes.nota - e.nota}` : ": sigue igual"}</p>` : ""}
-        <p class="acciones-herramienta"><a class="boton boton-oscuro" href="/herramientas/examen/${host}/examen.pdf" download>Descargar el PDF</a></p></div>
+        <p class="acciones-herramienta"><a class="boton boton-oscuro" href="/herramientas/examen/${host}/examen.pdf" download>Descargar el PDF</a>${e.hallazgos.length ? html` <a class="boton boton-contorno" href="/herramientas/presupuesto/${host}">Hacer un presupuesto</a>` : ""}</p></div>
         ${archivoExamen(host, "movil.jpg") ? html`<img src="/herramientas/examen/${host}/movil.jpg" alt="${host} vista en un móvil" width="390" height="844">` : ""}
       </section>
       <ul class="areas">${e.areas.map((a) => html`<li class="area-${a.nota >= 80 ? "bien" : a.nota >= 50 ? "aviso" : "mal"}"><span>${a.nombre}</span><b>${antes && antes.areas.find((x) => x.nombre === a.nombre)?.nota !== a.nota ? html`<small>${antes.areas.find((x) => x.nombre === a.nombre)?.nota} → </small>` : ""}${a.nota}</b><i style="--v:${a.nota}%"></i></li>`)}</ul>
