@@ -309,3 +309,16 @@ setInterval(() => {
   c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   c.classList.toggle("toca-pista", s >= 180);
 }, 500);
+
+// «Enséñalo»: cada botón rellena el panel del bar con lo que haría un cliente
+addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-poner]");
+  if (!b) return;
+  const f = b.closest("form");
+  for (const [k, v] of Object.entries(JSON.parse(b.dataset.poner))) {
+    const c = f.elements[k];
+    c.classList.toggle("recien", v !== c.defaultValue);
+    c.value = v;
+  }
+  f.presentacion?.dispatchEvent(new Event("input", { bubbles: true })); // rehace la vista previa
+});

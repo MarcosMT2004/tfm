@@ -1,6 +1,7 @@
 // Pantalla «Añadir web»: se pega el repositorio (o una carpeta del ordenador) y la app hace una copia en
 // webs-de-prueba/, instala lo que necesita la web y pasa «npm run preparar» (Cliente Torpe + reglas +
 // archivos del Guardián), enseñando el progreso en directo. Nunca toca la web original.
+import { movilesDemo } from "./demo.js";
 import { cpSync, existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import type { Resultado } from "../../guardian/resultado.js";
 import { basename, resolve } from "node:path";
@@ -153,15 +154,16 @@ export function paginaTarea(id: string): string | undefined {
     titulo: t.titulo,
     seccion: esPrueba ? "probar" : t.resultado ? "herramientas" : "webs",
     cuerpo: html`
-      <div class="banda"><div class="migas">${esPrueba ? html`<a href="/probar">Probar un cambio</a>` : t.resultado ? html`<a href="/herramientas">Herramientas</a>` : html`<a href="/anadir">Añadir web</a>`} / ${t.titulo}</div>
+      <div class="banda"><div class="migas">${t.webId === "probar-demo" ? html`<a href="/herramientas/demo">Enséñalo</a>` : esPrueba ? html`<a href="/probar">Probar un cambio</a>` : t.resultado ? html`<a href="/herramientas">Herramientas</a>` : html`<a href="/anadir">Añadir web</a>`} / ${t.titulo}</div>
       <div class="encabezado"><div>
         <h1>${t.titulo}</h1>
         <p class="subtitulo" data-estado-tarea>${t.estado === "en-curso" ? `En curso desde ${fecha(t.inicio)}. Puedes cerrar esta página: sigue en segundo plano.` : t.estado === "bien" ? `Terminada en ${duracion(Math.round(((t.fin ?? 0) - t.inicio) / 1000))}.` : "Se ha parado por un error. Mira el final del registro."}</p>
       </div>
       ${t.estado === "bien" && !t.aviso ? html`<a class="boton boton-principal" href="${t.resultado?.url ?? `/web/${t.webId}`}">${t.resultado?.texto ?? "Ver la web"}</a>` : ""}
-      ${t.aviso ? html`<div class="acciones">${frenado(t) ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="/probar?web=${t.webId.replace(/^probar-/, "")}">Probar otro cambio</a></div>` : ""}
+      ${t.aviso ? html`<div class="acciones">${frenado(t) && t.webId !== "probar-demo" ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="${t.webId === "probar-demo" ? "/herramientas/demo" : `/probar?web=${t.webId.replace(/^probar-/, "")}`}">Probar otro cambio</a></div>` : ""}
       </div></div>
       ${t.estado !== "en-curso" && leerAviso(t.aviso) ? (resultadoDe(t) ? resultadoPrueba(resultadoDe(t)!, leerAviso(t.aviso)!) : html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>`) : ""}
+      ${t.webId === "probar-demo" && t.estado !== "en-curso" && resultadoDe(t) ? movilesDemo(resultadoDe(t)!.veredicto === "frenado") : ""}
       ${esPrueba && t.estado === "en-curso" ? html`<p class="revisando">${punto("acento")}El Guardián está revisando el cambio en una copia de la web. Suele tardar menos de un minuto.</p>` : ""}
       <ol class="pasos" ${t.pasos.length === 1 ? html`hidden` : ""}>${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>
       ${esPrueba && t.estado === "bien" && resultadoDe(t) ? html`<details class="plegado"><summary>Registro completo</summary>${consola(t)}</details>` : consola(t)}`,

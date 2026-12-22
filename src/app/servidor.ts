@@ -24,6 +24,7 @@ import { comoFunciona } from "./paginas/como.js";
 import { impreso, paginaCarta, pdfCarta } from "./paginas/carta.js";
 import { apuntarPersona, borrarPersona, empezarPersona, paginaBloqueada, paginaPersona, paginaUsuarios, pruebaEnMarcha, tablasUsuarios, valeEnPrueba } from "./paginas/usuarios.js";
 import { paginaPresupuesto, pdfPresupuesto, vistaPresupuesto } from "./paginas/presupuesto.js";
+import { fotoDemo, guardarDemo, paginaDemo, vistaDemo } from "./paginas/demo.js";
 import { archivoLegal, paginaLegal, vistaLegal } from "./paginas/legal.js";
 import { paginaPanelHecho, paginaPonerPanel, ponerPanelTarea, portadaDelPanel } from "./paginas/poner-panel.js";
 import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, fotoSinUsar, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaComparar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, pdfComparar, portadaHerramientas, prepararEntrega, proponerBorrarFotos, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
@@ -246,6 +247,17 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/presupuesto\/([\w.-]+)\/presupuesto\.pdf$/, "POST", async (m, req) => {
     const pdf = await pdfPresupuesto({ ...(await formulario(req)), web: m[1] });
     return pdf && { pdf };
+  }],
+  [/^\/herramientas\/demo$/, "GET", () => ({ html: paginaDemo() })],
+  [/^\/herramientas\/demo$/, "POST", async (_m, req) => {
+    const v = await formulario(req);
+    const r = guardarDemo(v);
+    return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: paginaDemo(r.error, v) };
+  }],
+  [/^\/herramientas\/demo\/vista$/, "GET", (_m, _r, url) => ({ html: vistaDemo(Object.fromEntries(url.searchParams)) })],
+  [/^\/herramientas\/demo\/img\/([\w-]+\.jpg)$/, "GET", (m) => {
+    const jpg = fotoDemo(m[1]);
+    return jpg && { jpg };
   }],
   [/^\/herramientas\/legal$/, "GET", (_m, _r, url) => ({ html: paginaLegal(url.searchParams.get("web") ?? undefined) })],
   [/^\/herramientas\/legal\/vista$/, "GET", (_m, _r, url) => ({ html: vistaLegal(Object.fromEntries(url.searchParams)) })],

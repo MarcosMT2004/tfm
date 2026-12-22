@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.5 Georgia, "Times New Roman", serif; color: #2b1a12; background: #fbf3e4; }
+header { position: relative; color: #fff; }
+header img { display: block; width: 100%; height: 340px; object-fit: cover; object-position: 60% 50%; background: #7a3f22; }
+header::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, #2b1008d9); }
+header h1, header p { position: absolute; z-index: 1; left: 24px; margin: 0; white-space: nowrap; }
+header h1 { bottom: 52px; font-size: 54px; line-height: 1; letter-spacing: -.02em; }
+header p { bottom: 22px; font-size: 17px; }
+main { padding: 26px 24px 40px; max-width: 640px; margin: 0 auto; }
+.entrada { margin: 0 0 28px; font-size: 18px; }
+h2 { margin: 0 0 6px; font-size: 28px; }
+ul { list-style: none; margin: 0 0 28px; padding: 0; }
+li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #dcc6a5; font-size: 18px; }
+.reservar { display: block; padding: 15px; border-radius: 8px; background: #a5341f; color: #fff; text-align: center; text-decoration: none; font-size: 18px; }
+.correo { margin: 14px 0 0; text-align: center; font-size: 15px; }

@@ -133,6 +133,13 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
     dibujo: html`<div class="dib-lista"><span class="si"><i></i>Tiene candado</span><span class="si"><i></i>Sale en Google</span><span><i></i>Probar el formulario</span></div>`,
   },
   {
+    ruta: "demo",
+    nueva: true,
+    nombre: "Enséñalo",
+    que: "Un bar inventado que cualquiera puede romper delante de ti. El Guardián lo revisa en segundos, sin internet.",
+    dibujo: html`<div class="dib-demo"><p>Casa Olmo</p><p class="roto">Restaurante Casa Ol</p></div>`,
+  },
+  {
     ruta: "fotos",
     nombre: "Aligerar fotos",
     que: "Reduce de una vez las fotos que hacen lenta una web y encuentra las que ya nadie usa.",

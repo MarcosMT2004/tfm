@@ -1,0 +1,22 @@
+# Panel de la web de la demostración (un bar inventado). A propósito NO tiene límites: así son casi todos los
+# paneles (censo del TFM) y así se ve qué puede romper un cliente y qué hace el Guardián.
+media: { input: img/subidas, output: /img/subidas }
+content:
+  - name: inicio
+    label: Portada
+    type: file
+    path: datos/inicio.json
+    format: json
+    fields:
+      - { name: titulo, label: Nombre del bar, type: string }
+      - { name: lema, label: Frase, type: string }
+      - { name: foto, label: Foto, type: image }
+      - { name: presentacion, label: Presentación, type: text }
+      - name: platos
+        label: Platos
+        type: object
+        list: true
+        fields:
+          - { name: nombre, label: Plato, type: string }
+          - { name: precio, label: Precio, type: string }
+      - { name: correo, label: Correo, type: string }

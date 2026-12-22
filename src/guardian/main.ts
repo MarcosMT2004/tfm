@@ -30,6 +30,7 @@ import { avisosDeDatosRepetidos } from "./datos-repetidos.js";
 import { avisosDeOrtografia } from "./ortografia.js";
 import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
+import { avisosDeComido } from "./comido.js";
 import { avisosDeIdiomas, gemelosDelPanel } from "./idiomas.js";
 import { capturasAntesDespues, elegirPagina } from "./capturas.js";
 import { compararCapturas } from "./comparar.js";
@@ -201,6 +202,11 @@ async function main() {
     // terceros (YouTube, Google Maps, Instagram…) que la web empieza a cargar por lo que pegó el cliente
     avisos.push(...avisosDeTerceros({ antes: [...htmlDeLaWeb(join(banco.base, cfg.salida)).values()], despues: [...htmlDespues.values()], cambios: dif.cambios }));
     avisos.push(...avisosDeVisibilidad({ cambios: dif.cambios, textoAntes, textoDespues, datos, hermanas, datosAntes, ahora: new Date() }));
+    // código pegado a medias que se traga el resto de la página (ronda 11): sustituye al «no aparece en la web» de ese campo
+    const cambiados = new Set(dif.cambios.map((c) => c.etiqueta));
+    const comido = await avisosDeComido({ cambios: dif.cambios, textos: textosDelPanel(despues, dif.archivos).filter((t) => !cambiados.has(t.etiqueta)), antes: htmlDeLaWeb(join(banco.base, cfg.salida)), despues: htmlDespues });
+    for (const a of comido) for (let i = avisos.length - 1; i >= 0; i--) if (avisos[i].donde === a.donde && !avisos[i].grave) avisos.splice(i, 1);
+    avisos.push(...comido);
     // ronda 6, mejora 7: frases que Marcos no quiere que desaparezcan (no frena: puede ser a propósito)
     for (const f of frasesPerdidas(textoAntes, textoDespues, cfg.frases ?? []))
       avisos.push({ grave: false, donde: "La web", que: `con este cambio ya no sale «${f}» en ninguna página`, hacer: "Si lo has quitado a propósito, no pasa nada; si no, vuelve a ponerlo en el panel", general: true });

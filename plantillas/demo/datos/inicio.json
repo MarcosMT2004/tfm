@@ -1,0 +1,12 @@
+{
+  "titulo": "Casa Olmo",
+  "lema": "Cocina manchega de cuchara",
+  "foto": "/img/subidas/bodegon.jpg",
+  "presentacion": "Comemos como en casa desde 1987. Todo se hace por la mañana y se acaba cuando se acaba.",
+  "platos": [
+    { "nombre": "Gazpacho", "precio": "6,50" },
+    { "nombre": "Pisto con huevo", "precio": "9" },
+    { "nombre": "Flan de la abuela", "precio": "4" }
+  ],
+  "correo": "hola@casa-olmo.example"
+}
