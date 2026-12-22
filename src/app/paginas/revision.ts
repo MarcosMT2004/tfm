@@ -41,7 +41,7 @@ export function paginaRevision(): string {
   if (!webs.length) cuerpo = vacio("Ninguna web publicada", "Se revisan las webs de clientes que tienen su dirección puesta.", ["/anadir", "Añadir web"], "sin-webs");
   else if (!hechas.length)
     cuerpo = html`${bloque("marca", ICONOS_MENU.herramientas, "Haz la primera", `Mira ${webs.map((w) => w.nombre).join(" y ")} como un visitante, sin tocar nada. Tarda un minuto; después se repite sola cada semana.`)}<div class="acciones-herramienta">${boton("Revisar ahora")}</div>
-      <section class="bloque"><h2>Qué comprueba</h2><ul class="corregir"><li>Seguridad: archivos privados a la vista, cifrado antiguo, cabeceras y candado.</li><li>Google: títulos, descripciones, sitemap y páginas con NIF que no deberían salir.</li><li>Cómo se ve: fotos y enlaces rotos, errores, páginas que se salen por los lados y animaciones sin pausa.</li><li>Lo que ha escrito el cliente esa semana: faltas de ortografía y anuncios con fecha pasada.</li></ul></section>`;
+      <section class="bloque"><h2>Qué comprueba</h2><ul class="corregir"><li>Seguridad: archivos privados a la vista, cifrado antiguo, cabeceras, candado y quién puede mandar correos con tu dominio.</li><li>Google: títulos, descripciones, sitemap y páginas con NIF que no deberían salir.</li><li>Cómo se ve: fotos y enlaces rotos, errores, páginas que se salen por los lados, animaciones sin pausa y accesibilidad.</li><li>Lo que ha escrito el cliente: erratas, faltas de ortografía y anuncios con fecha pasada.</li></ul></section>`;
   else {
     const nuevos = hechas.flatMap((w) => w.nuevos), siguen = hechas.flatMap((w) => w.siguen), arreglados = hechas.flatMap((w) => w.arreglados);
     const abiertos = nuevos.length + siguen.length;

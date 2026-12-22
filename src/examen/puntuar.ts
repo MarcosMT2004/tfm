@@ -86,7 +86,7 @@ const veces = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno 
 const LEGAL = { avisoLegal: /aviso.?legal|legal.?notice|t[eé]rminos|condiciones/i, privacidad: /privacidad|privacy|protecci[oó]n.?de.?datos|aviso.?legal/i, cookies: /cookies/i };
 
 // Reglas de axe-core que el dueño entiende. Las demás se juntan en una sola línea.
-const ACCESIBILIDAD: Record<string, [que: string, arreglo: string]> = {
+export const ACCESIBILIDAD: Record<string, [que: string, arreglo: string]> = {
   "color-contrast": ["textos que se leen mal porque su color se parece al del fondo", "oscurecer el texto o aclarar el fondo"],
   "link-name": ["enlaces sin texto, que un lector de pantalla no sabe decir", "poner nombre a esos enlaces (suelen ser iconos)"],
   "button-name": ["botones sin nombre, que un lector de pantalla no sabe decir", "poner nombre a esos botones"],

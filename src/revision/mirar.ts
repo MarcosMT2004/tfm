@@ -1,7 +1,9 @@
 // Lo que mira la revisión semanal (ronda 13). Solo para webs propias o de un cliente: prueba rutas privadas y
 // versiones viejas del cifrado, y eso no se hace en webs de otros. Solo lee: ni envía formularios ni cambia nada.
+import { promises as dns } from "node:dns";
 import { connect } from "node:tls";
 import { chromium, type Browser } from "playwright";
+import { AXE, AXE_CORRER } from "../examen/visitar.js";
 import { enlacesInternos, paginasDelSitemap, vigilarWeb } from "../vigilar/vigilar.js";
 import type { Mirado, PaginaMirada } from "./evaluar.js";
 
@@ -27,14 +29,34 @@ export function aceptaTlsViejo(host: string, port = 443): Promise<boolean | unde
   });
 }
 
+/** Lo que dice el dominio de sus correos. undefined en lo que no se ha podido preguntar. */
+async function mirarCorreo(dominio: string): Promise<Mirado["correo"]> {
+  // «no hay ninguno» es una respuesta; quedarse sin red, no
+  const txt = (nombre: string) => dns.resolveTxt(nombre).then((r) => r.map((x) => x.join("")), (e) => (/ENODATA|ENOTFOUND/.test(e.code) ? [] : undefined));
+  const [suyos, dmarc, mx, ds] = await Promise.all([
+    txt(dominio),
+    txt(`_dmarc.${dominio}`),
+    dns.resolveMx(dominio).then((r) => r.length > 0, () => false),
+    // Node no sabe preguntar por la firma del dominio (DS): se pregunta al servicio público de Google
+    pedir(`https://dns.google/resolve?name=${dominio}&type=DS`).then((r) => (r?.ok ? r.json() : undefined)).catch(() => undefined) as Promise<{ Status?: number; Answer?: { type: number }[] } | undefined>,
+  ]);
+  return {
+    mx,
+    spf: suyos && suyos.some((t) => /^v=spf1/i.test(t)),
+    dmarc: dmarc && (dmarc.find((t) => /^v=dmarc1/i.test(t))?.match(/\bp=(\w+)/i)?.[1].toLowerCase() ?? "no"),
+    dnssec: ds?.Status === 0 ? !!ds.Answer?.some((a) => a.type === 43) : undefined,
+  };
+}
+
 // Va como texto porque se ejecuta dentro de la página (ver rendimiento.ts)
 const LEER = `(() => {
   const meta = (s) => (document.querySelector(s)?.getAttribute("content") ?? "").trim();
   // un renglón por caja (título, párrafo, botón…): así se sabe qué palabra empieza frase y cuál es un nombre propio
   const caja = (e) => { while (e.parentElement && getComputedStyle(e).display.startsWith("inline")) e = e.parentElement; return e; };
-  const nodos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   let texto = "", ultima;
   while (nodos.nextNode()) {
+    if (nodos.currentNode.nodeType === 1) { if (nodos.currentNode.tagName === "BR") ultima = undefined; continue; }
     const e = nodos.currentNode.parentElement, t = nodos.currentNode.data.replace(/\\s+/g, " ");
     if (!t.trim() || e.closest("script, style, noscript, template")) continue;
     const suya = caja(e);
@@ -79,6 +101,8 @@ async function mirarPagina(navegador: Browser, url: string): Promise<PaginaMirad
     await page.evaluate(`(async () => { for (let y = 0; y < Math.min(document.body.scrollHeight, 12000); y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); })()`);
     await page.waitForTimeout(400);
     const datos = (await page.evaluate(LEER)) as Pick<PaginaMirada, "titulo" | "descripcion" | "canonica" | "noindex" | "animaciones" | "texto">;
+    await page.evaluate(AXE);
+    const accesibilidad = (await page.evaluate(AXE_CORRER).catch(() => ({}))) as Record<string, number>;
     const html = await page.content();
     if (/noindex/i.test(respuesta?.headers()["x-robots-tag"] ?? "")) datos.noindex = true;
     if (await page.evaluate(SE_SALE)) desborda.push("ordenador");
@@ -86,7 +110,7 @@ async function mirarPagina(navegador: Browser, url: string): Promise<PaginaMirad
     await page.waitForTimeout(200);
     if (await page.evaluate(SE_SALE)) desborda.push("móvil");
     // sin números: para las faltas no hacen falta y así no se guardan teléfonos ni NIF
-    return { ...datos, ruta: decodeURI(pathname), conNif: NIF.test(datos.texto), desborda, rotos: [...rotos], consola: [...new Set([...consola].map((e) => limpiarError(e, html)))], texto: datos.texto.replace(/\S*\d\S*/g, " ").trim() };
+    return { ...datos, accesibilidad, ruta: decodeURI(pathname), conNif: NIF.test(datos.texto), desborda, rotos: [...rotos], consola: [...new Set([...consola].map((e) => limpiarError(e, html)))], texto: datos.texto.replace(/\S*\d\S*/g, " ").trim() };
   } finally {
     await contexto.close();
   }
@@ -121,6 +145,8 @@ export async function mirar(w: { nombre: string; url: string; frases?: string[] 
   if (conCandado) {
     m.tlsViejo = await aceptaTlsViejo(hostname);
     const [sinCandado, conWww] = await Promise.all([pedir(`http://${host}/`), hostname.startsWith("www.") ? undefined : pedir(`https://www.${host}/`)]);
+    // el correo cuelga del dominio, no de un subdominio
+    if (hostname.replace(/^www\./, "").split(".").length === 2) m.correo = await mirarCorreo(hostname.replace(/^www\./, ""));
     if (sinCandado) m.aHttps = sinCandado.url.startsWith("https:");
     // un subdominio («tienda.bar.es») no tiene por qué tener su «www»
     if (!hostname.startsWith("www.") && hostname.split(".").length === 2) m.www = !!conWww?.ok;

@@ -3,7 +3,8 @@
 //
 // Este archivo solo decide: recibe lo que ha visto mirar.ts y dice qué está bien, qué falla y cómo se arregla.
 // La `clave` de cada fallo no cambia de una semana a otra; con ella se sabe si es nuevo, si sigue o si se arregló.
-import { avisosDeOrtografia } from "../guardian/ortografia.js";
+import { ACCESIBILIDAD } from "../examen/puntuar.js";
+import { avisosDeOrtografia, conoce } from "../guardian/ortografia.js";
 import type { AvisoVigilancia, Vigilancia } from "../vigilar/vigilar.js";
 
 export interface PaginaMirada {
@@ -21,6 +22,8 @@ export interface PaginaMirada {
   consola: string[];
   /** Animaciones que no paran nunca, ni a quien pide en su aparato que no haya. */
   animaciones: number;
+  /** Regla de axe-core y en cuántos sitios de la página falla. */
+  accesibilidad: Record<string, number>;
   /** Lo que se lee, sin números: para encontrar faltas en lo que se ha escrito desde la última vez. */
   texto: string;
 }
@@ -38,6 +41,8 @@ export interface Mirado {
   aHttps?: boolean;
   www?: boolean;
   securityCaduca?: string;
+  /** Quién puede mandar correos en nombre del dominio. «dmarc»: «no», «none», «quarantine» o «reject». */
+  correo?: { mx: boolean; spf?: boolean; dmarc?: string; dnssec?: boolean };
   sitemap: boolean;
   robotsCierra: boolean;
   paginas: PaginaMirada[];
@@ -130,6 +135,13 @@ export function evaluar(m: Mirado, antes?: Revision): Revision {
     comprobar(dias < 30, { clave: "security-txt", grave: false, que: dias < 0 ? "el security.txt está caducado" : `el security.txt caduca en ${dias} días`, arreglo: "ponle otra fecha en la línea «Expires»" }, `El security.txt vale ${dias} días más`);
   }
 
+  if (m.correo) {
+    const { mx, spf, dmarc, dnssec } = m.correo;
+    if (mx && spf !== undefined) comprobar(!spf, { clave: "spf", grave: false, que: "el dominio no dice quién puede mandar sus correos (falta SPF)", arreglo: "añade en el DNS el registro SPF que da el proveedor del correo" }, "El dominio dice quién puede mandar sus correos (SPF)");
+    if (dmarc) comprobar(/^(no|none)$/.test(dmarc), { clave: "dmarc", grave: false, que: "cualquiera puede mandar correos haciéndose pasar por el dominio (DMARC sin activar)", arreglo: "con SPF y DKIM ya puestos, cambia DMARC a «p=quarantine» en el DNS" }, "Nadie puede mandar correos haciéndose pasar por el dominio (DMARC)");
+    if (dnssec !== undefined) comprobar(!dnssec, { clave: "dnssec", grave: false, que: "el dominio no está firmado (DNSSEC)", arreglo: "en Cloudflare: DNS, Settings, DNSSEC" }, "El dominio está firmado (DNSSEC)");
+  }
+
   // 2. Google
   comprobar(m.robotsCierra, { clave: "robots", grave: true, que: "el robots.txt le cierra la puerta a Google", arreglo: "quita «Disallow: /»" }, "Google puede entrar");
   comprobar(!m.sitemap, { clave: "sitemap", grave: false, que: "no tiene sitemap.xml", arreglo: "genera uno al construir la web" }, "Tiene sitemap");
@@ -161,7 +173,17 @@ export function evaluar(m: Mirado, antes?: Revision): Revision {
   for (const p of m.paginas.filter((x) => x.animaciones))
     poner(`animacion:${p.ruta}`, false, `en ${p.ruta} hay ${p.animaciones === 1 ? "una animación que no para" : `${p.animaciones} animaciones que no paran`}, aunque el visitante las tenga quitadas en su aparato`, "quítala dentro de «@media (prefers-reduced-motion: reduce)»");
 
-  // 4. Faltas de ortografía, solo en lo escrito desde la última revisión (la primera vez no hay con qué comparar)
+  // 4. Accesibilidad (WCAG 2.2 AA, lo que se puede mirar solo): cada regla, una vez
+  for (const regla of new Set(m.paginas.flatMap((p) => Object.keys(p.accesibilidad)))) {
+    const [que, arreglo] = ACCESIBILIDAD[regla] ?? [`algo que cuesta usar con un lector de pantalla (${regla})`, `mira la regla «${regla}» de axe`];
+    poner(`acceso:${regla}`, false, `hay ${que}, en ${donde(con((p) => !!p.accesibilidad[regla]))}`.replace("hay la web", "la web"), arreglo);
+  }
+  if (!m.paginas.some((p) => Object.keys(p.accesibilidad).length)) r.bien.push("Sin fallos de accesibilidad de los que se pueden mirar solos");
+
+  // 5. Los textos. Casi iguales a otra palabra de la web, y espacios donde no van: se ven ya la primera vez
+  for (const e of erratas(m.paginas)) poner(e.clave, false, e.que, "corrígelo en el panel");
+
+  // … y faltas de ortografía, solo en lo escrito desde la última revisión
   const publicado = antes && Object.values(antes.textos).join("\n");
   for (const p of m.paginas) {
     r.textos[p.ruta] = p.texto;
@@ -179,6 +201,35 @@ export function evaluar(m: Mirado, antes?: Revision): Revision {
   if (v.mirado?.candado && v.mirado.candado >= 14) r.bien.push(`Al candado le quedan ${v.mirado.candado} días`);
   hallazgos.sort((a, b) => Number(b.grave) - Number(a.grave));
   return r;
+}
+
+/** ¿Una sale de la otra cambiando, quitando o poniendo una letra? */
+function unaLetra(a: string, b: string): boolean {
+  const [larga, corta] = a.length >= b.length ? [a, b] : [b, a];
+  if (larga.length - corta.length > 1) return false;
+  let i = 0;
+  while (i < corta.length && larga[i] === corta[i]) i++;
+  return larga !== corta && larga.slice(i + 1) === corta.slice(larga.length === corta.length ? i + 1 : i);
+}
+
+/**
+ * Erratas que se ven sin saber qué había antes: un nombre casi igual que una palabra que la web escribe más veces («Mncha»
+ * y «Mancha»), y un espacio delante de un punto o una coma. El diccionario solo no llega: calla ante un nombre propio.
+ */
+function erratas(paginas: PaginaMirada[]): { clave: string; que: string }[] {
+  const veces = new Map<string, number>();
+  for (const p of paginas) for (const [w] of p.texto.toLowerCase().matchAll(/\p{L}{4,}/gu)) veces.set(w, (veces.get(w) ?? 0) + 1);
+  const salida = new Map<string, string>();
+  for (const { ruta, texto } of paginas) {
+    for (const [palabra] of texto.matchAll(/(?<!\p{L})\p{Lu}\p{Ll}{3,}(?!\p{L})/gu)) {
+      const mia = palabra.toLowerCase();
+      if (veces.get(mia)! > 1 || conoce(palabra)) continue;
+      const buena = [...veces].find(([w, n]) => n > 1 && unaLetra(w, mia) && conoce(w));
+      if (buena) salida.set(`falta:${palabra}`, `en ${ruta} pone «${palabra}»; parece que es «${palabra[0] + buena[0].slice(1)}»`);
+    }
+    for (const [trozo] of texto.matchAll(/\p{L}+ [.,;](?=\s|$)/gu)) salida.set(`espacio:${trozo}`, `en ${ruta} hay un espacio de más en «${trozo}»`);
+  }
+  return [...salida].map(([clave, que]) => ({ clave, que }));
 }
 
 export function comparar(antes: Revision | undefined, ahora: Revision): { nuevos: Hallazgo[]; siguen: Hallazgo[]; arreglados: Hallazgo[] } {

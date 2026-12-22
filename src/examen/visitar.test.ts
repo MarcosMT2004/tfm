@@ -7,7 +7,7 @@ import { elegirPaginas, visitar } from "./visitar.js";
 
 const PAGINAS: Record<string, string> = {
   "/": `<!doctype html><html lang="es"><head><title>Bar Mar</title><meta name="description" content="Tapas"><meta name="viewport" content="width=device-width"></head>
-    <body><h1>Bar</h1><p>Llama al 600 11 22 33</p><a href="/carta.html">Carta</a> <a href="/no-existe">Reservas</a><img src="/falta.png" alt="x"><footer>© 2019</footer></body></html>`,
+    <body><h1>Bar</h1><p>Llama al 600 11 22 33</p><a href="/carta.html">Carta</a><a href="/carta.html"></a> <a href="/no-existe">Reservas</a><img src="/falta.png" alt="x"><footer>© 2019</footer></body></html>`,
   "/carta.html": `<!doctype html><html><head><title>Carta</title></head><body><h1>Carta</h1><div style="width:900px">ancha</div><form><input type="email"></form><script>noExiste()</script></body></html>`,
 };
 
@@ -16,7 +16,7 @@ test("visitar: abre la web como un móvil y encuentra lo que se ha metido mal a 
   const s = createServer((req, res) => {
     pedidas.push(`${req.method} ${req.url}`);
     const p = PAGINAS[req.url!];
-    res.writeHead(p ? 200 : 404, { "Content-Type": "text/html; charset=utf-8" }).end(p ?? "no");
+    res.writeHead(p ? 200 : 404, { "Content-Type": "text/html; charset=utf-8", ...(req.url === "/" && { "Content-Security-Policy": "script-src 'self'" }) }).end(p ?? "no");
   });
   await new Promise<void>((ok) => s.listen(0, "127.0.0.1", ok));
   try {
@@ -30,6 +30,7 @@ test("visitar: abre la web como un móvil y encuentra lo que se ha metido mal a 
     assert.ok(carta.desborda > 100 || !carta.viewport);
     assert.equal(carta.erroresJs, 1);
     assert.equal(carta.formularios, 1);
+    assert.ok(portada.accesibilidad["link-name"], "se mira la accesibilidad aunque la web prohíba programas de fuera");
     const e = puntuar(v);
     assert.ok(e.nota < 75, `nota ${e.nota}`);
     assert.ok(pedidas.every((p) => /^(GET|HEAD) /.test(p)), "solo lee");

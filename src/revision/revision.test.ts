@@ -7,7 +7,7 @@ import { comparar, evaluar, tocaRevisar, type Mirado, type PaginaMirada, type Re
 import { informeRevision } from "./informe.js";
 import { aceptaTlsViejo, limpiarError, mirar } from "./mirar.js";
 
-const pagina = (p: Partial<PaginaMirada> = {}): PaginaMirada => ({ ruta: "/", titulo: "Bar Olmo", descripcion: "Tapas en Toledo", canonica: true, noindex: false, conNif: false, desborda: [], rotos: [], consola: [], animaciones: 0, texto: "Tapas", ...p });
+const pagina = (p: Partial<PaginaMirada> = {}): PaginaMirada => ({ ruta: "/", titulo: "Bar Olmo", descripcion: "Tapas en Toledo", canonica: true, noindex: false, conNif: false, desborda: [], rotos: [], consola: [], animaciones: 0, accesibilidad: {}, texto: "Tapas", ...p });
 const CABECERAS = { "strict-transport-security": "max-age=1", "content-security-policy": "default-src 'self'; frame-ancestors 'none'", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "permissions-policy": "camera=()" };
 const mirado = (m: Partial<Mirado> = {}): Mirado => ({
   url: "https://bar.es/",
@@ -90,6 +90,21 @@ test("comparar: no da por arreglado lo que esta vez no se ha podido mirar", () =
   assert.deepEqual(c.arreglados, []);
 });
 
+test("evaluar: accesibilidad y correo, cada cosa una vez", () => {
+  const conFallo = ["/", "/a", "/b"].map((ruta) => pagina({ ruta, titulo: ruta, accesibilidad: { "color-contrast": 3 } }));
+  const r = evaluar(mirado({ paginas: conFallo, correo: { mx: true, spf: true, dmarc: "none", dnssec: undefined } }));
+  assert.deepEqual(r.hallazgos.map((h) => h.clave), ["dmarc", "acceso:color-contrast"]);
+  assert.match(r.hallazgos[1].que, /todas las páginas/);
+  assert.deepEqual(claves({ correo: { mx: false, spf: false, dmarc: "reject", dnssec: true } }), [], "sin correo propio, el SPF no hace falta");
+});
+
+test("erratas que se ven la primera vez, sin confundir los nombres propios", () => {
+  const texto = "Exposición en La Mncha\nCastilla La Mancha\nVivo en la Mancha, en Ruidera\nnos percibimos .\nVivo con Marta y con María";
+  const r = evaluar(mirado({ paginas: [pagina({ texto })] }));
+  assert.deepEqual(r.hallazgos.map((h) => h.clave), ["falta:Mncha", "espacio:percibimos ."]);
+  assert.match(r.hallazgos[0].que, /«Mancha»/);
+});
+
 const LARGO = "Las obras de esta serie nacen de la memoria familiar y del paisaje de la huerta en primavera";
 test("faltas: solo en lo escrito desde la última revisión, y sigue avisando hasta que se corrige", () => {
   const una = evaluar(mirado({ paginas: [pagina({ texto: LARGO })] }));
@@ -143,7 +158,7 @@ test("mirar: encuentra en una web de mentira lo que se ha metido mal a propósit
   const doc = (cabeza: string, cuerpo: string) => `<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width"><title>${cabeza}</title><meta name="description" content="d"></head><body>${cuerpo}</body></html>`;
   const PAGINAS: Record<string, string> = {
     "/": doc("Inicio", `<style>@keyframes l{to{opacity:.2}} b{animation:l 1s infinite}</style><b>late</b><img src="/falta.png" alt=""><a href="/legal">Legal</a>`),
-    "/legal": doc("Aviso legal", `<p>NIF <b>12345678Z</b></p><h2>Datos</h2><div style="width:700px">ancha</div>`),
+    "/legal": doc("Aviso legal", `<p>NIF <b>12345678Z</b></p><h2>Da<br>tos</h2><a href="/"></a><div style="width:700px">ancha</div>`),
     "/sitemap.xml": "",
     "/.git/config": "[core]\nbare = false",
     "/.env": doc("Inicio", "esta web contesta con su portada a lo que no existe"),
@@ -164,9 +179,10 @@ test("mirar: encuentra en una web de mentira lo que se ha metido mal a propósit
     assert.equal(de("/").animaciones, 1);
     assert.deepEqual(de("/").rotos, ["/falta.png"]);
     assert.equal(de("/legal").conNif, true);
-    assert.match(de("/legal").texto, /^NIF +\nDatos\nancha$/, "un renglón por caja, sin partir por las negritas");
+    assert.match(de("/legal").texto, /^NIF +\nDa\ntos\nancha$/, "un renglón por caja, sin partir por las negritas");
     assert.deepEqual(de("/legal").desborda, ["móvil"]);
     assert.ok(!JSON.stringify(m).includes("12345678"), "el NIF no se guarda");
+    assert.ok(de("/legal").accesibilidad["link-name"]);
     assert.ok(pedidas.every((x) => x === "GET" || x === "HEAD"));
   } finally {
     s.close();

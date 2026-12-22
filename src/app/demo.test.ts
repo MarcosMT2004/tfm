@@ -32,7 +32,8 @@ test("un texto pegado de Word se come la carta, y al guardarlo el Guardián lo f
     assert.equal(await movil.getByText("Gazpacho").count(), 0);
     await p.getByRole("button", { name: "Guardar como el cliente" }).click();
     await p.getByText("esconde lo que viene detrás").first().waitFor({ timeout: 60_000 });
-    await p.waitForLoadState(); // el aviso se lee antes de que la página acabe de llegar
+    // el aviso ya se lee en el registro, mientras trabaja; los dos móviles salen al acabar
+    await p.locator(".dos-moviles.con-freno iframe").nth(1).waitFor();
     assert.equal(await p.locator(".dos-moviles.con-freno iframe").count(), 2);
   } finally {
     await b.close();

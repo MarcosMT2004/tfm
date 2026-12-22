@@ -1,5 +1,6 @@
 // Ronda 8, función 6: visita una web como lo haría una persona con un móvil y apunta lo que ve. Solo lee: no
 // escribe en ella, no envía formularios y abre como mucho ocho páginas, de una en una.
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium, type Browser, type Page } from "playwright";
 import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera } from "../app/salud.js";
@@ -9,7 +10,7 @@ import type { PaginaVisitada, Visita } from "./puntuar.js";
 
 const MAX_PAGINAS = 8;
 const DIA = 86_400_000;
-const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+export const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf-8");
 // códigos con los que las redes sociales contestan a un programa aunque el enlace esté bien (como en vigilar.ts)
 const NO_CUENTAN = /da error (401|403|429|999)\b/;
 
@@ -42,7 +43,7 @@ const LEER = `(() => {
   };
 })()`;
 
-const AXE_CORRER = `axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] }, resultTypes: ["violations"] }).then((r) => Object.fromEntries(r.violations.map((v) => [v.id, v.nodes.length])))`;
+export const AXE_CORRER = `axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] }, resultTypes: ["violations"] }).then((r) => Object.fromEntries(r.violations.map((v) => [v.id, v.nodes.length])))`;
 
 async function visitarPagina(navegador: Browser, url: string, fotos?: { movil: string }): Promise<{ pagina: PaginaVisitada; html: string; hechaCon?: string }> {
   const host = new URL(url).hostname.replace(/^www\./, "");
@@ -72,7 +73,7 @@ async function visitarPagina(navegador: Browser, url: string, fotos?: { movil: s
     await page.evaluate(`(async () => { for (let y = 0; y < Math.min(document.body.scrollHeight, 12000); y += 800) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); })()`);
     await page.waitForTimeout(500);
     const { hechaCon, ...datos } = (await page.evaluate(LEER)) as Omit<PaginaVisitada, "ruta" | "estado"> & { hechaCon: string };
-    await page.addScriptTag({ path: AXE }).catch(() => {}); // si la web lo prohíbe, se queda sin mirar
+    await page.evaluate(AXE); // así y no como <script>: una web bien protegida lo bloquearía y se quedaría sin mirar
     const accesibilidad = (await page.evaluate(AXE_CORRER).catch(() => ({}))) as Record<string, number>;
     const cookies = (await contexto.cookies()).map((c) => c.domain.replace(/^\.?(www\.)?/, "")).filter((d) => !esPropia(d));
     await Promise.all(pesos);
