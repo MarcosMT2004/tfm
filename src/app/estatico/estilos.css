@@ -1662,3 +1662,4 @@ main > .resumen-estado + :is(form, p, nav, ul, div), .hoja + .nota { margin-top:
 /* La caja de un formulario llega hasta el borde, como las listas de debajo; lo que se escribe no se estira */
 main > .formulario, .direcciones ~ .formulario { max-width: none; } :is(main > .formulario, .direcciones ~ .formulario) > * { max-width: 664px; } main > .material-nuevo > * { max-width: none; }
 .hallazgos > div:last-child { padding-bottom: 0; }
+.buscar-cambiar.con-resultado + .nota { margin-top: 16px; }
