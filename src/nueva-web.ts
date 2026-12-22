@@ -7,6 +7,7 @@
 // La web es lo más sencillo que se puede explicar: un JSON con los textos (lo que edita el cliente), una
 // plantilla en build.mjs (solo Node, sin dependencias) y un CSS. Después se cambia el diseño a mano, como
 // en cualquier web; lo que importa es que el Guardián y el panel ya vienen puestos y probados.
+import { conAvisoEnElPanel, conEtiqueta, guionDelAviso } from "./guardian/aviso-web.js";
 import { conBotones } from "./guardian/botones.js";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -70,6 +71,13 @@ export function crearWeb(nombre: string, carpeta: string, raiz = "."): string[] 
   // los botones del cliente en su panel («Deshacer mi último cambio» y «Volver a revisar mi web»)
   const panel = join(carpeta, ".pages.yml");
   writeFileSync(panel, conBotones(readFileSync(panel, "utf-8")) ?? readFileSync(panel, "utf-8"));
+  // el aviso con fechas («Cerrado del 1 al 15 de agosto»), que el cliente pone desde su panel (ronda 8)
+  writeFileSync(panel, conAvisoEnElPanel(readFileSync(panel, "utf-8"), "public/aviso.json")!);
+  const generador = join(carpeta, "build.mjs");
+  writeFileSync(generador, conEtiqueta("build.mjs", readFileSync(generador, "utf-8"), "/aviso.js")!);
+  mkdirSync(join(carpeta, "public"), { recursive: true });
+  writeFileSync(join(carpeta, "public/aviso.js"), guionDelAviso("#1f2937", raiz));
+  writeFileSync(join(carpeta, "public/aviso.json"), '{\n  "texto": ""\n}\n');
   writeFileSync(join(carpeta, "LEEME.md"), LEEME(nombre, id));
   // los tres flujos: Guardián (cliente), Revisar mi cambio (Marcos) y Deshacer
   for (const f of ["guardian.yml", "mi-cambio.yml", "deshacer.yml"]) {

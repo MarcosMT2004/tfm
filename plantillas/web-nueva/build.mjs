@@ -53,4 +53,5 @@ rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/index.html", html);
 for (const carpeta of ["css", "img"]) cpSync(carpeta, `dist/${carpeta}`, { recursive: true });
+if (existsSync("public")) cpSync("public", "dist", { recursive: true }); // lo que se publica tal cual
 console.log("Web generada en dist/");

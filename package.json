@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "estudio": "tsx src/estudio/recoger.ts",
     "mi-cambio": "tsx src/guardian/mi-cambio.ts",
+    "examen": "tsx src/examen/main.ts",
     "nueva-web": "tsx src/nueva-web.ts"
   },
   "devDependencies": {

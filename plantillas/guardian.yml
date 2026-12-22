@@ -106,7 +106,7 @@ jobs:
           git config user.email "guardian@users.noreply.github.com"
           if git ls-remote --exit-code origin contenido >/dev/null; then
             git checkout -B contenido origin/contenido
-            git merge --no-edit origin/main
+            git merge --no-edit -X ours origin/main # si los dos tocaron la misma línea, no se pierde lo del cliente
           else
             git checkout -B contenido origin/main
           fi
@@ -251,7 +251,8 @@ jobs:
           git config user.name "Guardián"
           git config user.email "guardian@users.noreply.github.com"
           git checkout -B contenido origin/contenido
-          git merge --no-edit "$GITHUB_SHA"
+          # si en «contenido» había otro cambio pendiente en la misma línea, vale lo último que ha guardado
+          git merge --no-edit -X theirs "$GITHUB_SHA"
           git push origin contenido
 
       # Rompe la web (o toca algo delicado): se quita de «main» y se queda en «contenido». Así el cliente no
@@ -268,7 +269,7 @@ jobs:
           git revert --no-edit $cambios
           # «-s ours»: contenido apunta que ya conoce esa marcha atrás, pero se queda con lo del cliente
           git checkout -B contenido origin/contenido
-          if git merge --no-edit "$GITHUB_SHA"; then git merge --no-edit -s ours quitar; else git merge --abort; fi
+          if git merge --no-edit -X theirs "$GITHUB_SHA"; then git merge --no-edit -s ours quitar; else git merge --abort; fi
           git fetch origin main
           git checkout -B main origin/main
           git merge --no-edit quitar

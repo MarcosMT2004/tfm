@@ -25,6 +25,7 @@ import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenid
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDeVisibilidad } from "./visible.js";
 import { textoPintado } from "./texto-pintado.js";
+import { avisosDelAvisoWeb } from "./aviso-web.js";
 import { avisosDeDatosRepetidos } from "./datos-repetidos.js";
 import { avisosDeOrtografia } from "./ortografia.js";
 import { avisosDeInvisibles } from "./invisibles.js";
@@ -84,6 +85,8 @@ async function main() {
   avisos.push(...avisosDePersonales(dif.cambios, publicado));
   // faltas de ortografía en las palabras nuevas (ronda 7, idea 2): leve, con la palabra corregida
   avisos.push(...avisosDeOrtografia(dif.cambios, publicado));
+  // el aviso con fechas (ronda 8): días al revés, ya pasados o sin fin
+  avisos.push(...avisosDelAvisoWeb([...new Set(dif.cambios.map((c) => c.archivo))].filter((a) => a.endsWith("aviso.json")).map((archivo) => ({ archivo, datos: leerDatos(join(despues, archivo), "json") })), new Date()));
   // caracteres invisibles pegados de Word o WhatsApp (el texto no se parte, o el campo sale vacío)
   avisos.push(...avisosDeInvisibles(dif.cambios));
   // textos que pierden más de la mitad, o vídeos, fotos y enlaces que desaparecen (¿borrado sin querer?)

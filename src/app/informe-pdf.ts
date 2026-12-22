@@ -28,7 +28,8 @@ export function mesAnterior(hoy: Date): string {
 
 const TIPOS: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp" };
 const FUENTES = fileURLToPath(new URL("./estatico/fuentes/", import.meta.url));
-const fuente = (archivo: string) => {
+/** Una letra de la app dentro del propio documento (así el PDF no depende de nada). */
+export const fuente = (archivo: string) => {
   const ruta = join(FUENTES, archivo);
   return existsSync(ruta) ? `url(data:font/woff2;base64,${readFileSync(ruta).toString("base64")}) format("woff2")` : "local(sans-serif)";
 };
@@ -72,13 +73,13 @@ ${markdown(md).toString()}
 }
 
 /** Guarda la página como PDF (A4) con Chromium. */
-export async function pdfDelInforme(html: string, salida: string): Promise<void> {
+export async function pdfDelInforme(html: string, salida: string, margen = { top: "18mm", bottom: "18mm", left: "16mm", right: "16mm" }): Promise<void> {
   const { chromium } = await import("playwright");
   const navegador = await chromium.launch();
   try {
     const pagina = await navegador.newPage();
     await pagina.setContent(html, { waitUntil: "load" });
-    await pagina.pdf({ path: salida, format: "A4", printBackground: true, margin: { top: "18mm", bottom: "18mm", left: "16mm", right: "16mm" } });
+    await pagina.pdf({ path: salida, format: "A4", printBackground: true, margin: margen });
   } finally {
     await navegador.close();
   }

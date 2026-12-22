@@ -114,3 +114,28 @@ test("directos (ronda 8): lo que está bien pasa a contenido", () => {
     r.fin();
   }
 });
+
+test("directos (ronda 8): si las dos ramas cambian la misma línea, no se queda a medias", () => {
+  const r = repositorio();
+  try {
+    r.git("checkout", "-q", "contenido");
+    r.guardar("a.json", "pendiente\n", "Update a.json (via Pages CMS)");
+    r.subir("contenido");
+    r.git("checkout", "-q", "main");
+    // Marcos cambia esa línea en main: «contenido» sigue con lo del cliente
+    r.guardar("a.json", "de Marcos\n", "Cambio de Marcos");
+    r.subir("main");
+    r.paso("sincronizar", (s) => /Pasar main a contenido/.test(s.name ?? ""), {}, join(r.dir, "despues"));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("contenido", "a.json"), "pendiente");
+    // el cliente guarda en main y está bien: vale lo último que guardó
+    r.git("checkout", "-q", "main");
+    r.guardar("a.json", "lo último\n", "Update a.json (via Pages CMS)");
+    r.subir("main");
+    r.paso("revisar", (s) => /Pasar a contenido lo guardado/.test(s.name ?? ""));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("contenido", "a.json"), "lo último");
+  } finally {
+    r.fin();
+  }
+});
