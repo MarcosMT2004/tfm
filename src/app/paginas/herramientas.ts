@@ -3,12 +3,15 @@
 // hasta que él lo acepta. Aquí solo están las pantallas; lo que hace cada una está en su archivo:
 //   aviso con fechas → poner-aviso.ts     buscar y cambiar → buscar.ts     Excel → tabla.ts
 //   examen de una web → src/examen/       fotos ligeras → aligerar.ts
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { archivosDelPanel, textosDelPanel } from "../../guardian/cambios.js";
 import { escribirDatos, leerDatos } from "../../cliente-torpe/datos.js";
 import type { CampoPanel } from "../../cliente-torpe/panel.js";
 import { AREAS, veredicto, type Examen } from "../../examen/puntuar.js";
+import { compararWebs, htmlDeLaComparacion, type ExamenGuardado } from "../../examen/comparar.js";
+import { pdfDelInforme } from "../informe-pdf.js";
+import { fotosSinUsar, type SinUsar } from "../sin-usar.js";
 import { sitio } from "../../examen/informe.js";
 import { lineasDeRedireccion, type Mudanza } from "../../mudanza/mudanza.js";
 import { dondeSePublica } from "../../guardian/aviso-web.js";
@@ -90,7 +93,7 @@ const HERRAMIENTAS: { ruta: string; nombre: string; que: string; dibujo: Html }[
   {
     ruta: "examen",
     nombre: "Examinar una web",
-    que: "La de cualquiera, solo con su dirección. Nota, fallos y un PDF para enseñárselo a un posible cliente.",
+    que: "La de cualquiera, solo con su dirección. Nota, fallos, comparación con otras y un PDF para un posible cliente.",
     dibujo: html`<div class="dib-nota"><b>64</b><div><i style="--v:90%"></i><i style="--v:45%"></i><i style="--v:72%"></i><i style="--v:30%"></i></div></div>`,
   },
   {
@@ -108,7 +111,7 @@ const HERRAMIENTAS: { ruta: string; nombre: string; que: string; dibujo: Html }[
   {
     ruta: "fotos",
     nombre: "Aligerar fotos",
-    que: "Reduce de una vez las fotos que hacen lenta una web. Se ven igual y pesan mucho menos.",
+    que: "Reduce de una vez las fotos que hacen lenta una web y encuentra las que ya nadie usa.",
     dibujo: html`<div class="dib-peso"><span style="--v:100%">5,2 MB</span><span class="bien" style="--v:16%">0,6 MB</span></div>`,
   },
 ];
@@ -474,7 +477,7 @@ export async function proponerExcel(v: Record<string, string>): Promise<string> 
 
 const EXAMENES = join("resultados", "examenes");
 const carpetaExamen = (host: string) => join(EXAMENES, host);
-const leerExamen = (host: string): Examen | undefined => {
+const leerExamen = (host: string): ExamenGuardado | undefined => {
   const f = join(carpetaExamen(host), "examen.json");
   return /^[\w.-]+$/.test(host) && !host.includes("..") && existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
 };
@@ -493,16 +496,17 @@ export function paginaExaminar(error?: string, v: Record<string, string> = {}): 
     html`${error ? html`<p class="error" role="alert">${error}</p>` : ""}
       <form class="formulario" method="post" action="/herramientas/examen" data-espera="Empezando…">
         <div class="campo"><label for="url">Dirección de la web</label><input type="text" id="url" name="url" required placeholder="ejemplo.es" value="${v.url ?? ""}" autocomplete="off" spellcheck="false" inputmode="url"></div>
+        <div class="campo"><label for="rivales">Compararla con <span class="opcional">(opcional)</span></label><input type="text" id="rivales" name="rivales" placeholder="otro-bar.es, bar-de-al-lado.com" value="${v.rivales ?? ""}" autocomplete="off" spellcheck="false"><div class="ayuda">Hasta tres webs de la competencia, separadas por comas.</div></div>
         <div class="campo-doble"><div class="campo"><label for="marca">Quién firma el PDF</label><input type="text" id="marca" name="marca" value="${v.marca ?? ""}" placeholder="Tu nombre o tu marca" maxlength="60"></div>
         <div class="campo"><label for="colorpdf">Color del PDF</label><input type="color" id="colorpdf" name="color" value="${v.color ?? "#00463c"}"></div></div>
         <div><button class="boton boton-principal" type="submit">Examinar</button></div>
       </form>
       ${
         hechos.length
-          ? html`<h2>Webs examinadas</h2><ul class="examinadas">${hechos.map(({ host, e }) => {
+          ? html`<form method="get" action="/herramientas/comparar"><div class="cabeza-lista"><h2>Webs examinadas</h2>${hechos.length > 1 ? html`<button class="boton" type="submit">Comparar las marcadas</button>` : ""}</div><ul class="examinadas">${hechos.map(({ host, e }) => {
               const t = veredicto(e.nota);
-              return html`<li><a href="/herramientas/examen/${host}"><b class="nota-${t.tono}">${e.nota}</b><span><strong>${host}</strong><small>${t.texto} · ${fecha(e.fecha, false)}</small></span></a></li>`;
-            })}</ul>`
+              return html`<li>${hechos.length > 1 ? html`<input type="checkbox" name="web" value="${host}" aria-label="Comparar ${host}">` : ""}<a href="/herramientas/examen/${host}"><b class="nota-${t.tono}">${e.nota}</b><span><strong>${host}</strong><small>${t.texto} · ${fecha(e.fecha, false)}</small></span></a></li>`;
+            })}</ul></form>`
           : ""
       }`,
   );
@@ -523,12 +527,26 @@ const TSX = resolve("node_modules/tsx/dist/cli.mjs");
 export function examinar(v: Record<string, string>): { tarea?: Tarea; error?: string } {
   const host = hostDe(v.url ?? "");
   if (!host) return { error: "Eso no parece una dirección de internet. Escribe algo como «ejemplo.es»." };
+  const escritas = (v.rivales ?? "").split(/[\s,;]+/).filter(Boolean);
+  const rivales = escritas.map(hostDe);
+  if (rivales.includes(undefined)) return { error: `«${escritas[rivales.indexOf(undefined)]}» no parece una dirección de internet.` };
+  if (escritas.length > 3) return { error: "Se puede comparar con tres webs como mucho." };
   const id = `examen-${host.replace(/\./g, "-")}`;
   const ya = enCurso(id);
   if (ya) return { tarea: ya };
-  const args = [TSX, "src/examen/main.ts", "--url", v.url.trim(), "--carpeta", carpetaExamen(host)];
-  if (v.marca?.trim()) args.push("--marca", v.marca.trim());
-  if (/^#[0-9a-f]{6}$/i.test(v.color ?? "")) args.push("--color", v.color);
+  const marca = [...(v.marca?.trim() ? ["--marca", v.marca.trim()] : []), ...(/^#[0-9a-f]{6}$/i.test(v.color ?? "") ? ["--color", v.color] : [])];
+  const args = [TSX, "src/examen/main.ts", "--url", v.url.trim(), "--carpeta", carpetaExamen(host), ...marca];
+  const otras = [...new Set(rivales as string[])].filter((r) => r !== host);
+  const escrita = (r: string) => escritas[rivales.indexOf(r)]; // tal cual: hay webs que solo abren con «www»
+  if (otras.length)
+    return {
+      tarea: lanzar({
+        titulo: `Comparar ${host} con ${cuantos(otras.length, "web", "webs")}`,
+        webId: id,
+        pasos: [{ titulo: host, orden: process.execPath, args }, ...otras.map((r) => ({ titulo: r, orden: process.execPath, args: [TSX, "src/examen/main.ts", "--url", escrita(r), "--carpeta", carpetaExamen(r), ...marca], codigosBien: [1] }))],
+        resultado: { url: `/herramientas/comparar?${[host, ...otras].map((h) => `web=${h}`).join("&")}`, texto: "Ver la comparación" },
+      }),
+    };
   return { tarea: lanzar({ titulo: `Examinar ${host}`, webId: id, pasos: [{ titulo: "Visitar la web", orden: process.execPath, args }], resultado: { url: `/herramientas/examen/${host}`, texto: "Ver el examen" } }) };
 }
 
@@ -538,15 +556,16 @@ export function paginaExamen(host: string): string | undefined {
   const e = leerExamen(host);
   if (!e) return undefined;
   const t = veredicto(e.nota);
+  const antes = e.historial?.[0]; // la primera vez que se miró: así se ve lo que se ha ganado
   return pantalla(
     host,
     `Examinada el ${fecha(e.fecha)}. ${mayuscula(cuantos(e.paginas, "página mirada", "páginas miradas"))}.`,
     html`<section class="examen-cabeza examen-${t.tono}">
-        <div><b class="examen-nota">${e.nota}</b><h2>${t.texto}</h2><p>${e.hallazgos.length ? cuantos(e.hallazgos.length, "cosa que mejorar", "cosas que mejorar") : "Nada que mejorar"} · sobre 100</p>
+        <div><b class="examen-nota">${e.nota}</b><h2>${t.texto}</h2><p>${e.hallazgos.length ? cuantos(e.hallazgos.length, "cosa que mejorar", "cosas que mejorar") : "Nada que mejorar"} · sobre 100</p>${antes ? html`<p class="examen-antes"><strong>${antes.nota}</strong> el ${fecha(antes.fecha, false)}${e.nota > antes.nota ? `: ha subido ${e.nota - antes.nota}` : e.nota < antes.nota ? `: ha bajado ${antes.nota - e.nota}` : ": sigue igual"}</p>` : ""}
         <p class="acciones-herramienta"><a class="boton boton-oscuro" href="/herramientas/examen/${host}/examen.pdf" download>Descargar el PDF</a></p></div>
         ${archivoExamen(host, "movil.jpg") ? html`<img src="/herramientas/examen/${host}/movil.jpg" alt="${host} vista en un móvil" width="390" height="844">` : ""}
       </section>
-      <ul class="areas">${e.areas.map((a) => html`<li class="area-${a.nota >= 80 ? "bien" : a.nota >= 50 ? "aviso" : "mal"}"><span>${a.nombre}</span><b>${a.nota}</b><i style="--v:${a.nota}%"></i></li>`)}</ul>
+      <ul class="areas">${e.areas.map((a) => html`<li class="area-${a.nota >= 80 ? "bien" : a.nota >= 50 ? "aviso" : "mal"}"><span>${a.nombre}</span><b>${antes && antes.areas.find((x) => x.nombre === a.nombre)?.nota !== a.nota ? html`<small>${antes.areas.find((x) => x.nombre === a.nombre)?.nota} → </small>` : ""}${a.nota}</b><i style="--v:${a.nota}%"></i></li>`)}</ul>
       ${(["importante", "medio", "detalle"] as const).map((p) => {
         const de = e.hallazgos.filter((h) => h.peso === p);
         return de.length ? html`<section class="bloque hallazgos"><h2>${punto(PESOS[p][1])} ${PESOS[p][0]}</h2>${de.map((h) => html`<div><h3>${mayuscula(h.que)}</h3><p>${mayuscula(h.porque)}. <strong>Arreglo:</strong> ${h.arreglo}.</p>${h.donde.length ? html`<small>${h.donde.slice(0, 5).map(sitio).join(" · ")}</small>` : ""}</div>`)}</section>` : "";
@@ -554,6 +573,34 @@ export function paginaExamen(host: string): string | undefined {
       ${e.bien.length ? html`<section class="bloque"><h2>${punto("bien")} Lo que ya está bien</h2><ul class="corregir">${e.bien.map((b) => html`<li>${b}</li>`)}</ul></section>` : ""}
       <p class="nota">Cada apartado (${Object.values(AREAS).join(", ").toLowerCase()}) empieza en 100 y baja 35 puntos por cada cosa importante, 15 por cada una que conviene y 6 por cada detalle. No es una nota de Google ni una revisión legal.</p>`,
   );
+}
+
+const paraComparar = (hosts: string[]) => [...new Set(hosts)].slice(0, 4).flatMap((h) => leerExamen(h) ?? []);
+
+export function paginaComparar(hosts: string[]): string {
+  const es = paraComparar(hosts);
+  if (es.length < 2) return pantalla("Comparar webs", "", html`${bloque("marca", ICONOS_MENU.herramientas, "Faltan webs", "Marca al menos dos webs examinadas.")}<p class="acciones-herramienta"><a class="boton boton-principal" href="/herramientas/examen">Elegirlas</a></p>`);
+  const c = compararWebs(es);
+  const si = (x: boolean) => html`<span class="${x ? "nota-bien" : "nota-mal"}">${x ? "Sí" : "No"}</span>`;
+  return pantalla(
+    "Comparar webs",
+    `${c.webs[0].host} al lado de ${c.webs.slice(1).map((w) => w.host).join(", ")}.`,
+    html`<div class="envoltura-tabla" tabindex="0" role="region" aria-label="Comparación"><table class="comparar"><thead><tr><td></td>${c.webs.map((w) => html`<th scope="col"><a href="/herramientas/examen/${w.host}">${w.host}</a><b class="nota-${veredicto(w.nota).tono}">${w.nota}</b></th>`)}</tr></thead><tbody>
+      ${c.areas.map((a) => html`<tr><th scope="row">${a.nombre}</th>${a.notas.map((n, i) => html`<td class="${a.mejores.includes(i) ? "gana" : ""}"><strong>${n}</strong><i style="--v:${n}%"></i></td>`)}</tr>`)}
+      ${c.tiene.map((t) => html`<tr><th scope="row">${t.que}</th>${t.cada.map((x) => html`<td>${si(x)}</td>`)}</tr>`)}
+    </tbody></table></div>
+    ${c.leFalta.length ? html`<section class="bloque"><h2>Lo que otras tienen y ${c.webs[0].host} no</h2><ul class="corregir">${c.leFalta.map((t) => html`<li>${t}</li>`)}</ul></section>` : ""}
+    <form class="formulario" method="get" action="/herramientas/comparar/comparacion.pdf" data-descarga>${c.webs.map((w) => html`<input type="hidden" name="web" value="${w.host}">`)}<h2 class="sin-margen">Para enseñársela al dueño</h2><div class="campo-doble"><div class="campo"><label for="marca">Quién firma el PDF</label><input type="text" id="marca" name="marca" placeholder="Tu nombre o tu marca" maxlength="60"></div><div class="campo"><label for="colorpdf">Color del PDF</label><input type="color" id="colorpdf" name="color" value="#00463c"></div></div><div><button class="boton boton-principal" type="submit">Descargar el PDF</button></div></form>`,
+  );
+}
+
+export async function pdfComparar(url: URL): Promise<{ datos: Buffer; nombre: string } | undefined> {
+  const es = paraComparar(url.searchParams.getAll("web"));
+  if (es.length < 2) return undefined;
+  const c = compararWebs(es);
+  const salida = join(EXAMENES, `comparacion-${c.webs[0].host}.pdf`);
+  await pdfDelInforme(htmlDeLaComparacion(c, { nombre: url.searchParams.get("marca") ?? undefined, color: url.searchParams.get("color") ?? undefined }, es[0].fecha), salida, { top: "0", bottom: "0", left: "0", right: "0" });
+  return { datos: readFileSync(salida), nombre: `comparacion-${c.webs[0].host}.pdf` };
 }
 
 // ───────────────────────── Mudanza ─────────────────────────
@@ -727,7 +774,7 @@ export async function prepararEntrega(v: Record<string, string>): Promise<{ tare
       titulo: `Preparar la entrega de ${w.nombre}`,
       webId: id,
       pasos: [
-        { titulo: "Mirar la web publicada", orden: process.execPath, args: [TSX, "src/examen/main.ts", "--url", url, "--carpeta", carpeta] },
+        { titulo: "Mirar la web publicada", orden: process.execPath, args: [TSX, "src/examen/main.ts", "--url", url, "--carpeta", carpeta], codigosBien: [1] }, // si no se abre, la lista lo dice y la guía sale igual
         // si la copia no se puede generar, la guía sale sin capturas en vez de quedarse sin guía
         ...(conCopia ? [{ titulo: "Capturas de la guía", orden: process.execPath, args: [TSX, "src/cliente-torpe/mapa.ts", "--web", w.config!, "--copia", w.copia!, "--salida", join(carpeta, "guia")], codigosBien: [1] }] : []),
         { titulo: "Guía en PDF", orden: process.execPath, args: guia },
@@ -747,7 +794,16 @@ const leerFotos = (id: string): ResumenFotos | undefined => {
   const f = join(carpetaFotos(id), "resumen.json");
   return existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
 };
-const megas = (b: number) => `${num(b / 1048576)} MB`;
+const carpetaSinUsar = (id: string) => join("datos", "cache", "fotos-sin-usar", id);
+const leerSinUsar = (id: string): SinUsar | undefined => {
+  const f = join(carpetaSinUsar(id), "resumen.json");
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
+};
+export const fotoSinUsar = (id: string, n: number) => {
+  const f = buscarWeb(id) && leerSinUsar(id)?.fotos[n] && join(carpetaSinUsar(id), String(n));
+  return f && existsSync(f) ? readFileSync(f) : undefined;
+};
+const megas = (b: number) => (b < 104858 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${num(b / 1048576)} MB`);
 
 /** Una foto de antes o de después, solo si está en la lista (no vale cualquier ruta del ordenador). */
 export function fotoAligerada(id: string, cual: "antes" | "despues", n: number): { datos: Buffer; png: boolean } | undefined {
@@ -773,6 +829,13 @@ export function paginaFotos(id?: string): string {
     cuerpo = html`${r ? bloque("bien", DIBUJO_BIEN, "Las fotos ya están bien", `${r.miradas ? `Se han mirado las ${r.miradas} que pesan más de 300 KB y no se gana nada reduciéndolas` : "Ninguna pesa más de 300 KB"} (${fecha(r.fecha)}).`) : ""}
       <section class="bloque"><h2>${r ? "Mirarlo otra vez" : "Buscar fotos pesadas"}</h2><p>Se bajan las fotos de más de 300 KB, se reducen en este ordenador y se enseñan las de antes y las de después. En la web no cambia nada hasta que aceptas la propuesta.</p>
       <form method="post" action="/herramientas/fotos" data-espera="Empezando…"><input type="hidden" name="web" value="${w.id}"><button class="boton boton-principal" type="submit">Buscar en ${w.nombre}</button></form></section>`;
+  const s = w && leerSinUsar(w.id);
+  if (w && s?.fotos.length)
+    cuerpo = html`${cuerpo}<form method="post" action="/herramientas/fotos/borrar" data-espera="Proponiendo…"><input type="hidden" name="web" value="${w.id}">
+      <div class="cabeza-lista"><div><h2>${mayuscula(cuantos(s.fotos.length, "foto que nadie usa", "fotos que nadie usa"))}</h2><p class="nota">Su nombre no sale en ningún archivo de la web. Suelen ser las viejas que el cliente cambió. Marca las que sobren: ${megas(s.fotos.reduce((n, f) => n + f.bytes, 0))} en total.</p></div><button class="boton" type="submit">Proponer quitar las marcadas</button></div>
+      <ul class="galeria sin-usar">${s.fotos.slice(0, 60).map((f, i) => html`<li><label><img loading="lazy" src="/herramientas/fotos/${w.id}/sin-usar/${i}" alt=""><p><input type="checkbox" name="foto-${i}" value="si"><strong>${f.archivo.split("/").pop()}</strong><span>${megas(f.bytes)}</span></p></label></li>`)}</ul>
+      ${s.fotos.length > 60 ? html`<p class="nota">Se enseñan las 60 que más pesan.</p>` : ""}</form>`;
+  else if (w && s) cuerpo = html`${cuerpo}<p class="nota">Ninguna de las ${s.de} fotos de la web sobra: todas salen en algún sitio.</p>`;
   return pantalla("Aligerar fotos", "Las fotos pesadas son lo que más tarda en cargar una web, sobre todo en el móvil.", webs().length ? html`${elegirWeb("/herramientas/fotos", w)}${cuerpo}` : sinWebs());
 }
 
@@ -785,7 +848,7 @@ export function aligerarFotos(v: Record<string, string>): Tarea | undefined {
     lanzar({
       titulo: `Aligerar las fotos de ${w.nombre}`,
       webId: id,
-      pasos: [{ titulo: "Reducir las fotos", orden: process.execPath, args: [TSX, "src/app/aligerar.ts", "--repo", w.repo, "--rama", "contenido", "--salida", carpetaFotos(w.id)] }],
+      pasos: [{ titulo: "Reducir las fotos", orden: process.execPath, args: [TSX, "src/app/aligerar.ts", "--repo", w.repo, "--rama", "contenido", "--salida", carpetaFotos(w.id)] }, { titulo: "Buscar las que nadie usa", orden: process.execPath, args: [TSX, "src/app/sin-usar.ts", "--repo", w.repo, "--rama", "contenido", "--salida", carpetaSinUsar(w.id)], codigosBien: [1] }],
       resultado: { url: `/herramientas/fotos?web=${w.id}`, texto: "Ver las fotos" },
     })
   );
@@ -812,6 +875,34 @@ export async function proponerFotos(v: Record<string, string>): Promise<string> 
     cuerpo = propuestaLista(`${mayuscula(cuantos(siguen.length, "foto", "fotos"))} de ${w.nombre}: de ${suma("antes")} a ${suma("despues")}.`, url);
   } catch (e) {
     cuerpo = noSePudo("No se han podido proponer las fotos", e, `/herramientas/fotos?web=${w.id}`);
+  }
+  return pantalla("Aligerar fotos", w.nombre, cuerpo);
+}
+
+export async function proponerBorrarFotos(v: Record<string, string>): Promise<string> {
+  const w = webDe(v.web);
+  const s = w && leerSinUsar(w.id);
+  const marcadas = s?.fotos.filter((_f, i) => v[`foto-${i}`]) ?? [];
+  if (!w || !marcadas.length) return paginaFotos(v.web);
+  let cuerpo: Html;
+  try {
+    // el cliente puede haber puesto una de ellas mientras tanto: se vuelve a mirar lo último que ha guardado
+    const { carpeta, archivos } = await bajarContenido(w.repo, "contenido", true);
+    const textos = new Map((readdirSync(carpeta, { recursive: true, withFileTypes: true }) as Dirent[]).filter((f) => f.isFile()).map((f) => [join(f.parentPath, f.name), readFileSync(join(f.parentPath, f.name), "utf-8")]));
+    const sobran = new Set(fotosSinUsar(archivos, textos).map((f) => `${f.ruta} ${f.sha}`));
+    const quitar = marcadas.filter((f) => sobran.has(`${f.archivo} ${f.huella}`));
+    if (!quitar.length) throw new Error("Las fotos marcadas ya se usan o han cambiado. Vuelve a buscar.");
+    const url = await abrirPullRequest(w.repo, {
+      rama: ramaNueva("fotos-sin-usar"),
+      base: "contenido",
+      titulo: `Quitar ${cuantos(quitar.length, "foto", "fotos")} que no se ${quitar.length === 1 ? "usa" : "usan"}`,
+      cuerpo: ["Su nombre no sale en ningún archivo de la web:", "", ...quitar.map((f) => `- ${f.archivo} (${megas(f.bytes)})`), "", "Si alguna hace falta, siempre se puede recuperar del historial. Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
+      archivos: new Map(),
+      borrar: quitar.map((f) => f.archivo),
+    });
+    cuerpo = propuestaLista(`Quitar ${cuantos(quitar.length, "foto", "fotos")} de ${w.nombre}.`, url);
+  } catch (e) {
+    cuerpo = noSePudo("No se ha podido proponer", e, `/herramientas/fotos?web=${w.id}`);
   }
   return pantalla("Aligerar fotos", w.nombre, cuerpo);
 }

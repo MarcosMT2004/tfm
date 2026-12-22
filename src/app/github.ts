@@ -501,14 +501,15 @@ const esTexto = (b: Buffer) => !b.includes(0) && Buffer.from(b.toString("utf-8")
  */
 export async function abrirPullRequest(
   repo: string,
-  o: { rama: string; titulo: string; cuerpo: string; archivos: Map<string, Buffer>; renovar?: string; base?: string },
+  o: { rama: string; titulo: string; cuerpo: string; archivos: Map<string, Buffer>; renovar?: string; base?: string; borrar?: string[] },
 ): Promise<string> {
   const destino = o.base ?? "main"; // los arreglos del contenido van a la rama del cliente («contenido»)
   const base = (await pedir(`/repos/${repo}/git/ref/heads/${destino}`)).object.sha as string;
   const commitBase = await pedir(`/repos/${repo}/git/commits/${base}`);
   const arbolBase = await pedir(`/repos/${repo}/git/trees/${commitBase.tree.sha}?recursive=1`);
   const remotos = (arbolBase.tree as any[]).filter((x) => x.type === "blob").map((x) => x.path as string);
-  const arbol = [];
+  // solo se borra lo que sigue estando: GitHub no deja borrar dos veces
+  const arbol: object[] = (o.borrar ?? []).filter((r) => remotos.includes(r)).map((r) => ({ path: r, mode: "100644", type: "blob", sha: null }));
   for (const e of entradasDelArbol(o.archivos, remotos, o.renovar ?? "\0")) {
     if (!e.datos) arbol.push({ path: e.path, mode: e.mode, type: e.type, sha: null });
     else if (esTexto(e.datos)) arbol.push({ path: e.path, mode: e.mode, type: e.type, content: e.datos.toString("utf-8") });

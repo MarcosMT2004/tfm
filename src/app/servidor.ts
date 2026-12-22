@@ -21,7 +21,7 @@ import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
-import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, portadaHerramientas, prepararEntrega, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
+import { aligerarFotos, archivoExamen, archivoMudanza, errorEntrega, examinar, fotoAligerada, fotoSinUsar, guiaEntrega, marcarEntrega, mudar, paginaAviso, paginaBuscar, paginaComparar, paginaEntrega, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaMudanza, paginaMudanzaDe, paginaTiempo, plantillaExcel, pdfComparar, portadaHerramientas, prepararEntrega, proponerBorrarFotos, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerMudanza, proponerRecuperar } from "./paginas/herramientas.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
@@ -206,6 +206,11 @@ const RUTAS: Ruta[] = [
     const jpg = archivoExamen(m[1], "movil.jpg");
     return jpg && { jpg };
   }],
+  [/^\/herramientas\/comparar$/, "GET", (_m, _r, url) => ({ html: paginaComparar(url.searchParams.getAll("web")) })],
+  [/^\/herramientas\/comparar\/comparacion\.pdf$/, "GET", async (_m, _r, url) => {
+    const pdf = await pdfComparar(url);
+    return pdf && { pdf };
+  }],
   [/^\/herramientas\/mudanza$/, "GET", () => ({ html: paginaMudanza() })],
   [/^\/herramientas\/mudanza$/, "POST", async (_m, req) => {
     const v = await formulario(req);
@@ -230,6 +235,11 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/entrega\/([\w-]+)\/guia\.pdf$/, "GET", (m) => {
     const pdf = guiaEntrega(m[1]);
     return pdf && { pdf };
+  }],
+  [/^\/herramientas\/fotos\/borrar$/, "POST", async (_m, req) => ({ html: await proponerBorrarFotos(await formulario(req)) })],
+  [/^\/herramientas\/fotos\/([\w-]+)\/sin-usar\/(\d+)$/, "GET", (m) => {
+    const jpg = fotoSinUsar(m[1], Number(m[2]));
+    return jpg && { jpg };
   }],
   [/^\/herramientas\/fotos$/, "GET", (_m, _r, url) => ({ html: paginaFotos(url.searchParams.get("web") ?? undefined) })],
   [/^\/herramientas\/fotos$/, "POST", async (_m, req) => {

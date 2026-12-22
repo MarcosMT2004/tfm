@@ -36,12 +36,14 @@ Marcos: «los mensajes amarillos me dan la impresión de que algo está fallando
 - **Verde:** bien. **Gris:** no se sabe o no importa (una web sin conectar, una de pruebas).
 Nada se esconde: una web sin conectar no se cuenta en «Todo en orden en 2 webs» y se dice al lado.
 
-## Herramientas (22-12, ronda 8)
-Lo que ahorra trabajo a mano, aparte de vigilar: poner un aviso con fechas, buscar y cambiar en todas las webs, cargar un Excel, examinar una web y aligerar fotos.
-- **La portada son cinco tarjetas con un dibujo que enseña el resultado** (`.herramienta`), no un icono ni una lista: el aviso puesto en una web, la palabra marcada, la tabla, la nota, los megas de antes y de después. Se entiende sin leer.
+## Herramientas (22-12, rondas 8 y 9)
+Lo que ahorra trabajo a mano, aparte de vigilar: aviso con fechas, máquina del tiempo, cargar un Excel, buscar y cambiar, examinar y comparar webs, mudanza, entregar una web y aligerar fotos.
+- **La portada son ocho tarjetas (dos grandes y dos filas de tres) con un dibujo que enseña el resultado** (`.herramienta`), no un icono ni una lista: el aviso puesto en una web, la palabra marcada, la tabla, la nota, los megas de antes y de después. Se entiende sin leer.
 - **Los dibujos usan solo los grises y el lima.** El lima marca lo que hace la herramienta.
 - **Todas funcionan igual:** eliges la web, ves qué va a cambiar y se propone en GitHub. Nada cambia hasta que lo aceptas.
 - **El bloque de color** sale cuando hay un resultado (la nota, los megas), no antes.
+- **Lo que hay que hacer va en una lista** (`.puntos`): primero lo que falla (arco ámbar), después lo que marca la persona (círculo lima vacío) y al final, en gris, lo que ya está bien.
+- **Al comparar,** la primera columna es la web de la que se habla y lleva fondo; el lima marca quién gana en cada fila.
 - En el móvil, «Herramientas» en el menú de abajo se llama «Útiles», para que quepan cinco.
 
 ## Armazón

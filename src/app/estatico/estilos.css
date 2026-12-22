@@ -1350,3 +1350,29 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .marca-hecha { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 2px solid var(--neon); border-radius: 50%; background: none; cursor: pointer; }
 .marca-hecha:hover { background: color-mix(in srgb, var(--neon) 22%, transparent); }
 .punto-bien .marca-hecha { border-color: transparent; }
+.puntos .punto-mal { color: inherit; } /* es una lista de cosas por hacer, no un error */
+
+/* Comparar webs */
+.cabeza-lista { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin: 32px 0 16px; }
+.cabeza-lista h2, .cabeza-lista p { margin: 0; } .cabeza-lista > div { flex: 1 1 320px; }
+.opcional { color: var(--suave); font-weight: 400; }
+.examinadas li { position: relative; }
+.examinadas input, .sin-usar input { width: 24px; height: 24px; margin: 0; accent-color: var(--neon); }
+.examinadas input { position: absolute; top: 50%; right: 18px; translate: 0 -50%; }
+.examinadas input + a { padding-right: 56px; }
+.examinadas li:has(:checked) a { border-color: var(--neon); }
+.comparar { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 560px; }
+.comparar :is(th, td) { padding: 14px 16px; border-bottom: 1px solid var(--linea-fuerte); text-align: left; font-weight: 400; }
+.comparar tbody th { color: var(--suave); }
+.comparar thead a { display: block; overflow-wrap: anywhere; color: var(--texto); font-weight: 600; }
+.comparar thead b { display: block; margin-top: 6px; font: 650 52px/1 var(--titulos); }
+.comparar :is(th, td):nth-child(2) { background: var(--alto); }
+.comparar td strong { font: 650 22px/1 var(--titulos); }
+.comparar td i { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: linear-gradient(var(--control) 0 0) 0 / var(--v) 100% no-repeat var(--linea-fuerte); }
+.comparar .gana strong { color: var(--neon); } .comparar .gana i { background-image: linear-gradient(var(--neon) 0 0); }
+.examen-antes strong { font: 650 24px/1 var(--titulos); }
+.areas b small { font: 400 15px/1 var(--letra, inherit); color: var(--suave); }
+.sin-usar { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.sin-usar li { border: 2px solid transparent; } .sin-usar li:has(:checked) { border-color: var(--neon); }
+.sin-usar label { cursor: pointer; } .sin-usar img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--linea); }
+.sin-usar p { align-items: center; }
