@@ -4,6 +4,7 @@
 //
 // Lo que ya no puede cambiar (una ejecución terminada, su aviso) se guarda en datos/cache/ para no
 // pedirlo otra vez; lo demás se guarda 1 minuto en memoria.
+import { esDirecto } from "./directos.js";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -250,6 +251,8 @@ export interface Paso {
   segundos?: number;
   /** El cambio revisado (ronda 6, mejora 1: saber si un guardado del panel se ha quedado sin revisar). */
   sha?: string;
+  /** Ronda 8: el panel lo guardó directamente en «main». `revisado`: el Guardián lo miró igual (versión nueva del flujo). */
+  directo?: { revisado: boolean };
 }
 
 /** Las últimas ejecuciones del Guardián en un repositorio. Las terminadas se completan con su aviso. */
@@ -275,6 +278,10 @@ async function paso(repo: string, run: any): Promise<Paso> {
   };
   if (run.status !== "completed") return base;
   if (run.head_branch !== "contenido") {
+    if (esDirecto(base.rama, base.titulo)) {
+      const j = await pedirConCache(`/repos/${repo}/actions/runs/${run.id}/jobs`, 86400).catch(() => undefined); // ya ha terminado: no cambia
+      base.directo = { revisado: ((j?.jobs ?? []) as any[]).some((t) => t.name === "revisar" && t.conclusion !== "skipped") };
+    }
     if (run.conclusion === "success") return { ...base, estado: "sincronizado" };
     return { ...base, estado: "error", error: await errorDe(repo, run).catch(() => undefined) };
   }

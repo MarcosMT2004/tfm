@@ -8,6 +8,9 @@
 #     el cambio y pasa el Guardián.
 #   - Si todo está bien, pasa el cambio a «main» y la web se publica como siempre (Cloudflare,
 #     GitHub Pages…, lo que publique desde «main»).
+#   - Si el panel guarda directamente en «main» (pasa si se queda abierto en esa rama), el cambio ya está
+#     publicado, pero se revisa igual: si rompe la web, se quita de «main» y se deja en «contenido», como
+#     cualquier otro cambio frenado (ronda 8).
 #   - Si no, «main» no se toca (la web sigue como estaba) y el aviso queda en el resumen de la
 #     ejecución; si están puestos los datos de correo, también se le manda al cliente.
 #
@@ -60,10 +63,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # ¿Hay en «main» cambios del panel que no han pasado por «contenido»? (ronda 8: en la web de Víctor pasó dos
+  # veces el 16-12 y se publicaron sin revisar). «base» es lo último que tenían en común las dos ramas.
+  directos:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      cuantos: ${{ steps.mirar.outputs.cuantos }}
+      base: ${{ steps.mirar.outputs.base }}
+    steps:
+      - name: Esperar a que el cliente acabe de guardar
+        if: contains(github.event.head_commit.message, '(via Pages CMS)')
+        run: sleep $(( ${ESPERA_MINUTOS:-0} * 60 ))
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Buscar cambios del panel guardados en main
+        id: mirar
+        run: |
+          base=$(git merge-base origin/contenido origin/main 2>/dev/null || git rev-parse origin/main)
+          cuantos=$(git log --first-parent --no-merges --format=%s "$base..origin/main" | grep -c '(via Pages CMS)$' || true)
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then cuantos=despues; fi # hay algo más nuevo: lo mira la siguiente ejecución
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "cuantos=$cuantos" >> "$GITHUB_OUTPUT"
+
   # Cuando Marcos cambia «main» (código, diseño), «contenido» se pone al día sola: así el cliente sigue
   # viendo en el panel lo último. Lo que sube este flujo no vuelve a lanzar el Guardián.
   sincronizar:
-    if: github.ref_name == 'main'
+    needs: directos
+    if: needs.directos.outputs.cuantos == '0'
     runs-on: ubuntu-latest
     timeout-minutes: 5 # límite: si algo se cuelga, no gasta los minutos del mes
     steps:
@@ -107,12 +137,16 @@ jobs:
           fi
 
   revisar:
-    needs: esperar
-    if: github.ref_name == 'contenido' && needs.esperar.outputs.ultimo == 'si'
+    needs: [esperar, directos]
+    # un cambio de «contenido» (lo normal) o los que el panel ha guardado directamente en «main»
+    if: >-
+      !cancelled() && (needs.esperar.outputs.ultimo == 'si' ||
+      (needs.directos.result == 'success' && needs.directos.outputs.cuantos != '0' && needs.directos.outputs.cuantos != 'despues'))
     runs-on: ubuntu-latest
     timeout-minutes: 20 # límite: si algo se cuelga, no gasta los minutos del mes
     env:
       CORREO_SERVIDOR: ${{ secrets.CORREO_SERVIDOR }}
+      BASE: ${{ needs.directos.outputs.base || 'origin/main' }} # con qué se compara: lo publicado antes del cambio
     steps:
       - name: Versión nueva (rama contenido)
         uses: actions/checkout@v4
@@ -121,7 +155,7 @@ jobs:
           fetch-depth: 0
 
       - name: Versión publicada (rama main)
-        run: git -C despues worktree add ../antes origin/main
+        run: git -C despues worktree add --detach ../antes "$BASE"
 
       - name: ¿Herramienta dentro de la web?
         id: copia
@@ -190,7 +224,7 @@ jobs:
           retention-days: 90
 
       - name: Publicar (pasar el cambio a main)
-        if: steps.guardian.outcome == 'success' && steps.veredicto.outputs.veredicto != 'esperando'
+        if: github.ref_name == 'contenido' && steps.guardian.outcome == 'success' && steps.veredicto.outputs.veredicto != 'esperando'
         run: |
           cd despues
           git config user.name "Guardián"
@@ -209,8 +243,44 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      # Lo guardado directamente en «main» está bien: ya está publicado, solo falta que «contenido» lo tenga.
+      - name: Pasar a contenido lo guardado en main
+        if: github.ref_name == 'main' && steps.guardian.outcome == 'success' && steps.veredicto.outputs.veredicto != 'esperando'
+        run: |
+          cd despues
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          git checkout -B contenido origin/contenido
+          git merge --no-edit "$GITHUB_SHA"
+          git push origin contenido
+
+      # Rompe la web (o toca algo delicado): se quita de «main» y se queda en «contenido». Así el cliente no
+      # pierde lo que escribió y lo puede arreglar en su panel. Después se lanza la revisión normal de
+      # «contenido», que es la que avisa al cliente o espera el visto bueno.
+      - name: Quitar de main lo guardado sin revisar
+        if: github.ref_name == 'main' && (steps.veredicto.outputs.veredicto == 'frenado' || steps.veredicto.outputs.veredicto == 'esperando')
+        run: |
+          cd despues
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          cambios=$(git log --first-parent --no-merges --format='%H %s' "$BASE..$GITHUB_SHA" | grep '(via Pages CMS)$' | cut -d' ' -f1)
+          git checkout -B quitar "$GITHUB_SHA"
+          git revert --no-edit $cambios
+          # «-s ours»: contenido apunta que ya conoce esa marcha atrás, pero se queda con lo del cliente
+          git checkout -B contenido origin/contenido
+          if git merge --no-edit "$GITHUB_SHA"; then git merge --no-edit -s ours quitar; else git merge --abort; fi
+          git fetch origin main
+          git checkout -B main origin/main
+          git merge --no-edit quitar
+          git push --atomic origin main contenido
+          echo "El panel guardó en «main» y el cambio no se puede publicar tal cual: la web ha vuelto a como estaba y el cambio espera en «contenido»." >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi
+          gh workflow run guardian.yml --ref contenido
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Correo al cliente
-        if: steps.guardian.outcome == 'failure' && env.CORREO_SERVIDOR != ''
+        if: github.ref_name == 'contenido' && steps.guardian.outcome == 'failure' && env.CORREO_SERVIDOR != ''
         uses: dawidd6/action-send-mail@v24
         with:
           server_address: ${{ secrets.CORREO_SERVIDOR }}
@@ -227,5 +297,5 @@ jobs:
           attachments: capturas/*.png # antes y después, en el móvil
 
       - name: Marcar como fallido si no se publica
-        if: steps.guardian.outcome == 'failure'
+        if: steps.guardian.outcome == 'failure' && (github.ref_name == 'contenido' || steps.veredicto.outputs.veredicto != 'frenado')
         run: exit 1

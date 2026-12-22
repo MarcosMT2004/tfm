@@ -1,7 +1,7 @@
 // Pruebas de «¿se ha publicado de verdad?» (idea 4 de la ronda 4).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { estadoPublicacion, mismaPagina } from "./publicado.js";
+import { estadoPublicacion, mismaPagina, ultimaFallida } from "./publicado.js";
 
 const guardian = (fecha: string, estado = "publicado") => ({ fecha, estado, rama: "contenido" }) as any;
 const publicar = (creada: string, status: string, conclusion: string | null) => ({ creada, status, conclusion, url: "u" });
@@ -44,4 +44,17 @@ test("mirarWebPublicada: lee la portada como un visitante y dice si es la del re
   } finally {
     s.close();
   }
+});
+
+test("mismaPagina: el script que Cloudflare añade solo no cuenta; uno de la web sí", () => {
+  const cf = `<script>(function(){a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js'})();</script>`;
+  assert.equal(mismaPagina(`<h1>Hola</h1><script>a()</script>${cf}</body>`, "<h1>Hola</h1><script>a()</script></body>"), true);
+  assert.equal(mismaPagina(`<h1>Hola</h1><script>b()</script>${cf}</body>`, "<h1>Hola</h1><script>a()</script></body>"), false);
+});
+
+test("ultimaFallida: solo si la publicación más nueva que ha terminado falló", () => {
+  const mal = publicar("2026-12-12T11:00:00Z", "completed", "failure");
+  assert.equal(ultimaFallida([mal, publicar("2026-12-12T10:00:00Z", "completed", "success")]), mal);
+  assert.equal(ultimaFallida([mal, publicar("2026-12-12T12:00:00Z", "completed", "success")]), undefined);
+  assert.equal(ultimaFallida([publicar("2026-12-12T13:00:00Z", "in_progress", null), mal]), mal);
 });

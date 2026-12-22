@@ -4,7 +4,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { actualizacionesAbiertas, cabezaDeRama, conMemoria, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
 import { cambioSinRevisar } from "./vigilante.js";
-import { estadoPublicacion, mirarWebPublicada, type TipoPublicacion } from "./publicado.js";
+import { estadoPublicacion, mirarWebPublicada, ultimaFallida, type TipoPublicacion } from "./publicado.js";
+import { avisoDirectos } from "./directos.js";
 import { leerResumen, leerReglas } from "./explicar.js";
 import type { Web } from "./registro.js";
 import { apuntarTono, haceCuanto, type Tono } from "./vista.js";
@@ -41,6 +42,8 @@ export interface EstadoWeb {
   reglasSinPoner?: number;
   /** Ronda 5, mejora 10: ramas «guardian-…» de propuestas ya cerradas. */
   ramasViejas?: string[];
+  /** Ronda 8: el panel publicó cambios sin pasar por el Guardián y la web aún no tiene la versión que los revisa. */
+  sinRevisar?: string;
   /** Pendientes que añaden otras comprobaciones (publicación fallida, más frágil…), para la bandeja. */
   pendientesExtra?: Omit<import("./bandeja.js").Pendiente, "web">[];
   frase: string;
@@ -99,6 +102,13 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
         }
       }
       if (conHistorial && e.repo.guardianInstalado) e.publicacion = await publicacion(web, e);
+      // ronda 8: ¿ha guardado el panel en «main», saltándose el Guardián?
+      if (conHistorial && e.pasos.some((p) => p.directo)) {
+        const flujo = await leerArchivo(web.repo, ".github/workflows/guardian.yml").catch(() => undefined);
+        const directos = flujo === undefined ? undefined : avisoDirectos(e.pasos, flujo, { repo: web.repo }, new Date());
+        if (directos) (e.pendientesExtra ??= []).push({ ...directos, enlace: directos.enlace || `/web/${web.id}` });
+        if (directos?.urgencia === 1) e.sinRevisar = directos.que;
+      }
       if (conHistorial) e.ramasViejas = await ramasViejas(web.repo).catch(() => undefined);
       // ronda 6, mejora 6: actualizaciones de Dependabot que siguen abiertas (las que no se pudieron unir solas)
       if (conHistorial && e.repo.guardianInstalado) {
@@ -124,7 +134,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
   }
   const pub = e.publicacion;
   if (pub?.tipo === "fallo" || pub?.tipo === "no-empezo")
-    (e.pendientesExtra ??= []).push({ urgencia: 1, que: pub.tipo === "fallo" ? "El Guardián dio por bueno el último cambio, pero la publicación falló: no está en internet" : "El último cambio pasó el Guardián, pero no ha empezado ninguna publicación", hacer: "Mira el registro de la publicación en GitHub y vuelve a lanzarla", enlace: pub.url ?? `/web/${web.id}` });
+    (e.pendientesExtra ??= []).push({ urgencia: 1, que: pub.tipo === "fallo" ? "La última publicación falló: el último cambio no está en internet" : "El último cambio pasó el Guardián, pero no ha empezado ninguna publicación", hacer: "Mira el registro de la publicación en GitHub y vuelve a lanzarla", enlace: pub.url ?? `/web/${web.id}` });
   if (pub?.web && pub.responde === false) (e.pendientesExtra ??= []).push({ urgencia: 1, que: `La web no responde en ${pub.web}`, hacer: "Mira el alojamiento (Cloudflare, GitHub Pages…)", enlace: pub.web });
   // idea 3 (ronda 4): si al repasar un cambio de Marcos la web aguanta menos, va a «Pendiente»
   const reg = leerRegresion(web);
@@ -192,6 +202,7 @@ function frase(e: EstadoWeb): Frase {
   }
   // ronda 6, mejora 5: un cambio delicado que espera el visto bueno de Marcos
   if (ultimo?.estado === "esperando") return { frase: "Un cambio espera tu visto bueno", detalle: ultimo.resultado?.delicados?.[0] ?? ultimo.titulo, tono: "acento" };
+  if (e.sinRevisar && e.web.tipo !== "prueba") return { frase: "Se publicaron cambios sin revisar", detalle: `${e.sinRevisar}. Actualiza el Guardián para que también los mire`, tono: "aviso" };
   // en una web de pruebas no hay cliente que proteger
   if (panelEnMain && e.web.tipo === "prueba") return { frase: "Web de pruebas", detalle: "Su panel guarda sin pasar por el Guardián. No hay ningún cliente detrás", tono: "neutro" };
   if (panelEnMain) return { frase: "Guardián instalado", detalle: "Pero la rama principal es «main»: el panel guarda sin pasar por el Guardián", tono: "aviso" };
@@ -205,12 +216,19 @@ async function publicacion(web: Web, e: EstadoWeb): Promise<EstadoWeb["publicaci
   const repo = web.repo!;
   const flujo = (await leerArchivo(repo, ".github/workflows/guardian.yml").catch(() => undefined))?.match(/^\s*FLUJO_PUBLICAR:\s*"([^"]+)"/m)?.[1];
   const r: NonNullable<EstadoWeb["publicacion"]> = { tipo: "nada" };
-  if (flujo) Object.assign(r, estadoPublicacion(e.pasos, await ejecucionesDe(repo, flujo).catch(() => [])));
+  if (flujo) {
+    const ejecuciones = await ejecucionesDe(repo, flujo).catch(() => []);
+    Object.assign(r, estadoPublicacion(e.pasos, ejecuciones));
+    // aunque el cambio no fuera del cliente: si lo último no se pudo publicar, internet sigue con lo de antes
+    const mal = ultimaFallida(ejecuciones);
+    if (mal && r.tipo !== "en-curso") Object.assign(r, { tipo: "fallo", url: mal.url });
+  }
   const url = web.url ?? e.repo?.web;
   if (url) {
-    // si la web se publica tal cual desde la raíz del repositorio, su portada tiene que ser la de main
-    const salida = web.config && existsSync(web.config) ? JSON.parse(readFileSync(web.config, "utf-8")).salida : undefined;
-    const portada = salida === "." ? await leerArchivo(repo, "index.html").catch(() => undefined) : undefined;
+    // Si la web se publica tal cual desde la raíz del repositorio, su portada tiene que ser la de main. Si se
+    // genera al publicar (la de Víctor), no: el index.html guardado en main puede ser viejo sin que pase nada.
+    const cfg = web.config && existsSync(web.config) ? JSON.parse(readFileSync(web.config, "utf-8")) : undefined;
+    const portada = cfg?.salida === "." && !cfg.construir?.trim() ? await leerArchivo(repo, "index.html").catch(() => undefined) : undefined;
     const m = await conMemoria(`web:${url}`, 120, () => mirarWebPublicada(url, portada));
     Object.assign(r, { web: url, responde: m.responde, alDia: m.alDia });
   }

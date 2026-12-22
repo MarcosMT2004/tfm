@@ -1,7 +1,10 @@
 // Pruebas de la plantilla de GitHub Actions del Guardián (npm test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import YAML from "yaml";
 
 const flujo = YAML.parse(readFileSync("plantillas/guardian.yml", "utf-8"));
@@ -13,7 +16,7 @@ test("plantilla (ronda 3, idea 4): espera a que el cliente acabe y solo revisa e
   const paso = esperar.steps.find((s: any) => s.id === "mirar");
   assert.match(paso.run, /sleep/);
   assert.match(paso.run, /contenido/);
-  assert.deepEqual([flujo.jobs.revisar.needs].flat(), ["esperar"]);
+  assert.ok([flujo.jobs.revisar.needs].flat().includes("esperar"));
   assert.match(flujo.jobs.revisar.if, /needs\.esperar\.outputs\.ultimo == 'si'/);
   assert.ok(flujo.env.ESPERA_MINUTOS !== undefined);
 });
@@ -22,4 +25,92 @@ test("plantilla (ronda 3, idea 9): el Guardián hace capturas y el correo las ad
   const pasos = flujo.jobs.revisar.steps;
   assert.match(pasos.find((s: any) => s.id === "guardian").run, /--capturas \.\.\/capturas/);
   assert.match(pasos.find((s: any) => s.name === "Correo al cliente").with.attachments, /capturas\/\*\.png/);
+});
+
+// Ronda 8: el panel guarda en «main» sin pasar por «contenido». Se ejecutan los mismos pasos del flujo (los
+// textos «run» de la plantilla) en repositorios de Git de verdad, con un «gh» de mentira.
+function repositorio() {
+  const dir = mkdtempSync(join(tmpdir(), "directos-"));
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_AUTHOR_NAME: "x", GIT_AUTHOR_EMAIL: "x@x", GIT_COMMITTER_NAME: "x", GIT_COMMITTER_EMAIL: "x@x" };
+  const git = (...a: string[]) => execFileSync("git", a, { cwd: join(dir, "despues"), encoding: "utf-8", env, stdio: ["ignore", "pipe", "pipe"] }).trim();
+  execFileSync("git", ["init", "-q", "--bare", "-b", "main", join(dir, "origen.git")], { env });
+  execFileSync("git", ["clone", "-q", join(dir, "origen.git"), join(dir, "despues")], { env, stdio: "ignore" });
+  const guardar = (archivo: string, texto: string, mensaje: string) => {
+    writeFileSync(join(dir, "despues", archivo), texto);
+    git("add", "-A");
+    git("commit", "-qm", mensaje);
+  };
+  const subir = (...ramas: string[]) => git("push", "-q", "origin", ...ramas);
+  git("checkout", "-q", "-B", "main");
+  guardar("a.json", "uno\n", "Primera versión");
+  git("branch", "contenido");
+  subir("main", "contenido");
+  /** Ejecuta un paso del flujo como lo haría GitHub y devuelve lo que deja en GITHUB_OUTPUT. */
+  const paso = (trabajo: string, cual: (s: any) => boolean, extra: Record<string, string> = {}, cwd = dir) => {
+    const run = flujo.jobs[trabajo].steps.find(cual).run as string;
+    writeFileSync(join(dir, "salida"), "");
+    execFileSync("bash", ["-e", "-c", `gh() { echo "$@" >> "${dir}/gh"; }\n${run}`], { cwd, env: { ...env, GITHUB_OUTPUT: join(dir, "salida"), GITHUB_STEP_SUMMARY: join(dir, "resumen"), GITHUB_SHA: git("rev-parse", "origin/main"), FLUJO_PUBLICAR: "publicar.yml", ...extra }, stdio: ["ignore", "ignore", "pipe"] });
+    return Object.fromEntries(readFileSync(join(dir, "salida"), "utf-8").trim().split("\n").map((l) => l.split("=")));
+  };
+  const mirar = () => paso("directos", (s) => s.id === "mirar", {}, join(dir, "despues"));
+  const ver = (rama: string, archivo: string) => git("show", `origin/${rama}:${archivo}`);
+  return { dir, git, guardar, subir, paso, mirar, ver, fin: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+test("directos (ronda 8): ve los cambios del panel guardados en main, y no los de Marcos ni los que ya pasaron por contenido", () => {
+  const r = repositorio();
+  try {
+    r.guardar("codigo.js", "x\n", "Cambio de Marcos");
+    r.subir("main");
+    assert.equal(r.mirar().cuantos, "0");
+    r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
+    r.guardar("b.json", "b\n", "Create b.json (via Pages CMS)");
+    r.subir("main");
+    assert.equal(r.mirar().cuantos, "2");
+    // si «contenido» ya los tiene, están revisados
+    r.git("push", "-q", "origin", "main:contenido");
+    assert.equal(r.mirar().cuantos, "0");
+  } finally {
+    r.fin();
+  }
+});
+
+test("directos (ronda 8): lo que rompe se quita de main, y el cliente no pierde lo que escribió", () => {
+  const r = repositorio();
+  try {
+    r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
+    r.guardar("codigo.js", "x\n", "Cambio de Marcos entre medias");
+    r.guardar("a.json", "roto\n", "Update a.json (via Pages CMS)");
+    r.subir("main");
+    const { base } = r.mirar();
+    r.paso("revisar", (s) => /Quitar de main/.test(s.name ?? ""), { BASE: base });
+    r.git("fetch", "-q");
+    assert.equal(r.ver("main", "a.json"), "uno"); // la web vuelve a como estaba…
+    assert.equal(r.ver("main", "codigo.js"), "x"); // …sin perder lo de Marcos
+    assert.equal(r.ver("contenido", "a.json"), "roto"); // y lo del cliente sigue en su panel
+    assert.match(readFileSync(join(r.dir, "gh"), "utf-8"), /publicar\.yml --ref main[\s\S]*guardian\.yml --ref contenido/);
+    // cuando el cliente lo arregla, pasa a main como siempre
+    r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+    r.guardar("a.json", "arreglado\n", "Update a.json (via Pages CMS)");
+    r.subir("contenido");
+    r.paso("revisar", (s) => /^Publicar/.test(s.name ?? ""));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("main", "a.json"), "arreglado");
+    assert.equal(r.mirar().cuantos, "0");
+  } finally {
+    r.fin();
+  }
+});
+
+test("directos (ronda 8): lo que está bien pasa a contenido", () => {
+  const r = repositorio();
+  try {
+    r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
+    r.subir("main");
+    r.paso("revisar", (s) => /Pasar a contenido lo guardado/.test(s.name ?? ""));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("contenido", "a.json"), "dos");
+  } finally {
+    r.fin();
+  }
 });

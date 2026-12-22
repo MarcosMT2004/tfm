@@ -30,9 +30,19 @@ export function estadoPublicacion(pasos: Pick<Paso, "fecha" | "estado" | "rama">
   return { tipo: ultima.conclusion === "success" ? "bien" : "fallo", desde: ultimo.fecha, url: ultima.url };
 }
 
-/** ¿Es la misma página? Se comparan sin espacios de más (algunos alojamientos los cambian). */
+/** La última publicación terminada de «main», de quien sea el cambio, ¿falló? Entonces internet sigue con lo de antes. */
+export function ultimaFallida(publicar: EjecucionPublicar[]): EjecucionPublicar | undefined {
+  const ultima = publicar.filter((x) => x.status === "completed" && x.conclusion !== "cancelled").sort((a, b) => b.creada.localeCompare(a.creada))[0];
+  return ultima?.conclusion === "failure" ? ultima : undefined;
+}
+
+/**
+ * ¿Es la misma página? Se comparan sin espacios de más (algunos alojamientos los cambian) y sin los scripts
+ * que Cloudflare añade solo a cada página («/cdn-cgi/…»): por ellos salía «versión vieja» sin serlo (22-12).
+ */
 export function mismaPagina(a: string, b: string): boolean {
-  const limpia = (s: string) => s.replace(/\s+/g, " ").replace(/>\s+</g, "><").trim();
+  const deCloudflare = /<script\b[^>]*>(?:(?!<\/script>)[\s\S])*<\/script>/gi;
+  const limpia = (s: string) => s.replace(deCloudflare, (x) => (x.includes("/cdn-cgi/") ? "" : x)).replace(/\s+/g, " ").replace(/>\s+</g, "><").trim();
   return limpia(a) === limpia(b);
 }
 
