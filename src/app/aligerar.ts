@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { leerFoto } from "../guardian/fotos.js";
 import { huellaGit, rehacerFoto } from "../guardian/arreglos.js";
 import { listaDeArchivos, type ArchivoDelRepo } from "./contenido-web.js";
-import { leerArchivo, pedirGitHub } from "./github.js";
+import { leerArchivo, leerBinario } from "./github.js";
 
 const PESADA = 300 * 1024; // por debajo no merece la pena tocarla
 type Tamano = { ancho: number; alto: number; bytes: number };
@@ -60,9 +60,8 @@ async function main() {
   const pesadas = fotosPesadas(archivos, await leerArchivo(repo, ".assetsignore", rama)).sort((a, b) => b.bytes - a.bytes).slice(0, 150);
   console.log(`${pesadas.length} fotos de más de 300 KB. Bajándolas`);
   for (const f of pesadas) {
-    const b = await pedirGitHub(`/repos/${repo}/git/blobs/${f.sha}`);
     mkdirSync(dirname(join(originales, f.ruta)), { recursive: true });
-    writeFileSync(join(originales, f.ruta), Buffer.from(b.content, "base64"));
+    writeFileSync(join(originales, f.ruta), await leerBinario(repo, f.sha));
   }
   const r = await aligerar(originales, pesadas.map((f) => f.ruta), nuevas, console.log);
   mkdirSync(salida, { recursive: true });

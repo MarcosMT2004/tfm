@@ -21,7 +21,7 @@ import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
 import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
-import { aligerarFotos, archivoExamen, examinar, fotoAligerada, paginaAviso, paginaBuscar, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, plantillaExcel, portadaHerramientas, proponerAviso, proponerCambio, proponerExcel, proponerFotos } from "./paginas/herramientas.js";
+import { aligerarFotos, archivoExamen, examinar, fotoAligerada, paginaAviso, paginaBuscar, paginaExamen, paginaExaminar, paginaExcel, paginaFotos, paginaTiempo, plantillaExcel, portadaHerramientas, proponerAviso, proponerCambio, proponerExcel, proponerFotos, proponerRecuperar } from "./paginas/herramientas.js";
 import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
@@ -177,6 +177,8 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas$/, "GET", () => ({ html: portadaHerramientas() })],
   [/^\/herramientas\/aviso$/, "GET", async (_m, _r, url) => ({ html: await paginaAviso(url.searchParams.get("web") ?? undefined) })],
   [/^\/herramientas\/aviso$/, "POST", async (_m, req) => ({ html: await proponerAviso(await formulario(req)) })],
+  [/^\/herramientas\/tiempo$/, "GET", async (_m, _r, url) => ({ html: await paginaTiempo(url.searchParams.get("web") ?? undefined, url.searchParams.get("version") ?? undefined) })],
+  [/^\/herramientas\/tiempo$/, "POST", async (_m, req) => ({ html: await proponerRecuperar(await formulario(req)) })],
   [/^\/herramientas\/buscar$/, "GET", async (_m, _r, url) => ({ html: await paginaBuscar(url.searchParams.get("q") ?? "") })],
   [/^\/herramientas\/buscar$/, "POST", async (_m, req) => ({ html: await proponerCambio(await formulario(req)) })],
   [/^\/herramientas\/excel$/, "GET", async (_m, _r, url) => ({ html: await paginaExcel({ web: url.searchParams.get("web") ?? "", destino: url.searchParams.get("destino") ?? "" }) })],

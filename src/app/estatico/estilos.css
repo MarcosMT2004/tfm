@@ -1298,3 +1298,21 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
   .campo-doble { grid-template-columns: minmax(0, 1fr); }
 }
 @media (hover: none) { .herramienta:hover, .examinadas a:hover { border-color: transparent; } }
+
+/* Máquina del tiempo */
+.dib-tiempo { display: grid; grid-template-columns: repeat(7, 28px); gap: 7px; }
+.dib-tiempo i { height: 28px; border-radius: 7px; background: var(--linea); }
+.dib-tiempo .hay { background: color-mix(in srgb, var(--neon) 40%, var(--linea)); }
+.dib-tiempo .este { background: var(--neon); box-shadow: 0 0 0 3px var(--suelo), 0 0 0 5px var(--neon); }
+.calendario { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 16px; }
+.calendario section { padding: 20px; border-radius: 14px; background: var(--alto); }
+.calendario h2 { margin: 0 0 14px; }
+.dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dias > :first-child { grid-column-start: var(--hueco); }
+.dias > * { display: grid; place-items: center; min-height: 40px; border-radius: 8px; color: var(--rotulo); font-size: 14px; font-variant-numeric: tabular-nums; text-decoration: none; }
+.dias a { background: color-mix(in srgb, var(--neon) 30%, var(--alto)); color: var(--texto); font-weight: 600; }
+.dias .con-2 { background: color-mix(in srgb, var(--neon) 65%, var(--alto)); color: #0a0b0d; }
+.dias .con-3 { background: var(--neon); color: #0a0b0d; }
+.dias a:hover { outline: 2px solid var(--texto); outline-offset: 1px; }
+.recuperables .recortado { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.recuperables .hoy { color: var(--suave); font-size: 14px; }

@@ -556,6 +556,17 @@ export async function problemasDeLaVigilancia(ahora = new Date()): Promise<Probl
   return problemasDelVigilante({ ahora, vigilancia, flujoVigilar: flujo?.estado, caducaToken: tokenCaduca, urlFlujo: flujo?.url });
 }
 
+/** Las últimas 100 versiones de una rama, de la más nueva a la más vieja (ronda 9, máquina del tiempo). */
+export async function versionesDe(repo: string, rama = "contenido"): Promise<{ sha: string; fecha: string; titulo: string }[]> {
+  const r = await pedirConCache(`/repos/${repo}/commits?sha=${rama}&per_page=100`, 60);
+  return (r as any[]).map((c) => ({ sha: c.sha, fecha: c.commit.committer.date, titulo: String(c.commit.message).split("\n")[0] }));
+}
+
+/** Un archivo que no es texto (una foto), por su huella. */
+export async function leerBinario(repo: string, sha: string): Promise<Buffer> {
+  return Buffer.from((await pedir(`/repos/${repo}/git/blobs/${sha}`)).content, "base64");
+}
+
 /** Los nombres de los archivos de la raíz de una rama (ronda 6: ¿la web usa npm o Python?). */
 export async function archivosDeLaRaiz(repo: string, rama = "main"): Promise<string[]> {
   const l = await pedir(`/repos/${repo}/contents/?ref=${rama}`);
