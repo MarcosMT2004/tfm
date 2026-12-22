@@ -25,6 +25,7 @@ import { bandeja } from "./paginas/bandeja.js";
 import { comoFunciona } from "./paginas/como.js";
 import { impreso, paginaCarta, pdfCarta } from "./paginas/carta.js";
 import { apuntarPersona, borrarPersona, empezarPersona, paginaBloqueada, paginaPersona, paginaUsuarios, pruebaEnMarcha, tablasUsuarios, valeEnPrueba } from "./paginas/usuarios.js";
+import { paginaNueva, pdfNueva, vistaNueva } from "./paginas/nueva.js";
 import { paginaPresupuesto, pdfPresupuesto, vistaPresupuesto } from "./paginas/presupuesto.js";
 import { fotoDemo, guardarDemo, paginaDemo, vistaDemo } from "./paginas/demo.js";
 import { archivoLegal, paginaLegal, vistaLegal } from "./paginas/legal.js";
@@ -249,6 +250,9 @@ const RUTAS: Ruta[] = [
     return a ? { redirigir: a } : undefined;
   }],
   [/^\/cifras\/usuarios\/(P\d+)\/borrar$/, "POST", (m) => ({ redirigir: borrarPersona(m[1]) })],
+  [/^\/herramientas\/nueva$/, "GET", () => ({ html: paginaNueva() })],
+  [/^\/herramientas\/nueva\/vista$/, "GET", (_m, _r, url) => ({ html: vistaNueva(Object.fromEntries(url.searchParams)) })],
+  [/^\/herramientas\/nueva\/presupuesto\.pdf$/, "POST", async (_m, req) => ({ pdf: await pdfNueva(await formulario(req)) })],
   [/^\/herramientas\/presupuesto\/([\w.-]+)$/, "GET", (m) => {
     const h = paginaPresupuesto(m[1]);
     return h ? { html: h } : undefined;

@@ -104,18 +104,25 @@ const HERRAMIENTAS: { ruta: string; nueva?: boolean; nombre: string; que: string
     dibujo: html`<div class="dib-carta"><b>Carta</b><p><span>Gazpacho</span><i></i><span>6,50</span></p><p><span>Pisto</span><i></i><span>8,00</span></p><p><span>Flan</span><i></i><span>3,50</span></p>${crudo(qrSvg("https://a.es"))}</div>`,
   },
   {
-    ruta: "panel",
-    nueva: true,
-    nombre: "Ponerle panel a una web",
-    que: "Una web hecha en HTML pasa a tener panel: textos, fotos y tarjetas que el cliente cambia solo. Se ve igual.",
-    dibujo: html`<div class="dib-panel"><div><i></i><i></i><i></i></div><b></b><div><span>Título</span><span>Foto</span><span>Precio</span></div></div>`,
-  },
-  {
     ruta: "examen",
     nueva: true,
     nombre: "Examinar una web",
     que: "La de cualquiera, solo con su dirección. Nota, fallos, comparación con otras y, si interesa, el presupuesto. Todo en PDF.",
     dibujo: html`<div class="dib-nota"><b>64</b><div><i style="--v:90%"></i><i style="--v:45%"></i><i style="--v:72%"></i><i style="--v:30%"></i></div></div>`,
+  },
+  {
+    ruta: "nueva",
+    nueva: true,
+    nombre: "Presupuesto de una web",
+    que: "Tipo de web, extras y tus precios. Sale una hoja en PDF para mandársela al cliente.",
+    dibujo: html`<div class="dib-carta dib-cuenta"><b>Web nueva</b><p><span>Restaurante</span><i></i><span>···</span></p><p><span>Logo</span><i></i><span>···</span></p><p><strong>Total</strong><i></i><strong>··· €</strong></p></div>`,
+  },
+  {
+    ruta: "panel",
+    nueva: true,
+    nombre: "Ponerle panel a una web",
+    que: "Una web hecha en HTML pasa a tener panel: textos, fotos y tarjetas que el cliente cambia solo. Se ve igual.",
+    dibujo: html`<div class="dib-panel"><div><i></i><i></i><i></i></div><b></b><div><span>Título</span><span>Foto</span><span>Precio</span></div></div>`,
   },
   {
     ruta: "mudanza",

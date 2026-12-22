@@ -10,8 +10,26 @@ import { crudo, html, mayuscula, num, vacio } from "../vista.js";
 import { leerExamen, pantalla } from "./herramientas.js";
 
 const FIRMA = join("datos", "firma.json");
-const firma = (): Record<string, string> => (existsSync(FIRMA) ? JSON.parse(readFileSync(FIRMA, "utf-8")) : {});
 const DE_ENTRADA: Record<string, string> = { marca: "", color: "#00463c", precio: "30", iva: "21", dias: "30", cuota: "" };
+/** La firma, el color y los precios de siempre: los comparten los dos presupuestos. */
+export const firma = (): Record<string, string> => ({ ...DE_ENTRADA, ...(existsSync(FIRMA) ? JSON.parse(readFileSync(FIRMA, "utf-8")) : {}) });
+/** Guarda lo que venga; lo que esa pantalla no pregunta se queda como estaba. */
+export function guardarFirma(v: Record<string, string>) {
+  mkdirSync("datos", { recursive: true });
+  const antes = firma();
+  writeFileSync(FIRMA, JSON.stringify(Object.fromEntries(Object.keys(DE_ENTRADA).map((k) => [k, v[k] ?? antes[k]])), null, 2) + "\n");
+}
+
+/** Una hoja en PDF. No se queda ninguna copia: lleva el nombre de un cliente. */
+export async function pdfDeHoja(hoja: string): Promise<Buffer> {
+  const carpeta = join("datos", "cache", "presupuestos");
+  mkdirSync(carpeta, { recursive: true });
+  const f = join(carpeta, `${Date.now()}.pdf`);
+  await pdfDelInforme(hoja, f, { top: "0", bottom: "0", left: "0", right: "0" });
+  const datos = readFileSync(f);
+  rmSync(f);
+  return datos;
+}
 
 function presupuestoDe(e: ExamenGuardado, v: Record<string, string>): Presupuesto {
   const extra = v.extra?.trim() ? [{ que: v.extra.trim().slice(0, 160), horas: leerNumero(v.hextra) ?? 0 }] : [];
@@ -38,14 +56,8 @@ export const vistaPresupuesto = (v: Record<string, string>): string | undefined 
 export async function pdfPresupuesto(v: Record<string, string>): Promise<{ datos: Buffer; nombre: string } | undefined> {
   const hoja = vistaPresupuesto(v);
   if (!hoja) return undefined;
-  writeFileSync(FIRMA, JSON.stringify(Object.fromEntries(Object.keys(DE_ENTRADA).map((k) => [k, v[k] ?? ""])), null, 2) + "\n");
-  const carpeta = join("datos", "cache", "presupuestos");
-  mkdirSync(carpeta, { recursive: true });
-  const f = join(carpeta, `${Date.now()}.pdf`);
-  await pdfDelInforme(hoja, f, { top: "0", bottom: "0", left: "0", right: "0" });
-  const datos = readFileSync(f);
-  rmSync(f); // lleva el nombre de un cliente: no se queda aquí
-  return { datos, nombre: `presupuesto-${v.web}.pdf` };
+  guardarFirma(v);
+  return { datos: await pdfDeHoja(hoja), nombre: `presupuesto-${v.web}.pdf` };
 }
 
 export function paginaPresupuesto(host: string): string | undefined {
@@ -53,7 +65,7 @@ export function paginaPresupuesto(host: string): string | undefined {
   if (!e) return undefined;
   if (!e.hallazgos.length) return pantalla("Presupuesto", "", vacio("Nada que arreglar", "El examen de esta web no encontró nada que mejorar.", [`/herramientas/examen/${host}`, "Volver al examen"]));
   // de entrada, lo importante y lo que conviene; los detalles los marca él si quiere
-  const v: Record<string, string> = { web: host, ...DE_ENTRADA, ...firma(), ...Object.fromEntries(e.hallazgos.flatMap((h, i) => [[`h${i}`, num(horasDeEntrada(h.peso))], ...(h.peso === "detalle" ? [] : [[`p${i}`, "si"]])])) };
+  const v: Record<string, string> = { web: host, ...firma(), ...Object.fromEntries(e.hallazgos.flatMap((h, i) => [[`h${i}`, num(horasDeEntrada(h.peso))], ...(h.peso === "detalle" ? [] : [[`p${i}`, "si"]])])) };
   const campo = (k: string, t: string, ejemplo = "") => html`<div class="campo"><label for="${k}">${t}</label><input type="text" id="${k}" name="${k}" value="${v[k] ?? ""}" maxlength="160" placeholder="${ejemplo}"${crudo(/^(precio|iva|dias|cuota)$/.test(k) ? ' inputmode="decimal"' : "")}></div>`;
   return pantalla(
     "Presupuesto",

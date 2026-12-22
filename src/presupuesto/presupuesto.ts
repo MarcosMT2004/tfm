@@ -45,17 +45,14 @@ export function cuentas(partidas: { que: string; horas: number }[], precio: numb
 }
 
 /** Lo que de verdad hace el Guardián cada mes: es lo que se cobra en la cuota. */
-const CADA_MES = ["Un panel para que cambies tú los textos y las fotos", "Cada cambio se revisa antes de publicarse: si algo se rompe, no sale", "Vigilancia diaria de que la web se abre y sus enlaces funcionan", "Copia de todo lo anterior, para volver atrás cualquier día", "Un informe al mes con lo que se ha cambiado"];
+const CADA_MES = ["Un panel para que cambies tú los textos y las fotos", "Cada cambio se revisa antes de publicarse: si algo se rompe, no sale", "Vigilancia diaria de que la web se abre y una revisión a fondo cada semana", "Copia de todo lo anterior, para volver atrás cualquier día", "Un informe al mes con lo que se ha cambiado"];
 
-const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const dia = (d: Date) => d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+export const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+export const dia = (d: Date) => d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
 
-export function htmlDelPresupuesto(d: Presupuesto): string {
-  const color = /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : "#00463c";
-  const c = cuentas(d.partidas, d.precio, d.iva);
-  const hasta = new Date(Date.parse(d.fecha) + d.dias * 86_400_000);
-  return `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Presupuesto para ${esc(d.host)}</title>
+/** El principio de cualquier presupuesto: las letras, los colores y cómo se imprime. */
+export const cabecera = (color: string, titulo: string) => `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>${titulo}</title>
 <style>
 @font-face { font-family: "Figtree"; src: ${fuente("figtree.woff2")}; font-weight: 300 900; }
 @font-face { font-family: "Bricolage Grotesque"; src: ${fuente("bricolage-grotesque.woff2")}; font-weight: 200 800; }
@@ -71,18 +68,31 @@ ul { list-style: none; margin: 0; padding: 0; }
 .partidas li { display: grid; grid-template-columns: 1fr 30mm; gap: 8mm; padding: 4mm 0; border-top: 1px solid #dde1e6; break-inside: avoid; }
 .partidas h3 { font-size: 12pt; margin: 0 0 1mm; } .partidas p { margin: 0; color: #444a54; }
 .partidas b { text-align: right; font-size: 12pt; font-variant-numeric: tabular-nums; }
+.incluye { columns: 2; column-gap: 10mm; margin-bottom: 9mm; } .incluye li { position: relative; padding: 1mm 0 1mm 7mm; break-inside: avoid; } .incluye li::before { content: ""; position: absolute; left: 0; top: 2.6mm; width: 3.4mm; height: 1.7mm; border: solid ${color}; border-width: 0 0 .7mm .7mm; rotate: -45deg; }
+.nueva .partidas li { padding: 2.6mm 0; } .nueva .incluye, .nueva .pagos { margin-bottom: 7mm; } .nueva .total { margin-bottom: 6mm; } .nueva .mes { padding: 5mm 7mm; } .nueva .mes ul { columns: 2; column-gap: 8mm; } .nueva .mes li { break-inside: avoid; } .nueva .firma { margin-top: 5mm; } .nueva .firma div { margin-top: 9mm; }
+.pagos { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-bottom: 9mm; break-inside: avoid; } .pagos div { padding: 5mm 6mm; border: 1px solid #dde1e6; border-radius: 3mm; } .pagos b { display: block; font: 700 15pt/1.2 "Bricolage Grotesque", sans-serif; }
 .total { display: grid; grid-template-columns: 1fr auto; gap: 1.5mm 10mm; margin: 4mm 0 10mm auto; width: 82mm; padding-top: 4mm; border-top: .8mm solid ${color}; break-inside: avoid; text-align: right; font-variant-numeric: tabular-nums; }
 .total span:nth-child(odd) { text-align: left; } .total b { font-size: 22pt; color: ${color}; } .total strong { text-align: left; align-self: end; font-size: 12pt; }
 .mes { display: grid; grid-template-columns: 1fr auto; gap: 4mm 10mm; padding: 7mm 8mm; border-radius: 3mm; background: #f1f3f5; break-inside: avoid; } .mes h2 { margin: 0; } .mes > b { font: 700 17pt/1.1 "Bricolage Grotesque", sans-serif; }
 .mes ul { grid-column: 1 / -1; } .mes li { position: relative; padding: .8mm 0 .8mm 6mm; } .mes li::before { content: ""; position: absolute; left: 0; top: 3mm; width: 2.4mm; height: 2.4mm; border-radius: 50%; background: ${color}; }
 .firma { display: grid; grid-template-columns: 1fr 70mm; gap: 12mm; align-items: end; margin-top: 7mm; break-inside: avoid; } .firma p { margin: 0; color: #444a54; } .firma div { border-top: 1px solid #1b1d21; padding-top: 2mm; margin-top: 12mm; }
-</style></head><body>
+</style></head><body>`;
+
+/** Lo que se cobra cada mes, si lo hay. */
+export const cadaMes = (cuota: number) => (cuota ? `<section class="mes"><h2>Cada mes, si quieres</h2><b>${euros(Math.round(cuota * 100))}</b><ul>${CADA_MES.map((x) => `<li>${x}</li>`).join("")}</ul></section>` : "");
+export const colorBueno = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#00463c");
+
+export function htmlDelPresupuesto(d: Presupuesto): string {
+  const color = colorBueno(d.color);
+  const c = cuentas(d.partidas, d.precio, d.iva);
+  const hasta = new Date(Date.parse(d.fecha) + d.dias * 86_400_000);
+  return `${cabecera(color, `Presupuesto para ${esc(d.host)}`)}
 <section class="portada"><p>${d.marca ? `${esc(d.marca)} · ` : ""}${dia(new Date(d.fecha))}</p><h1>Presupuesto<br><span${d.host.length < 28 ? ' style="white-space:nowrap"' : ""}>${esc(d.host)}</span></h1><p>${d.cliente ? `Para ${esc(d.cliente)}. ` : ""}La web saca hoy ${d.nota} sobre 100 en el examen.</p></section>
 <main>
 <h2>Qué se arregla</h2>
 <ul class="partidas">${d.partidas.map((p, i) => `<li><div><h3>${esc(mayuscula(p.que))}</h3>${p.porque ? `<p>${esc(mayuscula(p.porque))}.${p.arreglo ? ` Qué se hace: ${esc(p.arreglo.replace(/, que es gratis$/, ""))}.` : ""}</p>` : ""}</div><b>${euros(c.lineas[i])}</b></li>`).join("")}</ul>
 <div class="total">${d.iva ? `<span>Sin IVA</span><span>${euros(c.base)}</span><span>IVA (${d.iva} %)</span><span>${euros(c.iva)}</span>` : ""}<strong>Total</strong><b>${euros(c.total)}</b></div>
-${d.cuota ? `<section class="mes"><h2>Cada mes, si quieres</h2><b>${euros(Math.round(d.cuota * 100))}</b><ul>${CADA_MES.map((x) => `<li>${x}</li>`).join("")}</ul></section>` : ""}
+${cadaMes(d.cuota)}
 <div class="firma"><p>Este precio vale hasta el ${dia(hasta)}.${d.iva ? (d.cuota ? " La cuota va sin IVA." : "") : " No incluye IVA."}</p><div>Conforme</div></div>
 </main></body></html>`;
 }
