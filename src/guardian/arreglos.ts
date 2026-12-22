@@ -91,7 +91,8 @@ export async function rehacerFoto(entrada: string, salida: string, ladoMax = LAD
 
 /** Lo que va en arreglo.json (y, resumido, en resultado.json para la app). */
 export interface Arreglo {
-  textos: { etiqueta: string; archivo: string; antes: string; propuesto: string }[];
+  /** `repetido`: no se recorta, se pone el dato nuevo (teléfono, correo…) que el cliente solo cambió en un sitio. */
+  textos: { etiqueta: string; archivo: string; antes: string; propuesto: string; repetido?: string }[];
   fotos: { archivo: string; que: string[]; antes: { ancho: number; alto: number; bytes: number }; despues: { ancho: number; alto: number; bytes: number } }[];
   /** Huella de git de cada archivo tal como lo guardó el cliente: si en GitHub ya no es esa, el arreglo no vale. */
   huellas: Record<string, string>;
@@ -107,7 +108,7 @@ export function huellaGit(datos: Buffer): string {
 /** Frases cortas para la app: «Recortar Portada › Lema a 12 palabras», «Rehacer foto.jpg: quitar la ubicación». */
 export function frasesDelArreglo(a: Pick<Arreglo, "textos" | "fotos">): string[] {
   return [
-    ...a.textos.map((t) => `Recortar «${t.etiqueta}» a «${t.propuesto}»`),
+    ...a.textos.map((t) => t.repetido ? `Poner ${t.repetido} también en «${t.etiqueta}»` : `Recortar «${t.etiqueta}» a «${t.propuesto}»`),
     ...a.fotos.map((f) => `Rehacer la foto «${f.archivo.split("/").pop()}»: ${f.que.join(", ")} (${tamano(f.antes.bytes)} → ${tamano(f.despues.bytes)})`),
   ];
 }

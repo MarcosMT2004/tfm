@@ -166,6 +166,16 @@ export function diferencias(antes: string, despues: string, archivoPanel: string
   };
 }
 
+/** Todos los textos que tiene ahora el panel, con el nombre que ve el cliente: es lo que «cambiaría» partiendo de nada. */
+export function textosDelPanel(carpeta: string, archivos: ArchivoDeDatos[]): (Omit<Cambio, "antes" | "despues"> & { valor: string })[] {
+  const todos: Cambio[] = [];
+  for (const f of archivos) comparar(undefined, leerDatos(join(carpeta, f.archivo), f.formato), f.campos, undefined, [], f.etiqueta, { archivo: f.archivo, formato: f.formato }, todos);
+  // una lista de textos (horarios, párrafos) llega entera: se baja hasta cada uno
+  return todos.flatMap(({ antes: _antes, despues, ...c }) =>
+    Array.isArray(despues) ? despues.flatMap((v, i) => (typeof v === "string" ? [{ ...c, ruta: [...c.ruta, i], etiqueta: `${c.etiqueta} (nº ${i + 1})`, valor: v }] : [])) : typeof despues === "string" ? [{ ...c, valor: despues }] : [],
+  );
+}
+
 /** Un valor en pocas letras, para enseñarlo en el aviso. */
 export function corto(v: any): string {
   if (v === undefined) return "(nada)";

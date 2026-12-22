@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join, resolve } from "node:path";
 import { leerConfig } from "../cliente-torpe/config.js";
 import { Banco } from "../cliente-torpe/banco.js";
-import { corto, diferencias } from "./cambios.js";
+import { corto, diferencias, textosDelPanel } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
 import { avisosDeFotos, avisosDeForma, fotosConUbicacion } from "./fotos.js";
@@ -25,6 +25,7 @@ import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenid
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDeVisibilidad } from "./visible.js";
 import { textoPintado } from "./texto-pintado.js";
+import { avisosDeDatosRepetidos } from "./datos-repetidos.js";
 import { avisosDeOrtografia } from "./ortografia.js";
 import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
@@ -102,7 +103,7 @@ async function main() {
   await banco.abrirTrabajos(1);
   let pares: Par[] = [];
   let textoDespues = ""; // texto visible de la web con el cambio (para «¿se ve el cambio?»)
-  let htmlDespues: string[] = [];
+  let htmlDespues = new Map<string, string>(); // página → HTML de la web con el cambio
   let gpsDespues = -1; // fotos de la web generada que llevan la ubicación (-1: no se ha podido mirar)
   const copiaDespues = resolve("resultados/tmp/guardian-capturas-web"); // HTML de la web con el cambio (para los terceros que entran)
   // se pone el contenido nuevo: archivos de datos y fotos, tal como los dejó el panel
@@ -149,6 +150,19 @@ async function main() {
       }
     }
   }
+  // el mismo dato en toda la web (ronda 8): el teléfono, correo o perfil viejo que sigue en otro sitio
+  const repetidos = avisosDeDatosRepetidos({ cambios: dif.cambios, campos: textosDelPanel(despues, dif.archivos), paginas: htmlDespues });
+  avisos.push(...repetidos.avisos);
+  if (dirArreglo)
+    for (const a of repetidos.arreglos) {
+      const destino = join(dirArreglo, a.archivo);
+      if (!existsSync(destino)) {
+        mkdirSync(dirname(destino), { recursive: true });
+        cpSync(join(despues, a.archivo), destino);
+      }
+      cambiarDatos(dirArreglo, a.archivo, dif.archivos.find((x) => x.archivo === a.archivo)!.formato, a.ruta, () => a.propuesto);
+      arreglo.textos.push({ etiqueta: a.etiqueta, archivo: a.archivo, antes: a.antes, propuesto: a.propuesto, repetido: a.dato });
+    }
   await banco.cerrar();
   // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
   const problemas = r.problemas;
@@ -182,7 +196,7 @@ async function main() {
       }
     }
     // terceros (YouTube, Google Maps, Instagram…) que la web empieza a cargar por lo que pegó el cliente
-    avisos.push(...avisosDeTerceros({ antes: htmlDeLaWeb(join(banco.base, cfg.salida)), despues: htmlDespues, cambios: dif.cambios }));
+    avisos.push(...avisosDeTerceros({ antes: [...htmlDeLaWeb(join(banco.base, cfg.salida)).values()], despues: [...htmlDespues.values()], cambios: dif.cambios }));
     avisos.push(...avisosDeVisibilidad({ cambios: dif.cambios, textoAntes, textoDespues, datos, hermanas, datosAntes, ahora: new Date() }));
     // ronda 6, mejora 7: frases que Marcos no quiere que desaparezcan (no frena: puede ser a propósito)
     for (const f of frasesPerdidas(textoAntes, textoDespues, cfg.frases ?? []))

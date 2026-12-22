@@ -9,7 +9,7 @@
 // navegador: es inmediato y siempre da lo mismo. Lo que un script de fuera cargue después no se ve
 // (por eso el script nuevo ya avisa por sí mismo).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import type { Aviso } from "./comprobaciones.js";
 
 // Solo lo que se CARGA al abrir la página; un enlace normal (<a href>) no manda nada a nadie.
@@ -70,13 +70,13 @@ export function avisosDeTerceros(e: EntradaTerceros): Aviso[] {
 }
 
 /** HTML de todas las páginas de una carpeta generada (sin node_modules ni carpetas ocultas). */
-export function htmlDeLaWeb(dir: string, salida: string[] = []): string[] {
+export function htmlDeLaWeb(dir: string, base = dir, salida = new Map<string, string>()): Map<string, string> {
   if (!existsSync(dir)) return salida;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (e.name.startsWith(".") || e.name === "node_modules") continue;
     const r = join(dir, e.name);
-    if (e.isDirectory()) htmlDeLaWeb(r, salida);
-    else if (e.name.endsWith(".html")) salida.push(readFileSync(r, "utf-8"));
+    if (e.isDirectory()) htmlDeLaWeb(r, base, salida);
+    else if (e.name.endsWith(".html")) salida.set(relative(base, r).replaceAll("\\", "/"), readFileSync(r, "utf-8"));
   }
   return salida;
 }

@@ -69,3 +69,7 @@ test("huellaGit: la misma que da git (git hash-object) y frases con tamaños leg
   const f = { archivo: "img/subidas/horno.jpg", que: ["reducirla a 2000 píxeles"], antes: { ancho: 4000, alto: 3000, bytes: 7_340_032 }, despues: { ancho: 2000, alto: 1500, bytes: 40_960 } };
   assert.deepEqual(frasesDelArreglo({ textos: [], fotos: [f] }), ["Rehacer la foto «horno.jpg»: reducirla a 2000 píxeles (7,0 MB → 40 KB)"]);
 });
+
+test("frasesDelArreglo: un dato repetido (ronda 8) no dice «recortar»", () => {
+  assert.deepEqual(frasesDelArreglo({ textos: [{ etiqueta: "Pie › Texto", archivo: "pie.json", antes: "a", propuesto: "b", repetido: "el teléfono nuevo (611 222 333)" }], fotos: [] }), ["Poner el teléfono nuevo (611 222 333) también en «Pie › Texto»"]);
+});
