@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { htmlDelCorreo } from "../../guardian/correo.js";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
+import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora, guardadosEnElPanel } from "../estado.js";
 import { explicarCausa, juntarFallos, leerReglas, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, historial, lanzarFlujo, leerArchivo, releer, type Paso, propuestaAbierta, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { avisoPublicada, semaforo, TONO_LUZ } from "../semaforo.js";
@@ -29,7 +29,7 @@ import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { bloqueAviso, puerta, tira } from "../puerta.js";
 import { filaDePendiente, filaPendiente } from "./bandeja.js";
-import { DATOS_CORREO, pasosPuesta, type PasoPuesta } from "../puesta-en-marcha.js";
+import { DATOS_CORREO, panelDe, pasosPuesta, type PasoPuesta } from "../puesta-en-marcha.js";
 import { apuntarPendientes, bloque, chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, html, Html, inicial, markdown, num, pagina, punto, ruta, type Tono, vacio } from "../vista.js";
 import { agruparAvisos } from "../aviso.js";
 import { ARCO_GRANDE, DIBUJO_PROBAR, ICONO_ORDEN } from "../iconos.js";
@@ -486,7 +486,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       <header class="detalle-cabeza detalle-${ESTADO_PASO[p.estado][1]}">${etiqueta(p)}
       <h2>${p.estado === "sincronizado" && !p.directo ? "La rama del cliente se puso al día" : ruta(dondeCambio(p))}</h2>
       <p class="nota">${p.directo ? "El cliente guardó en la web publicada. " : p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos && p.estado !== "sin-revisar" ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p></header>
-      ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
+      ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos 4 minutos, porque espera 3 por si el cliente guarda algo más. Pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
       ${r?.vistaPrevia && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio, con lo que cambia recuadrado en rojo" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}
       ${siguen.map((a) => bloqueAviso(a, a.grave ? "" : botonAceptar(w, a, volver)))}
@@ -553,7 +553,7 @@ export async function correoWeb(w: Web, id: number): Promise<string | undefined>
   const frenado = p.resultado.veredicto === "frenado";
   // el mismo correo que manda el Guardián; las imágenes adjuntas solo están en el de verdad
   const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
-  const correo = htmlDelCorreo({ web: w.nombre, avisos: p.resultado.avisos, cambios: p.resultado.cambios, panel: w.repo && `https://app.pagescms.org/github/${w.repo}/contenido`, marca: cfg.marca });
+  const correo = htmlDelCorreo({ web: w.nombre, avisos: p.resultado.avisos, cambios: p.resultado.cambios, panel: w.repo && panelDe(w.repo!), marca: cfg.marca });
   return ficha(
     e,
     "historial",
@@ -584,7 +584,7 @@ export function guardianPuesto(w: Web, e: EstadoWeb): Html {
     <h2>Qué hace en esta web</h2>
     <ul class="lista-guardian">
       <li>${punto(e.repo?.ramaContenido ? "bien" : "aviso")}<span>Revisa lo que el cliente guarda en su panel y, si rompe la web, no lo publica y le explica cómo arreglarlo.</span></li>
-      <li>${punto("bien")}<span>Si está bien, lo publica solo. Suele tardar unos dos minutos.</span></li>
+      <li>${punto("bien")}<span>Si está bien, lo publica solo. Tarda unos 4 minutos: espera 3 por si guarda algo más y revisa todo junto.</span></li>
       <li>${punto("bien")}<span>Guarda cada cambio, para poder <a href="/web/${w.id}/deshacer">deshacerlo</a>.</span></li>
     </ul>`;
 }
@@ -641,7 +641,7 @@ function datosPuesta(e: EstadoWeb, propuestas: { propuestaReglas?: string; propu
     ramaContenido: e.repo?.ramaContenido,
     ramaPrincipal: e.repo?.ramaPrincipal ?? "main",
     correo: e.correo,
-    cambios: cambiosDelCliente(e.pasos).length,
+    cambios: guardadosEnElPanel(e.pasos),
     ...propuestas,
   };
 }

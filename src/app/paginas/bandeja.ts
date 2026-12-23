@@ -18,6 +18,7 @@ const GRUPOS: [Pendiente["urgencia"], string, Tono][] = [
 export function textoBoton(enlace: string): string {
   if (/\/pull\/\d+$/.test(enlace)) return "Abrir la propuesta";
   if (/^https:\/\/github\.com\//.test(enlace)) return "Abrir en GitHub";
+  if (/^https:\/\/app\.pagescms\.org\//.test(enlace)) return "Abrir el panel";
   if (/^https?:/.test(enlace)) return "Abrir la web";
   if (enlace.includes("?cambio=")) return "Ver el cambio";
   if (enlace.endsWith("/historial")) return "Ver el historial";

@@ -3,6 +3,7 @@
 // hasta que él lo acepta. Aquí solo están las pantallas; lo que hace cada una está en su archivo:
 //   aviso con fechas → poner-aviso.ts     buscar y cambiar → buscar.ts     Excel → excel.ts
 //   examen de una web → src/examen/       fotos ligeras → aligerar.ts
+import { panelDe } from "../puesta-en-marcha.js";
 import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { archivosDelPanel, textosDelPanel } from "../../guardian/cambios.js";
@@ -259,7 +260,7 @@ export async function paginaAviso(id?: string): Promise<string> {
       if (puesto) {
         const a = JSON.parse((await leerArchivo(w.repo, puesto.ruta, "contenido")) || "{}");
         const e = estadoDelAviso(a, new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Madrid" }));
-        cuerpo = html`<section class="bloque"><h2>${punto(e.tono)} ${e.que}</h2>${a.texto ? html`<blockquote class="aviso-puesto">${a.texto}</blockquote>` : ""}<p>Lo escribe el cliente en su panel, en «Aviso con fechas»: el texto y, si quiere, desde y hasta qué día.</p><p><a class="boton" href="https://app.pagescms.org/github/${w.repo}/contenido">Abrir el panel</a></p></section>`;
+        cuerpo = html`<section class="bloque"><h2>${punto(e.tono)} ${e.que}</h2>${a.texto ? html`<blockquote class="aviso-puesto">${a.texto}</blockquote>` : ""}<p>Lo escribe el cliente en su panel, en «Aviso con fechas»: el texto y, si quiere, desde y hasta qué día.</p><p><a class="boton" href="${panelDe(w.repo!)}">Abrir el panel</a></p></section>`;
       } else
         cuerpo = html`<div class="dos-columnas">
           <form class="formulario" method="post" action="/herramientas/aviso" data-espera="Preparando…">
@@ -782,7 +783,7 @@ export async function prepararEntrega(v: Record<string, string>): Promise<{ tare
   const carpeta = carpetaEntrega(w.id);
   mkdirSync(carpeta, { recursive: true });
   const panel = await leerArchivo(w.repo, ".pages.yml", "main").catch(() => undefined);
-  const guia = [TSX, "src/entrega/main.ts", "--nombre", w.nombre, "--panel", `https://app.pagescms.org/github/${w.repo}/contenido`, "--web", url, "--carpeta", carpeta];
+  const guia = [TSX, "src/entrega/main.ts", "--nombre", w.nombre, "--panel", panelDe(w.repo!), "--web", url, "--carpeta", carpeta];
   if (panel?.includes("deshacer.yml")) guia.push("--botones");
   if (v.marca?.trim()) guia.push("--marca", v.marca.trim());
   if (/^#[0-9a-f]{6}$/i.test(v.color ?? "")) guia.push("--color", v.color);

@@ -1,9 +1,13 @@
 // Pruebas de «Instalar el Guardián» como lista de pasos (23-12, al ponerlo desde cero en una web nueva).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pasosPuesta, type DatosPuesta } from "./puesta-en-marcha.js";
+import { panelDe, pasosPuesta, type DatosPuesta } from "./puesta-en-marcha.js";
 import { correoDeLosPasos } from "./github.js";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { guardadosEnElPanel } from "./estado.js";
 import { pendientes } from "./bandeja.js";
+import { textoBoton } from "./paginas/bandeja.js";
 import { explicarCausa } from "./explicar.js";
 import { FOTOS_RARAS } from "../cliente-torpe/imagenes.js";
 
@@ -70,4 +74,23 @@ test("Pendiente: si el correo al cliente no sale, se dice", () => {
 
 test("todas las fotos raras que prueba el Cliente Torpe tienen su frase (salía «Hace «sube-vertical»»)", () => {
   for (const f of Object.keys(FOTOS_RARAS)) assert.doesNotMatch(explicarCausa({ cambio: `sube-${f.replace(/\..*/, "")}`, rotura: "se-sale", campos: ["foto"], tipoCampo: "image", realista: true, detalle: "" } as any).que, /«/, f);
+});
+
+// Los dos salieron al repetirlo con GitHub de verdad (23-12)
+test("guardadosEnElPanel: lo que sube Marcos a «contenido» no cuenta como probar el panel", () => {
+  const paso = (titulo: string) => ({ rama: "contenido", estado: "publicado", titulo }) as any;
+  assert.equal(guardadosEnElPanel([paso("Guardián al día"), paso("Merge branch 'main' into contenido")]), 0);
+  assert.equal(guardadosEnElPanel([paso("Update datos/inicio.json (via Pages CMS)"), paso("Guardián al día")]), 1);
+});
+
+test("Pendiente: un enlace al panel dice «Abrir el panel», no «Abrir la web»", () => {
+  assert.equal(textoBoton("https://app.pagescms.org/marcos/taller/contenido"), "Abrir el panel");
+  assert.equal(textoBoton("https://taller.example"), "Abrir la web");
+});
+
+test("todas las direcciones del panel llevan «/github/»: sin eso, Pages CMS dice «Página no encontrada»", () => {
+  assert.equal(panelDe("marcos/taller"), "https://app.pagescms.org/github/marcos/taller/contenido");
+  assert.equal(pasosPuesta(nueva).find((p) => p.id === "prueba")!.boton!.url, panelDe(nueva.repo));
+  // ninguna pantalla escribe la dirección a mano
+  for (const f of readdirSync("src/app", { recursive: true, encoding: "utf-8" }).filter((x) => /(?<!\.test)\.ts$/.test(x) && !x.endsWith("puesta-en-marcha.ts"))) assert.doesNotMatch(readFileSync(join("src/app", f), "utf-8"), /app\.pagescms\.org\/[^"]*\$\{/, f);
 });

@@ -58,6 +58,9 @@ export interface EstadoWeb {
 /** Los cambios del cliente (rama contenido) que el Guardián ya terminó de revisar. */
 export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && !["en-curso", "sin-cambios", "agrupado"].includes(p.estado));
 
+/** Cuántas veces se ha guardado algo desde el panel. Lo que sube Marcos a «contenido» no demuestra que el panel funcione. */
+export const guardadosEnElPanel = (pasos: Paso[]) => cambiosDelCliente(pasos).filter((p) => p.titulo.endsWith("(via Pages CMS)")).length;
+
 /**
  * Lo que la app mira sola cada minuto (mejora 7): cuántos cambios frenados hay sin arreglar y una «firma»
  * con el último paso de cada web. Si la firma cambia, ha llegado algo nuevo y la pantalla avisa.

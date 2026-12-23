@@ -3,6 +3,9 @@
 // cosas había que adivinarlas (la rama principal y qué escribir en cada dato del correo). Ahora es una lista que
 // se marca sola con lo que se lee de GitHub. Aquí solo se decide el estado de cada paso; se dibuja en webs.ts.
 
+/** El panel del cliente (Pages CMS), abierto en la rama que mira el Guardián. */
+export const panelDe = (repo: string) => `https://app.pagescms.org/github/${repo}/contenido`;
+
 export interface DatosPuesta {
   id: string;
   repo: string; // dueño/nombre
@@ -16,7 +19,7 @@ export interface DatosPuesta {
   ramaContenido?: boolean;
   ramaPrincipal: string;
   correo?: "sale" | "falla" | "sin-poner"; // undefined: todavía no se ha frenado nada y no se sabe
-  cambios: number; // cambios del cliente ya revisados
+  cambios: number; // cambios guardados desde el panel y ya revisados
 }
 
 export interface PasoPuesta {
@@ -88,8 +91,8 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       id: "prueba",
       titulo: "Dar el panel al cliente y probarlo",
       hecho: d.cambios > 0 && ramaBien,
-      texto: "Entra en el panel, cambia una frase y mira en «Historial» que se publica. Para ver uno frenado, borra una foto que se use: no se publica y llega el correo. Luego invita al cliente en «Collaborators» › «Invite collaborator».",
-      boton: { texto: "Abrir el panel", url: `https://app.pagescms.org/${d.repo}/contenido` },
+      texto: "Entra en el panel, cambia una frase y mira en «Historial» que se publica (unos 4 minutos). Para ver uno frenado, borra en «Medios» una foto que se use: no se publica y llega el correo. Luego invita al cliente en «Colaboradores» › «Invitar colaborador».",
+      boton: { texto: "Abrir el panel", url: panelDe(d.repo) },
     },
   ];
   // toca el primero que falta; las reglas se pueden dejar para luego si el Guardián ya está puesto

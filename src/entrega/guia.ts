@@ -65,7 +65,7 @@ article img { display: block; width: 100%; border: 1px solid #dde1e6; border-rad
 <main>
   <ol class="pasos">
     <li><b>1</b><strong>Entra</strong>Abre tu panel con el enlace de arriba y guárdalo en favoritos. Es siempre el mismo.</li>
-    <li><b>2</b><strong>Cambia</strong>Elige el apartado, escribe y pulsa «Save». No hace falta avisar a nadie.</li>
+    <li><b>2</b><strong>Cambia</strong>Elige el apartado, escribe y pulsa «Guardar». No hace falta avisar a nadie.</li>
     <li><b>3</b><strong>Espera 5 minutos</strong>Tu cambio se revisa solo y, si todo está bien, sale en la web.</li>
   </ol>
   <div class="apuro"><h2>Puedes probar sin miedo</h2>

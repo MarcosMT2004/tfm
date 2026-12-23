@@ -2,6 +2,7 @@
 // abierta; si es «main», el cambio se publica al momento sin que nadie lo revise (pasó en la web de Víctor el
 // 16-12-2026). El flujo nuevo (plantillas/guardian.yml, trabajo «directos») los revisa y los quita si rompen;
 // aquí la app los encuentra en el historial y avisa.
+import { panelDe } from "./puesta-en-marcha.js";
 import type { Paso } from "./github.js";
 import type { Pendiente } from "./bandeja.js";
 import { fecha } from "./vista.js";
@@ -28,6 +29,6 @@ export function avisoDirectos(pasos: Pick<Paso, "fecha" | "directo">[], flujo: s
     };
   }
   if (losMira && ahora.getTime() - Date.parse(directos[0].fecha) < 30 * DIA)
-    return { urgencia: 3, que: "El panel del cliente guarda directamente en la web publicada", hacer: "El Guardián revisa igual sus cambios, pero después de publicarlos. Abre el panel con este enlace y dáselo al cliente: así los revisa antes", enlace: `https://app.pagescms.org/github/${web.repo}/contenido`, fecha: directos[0].fecha };
+    return { urgencia: 3, que: "El panel del cliente guarda directamente en la web publicada", hacer: "El Guardián revisa igual sus cambios, pero después de publicarlos. Abre el panel con este enlace y dáselo al cliente: así los revisa antes", enlace: panelDe(web.repo!), fecha: directos[0].fecha };
   return undefined;
 }
