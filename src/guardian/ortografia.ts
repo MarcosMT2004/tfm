@@ -122,9 +122,9 @@ export function corregir(palabra: string): string | undefined {
   return undefined;
 }
 
-const palabrasDe = (texto: string) => texto.match(/\p{L}+/gu) ?? [];
+export const palabrasDe = (texto: string) => texto.match(/\p{L}+/gu) ?? [];
 /** Fuera enlaces, correos, etiquetas, archivos y código: no se escriben con las reglas de ortografía. */
-const sinCodigo = (texto: string) => texto.replace(/<[^>]*>|\S*[/@#_\d\\]\S*|\S+\.\p{L}{2,}\S*/gu, " · ");
+export const sinCodigo = (texto: string) => texto.replace(/<[^>]*>|\S*[/@#_\d\\]\S*|\S+\.\p{L}{2,}\S*/gu, " · ");
 /** Los campos del panel donde se escribe texto normal (no fechas, fotos, opciones ni código). */
 const DE_TEXTO = new Set(["string", "text", "rich-text"]);
 /** … y los que, aun siendo texto, no lee nadie: el ancla de la página, una dirección, un código. */
@@ -137,7 +137,7 @@ function enEspanol(texto: string): boolean {
 }
 
 /** El texto de los archivos de datos, sin los nombres internos de los campos («"edicion":», «titulo:»). */
-const soloTexto = (datos: string) => sinCodigo(datos.replace(/\\n/g, "\n").replace(/"[\w-]+"\s*:|^[ \t-]*[\w-]+:/gm, " "));
+export const soloTexto = (datos: string) => sinCodigo(datos.replace(/\\n/g, "\n").replace(/"[\w-]+"\s*:|^[ \t-]*[\w-]+:/gm, " "));
 
 /** `webPublicada`: todo el texto de la web tal como está publicada; sus palabras se dan por buenas. */
 export function avisosDeOrtografia(cambios: { etiqueta: string; antes: unknown; despues: unknown; def?: { type?: string; name?: string } }[], webPublicada: string): Aviso[] {
