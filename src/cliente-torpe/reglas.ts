@@ -24,6 +24,7 @@ import { Campo, CampoPanel, rutaTexto } from "./panel.js";
 import { cambiarDatos } from "./mutaciones.js";
 import { leerDatos } from "./datos.js";
 import { bajar, esquemaDeEntrada, esquemasAstro } from "./esquema.js";
+import { valoresDelContenido } from "./contenido.js";
 import { Resultado } from "./informe.js";
 import { reglasDelComprobador } from "./comprobador.js";
 import { datosSinCampo, guardaTodo } from "./ocultos.js";
@@ -113,6 +114,27 @@ function reglasDeDatosOcultos(carpeta: string, archivoPanel: string): { reglas: 
 }
 
 // ---------- 2. Reglas a partir de las pruebas ----------
+/** «Ninguna palabra de más de n letras». En un texto con formato no cuenta la dirección de un enlace, que no se ve. */
+export const formatoSinPalabrasLargas = (n: number, conFormato: boolean) =>
+  conFormato ? `^(?![\\s\\S]*(?<!\\S)(?!\\S*\\]\\()\\S{${n + 1}})[\\s\\S]*$` : `^(?![\\s\\S]*\\S{${n + 1}})[\\s\\S]*$`;
+
+/**
+ * Quita las reglas que lo publicado ya incumple: el panel no dejaría guardar esa página ni sin tocar el campo.
+ * Las del código de la web se quedan: sin cumplirlas no se publica.
+ */
+export function sinLasQueYaSeIncumplen(reglas: Regla[], carpeta: string, archivoPanel: string): { reglas: Regla[]; notas: NoSePuede[] } {
+  const publicado = valoresDelContenido(carpeta, archivoPanel);
+  const choca = (r: Regla, v: any) =>
+    typeof v === "string" && v !== "" ? (r.clave === "pattern" && !new RegExp(r.valor).test(v)) || (r.clave === "maxlength" && v.length > r.valor)
+    : typeof v === "number" ? (r.clave === "min" && v < r.valor) || (r.clave === "max" && v > r.valor)
+    : false;
+  const malas = reglas.filter((r) => r.origen === "prueba" && publicado.get(`${r.defRuta.entrada}:${r.defRuta.nombres.join(".")}`)?.valores.some((x) => choca(r, x.valor)));
+  return {
+    reglas: reglas.filter((r) => !malas.includes(r)),
+    notas: malas.map((r) => ({ campo: r.campo, que: `${r.porque}; pero hay textos publicados que ya lo incumplen`, arreglo: "Guardián: avisa si un cambio lo rompe. Como regla del panel, no dejaría guardar lo que ya hay" })),
+  };
+}
+
 /** Último valor entre «bien» (no rompe) y «mal» (rompe) que no rompe. */
 async function buscarLimite(rompe: (n: number) => Promise<boolean>, bien: number, mal: number): Promise<number | undefined> {
   if (await rompe(bien)) return undefined; // ni siquiera el valor de partida aguanta: no es cuestión de tamaño
@@ -128,7 +150,9 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
   const reglas: Regla[] = [];
   const notas: NoSePuede[] = [];
   const porCampo = new Map<string, Resultado[]>();
-  for (const r of resultados) if (r.realista && r.problemas.length) porCampo.set(r.campo, [...(porCampo.get(r.campo) ?? []), r]);
+  // una foto recortada se avisa, pero no es motivo para prohibir nada: en neofaithcollective dejaba el título bloqueado
+  const importan = (ps: Resultado["problemas"]) => ps.filter((p) => p.tipo !== "foto-recortada");
+  for (const r of resultados.map((x) => ({ ...x, problemas: importan(x.problemas) }))) if (r.realista && r.problemas.length) porCampo.set(r.campo, [...(porCampo.get(r.campo) ?? []), r]);
   const tareas: Promise<void>[] = [];
 
   for (const [campo, rs] of porCampo) {
@@ -144,7 +168,7 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
       reglas.push({ campo, defRuta: c.defRuta, clave, valor, mensaje, porque, origen: "prueba" });
     };
     const nota = (que: string, arreglo: string) => notas.push({ campo, que, arreglo });
-    const rompe = (valor: any) => async () => (await banco.probar((carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, () => valor))).problemas.length > 0;
+    const rompe = (valor: any) => async () => importan((await banco.probar((carpeta) => cambiarDatos(carpeta, c.archivo, c.formato, c.ruta, () => valor))).problemas).length > 0;
     const actual = (() => {
       let o = leerDatos(join(banco.base, c.archivo), c.formato);
       for (const p of c.ruta) o = o?.[p];
@@ -197,7 +221,7 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
           tareas.push((async () => {
             const n = await buscarLimite((k) => rompe(`Muestra ${LETRAS.repeat(3).slice(0, k)}`)(), 4, 99);
             if (n !== undefined) {
-              poner("pattern", `^(?![\\s\\S]*\\S{${n + 1}})[\\s\\S]*$`, `una palabra o enlace de más de ${n} letras seguidas se sale de la pantalla en el móvil`, `Ninguna palabra de más de ${n} letras seguidas`);
+              poner("pattern", formatoSinPalabrasLargas(n, d.type === "rich-text"), `una palabra o enlace de más de ${n} letras seguidas se sale de la pantalla en el móvil`, `Ninguna palabra de más de ${n} letras seguidas`);
               nota(`las palabras largas se salen de la pantalla (a partir de ${n + 1} letras)`, "mejor arreglarlo en el CSS de la web con «overflow-wrap: anywhere» en ese texto; la regla del panel es el parche");
             }
           })());
@@ -354,8 +378,9 @@ async function main() {
   await banco.cerrar();
 
   const ocultos = reglasDeDatosOcultos(copia, cfg.panel);
-  const reglas = [...ocultos.reglas, ...esquema.reglas, ...comprobador.reglas, ...pruebas.reglas];
-  const notas = [...ocultos.notas, ...esquema.notas, ...comprobador.notas, ...pruebas.notas];
+  const sirven = sinLasQueYaSeIncumplen(pruebas.reglas, copia, cfg.panel);
+  const reglas = [...ocultos.reglas, ...esquema.reglas, ...comprobador.reglas, ...sirven.reglas];
+  const notas = [...ocultos.notas, ...esquema.notas, ...comprobador.notas, ...pruebas.notas, ...sirven.notas];
   const carpeta = resolve("resultados", nombre, "reglas");
   mkdirSync(carpeta, { recursive: true });
   writeFileSync(join(carpeta, "pages.propuesto.yml"), aplicarReglas(readFileSync(join(copia, cfg.panel), "utf-8"), reglas));
