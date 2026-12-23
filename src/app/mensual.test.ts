@@ -1,7 +1,7 @@
 // Pruebas de la idea 5 (npm test): informe mensual para el cliente.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { informeMensual } from "./mensual.js";
+import { cifrasDelMes, informeMensual } from "./mensual.js";
 import type { Paso } from "./github.js";
 
 const paso = (fecha: string, estado: Paso["estado"], extra: Partial<Paso> = {}): Paso => ({ id: 1, url: "u", fecha, rama: "contenido", titulo: "Update datos/inicio.json (via Pages CMS)", autor: "cliente", estado, ...extra });
@@ -39,10 +39,19 @@ test("informeMensual: lo que se cambió, lo que se frenó y lo que se arregló d
   const t = informeMensual("Víctor Corts", "2026-12", pasos);
   assert.match(t, /## Lo que se publicó/);
   assert.match(t, /Portada › Horario/);
-  assert.match(t, /## Lo que se arregló/);
   assert.match(t, /Pintura › Series \(nº 2\) › Año.*se corrigió el 09\/12/);
   // el del teléfono sigue frenado: no está arreglado
   assert.match(t, /Contacto › Teléfono: es obligatorio y está vacío.*sin arreglar/);
+  // lo arreglado se dice en su línea, no se repite en otro apartado
+  assert.equal(t.match(/Series \(nº 2\) › Año: tiene que ser/g)?.length, 1);
+  assert.deepEqual(cifrasDelMes("2026-12", pasos).map((c) => c.n), [2, 2, 1]);
   // la frase para vender el mantenimiento
   assert.match(t, /2 veces que la web se habría roto/);
+});
+
+test("informeMensual: con un solo cambio se escribe en singular", () => {
+  const t = informeMensual("Ajat", "2026-12", [paso("2026-12-03T10:00:00Z", "publicado")]);
+  assert.match(t, /\*\*1\*\* cambio desde el panel: 1 se publicó y 0 se frenaron/);
+  assert.deepEqual(cifrasDelMes("2026-12", [paso("2026-12-03T10:00:00Z", "publicado")]), [{ n: 1, que: "cambio publicado" }, { n: 0, que: "frenados antes de romper la web" }]);
+  assert.deepEqual(cifrasDelMes("2026-10", []), []);
 });

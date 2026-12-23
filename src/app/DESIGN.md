@@ -195,6 +195,13 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **La hoja del cliente:** arriba, los dos móviles con su captura y su nota. Debajo, lo escrito a mano, lo que ya no falla (dicho en positivo, con lo que pasaba antes en gris), lo que ha mejorado y los apartados. Lo que queda es opcional.
 - **Nada se da por arreglado sin estarlo:** lo que sigue pero menos va en «Lo que ha mejorado», con las dos cifras. Si la nota no sube, la app avisa antes de enseñársela a nadie.
 
+## Las hojas que recibe el cliente (23-12-2026, ronda 18)
+
+- **Todas parecen de la misma casa:** banda con el color de quien firma, título grande y, si las hay, las cifras dentro de la banda. También el informe del mes, que se había quedado como un texto suelto.
+- **Se ve antes de mandarla:** la pantalla enseña la hoja tal cual sale en el PDF, no otra versión.
+- **La segunda hoja también tiene margen:** `@page` con margen y la primera sin él, para que la banda llegue al borde. Nunca una hoja casi vacía por una sola línea.
+- **Sin emojis ni apartados que repitan lo de arriba.**
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

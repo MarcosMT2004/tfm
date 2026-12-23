@@ -833,7 +833,7 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
   @keyframes brotar { from { transform: scale(.5); opacity: 0; } }
 
   /* Un cambio frenado: su punto rojo late una vez al abrir, para que se vea */
-  .alerta .punto-mal, .estado-web .punto-mal { animation: latir-una 1.1s .35s ease-out; }
+  .alerta .punto-mal, .estado-web .punto-mal { border-radius: 50%; animation: latir-una 1.1s .35s ease-out; }
   @keyframes latir-una { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mal) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
 }
 
@@ -1435,6 +1435,11 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .herramienta .dib-carta b { display: block; margin-bottom: 14px; font: 650 22px/1 var(--titulos); }
 .herramienta .dib-carta p { display: flex; align-items: baseline; gap: 6px; margin: 0 0 4px; font-size: 13px; color: #1b1d21; } .dib-carta p i { flex: 1; border-bottom: 2px dotted #b9bec6; }
 .dib-carta svg { position: absolute; top: 4px; right: 12px; width: 40px; }
+/* Informe del mes: elegir el mes a la izquierda y la hoja tal cual sale a la derecha */
+.lado-mes { display: grid; gap: 16px; align-content: start; } .lado-mes p { margin: 0; }
+.meses { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.meses a { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-radius: 8px; color: var(--suave); text-decoration: none; }
+.meses a:hover { background: var(--alto); } .meses a[aria-current] { background: var(--alto); color: var(--texto); font-weight: 600; box-shadow: inset 3px 0 var(--neon); } .meses small { font-weight: 400; color: var(--suave); }
 .columnas-carta { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
 .columnas-carta select, .columnas-carta input { width: 100%; }
 .hoja-previa { --z: .56; height: calc(1123px * var(--z)); overflow: hidden; border-radius: 6px; background: #fff; justify-self: center; width: calc(794px * var(--z)); }

@@ -68,14 +68,15 @@ export function htmlDeLaComparacion(c: Comparacion, marca: Marca, cuando: string
 <style>
 @font-face { font-family: "Figtree"; src: ${fuente("figtree.woff2")}; font-weight: 300 900; }
 @font-face { font-family: "Bricolage Grotesque"; src: ${fuente("bricolage-grotesque.woff2")}; font-weight: 200 800; }
+@page { margin: 10mm 0; } @page :first { margin-top: 0; }
 * { box-sizing: border-box; } body { font: 10.5pt/1.45 "Figtree", sans-serif; color: #1b1d21; margin: 0; }
 h1, h2, .n { font-family: "Bricolage Grotesque", sans-serif; line-height: 1.1; }
 .portada { background: ${color}; color: #fff; padding: 13mm 16mm 11mm; } .portada p { margin: 0; opacity: .88; } .portada h1 { font-size: 28pt; margin: 8mm 0 2mm; overflow-wrap: anywhere; }
-main { padding: 8mm 16mm; } table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-th, td { padding: 2.4mm 2mm; border-bottom: 1px solid #dde1e6; text-align: center; overflow-wrap: anywhere; } th:first-child { width: 34%; text-align: left; font-weight: 400; }
+main { padding: 6mm 16mm 4mm; } table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: 1.7mm 2mm; border-bottom: 1px solid #dde1e6; text-align: center; overflow-wrap: anywhere; } th:first-child { width: 34%; text-align: left; font-weight: 400; }
 thead th { font-weight: 700; vertical-align: bottom; } td:nth-child(2), thead th:nth-child(2) { background: #f1f3f5; }
-.n { font-size: 15pt; font-weight: 650; } .total .n { font-size: 30pt; } .no { color: ${COLOR.mal}; } .si { color: ${COLOR.bien}; font-weight: 700; }
-h2 { font-size: 16pt; margin: 8mm 0 3mm; } li { margin-bottom: 1.5mm; } footer { padding: 0 16mm 10mm; font-size: 9pt; color: #6b717b; }
+tr, li { break-inside: avoid; } .n { font-size: 14pt; font-weight: 650; } .total .n { font-size: 30pt; } .no { color: ${COLOR.mal}; } .si { color: ${COLOR.bien}; font-weight: 700; }
+h2 { font-size: 16pt; margin: 8mm 0 3mm; } li { margin-bottom: 1.5mm; } footer { padding: 0 16mm; font-size: 9pt; color: #6b717b; }
 </style></head><body>
 <section class="portada"><p>${marca.nombre ? `${esc(marca.nombre)} · ` : ""}${fecha}</p><h1>${esc(c.webs[0].host)}</h1><p>Tu web al lado de ${c.webs.length === 2 ? "otra" : `otras ${c.webs.length - 1}`} como la tuya.</p></section>
 <main><table><thead><tr><th></th>${c.webs.map((w) => `<th>${esc(w.host)}</th>`).join("")}</tr></thead><tbody>

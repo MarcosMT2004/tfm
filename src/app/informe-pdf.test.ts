@@ -19,7 +19,13 @@ test("htmlDelInforme: con tu nombre, tu color y tu logo; lo del cliente, escapad
   assert.match(h, /--marca: #00463c/);
   assert.match(h, /src="data:image\/png;base64,iVBORw==/);
   assert.match(h, /Panadería &lt;b&gt;Ana&lt;\/b&gt;/);
-  assert.match(h, /<h2>Tu web en diciembre de 2026<\/h2>/); // el Markdown de la app pone los «#» como h2
+  assert.match(h, /<h1>Tu web en diciembre de 2026<\/h1><p>Panadería/); // título y web, en la banda de color
+});
+
+test("htmlDelInforme: el título no se repite debajo y las cifras van arriba", () => {
+  const h = htmlDelInforme("# Tu web en diciembre\n\nBar\n\nHola.\n\n## Lo que se publicó\n\n- Una cosa\n", {}, tmpdir(), [{ n: 4, que: "cambios publicados" }]);
+  assert.equal(h.match(/Tu web en diciembre/g)?.length, 2); // el título de la pestaña y el de la hoja
+  assert.match(h, /<b>4<\/b>cambios publicados[^]*<main>[^]*Hola[^]*Lo que se publicó/);
 });
 
 test("htmlDelInforme: un color que no es un color o un logo que no está no rompen nada", () => {

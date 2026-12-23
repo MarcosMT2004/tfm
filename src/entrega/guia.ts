@@ -50,6 +50,7 @@ h2 { font-size: 18pt; margin: 6mm 0 2mm; break-after: avoid; }
 .apuro p { margin: 0 0 2mm; } .apuro p:last-child { margin: 0; }
 .campos { break-before: page; padding-top: 0; }
 ul { margin: 0; padding-left: 6mm; }
+.campos section { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; } .campos h2 { grid-column: 1 / -1; }
 article { break-inside: avoid; padding: 4mm 0 5mm; border-top: 1px solid #dde1e6; }
 article h3 { font-size: 13pt; margin: 0 0 1mm; } article p { margin: 0 0 3mm; color: #444a54; }
 article img { display: block; width: 100%; border: 1px solid #dde1e6; border-radius: 2mm; }

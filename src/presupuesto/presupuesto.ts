@@ -58,7 +58,7 @@ export const cabecera = (color: string, titulo: string) => `<!doctype html>
 <style>
 @font-face { font-family: "Figtree"; src: ${fuente("figtree.woff2")}; font-weight: 300 900; }
 @font-face { font-family: "Bricolage Grotesque"; src: ${fuente("bricolage-grotesque.woff2")}; font-weight: 200 800; }
-@page { size: A4; margin: 0; }
+@page { size: A4; margin: 10mm 0; } @page :first { margin-top: 0; }
 * { box-sizing: border-box; }
 body { font: 10.5pt/1.5 "Figtree", sans-serif; color: #1b1d21; margin: 0; }
 h1, h2, h3, .total b { font-family: "Bricolage Grotesque", sans-serif; line-height: 1.12; }

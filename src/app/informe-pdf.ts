@@ -9,7 +9,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { markdown } from "./vista.js";
+import type { Cifra } from "./mensual.js";
+import { esc, markdown } from "./vista.js";
 
 export interface Marca {
   /** Quién firma el informe (el estudio de Marcos). */
@@ -42,32 +43,37 @@ function logoEnLinea(logo: string | undefined, carpeta: string): string | undefi
   return `data:${TIPOS[extname(ruta).toLowerCase()]};base64,${readFileSync(ruta).toString("base64")}`;
 }
 
-/** La página del informe, lista para imprimir en A4. `carpeta`: donde está la web (para el logo). */
-export function htmlDelInforme(md: string, marca: Marca, carpeta: string): string {
+/** La página del informe, lista para imprimir en A4. `carpeta`: donde está la web (para el logo). El título («# …»)
+ * y la línea que le sigue (el nombre de la web) van en la banda de color, con las cifras del mes si las hay. */
+export function htmlDelInforme(md: string, marca: Marca, carpeta: string, cifras: Cifra[] = []): string {
   const color = /^#[0-9a-f]{6}$/i.test(marca.color ?? "") ? marca.color! : "#00463c";
   const logo = logoEnLinea(marca.logo, carpeta);
-  const nombre = markdown(marca.nombre ?? "").toString().replace(/^<p>|<\/p>$/g, "");
+  const nombre = esc(marca.nombre ?? "");
+  const [, titulo = "Informe del mes", web = "", resto = md] = md.match(/^# (.+)\n+(?![#-])(.+)(?:\n([^]*))?$/) ?? [];
   return `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Informe del mes</title>
+<html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title>
 <style>
 @font-face { font-family: "Figtree"; src: ${fuente("figtree.woff2")}; font-weight: 300 900; }
 @font-face { font-family: "Bricolage Grotesque"; src: ${fuente("bricolage-grotesque.woff2")}; font-weight: 200 800; }
-@page { size: A4; margin: 18mm 16mm; }
+@page { size: A4; margin: 14mm 0; } @page :first { margin-top: 0; }
 :root { --marca: ${color}; }
-body { font: 11pt/1.55 "Figtree", sans-serif; color: #1b1d21; margin: 0; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 3px solid var(--marca); padding-bottom: 10px; margin-bottom: 18px; }
-header img { max-height: 44px; max-width: 160px; }
-header .firma { font: 600 10pt "Figtree", sans-serif; color: var(--marca); }
-h2 { font-family: "Bricolage Grotesque", sans-serif; color: var(--marca); line-height: 1.2; }
-h2:first-of-type { font-size: 22pt; margin: 0 0 6px; border: 0; padding: 0; }
-h2 { font-size: 13pt; margin: 22px 0 6px; padding-top: 8px; border-top: 1px solid #dde1e6; }
-ul { padding-left: 18px; } li { margin: 3px 0; break-inside: avoid; }
-strong { color: #0b0c0e; }
-footer { margin-top: 28px; font-size: 9pt; color: #5b616b; border-top: 1px solid #dde1e6; padding-top: 8px; }
+* { box-sizing: border-box; }
+body { font: 11pt/1.5 "Figtree", sans-serif; color: #1b1d21; margin: 0; }
+h1, h2, h3, .cifras b { font-family: "Bricolage Grotesque", sans-serif; line-height: 1.12; }
+.portada { background: var(--marca); color: #fff; padding: 12mm 16mm 10mm; }
+.portada p { margin: 0; } .portada .firma { display: flex; align-items: center; gap: 4mm; min-height: 6mm; }
+.portada img { max-height: 12mm; max-width: 45mm; padding: 1.5mm; border-radius: 2mm; background: #fff; }
+.portada h1 { font-size: 32pt; letter-spacing: -.02em; margin: 8mm 0 2mm; }
+.cifras { display: flex; gap: 12mm; margin: 9mm 0 0; padding: 0; list-style: none; } .cifras li { max-width: 48mm; line-height: 1.3; } .cifras b { display: block; font-size: 38pt; margin-bottom: 1mm; }
+main { padding: 8mm 16mm 0; }
+main p { margin: 0 0 2mm; } main h2, main h3 { font-size: 15pt; margin: 8mm 0 2mm; break-after: avoid; }
+main ul { list-style: none; margin: 0; padding: 0; } main li { padding: 2.2mm 0; border-top: 1px solid #dde1e6; break-inside: avoid; overflow-wrap: anywhere; }
+footer { margin: 9mm 16mm 0; font-size: 9pt; color: #5b616b; }
 </style></head>
 <body>
-<header>${logo ? `<img src="${logo}" alt="">` : "<span></span>"}<span class="firma">${nombre}</span></header>
-${markdown(md).toString()}
+<section class="portada"><p class="firma">${logo ? `<img src="${logo}" alt="">` : ""}<span>${nombre}</span></p><h1>${esc(titulo)}</h1><p>${esc(web)}</p>
+${cifras.length ? `<ul class="cifras">${cifras.map((c) => `<li><b>${c.n}</b>${esc(c.que)}</li>`).join("")}</ul>` : ""}</section>
+<main>${markdown(resto).toString()}</main>
 <footer>Informe preparado automáticamente por el Guardián${nombre ? ` de ${nombre}` : ""}: revisa cada cambio de tu web antes de publicarlo.</footer>
 </body></html>`;
 }

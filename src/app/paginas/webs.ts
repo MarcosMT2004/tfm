@@ -1,5 +1,5 @@
 // Pantalla «Mis webs» y la ficha de cada web (resumen, informe, historial, instalar).
-import { informeMensual } from "../mensual.js";
+import { cifrasDelMes, informeMensual, nombreDelMes } from "../mensual.js";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -790,35 +790,55 @@ export function agruparNotas(notas: { campo: string; que: string; arreglo: strin
   return [...grupos.values()].map(({ que, arreglo, campos, minimo }) => ({ que: Number.isFinite(minimo) ? `${que} (desde ${minimo} letras)` : que, arreglo, campos }));
 }
 
-/** Idea 5: el informe del mes para el cliente (y el botón de deshacer, que abre el flujo «deshacer» en GitHub). */
-/** «Salud de la web» para el informe del mes, si la web tiene su dirección apuntada en GitHub («Website»).
- * Mira la portada: sus enlaces a otras webs, el candado y el dominio. Si no se puede, no dice nada. */
-/** Ronda 6, mejora 4: el informe del mes en PDF, con la marca de .guardian.json (si la web tiene copia local). */
-export async function informeMensualPdf(w: Web, mes?: string): Promise<{ datos: Buffer; nombre: string }> {
-  const e = await estadoWeb(w);
-  const este = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : new Date().toISOString().slice(0, 7);
-  const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
-  const carpeta = w.copia ?? (w.config ? dirname(w.config) : ".");
-  const md = informeMensual(w.nombre, este, e.pasos) + (await saludDeLaWeb(e.repo?.web));
-  const salida = join(mkdtempSync(join(tmpdir(), "informe-")), "informe.pdf");
-  await pdfDelInforme(htmlDelInforme(md, cfg.marca ?? {}, carpeta), salida);
-  return { datos: readFileSync(salida), nombre: `informe-${w.id}-${este}.pdf` };
+/** Idea 5: el informe del mes para el cliente. */
+const mesValido = (mes?: string) => (mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes) ? mes : new Date().toISOString().slice(0, 7));
+
+/** Mirar los enlaces, el candado y el dominio tarda unos segundos: se guarda diez minutos, para cambiar de mes al momento. */
+const saludes = new Map<string, { hasta: number; texto: Promise<string> }>();
+function saludReciente(web?: string): Promise<string> {
+  const guardada = saludes.get(web ?? "");
+  if (guardada && guardada.hasta > Date.now()) return guardada.texto;
+  const texto = saludDeLaWeb(web);
+  saludes.set(web ?? "", { hasta: Date.now() + 600_000, texto });
+  return texto;
 }
 
-export async function mensualWeb(w: Web, mes?: string): Promise<string> {
+/** La hoja del mes, con la marca de .guardian.json si la web tiene copia local. Es la misma en pantalla y en el PDF. */
+async function hojaDelMes(w: Web, e: EstadoWeb, mes: string): Promise<string> {
+  const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
+  const carpeta = w.copia ?? (w.config ? dirname(w.config) : ".");
+  const md = informeMensual(w.nombre, mes, e.pasos) + (await saludReciente(e.repo?.web));
+  return htmlDelInforme(md, cfg.marca ?? {}, carpeta, cifrasDelMes(mes, e.pasos));
+}
+
+/** Ronda 6, mejora 4: el informe del mes en PDF. */
+export async function informeMensualPdf(w: Web, pedido?: string): Promise<{ datos: Buffer; nombre: string }> {
+  const mes = mesValido(pedido);
+  const salida = join(mkdtempSync(join(tmpdir(), "informe-")), "informe.pdf");
+  await pdfDelInforme(await hojaDelMes(w, await estadoWeb(w), mes), salida);
+  return { datos: readFileSync(salida), nombre: `informe-${w.id}-${mes}.pdf` };
+}
+
+export async function mensualWeb(w: Web, pedido?: string): Promise<string> {
   const e = await estadoWeb(w);
-  const este = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : new Date().toISOString().slice(0, 7);
-  const deshacer = w.repo && e.repo?.guardianInstalado ? `https://github.com/${w.repo}/actions/workflows/deshacer.yml` : undefined;
+  const mes = mesValido(pedido);
+  // el informe se manda con el mes ya acabado: hace falta poder ir a los anteriores
+  const hoy = mesValido();
+  const meses = [0, 1, 2].map((n) => new Date(Date.UTC(Number(hoy.slice(0, 4)), Number(hoy.slice(5)) - 1 - n, 1)).toISOString().slice(0, 7));
   return ficha(
     e,
     "historial",
     html`
-      <p class="subtitulo no-imprimir" style="margin-bottom:20px">El resumen del mes que se le puede mandar al cliente. Sale del historial del Guardián.</p>
-      <div class="correo"><div class="correo-cuerpo">${markdown(informeMensual(w.nombre, este, e.pasos) + (await saludDeLaWeb(e.repo?.web)))}</div></div>
-      ${deshacer ? html`<p class="no-imprimir" style="margin-top:16px"><a class="boton" href="/web/${w.id}/deshacer">Deshacer cambios del cliente</a> <span class="subtitulo">El último, o todos los de hoy. El Guardián revisa la web otra vez.</span></p>` : ""}
-      <p class="no-imprimir" style="margin-top:16px"><a class="boton boton-principal" href="/web/${w.id}/mensual.pdf?mes=${este}">Descargar en PDF, con tu marca</a> <button type="button" class="boton" data-imprimir>Imprimir</button></p>
-      <p class="nota no-imprimir">Con el flujo «Informe del mes» instalado en la web, el día 1 te llega solo por correo (o al cliente, si lo pones así).</p>
-      <p class="no-imprimir" style="margin-top:16px"><a href="/web/${w.id}/historial">← Volver al historial</a></p>`,
+      <p class="subtitulo" style="margin-bottom:20px">Para mandárselo al cliente cuando acabe el mes. Sale de los cambios que ha hecho en su panel.</p>
+      <div class="dos-columnas carta-pantalla">
+        <div class="lado-mes">
+          <ul class="meses">${meses.map((m) => html`<li><a href="/web/${w.id}/mensual?mes=${m}"${crudo(m === mes ? ' aria-current="page"' : "")}>${mayuscula(nombreDelMes(m))}${m === hoy ? html` <small>sin acabar</small>` : ""}</a></li>`)}</ul>
+          <p><a class="boton boton-principal" href="/web/${w.id}/mensual.pdf?mes=${mes}">Descargar el PDF</a></p>
+          <p class="nota">Con el flujo «Informe del mes» instalado en la web, el día 1 te llega solo por correo.</p>
+          <p><a href="/web/${w.id}/historial">← Volver al historial</a></p>
+        </div>
+        <div class="hoja-previa"><iframe title="Informe de ${nombreDelMes(mes)}" srcdoc="${await hojaDelMes(w, e, mes)}" sandbox></iframe></div>
+      </div>`,
     `Informe del mes · ${w.nombre}`,
   );
 }
