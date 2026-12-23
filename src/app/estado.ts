@@ -58,6 +58,9 @@ export interface EstadoWeb {
 /** Los cambios del cliente (rama contenido) que el Guardián ya terminó de revisar. */
 export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && !["en-curso", "sin-cambios", "agrupado"].includes(p.estado));
 
+/** El cliente ha guardado algo más y se está revisando: el visto bueno al cambio de antes ya no publicaría nada. */
+export const revisandoOtro = (pasos: Paso[]) => pasos.find((p) => p.rama === "contenido")?.estado === "en-curso";
+
 /** Cuántas veces se ha guardado algo desde el panel. Lo que sube Marcos a «contenido» no demuestra que el panel funcione. */
 export const guardadosEnElPanel = (pasos: Paso[]) => cambiosDelCliente(pasos).filter((p) => p.titulo.endsWith("(via Pages CMS)")).length;
 

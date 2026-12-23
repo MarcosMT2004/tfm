@@ -285,7 +285,7 @@ export async function historial(repo: string, cuantas = 25): Promise<Paso[]> {
   return Promise.all((datos.workflow_runs as any[]).map((run) => paso(repo, run)));
 }
 
-const fallosRecientes = new Map<number, number>();
+const fallosRecientes = new Map<number, { cuando: number; extra: Partial<Paso> }>(); // y lo que se pudo saber sin el aviso
 
 /** Lo guardado de una ejecución. Si el archivo se quedó a medias (un apagón), como si no estuviera: se vuelve a leer. */
 function leerGuardado(archivo: string): any {
@@ -333,16 +333,15 @@ async function paso(repo: string, run: any): Promise<Paso> {
   let fallo = false;
   // si falló hace poco, no se vuelve a intentar en cada pantalla (sería lento): cada 5 minutos como mucho
   const ultimoFallo = fallosRecientes.get(run.id);
-  if (ultimoFallo && Date.now() - ultimoFallo < 5 * 60 * 1000) return { ...base, estado: run.conclusion === "success" ? "publicado" : "error", sinAviso: "error" };
+  if (ultimoFallo && Date.now() - ultimoFallo.cuando < 5 * 60 * 1000) return { ...base, ...ultimoFallo.extra };
   try {
     resultado = await resultadoDelArtefacto(repo, run.id);
     if (!resultado) ({ resultado, agrupado } = await resultadoDelRegistro(repo, run.id));
   } catch {
     fallo = true; // GitHub no respondió: no se guarda, y se vuelve a intentar dentro de 5 minutos
-    fallosRecientes.set(run.id, Date.now());
   }
   // «agrupado»: el Guardián esperó, vio que el cliente había guardado algo más nuevo y lo revisó todo junto en la siguiente
-  const estado: Paso["estado"] = agrupado ? "agrupado" : (resultado?.veredicto ?? (run.conclusion === "success" ? "publicado" : "error"));
+  const estado: Paso["estado"] = agrupado ? "agrupado" : (resultado?.veredicto ?? (run.conclusion === "success" ? await acabadoBien(repo, run.id) : "error"));
   let estadoFinal = estado;
   let error: ErrorExplicado | undefined;
   if (estado === "error") {
@@ -351,11 +350,20 @@ async function paso(repo: string, run: any): Promise<Paso> {
   }
   const sinAviso: Paso["sinAviso"] = fallo ? "error" : !resultado && !agrupado ? "no-guardado" : undefined;
   const extra = { estado: estadoFinal, resultado, ...(sinAviso ? { sinAviso } : {}), ...(error && !error.frenado ? { error } : {}) };
-  if (!fallo) {
+  if (fallo) fallosRecientes.set(run.id, { cuando: Date.now(), extra });
+  else {
     mkdirSync(join(CACHE_DIR, repo.replace("/", "__")), { recursive: true });
     writeFileSync(archivo, JSON.stringify(extra));
   }
   return { ...base, ...extra };
+}
+
+/** Una ejecución que acabó bien pero sin aviso que leer: qué hizo, según los trabajos que GitHub se saltó. */
+async function acabadoBien(repo: string, ejecucion: number): Promise<"publicado" | "esperando" | "agrupado"> {
+  const j = await pedirConCache(`/repos/${repo}/actions/runs/${ejecucion}/jobs`, 86400).catch(() => undefined); // ya ha terminado: no cambia
+  const saltado = (nombre: string) => ((j?.jobs ?? []) as any[]).some((t) => t.name === nombre && t.conclusion === "skipped");
+  if (saltado("revisar")) return "agrupado"; // había otro más nuevo y se revisó con él
+  return saltado("publicar") ? "esperando" : "publicado"; // revisado y sin publicar: espera el visto bueno
 }
 
 /** Qué paso falló en una ejecución, en palabras normales. */
@@ -643,9 +651,15 @@ export function correoDeLosPasos(pasos: { name: string; conclusion: string | nul
   return correo === "success" && pasos.find((p) => p.name === "Avisar si el correo no ha salido")?.conclusion !== "success" ? "sale" : "falla";
 }
 
+/** Lo mismo con la ejecución entera. Sin los datos del correo, «publicar» se salta y viene sin pasos. */
+export function correoDeLosTrabajos(trabajos: { name: string; conclusion: string | null; steps?: { name: string; conclusion: string | null }[] }[]) {
+  if (trabajos.some((t) => t.name === "publicar" && t.conclusion === "skipped")) return "sin-poner" as const;
+  return correoDeLosPasos(trabajos.flatMap((t) => t.steps ?? []));
+}
+
 export async function estadoCorreo(repo: string, ejecucion: number) {
   const j = await pedirConCache(`/repos/${repo}/actions/runs/${ejecucion}/jobs`, 86400); // ya ha terminado: no cambia
-  return correoDeLosPasos((j.jobs as any[]).flatMap((t) => t.steps ?? []));
+  return correoDeLosTrabajos(j.jobs);
 }
 
 /** Para programas fuera de la app (semáforo del móvil, ronda 6): leer y escribir en GitHub con el mismo token. */

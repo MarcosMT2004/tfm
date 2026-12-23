@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { panelDe, pasosPuesta, type DatosPuesta } from "./puesta-en-marcha.js";
-import { correoDeLosPasos } from "./github.js";
+import { correoDeLosPasos, correoDeLosTrabajos } from "./github.js";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { guardadosEnElPanel } from "./estado.js";
@@ -93,4 +93,9 @@ test("todas las direcciones del panel llevan «/github/»: sin eso, Pages CMS di
   assert.equal(pasosPuesta(nueva).find((p) => p.id === "prueba")!.boton!.url, panelDe(nueva.repo));
   // ninguna pantalla escribe la dirección a mano
   for (const f of readdirSync("src/app", { recursive: true, encoding: "utf-8" }).filter((x) => /(?<!\.test)\.ts$/.test(x) && !x.endsWith("puesta-en-marcha.ts"))) assert.doesNotMatch(readFileSync(join("src/app", f), "utf-8"), /app\.pagescms\.org\/[^"]*\$\{/, f);
+});
+
+test("correoDeLosTrabajos: sin los datos del correo, GitHub se salta el trabajo entero y no apunta ningún paso (visto en GitHub de verdad)", () => {
+  assert.equal(correoDeLosTrabajos([{ name: "revisar", conclusion: "failure", steps: [{ name: "Guardián", conclusion: "success" }] }, { name: "publicar", conclusion: "skipped", steps: [] }]), "sin-poner");
+  assert.equal(correoDeLosTrabajos([{ name: "publicar", conclusion: "success", steps: [{ name: "Correo al cliente", conclusion: "success" }] }]), "sale");
 });

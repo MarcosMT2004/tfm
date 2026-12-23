@@ -176,3 +176,9 @@ test("Deshacer: enseña lo que pone hoy y lo que volvería a poner", async () =>
   p.resultado!.cambios = [{ campo: "Carta › Precio", antes: "12 €", despues: "" } as any];
   assert.match(String(queVuelve(p)), /\(vacío\)[^]*volvería a[^]*12 €/);
 });
+
+test("pendientes: si el cliente ha guardado algo después y se está revisando, el visto bueno de antes no se pide (no publicaría nada)", () => {
+  const de = (pasos: Paso[]) => pendientes([web({ pasos })]).filter((p) => /visto bueno/.test(p.que)).length;
+  assert.equal(de([paso(4, "esperando")]), 1);
+  assert.equal(de([paso(5, "en-curso"), paso(4, "esperando")]), 0);
+});

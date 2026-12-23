@@ -3,7 +3,7 @@
 //   1 = la web está mal ahora (cambio frenado, error del Guardián, publicación fallida)
 //   2 = la web no está bien protegida (Guardián a medias, más frágil tras un cambio tuyo)
 //   3 = se puede mejorar (Guardián sin actualizar, reglas sin poner, un cliente que repite el mismo aviso)
-import { cambiosDelCliente, type EstadoWeb } from "./estado.js";
+import { cambiosDelCliente, revisandoOtro, type EstadoWeb } from "./estado.js";
 import type { Web } from "./registro.js";
 import { estaAceptado } from "./aceptados.js";
 
@@ -53,7 +53,7 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
       ps.push({ web: w, urgencia: 1, que: `Cambio frenado${a ? `: ${a.donde}, ${a.que}` : ""}`, hacer: a ? a.hacer : "Mira el aviso", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     }
     // ronda 6, mejora 5: un cambio delicado (precio, teléfono, página borrada…) espera el visto bueno
-    if (ultimo?.estado === "esperando") ps.push({ web: w, urgencia: 1, tono: "acento", que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${ultimo.resultado.delicados[0]}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
+    if (ultimo?.estado === "esperando" && !revisandoOtro(e.pasos)) ps.push({ web: w, urgencia: 1, tono: "acento", que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${ultimo.resultado.delicados[0]}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (ultimo?.estado === "error") ps.push({ web: w, urgencia: 1, que: "El Guardián falló al revisar el último cambio", hacer: "Mira el registro en GitHub", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: proteger, que: "Falta un paso para que el Guardián revise lo que guarda el cliente", hacer: "En GitHub, crea la rama «contenido» a partir de «main»", enlace: `${e.repo.url}/branches` });
     else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: proteger, que: "Lo que guarda el cliente se publica sin pasar por el Guardián", hacer: `En los ajustes de GitHub, en «Default branch», pulsa el botón de la derecha de «${e.repo.ramaPrincipal}», elige «contenido» y pulsa «Update»`, enlace: `${e.repo.url}/settings` });

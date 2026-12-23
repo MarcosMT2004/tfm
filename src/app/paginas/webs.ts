@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { htmlDelCorreo } from "../../guardian/correo.js";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora, guardadosEnElPanel } from "../estado.js";
+import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora, guardadosEnElPanel, revisandoOtro } from "../estado.js";
 import { explicarCausa, juntarFallos, leerReglas, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, historial, lanzarFlujo, leerArchivo, releer, type Paso, propuestaAbierta, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { avisoPublicada, semaforo, TONO_LUZ } from "../semaforo.js";
@@ -309,7 +309,7 @@ export async function resumenWeb(w: Web): Promise<string> {
   const pasado = html`
       ${porHacer(e, salud, mirar)}
       ${cambios.length ? "" : cifras}
-      ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0])}` : ""}
+      ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0], e.pasos)}` : ""}
       ${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
       ${cambios.length ? html`<p class="tras-lista"><a href="/web/${w.id}/mensual">Informe del mes para el cliente</a></p>` : ""}
       ${tusCambios(w)}`;
@@ -474,7 +474,8 @@ function filaCambio(w: Web, p: Paso, nombre?: string): Html {
 }
 
 /** El detalle de un cambio: qué pasó, qué hay que hacer y la puerta. */
-function detalleCambio(w: Web, p: Paso): Html {
+function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
+  const hayOtroDespues = cambiosDelCliente(pasos)[0]?.id !== p.id || revisandoOtro(pasos); // el visto bueno solo vale para lo último
   const r = p.resultado;
   const avisos = agruparAvisos(r?.avisos ?? []).sort((a, b) => Number(b.grave) - Number(a.grave));
   // ronda 6, mejora 3: los leves que Marcos ya dio por buenos van aparte, plegados
@@ -492,7 +493,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       ${siguen.map((a) => bloqueAviso(a, a.grave ? "" : botonAceptar(w, a, volver)))}
       ${aceptados.length ? html`<details class="aceptados"><summary class="nota">${cuantos(aceptados.length, "aviso leve que diste por bueno", "avisos leves que diste por buenos")}</summary>${aceptados.map((a) => html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-donde">${ruta(a.donde)}</p><p class="aviso-que">${mayuscula(a.que)}.</p></div><form method="post" action="/web/${w.id}/volver-a-avisar"><input type="hidden" name="firma" value="${firmaAviso(a)}"><input type="hidden" name="volver" value="${volver}"><button class="boton boton-pequeno" type="submit">Volver a avisar</button></form></div>`)}</details>` : ""}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
-      ${p.estado === "esperando" && w.repo ? html`<section class="caja visto-bueno"><p><strong>Toca algo que quieres ver antes de publicar</strong></p><ul>${(r?.delicados ?? []).map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/aprobar/${p.id}"><button class="boton boton-principal" type="submit">Dar el visto bueno y publicar</button> <span class="nota">El Guardián lo vuelve a revisar y, si sigue bien, lo publica. Si no te convence, usa «Deshacer…».</span></form></section>` : ""}
+      ${p.estado === "esperando" && w.repo ? html`<section class="caja visto-bueno"><p><strong>Toca algo que quieres ver antes de publicar</strong></p><ul>${(r?.delicados ?? []).map((x) => html`<li>${x}</li>`)}</ul>${hayOtroDespues ? html`<p class="nota">El cliente ha guardado algo después. El visto bueno se da en el último cambio, que lo lleva todo junto.</p>` : html`<form method="post" action="/web/${w.id}/aprobar/${p.id}"><button class="boton boton-principal" type="submit">Dar el visto bueno y publicar</button> <span class="nota">El Guardián lo vuelve a revisar y, si sigue bien, lo publica. Si no te convence, usa «Deshacer…».</span></form>`}</section>` : ""}
       ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Abre una propuesta en GitHub con el arreglo; la web cambia cuando la aceptes.</span></form></section>` : ""}
       ${p.error ? html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-que">${mayuscula(p.error.que)}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
@@ -532,7 +533,7 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
           <p class="nota">${!cambios.length && saltados ? "" : html`${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cuantos(cambios.filter((p) => p.estado.startsWith("publicado")).length, "publicado", "publicados")} y ${cuantos(cambios.filter((p) => p.estado === "frenado").length, "frenado", "frenados")}. `}${saltados ? `${cuantos(saltados, "cambio se publicó", "cambios se publicaron")} sin revisar.` : ""}</p>
           ${porDias(pasos).map(([dia, delDia]) => html`<h2 class="dia">${dia}</h2><ul>${delDia.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${punto(ESTADO_PASO[p.estado][1])}<span class="fila-que">${p.estado === "sincronizado" && !p.directo ? "Marcos cambió la web" : ruta(dondeCambio(p))}</span><span class="fila-estado"><span class="chip chip-${ESTADO_PASO[p.estado][1]}">${ESTADO_PASO[p.estado][0]}</span> · <span title="${fecha(p.fecha)}">${hora(p.fecha)}</span></span></a></li>`)}</ul>`)}
         </div>
-        <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${cambio && !pedido ? html`<p class="nota cambio-no-esta" role="status">Ese cambio no está en el historial de esta web (puede ser de otra web o muy antiguo). Te enseño el último.</p>` : ""}${detalleCambio(w, elegido)}</div>
+        <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${cambio && !pedido ? html`<p class="nota cambio-no-esta" role="status">Ese cambio no está en el historial de esta web (puede ser de otra web o muy antiguo). Te enseño el último.</p>` : ""}${detalleCambio(w, elegido, e.pasos)}</div>
       </div>`
           : e.errorGitHub
             ? ""
@@ -760,7 +761,7 @@ export async function aprobarCambio(w: Web, id: number): Promise<string> {
   try {
     if (!w.repo || !p) throw new Error("Ese cambio no está en el historial de esta web.");
     if (p.estado !== "esperando") throw new Error("Ese cambio no está esperando tu visto bueno.");
-    if (ultimo?.id !== p.id || !p.sha) throw new Error("El cliente ha guardado algo después: mira el último cambio, que es el que se publicaría.");
+    if (ultimo?.id !== p.id || !p.sha || revisandoOtro(e.pasos)) throw new Error("El cliente ha guardado algo después: mira el último cambio, que es el que se publicaría.");
     await lanzarFlujo(w.repo, "guardian.yml", "contenido", { aprobado: p.sha });
     cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Visto bueno dado.</strong> El Guardián lo revisa otra vez y, si sigue bien, lo publica en un par de minutos.</p><p><a class="boton boton-principal" href="/web/${w.id}/historial">Ver el historial</a> <a class="boton" href="https://github.com/${w.repo}/actions/workflows/guardian.yml">Ver en GitHub</a></p></section>`;
   } catch (err: any) {

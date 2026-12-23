@@ -87,3 +87,30 @@ test("arregloDeEjecucion: un corte de GitHub no se cuenta como que el cliente ha
   estado = 404; // el archivo ya no está: eso sí es un cambio del cliente
   assert.deepEqual((await arregloDeEjecucion("yo/w", 5))!.cambiados, ["datos/a.json"]);
 });
+
+test("historial: si no se puede leer el aviso de un cambio frenado, sigue saliendo frenado la segunda vez (salía «El Guardián falló»)", async () => {
+  contestar = (q, r) => {
+    if (q.url!.includes("/runs?")) return json(r, { workflow_runs: [{ id: 987654, html_url: "", created_at: "2026-12-23T17:17:15Z", head_branch: "contenido", display_title: "Delete a.jpg (via Pages CMS)", status: "completed", conclusion: "failure" }] });
+    if (q.url!.endsWith("/jobs")) return json(r, { jobs: [{ id: 1, name: "revisar", conclusion: "failure", steps: [{ name: "Marcar como fallido si no se publica", conclusion: "failure" }] }] });
+    json(r, {}, 503); // el aviso no se puede bajar
+  };
+  assert.equal((await historial("yo/cortado"))[0].estado, "frenado");
+  assert.equal((await historial("yo/cortado"))[0].estado, "frenado");
+});
+
+test("historial: sin poder leer el aviso, un cambio que espera el visto bueno no sale como publicado (visto en GitHub de verdad)", async () => {
+  let trabajos: { name: string; conclusion: string }[] = [];
+  contestar = (q, r) => {
+    const id = Number(/yo\/espera(\d)/.exec(q.url!)?.[1]);
+    if (q.url!.includes("/runs?")) return json(r, { workflow_runs: [{ id: 987660 + id, html_url: "", created_at: "2026-12-23T17:21:29Z", head_branch: "contenido", display_title: "Update a.json (via Pages CMS)", status: "completed", conclusion: "success" }] });
+    if (q.url!.endsWith("/jobs")) return json(r, { jobs: trabajos });
+    json(r, {}, 503);
+  };
+  const casos = [["success", "skipped", "esperando"], ["skipped", "skipped", "agrupado"], ["success", "success", "publicado"]];
+  for (const [i, [revisar, publicar, estado]] of casos.entries()) {
+    trabajos = [{ name: "revisar", conclusion: revisar }, { name: "publicar", conclusion: publicar }];
+    assert.equal((await historial(`yo/espera${i}`))[0].estado, estado);
+  }
+  trabajos = [{ name: "revisar", conclusion: "success" }]; // el Guardián de antes: un solo trabajo que revisa y publica
+  assert.equal((await historial("yo/espera3"))[0].estado, "publicado");
+});
