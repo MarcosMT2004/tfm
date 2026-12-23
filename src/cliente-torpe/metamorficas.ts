@@ -22,7 +22,7 @@ const letra = (n: number, original: string) => (n <= 0x10ffff ? String.fromCodeP
 export function textoVisible(html: string): string {
   return html
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+    .replace(/<(?=[a-z/!?])[^>]+>/gi, " ") // como el navegador: «5 < 6» es texto
     .replace(/&nbsp;/g, " ")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&#x27;/g, "'")

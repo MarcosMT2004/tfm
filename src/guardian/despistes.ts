@@ -22,7 +22,7 @@ const TECLADO = /^(?:(?:asdf\w*|qwer\w*|prueba|probando|test|testing|x{2,}|a{3,}
 // «XXX aniversario» es un treinta: por eso son cuatro equis o más. Entre corchetes, los huecos de una plantilla
 const NOTA = /x{4,}|\((?:pendiente|faltan?|revisar|preguntar|todo|tbd|tbc|check|missing)\s*:[^)]*\)|\[(?:tu|your|nombre|name|insert\w*|empresa|company|direcci[oó]n|address|tel[eé]fono|phone|fecha|date)\b[^\]\n]{0,40}\](?!\()/i;
 // estas, solo en mayúsculas («poner aquí» es una frase normal) y TODO, solo al empezar («lo tenemos TODO: …»)
-const NOTA_EN_MAYUSCULAS = /(?:^|[.\n]\s*)TODO:|\b(?:FIXME|TBD|TBC|PDTE)\b|\b(?:PONER|AÑADIR|ESCRIBIR|METER|ADD|INSERT|PUT)\b[^.\n]{0,30}\b(?:AQU[IÍ]|HERE)\b/;
+const NOTA_EN_MAYUSCULAS = /(?:^|[.\n]\s*)TODO:|\b(?:FIXME|TBD|TBC|PDTE)\b|\b(?:PONER|AÑADIR|ESCRIBIR|METER|ADD|INSERT|PUT)\b[^.\n]{0,30}\b(?:AQU[IÍ]|HERE)(?!\p{L})/u;
 const IA_SALUDO = /^\W*(?:claro|por supuesto|desde luego|perfecto|sure|certainly|of course|absolutely|here(?:['’]s| is| are)|aqu[ií] (?:tienes|va))\b[^\n:]{0,90}\b(?:versi[oó]n|texto|borrador|propuesta|descripci[oó]n|p[aá]rrafo|version|draft|text|rewrite|description|paragraph)\b[^\n:]{0,60}:/i;
 const IA_DESPEDIDA = /¿(?:quieres|te gustar[ií]a) que (?:lo|la|los|las) (?:haga|escriba|adapte|acorte|alargue|cambie|traduzca|ajuste|reescriba|convierta)|let me know if you(?:['’]d| would) like (?:me to|any (?:changes|adjustments))|would you like me to (?:make|adjust|rewrite|shorten|change|translate)|como (?:modelo de lenguaje|inteligencia artificial),|as an ai (?:language )?model|contentReference\[oaicite|\bturn\d+search\d+\b/i;
 // una tilde leída con otro alfabeto: «Ã³» era «ó», «â€™» era «’»; el rombo es una letra perdida

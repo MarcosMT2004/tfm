@@ -12,7 +12,7 @@ import type { Aviso } from "./comprobaciones.js";
 /** Lo que se busca en la web: el principio del texto, sin marcas de Markdown ni HTML. */
 export function fragmento(texto: string): string {
   return texto
-    .replace(/<[^>]+>/g, " ") // etiquetas HTML
+    .replace(/<(?=[a-z/!?])[^>]+>/gi, " ") // etiquetas HTML («5 < 6» no lo es)
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1") // [texto](enlace) y fotos
     .replace(/[#*_`>~|]/g, " ") // marcas de Markdown
     .replace(/\s+/g, " ")

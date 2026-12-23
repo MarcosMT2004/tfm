@@ -25,6 +25,7 @@ test("texto de relleno o de prueba", () => {
 
 test("notas para uno mismo", () => {
   avisa(/nota/, "Abrimos. XXXX PONER AQUÍ EL HORARIO XXXX");
+  avisa(/nota/, "Abrimos los lunes. PONER AQUÍ EL HORARIO"); // la tilde no puede cortar la búsqueda (23-12)
   avisa(/nota/, "Abrimos todos los días (falta: preguntar a Ana)");
   avisa(/nota/, "We open every day. TODO: opening hours");
   avisa(/nota/, "Bienvenidos a [Nombre del bar], el mejor sitio.");

@@ -1,7 +1,8 @@
 // Pruebas de la idea 1 de la tercera ronda (npm test): «¿se ve el cambio?».
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fragmento, porQueNoSeVe, avisosDeVisibilidad } from "./visible.js";
+import { textoVisible } from "../cliente-torpe/metamorficas.js";
+import { avisosDeVisibilidad, fragmento, porQueNoSeVe } from "./visible.js";
 
 const ahora = new Date("2026-12-11T12:00:00Z");
 
@@ -103,4 +104,10 @@ test("cambiar el orden de una lista no avisa aunque un texto de la obra solo sal
   const [a, b] = ["Óleo sobre lienzo grande", "Acuarela pequeña sobre papel"];
   assert.deepEqual(avisosDeVisibilidad({ ...e, cambios: [c(0, a, b), c(1, b, a)] }), []);
   assert.equal(avisosDeVisibilidad({ ...e, cambios: [c(0, a, b)] }).length, 1);
+});
+
+test("«5 < 6» y «<3» son texto, no etiquetas, aunque la web los ponga tal cual", () => {
+  const texto = "Menos de 5 < 6 platos <3 y ya";
+  assert.equal(textoVisible(`<p>${texto}</p><p>Fin</p>`), `${texto} Fin`);
+  assert.equal(fragmento("Hoy 2 < 3 y <b>mañana</b> 4 > 1"), "Hoy 2 < 3 y mañana 4 1");
 });
