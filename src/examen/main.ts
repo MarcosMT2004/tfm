@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pdfDelInforme } from "../app/informe-pdf.js";
+import { guardarElPrimero } from "./antes-despues.js";
 import { conHistorial } from "./comparar.js";
 import { htmlDelExamen } from "./informe.js";
 import { puntuar } from "./puntuar.js";
@@ -19,6 +20,7 @@ async function main() {
   const host = new URL(/^https?:/i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, "");
   const carpeta = arg("carpeta") ?? join("resultados", "examenes", host);
   mkdirSync(carpeta, { recursive: true });
+  guardarElPrimero(carpeta); // para el «antes y después»
   const foto = join(carpeta, "movil.jpg");
   const v = await visitar(url, { fotos: { movil: foto }, decir: console.log });
   const e = puntuar(v);

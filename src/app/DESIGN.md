@@ -189,6 +189,12 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Antes de deshacer**, se ve lo que pone hoy y lo que volvería a poner.
 - **En el móvil:** la tira de pestañas empieza en la abierta y la barra de abajo lleva solo el botón.
 
+## Antes y después (23-12-2026, ronda 17)
+
+- **Dentro de «Examinar una web»**, no como herramienta aparte: el botón sale cuando hay dos exámenes.
+- **La hoja del cliente:** arriba, los dos móviles con su captura y su nota. Debajo, lo escrito a mano, lo que ya no falla (dicho en positivo, con lo que pasaba antes en gris), lo que ha mejorado y los apartados. Lo que queda es opcional.
+- **Nada se da por arreglado sin estarlo:** lo que sigue pero menos va en «Lo que ha mejorado», con las dos cifras. Si la nota no sube, la app avisa antes de enseñársela a nadie.
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

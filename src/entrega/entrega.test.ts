@@ -12,7 +12,7 @@ const examen = (hallazgos: Examen["hallazgos"]): Examen => ({ url: "https://x.es
 const repo = { guardianInstalado: true, ramaContenido: true, ramaPrincipal: "contenido" };
 
 test("lista: lo que se olvida sale primero, y lo que solo sabe Marcos queda por marcar", () => {
-  const l = listaDeEntrega({ repo, alDia: true, examen: examen([{ area: "google", peso: "importante", que: "la web le pide a Google que no la enseñe", porque: "p", arreglo: "quitar esa orden", donde: ["/"] }]), hechas: ["formulario"] });
+  const l = listaDeEntrega({ repo, alDia: true, examen: examen([{ id: "noindex", area: "google", peso: "importante", que: "la web le pide a Google que no la enseñe", porque: "p", arreglo: "quitar esa orden", donde: ["/"] }]), hechas: ["formulario"] });
   assert.deepEqual([l[0].estado, l[0].que, l[0].hacer], ["mal", "La web le pide a Google que no la enseñe", "Quitar esa orden"]);
   assert.equal(l.find((x) => x.id === "formulario")!.estado, "bien");
   assert.equal(l.filter((x) => x.estado === "tuya").length, A_MANO.length - 1);

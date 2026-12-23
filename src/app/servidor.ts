@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { borrarRamasViejas, edadDeLoServido, guardarToken, imagenDelArtefacto, modoSinInternet, problemasDeLaVigilancia, vaciarCache } from "./github.js";
 import { empaquetarDatos } from "./llevar-datos.js";
+import { empezarDeNuevo, hojaAntes, paginaAntes, pdfAntes } from "./paginas/antes-despues.js";
 import { paginaToken, traerDatos } from "./paginas/token.js";
 import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
@@ -225,6 +226,23 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/examen\/([\w.-]+)$/, "GET", (m) => {
     const h = paginaExamen(m[1]);
     return h ? { html: h } : undefined;
+  }],
+  // «Antes y después»: la hoja para el cliente cuando ya se ha arreglado su web (ronda 17)
+  [/^\/herramientas\/examen\/([\w.-]+)\/antes$/, "GET", (m, _r, url) => {
+    const h = paginaAntes(m[1], Object.fromEntries(url.searchParams));
+    return h ? { html: h } : undefined;
+  }],
+  [/^\/herramientas\/examen\/([\w.-]+)\/antes\/vista$/, "GET", (m, _r, url) => {
+    const h = hojaAntes(m[1], Object.fromEntries(url.searchParams));
+    return h ? { html: h } : undefined;
+  }],
+  [/^\/herramientas\/examen\/([\w.-]+)\/antes\/antes-y-despues\.pdf$/, "GET", async (m, _r, url) => {
+    const pdf = await pdfAntes(m[1], Object.fromEntries(url.searchParams));
+    return pdf && { pdf };
+  }],
+  [/^\/herramientas\/examen\/([\w.-]+)\/antes\/empezar$/, "POST", (m) => {
+    empezarDeNuevo(m[1]);
+    return { redirigir: `/herramientas/examen/${m[1]}` };
   }],
   [/^\/herramientas\/examen\/([\w.-]+)\/quitar$/, "POST", (m) => {
     quitarExamen(m[1]);

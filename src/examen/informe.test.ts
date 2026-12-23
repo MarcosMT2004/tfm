@@ -11,7 +11,7 @@ test("sitio: la portada por su nombre y las direcciones largas, recortadas", () 
 });
 
 test("htmlDelExamen: lo que viene de la web examinada sale como texto, nunca como código", () => {
-  const h = htmlDelExamen({ url: "https://x.es/", fecha: "2026-12-22T10:00:00Z", nota: 40, areas: [{ id: "google", nombre: "En Google", nota: 40 }], hallazgos: [{ area: "google", peso: "importante", que: "<script>a</script>", porque: "b", arreglo: "c", donde: ["/<img src=x>"] }], bien: [], paginas: 1 }, { nombre: "<b>yo</b>" });
+  const h = htmlDelExamen({ url: "https://x.es/", fecha: "2026-12-22T10:00:00Z", nota: 40, areas: [{ id: "google", nombre: "En Google", nota: 40 }], hallazgos: [{ id: "x", area: "google", peso: "importante", que: "<script>a</script>", porque: "b", arreglo: "c", donde: ["/<img src=x>"] }], bien: [], paginas: 1 }, { nombre: "<b>yo</b>" });
   assert.doesNotMatch(h, /<script>a|<img src=x>|<b>yo/);
   assert.match(h, /22 de diciembre de 2026/);
   assert.match(h, /Necesita un repaso/);

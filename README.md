@@ -83,7 +83,8 @@ pasa a ser su web, con panel y Guardián: `src/maqueta/` y `plantillas/web-nueva
 
 **Cargar un Excel** admite el `.xlsx` tal cual y enseña, fila a fila, lo que hay y lo que habrá antes de proponer nada; se
 corrige allí mismo. **Buscar y cambiar** enseña cada texto ya cambiado. **Examinar** pone una nota con tope: con algo
-importante sin arreglar no puede salir «Muy bien». Clientes, precios, firma y maquetas solo están en el ordenador: en
+importante sin arreglar no puede salir «Muy bien». El primer examen de cada web se guarda entero y, al repetirlo cuando ya
+está arreglada, sale el **antes y después** en PDF para el cliente (`src/examen/antes-despues.ts`). Clientes, precios, firma y maquetas solo están en el ordenador: en
 «Conexión con GitHub» se descargan en un `.zip` para llevarlos a otro (el token nunca va dentro).
 
 ## Cliente Torpe (versión de la fase 0)

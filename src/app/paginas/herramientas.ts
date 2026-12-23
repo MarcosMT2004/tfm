@@ -122,7 +122,7 @@ const HERRAMIENTAS: { ruta: string; fase: keyof typeof FASES; nombre: string; qu
   {
     ruta: "examen",
     fase: "conseguir",
-    palabras: "analizar nota competencia comparar seo auditoría",
+    palabras: "analizar nota competencia comparar seo auditoría antes después resultado",
     nombre: "Examinar una web",
     que: "La de cualquiera, solo con su dirección. Nota, fallos, comparación con otras y, si interesa, el presupuesto. Todo en PDF.",
     dibujo: html`<div class="dib-nota"><b>64</b><div><i style="--v:90%"></i><i style="--v:45%"></i><i style="--v:72%"></i><i style="--v:30%"></i></div></div>`,
@@ -492,8 +492,8 @@ export async function proponerCambio(v: Record<string, string>): Promise<string>
 
 // ───────────────────────── Examinar una web ─────────────────────────
 
-const EXAMENES = process.env.EXAMENES ?? join("resultados", "examenes");
-const carpetaExamen = (host: string) => join(EXAMENES, host);
+export const EXAMENES = process.env.EXAMENES ?? join("resultados", "examenes");
+export const carpetaExamen = (host: string) => join(EXAMENES, host);
 export const leerExamen = (host: string): ExamenGuardado | undefined => {
   const f = join(carpetaExamen(host), "examen.json");
   return /^[\w.-]+$/.test(host) && !host.includes("..") && existsSync(f) ? conNotaDeHoy(JSON.parse(readFileSync(f, "utf-8"))) : undefined;
@@ -584,7 +584,7 @@ export function paginaExamen(host: string): string | undefined {
     `Examinada el ${fecha(e.fecha)}. ${mayuscula(cuantos(e.paginas, "página mirada", "páginas miradas"))}.`,
     html`<section class="examen-cabeza examen-${t.tono}">
         <div><b class="examen-nota">${e.nota}</b><h2>${t.texto}</h2><p>${e.hallazgos.length ? cuantos(e.hallazgos.length, "cosa que mejorar", "cosas que mejorar") : "Nada que mejorar"} · sobre 100</p>${antes ? html`<p class="examen-antes"><strong>${antes.nota}</strong> el ${fecha(antes.fecha, false)}${e.nota > antes.nota ? `: ha subido ${e.nota - antes.nota}` : e.nota < antes.nota ? `: ha bajado ${antes.nota - e.nota}` : ": sigue igual"}</p>` : ""}
-        <p class="acciones-herramienta"><a class="boton boton-oscuro" href="/herramientas/examen/${host}/examen.pdf" download>Descargar el PDF</a>${e.hallazgos.length ? html` <a class="boton boton-contorno" href="/herramientas/presupuesto/${host}">Hacer un presupuesto</a>` : ""}</p></div>
+        <p class="acciones-herramienta"><a class="boton boton-oscuro" href="/herramientas/examen/${host}/examen.pdf" download>Descargar el PDF</a>${e.hallazgos.length ? html` <a class="boton boton-contorno" href="/herramientas/presupuesto/${host}">Hacer un presupuesto</a>` : ""}${existsSync(join(carpetaExamen(host), "antes.json")) ? html` <a class="boton boton-contorno" href="/herramientas/examen/${host}/antes">Antes y después</a>` : ""}</p></div>
         ${archivoExamen(host, "movil.jpg") ? html`<img src="/herramientas/examen/${host}/movil.jpg" alt="${host} vista en un móvil" width="390" height="844">` : ""}
       </section>
       <ul class="areas">${e.areas.map((a) => html`<li class="area-${a.nota >= 80 ? "bien" : a.nota >= 50 ? "aviso" : "mal"}"><span>${a.nombre}</span><b>${antes && antes.areas.find((x) => x.nombre === a.nombre)?.nota !== a.nota ? html`<small>${antes.areas.find((x) => x.nombre === a.nombre)?.nota} → </small>` : ""}${a.nota}</b><i style="--v:${a.nota}%"></i></li>`)}</ul>
@@ -594,6 +594,7 @@ export function paginaExamen(host: string): string | undefined {
       })}
       ${e.bien.length ? html`<section class="bloque"><h2>${punto("bien")} Lo que ya está bien</h2><ul class="corregir">${e.bien.map((b) => html`<li>${b}</li>`)}</ul></section>` : ""}
       <p class="nota">Cada apartado (${Object.values(AREAS).join(", ").toLowerCase().replace("google", "Google")}) empieza en 100 y baja 35 puntos por cada cosa importante, 15 por cada una que conviene y 6 por cada detalle. La nota es la media; con algo importante sin arreglar no pasa de 80; con dos cosas, de 65, y con tres, de 50. No es una nota de Google ni una revisión legal.</p>
+      ${existsSync(join(carpetaExamen(host), "antes.json")) ? "" : html`<p class="nota">Cuando la arregles, examínala otra vez: sale una hoja con el <a href="/herramientas/examen/${host}/antes">antes y después</a> para el cliente.</p>`}
       <div class="acciones-herramienta otra-vez"><form method="post" action="/herramientas/examen" data-espera="Empezando"><input type="hidden" name="url" value="${e.url}"><button class="boton" type="submit">Examinarla otra vez</button></form><details><summary>Quitarla de la lista</summary><form method="post" action="/herramientas/examen/${host}/quitar"><p class="nota">Se borra su examen y sus notas de antes de este ordenador. La web no se toca.</p><button class="boton boton-peligro" type="submit">Quitarla</button></form></details></div>`,
   );
 }
