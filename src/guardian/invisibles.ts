@@ -56,7 +56,7 @@ export function avisosDeInvisibles(cambios: { etiqueta: string; antes?: any; des
     if (typeof texto !== "string" || !texto) continue;
     if (!limpiarInvisibles(texto).trim()) {
       avisos.push({
-        grave: false,
+        grave: true, // el panel lo da por relleno y en la web hay un hueco: nadie lo quiere así
         donde: c.etiqueta,
         que: "parece relleno, pero solo tiene espacios o caracteres invisibles: en la web saldrá vacío",
         hacer: "borra el contenido del campo y escribe el texto a mano",

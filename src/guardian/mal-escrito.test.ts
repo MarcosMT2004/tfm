@@ -46,3 +46,10 @@ test("un teléfono de otro país al que le falta una cifra del que había (webs 
   assert.deepEqual(ver("(312) 555-0142", "(312) 555-0199"), []);
   assert.deepEqual(ver("+52 55 5555 0142", "+52 33 1234 567 89"), []); // otro número entero: no se sabe
 });
+
+test("un correo o un enlace que no lo son no se publican; un teléfono raro, solo se avisa (23-12)", () => {
+  const ver = (antes: string, despues: string) => avisosDeMalEscrito([{ etiqueta: "Contacto › Dato", antes, despues }])[0].grave;
+  assert.equal(ver("hola@bar.es", "hola@bar,es"), true);
+  assert.equal(ver("https://bar.es/carta", "https://https://bar.es/carta"), true);
+  assert.equal(ver("612 345 678", "612 345 67"), false);
+});

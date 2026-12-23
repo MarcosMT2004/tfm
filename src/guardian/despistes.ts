@@ -1,7 +1,9 @@
 // Despistes al escribir (22-12, medida en webs que el Guardián no conocía). No rompen nada: la web se publica igual
 // de bien con «XXXX PONER AQUÍ EL HORARIO», con el saludo de la IA o con el mismo párrafo dos veces, y por eso nadie
-// avisa. Se miran con reglas sencillas, sin IA, y solo en lo que el cliente acaba de escribir. Siempre es un aviso
-// leve (no frena), y ante la duda, se calla: un aviso falso hace que deje de leer los buenos.
+// avisa. Se miran con reglas sencillas, sin IA, y solo en lo que el cliente acaba de escribir. Ante la duda, se calla:
+// un aviso falso hace que deje de leer los buenos.
+// Unos pocos frenan (23-12): los que nadie publicaría queriendo y no han saltado en ningún cambio normal de las 30 webs
+// de trabajo (relleno, teclas al azar, notas sin quitar, la frase de la IA, letras estropeadas…). Los demás solo avisan.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { CampoPanel } from "../cliente-torpe/panel.js";
@@ -13,21 +15,37 @@ interface CambioTexto {
   despues: any;
   def?: CampoPanel;
 }
+interface Despiste {
+  que: string;
+  hacer: string;
+  grave?: boolean;
+}
 
 const liso = (t: string) => t.replace(/\s+/g, " ").trim();
 
 const RELLENO = /lorem ipsum|dolor sit amet|\btexto de (?:ejemplo|relleno|muestra)\b|\b(?:sustituye|reemplaza|cambia) este texto\b|\b(?:escribe|pon) aqu[ií] (?:tu|el|un) texto\b|\bplaceholder text\b|\breplace this (?:text|with)\b|\b(?:your|add your) (?:text|content) here\b/i;
 /** Todo el campo es esto: lo que se teclea para ver si funciona. */
 const TECLADO = /^(?:(?:asdf\w*|qwer\w*|prueba|probando|test|testing|x{2,}|a{3,})[\s\d.!]*)+$/i;
+const TECLAS_AL_AZAR = /asdf|qwer/i; // «Test» puede ser un título; esto, no
 // «XXX aniversario» es un treinta: por eso son cuatro equis o más. Entre corchetes, los huecos de una plantilla
-const NOTA = /x{4,}|\((?:pendiente|faltan?|revisar|preguntar|todo|tbd|tbc|check|missing)\s*:[^)]*\)|\[(?:tu|your|nombre|name|insert\w*|empresa|company|direcci[oó]n|address|tel[eé]fono|phone|fecha|date)\b[^\]\n]{0,40}\](?!\()/i;
+const NOTA = /x{4,}(?!l)|\((?:pendiente|faltan?|revisar|preguntar|todo|tbd|tbc|check|missing)\s*:[^)]*\)|\[(?:tu|your|nombre|name|insert\w*|empresa|company|direcci[oó]n|address|tel[eé]fono|phone|fecha|date)\b[^\]\n]{0,40}\](?!\()/i;
 // estas, solo en mayúsculas («poner aquí» es una frase normal) y TODO, solo al empezar («lo tenemos TODO: …»)
 const NOTA_EN_MAYUSCULAS = /(?:^|[.\n]\s*)TODO:|\b(?:FIXME|TBD|TBC|PDTE)\b|\b(?:PONER|AÑADIR|ESCRIBIR|METER|ADD|INSERT|PUT)\b[^.\n]{0,30}\b(?:AQU[IÍ]|HERE)(?!\p{L})/u;
+const PLANTILLA = /^\[/; // «[Name]» también lo escribe un periodista en una cita: avisa, pero no frena
+const BORRADOR = /(?:^|[\n(\[])\s*(?:BORRADOR|DRAFT)\s*(?:[.,:;)\]–-]|$)|\bno publicar\b(?! (?:nada|fotos))|\bNO PUBLICAR\b|\bdo not publish\b/;
+// «[12/12/26, 18:45:02] Ana: …» (iPhone) y «12/12/26, 18:45 - Ana: …» (Android)
+const WHATSAPP = /(?:^|\n)\s*(?:\[\d{1,2}[/.]\d{1,2}[/.]\d{2,4},? \d{1,2}:\d{2}[^\]\n]{0,8}\]|\d{1,2}\/\d{1,2}\/\d{2,4},? \d{1,2}:\d{2}[^\n-]{0,6} -) [^:\n]{1,40}:/;
+const USUARIO_Y_CLAVE = /\b(?:usuario|user(?:name)?|login)\s*[:=]\s*\S+[\s,;/|-]*(?:(?:y|and)\s+)?(?:contrase[ñn]a|clave|password|pass)\s*[:=]\s*\S+/i;
+/** «ma?ana», «it?s»: una interrogación en mitad de una palabra es una tilde o un apóstrofo perdido. Fuera, las direcciones («?id=3»). */
+const TILDE_PERDIDA = /\p{L}+\?\p{Ll}+/u;
+const sinDirecciones = (t: string) => t.replace(/\]\([^)]*\)|\S*[/=@]\S*|`[^`]*`/g, " ");
 const IA_SALUDO = /^\W*(?:claro|por supuesto|desde luego|perfecto|sure|certainly|of course|absolutely|here(?:['’]s| is| are)|aqu[ií] (?:tienes|va))\b[^\n:]{0,90}\b(?:versi[oó]n|texto|borrador|propuesta|descripci[oó]n|p[aá]rrafo|version|draft|text|rewrite|description|paragraph)\b[^\n:]{0,60}:/i;
 const IA_DESPEDIDA = /¿(?:quieres|te gustar[ií]a) que (?:lo|la|los|las) (?:haga|escriba|adapte|acorte|alargue|cambie|traduzca|ajuste|reescriba|convierta)|let me know if you(?:['’]d| would) like (?:me to|any (?:changes|adjustments))|would you like me to (?:make|adjust|rewrite|shorten|change|translate)|como (?:modelo de lenguaje|inteligencia artificial),|as an ai (?:language )?model|contentReference\[oaicite|\bturn\d+search\d+\b/i;
 // una tilde leída con otro alfabeto: «Ã³» era «ó», «â€™» era «’»; el rombo es una letra perdida
 const LETRAS_ROTAS = /Ã[\u0080-\u00AA\u00AC-\u00BA\u00BC-\u00BF]|Â[\u00A0-\u00AA\u00AC-\u00BA]|â€|\uFFFD/;
 export const DE_SU_ORDENADOR = /\b[A-Z]:\\[\w.]|\bfile:\/\/|\bhttps?:\/\/(?:localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)\b/i;
+/** … y es a donde va un enlace o una foto (en un texto de informática, nombrar «http://localhost» es normal). */
+const ENLACE_DE_SU_ORDENADOR = /(?:^\s*|\]\()(?:[A-Z]:\\|file:\/\/|https?:\/\/(?:localhost|127\.0\.0\.1|192\.168\.))\S*\s*(?:$|\))/i;
 /** Un texto no acaba así: detrás tenía que venir algo. */
 const ACABA_A_MEDIAS = /(?:\s(?:y|e|de|del|el|los|las|un|una|con|para|and|or|the|an|of)|,)$/i;
 
@@ -54,22 +72,26 @@ function cortado(texto: string, antes: string): boolean {
   return enMedio || (t.split(/\s+/).length >= 8 && ACABA_A_MEDIAS.test(t) && !ACABA_A_MEDIAS.test(a));
 }
 
-function queLePasa(texto: string, antes: string, ya: (trozo: string) => boolean): { que: string; hacer: string } | undefined {
+function queLePasa(texto: string, antes: string, ya: (trozo: string) => boolean): Despiste | undefined {
   const hay = (re: RegExp) => {
     const m = texto.match(re)?.[0];
     return m && !ya(m) ? liso(m).slice(0, 60) : undefined;
   };
   const corta = "bórralo o escribe el texto de verdad, y guarda otra vez";
   let m: string | undefined;
-  if ((m = hay(RELLENO))) return { que: `lleva un texto de relleno («${m}…») que se va a leer en la web`, hacer: corta };
-  if (TECLADO.test(texto.trim()) && !ya(texto.trim())) return { que: `parece una prueba («${liso(texto).slice(0, 30)}») y se va a leer en la web`, hacer: corta };
-  if ((m = hay(NOTA) ?? hay(NOTA_EN_MAYUSCULAS))) return { que: `parece que se ha quedado una nota sin quitar: «${m}»`, hacer: "complétala o bórrala, y guarda otra vez" };
-  if ((m = hay(IA_SALUDO) ?? hay(IA_DESPEDIDA))) return { que: `parece copiado de una inteligencia artificial con su frase y todo: «${m}…»`, hacer: "borra esa frase y deja solo tu texto" };
+  if ((m = hay(RELLENO))) return { grave: true, que: `lleva un texto de relleno («${m}…») que se va a leer en la web`, hacer: corta };
+  if (TECLADO.test(texto.trim()) && !ya(texto.trim())) return { grave: TECLAS_AL_AZAR.test(texto), que: `parece una prueba («${liso(texto).slice(0, 30)}») y se va a leer en la web`, hacer: corta };
+  if ((m = hay(NOTA) ?? hay(NOTA_EN_MAYUSCULAS))) return { grave: !PLANTILLA.test(m), que: `parece que se ha quedado una nota sin quitar: «${m}»`, hacer: "complétala o bórrala, y guarda otra vez" };
+  if ((m = hay(IA_SALUDO) ?? hay(IA_DESPEDIDA))) return { grave: true, que: `parece copiado de una inteligencia artificial con su frase y todo: «${m}…»`, hacer: "borra esa frase y deja solo tu texto" };
   if ((m = hay(LETRAS_ROTAS))) {
     const i = texto.search(LETRAS_ROTAS);
-    return { que: `tiene letras estropeadas al pegar: «${liso(texto.slice(Math.max(0, i - 12), i + 14))}»`, hacer: "vuelve a escribir esas palabras a mano" };
+    return { grave: true, que: `tiene letras estropeadas al pegar: «${liso(texto.slice(Math.max(0, i - 12), i + 14))}»`, hacer: "vuelve a escribir esas palabras a mano" };
   }
-  if ((m = hay(DE_SU_ORDENADOR))) return { que: "lleva una dirección que solo funciona en tu ordenador: a los demás no les abrirá nada", hacer: "sube el archivo desde el panel, o copia la dirección de la página ya publicada" };
+  if ((m = hay(BORRADOR))) return { grave: true, que: `lleva escrito que es un borrador («${m}»)`, hacer: "si ya está listo, borra esa frase; si no, espera a terminarlo para guardarlo" };
+  if ((m = hay(WHATSAPP))) return { grave: true, que: `está copiado de WhatsApp con la hora y el nombre de quien lo mandó: «${m}»`, hacer: "borra ese trozo y deja solo el texto" };
+  if (hay(USUARIO_Y_CLAVE)) return { grave: true, que: "lleva un usuario y su contraseña: los va a poder leer cualquiera", hacer: "bórralos de la web y, si han llegado a publicarse, cambia la contraseña" };
+  if ((m = sinDirecciones(texto).match(TILDE_PERDIDA)?.[0]) && !ya(m)) return { que: `parece que ha perdido una tilde o un apóstrofo al pegar: «${m}»`, hacer: "vuelve a escribir esas palabras a mano" };
+  if ((m = hay(DE_SU_ORDENADOR))) return { grave: ENLACE_DE_SU_ORDENADOR.test(texto), que: "lleva una dirección que solo funciona en tu ordenador: a los demás no les abrirá nada", hacer: "sube el archivo desde el panel, o copia la dirección de la página ya publicada" };
   if ((m = repetido(texto, antes)) && !ya(texto.trim())) return { que: `está pegado dos veces: «${m.slice(0, 50)}${m.length > 50 ? "…" : ""}»`, hacer: "borra una de las dos" };
   if (cortado(texto, antes)) return { que: `parece cortado: acaba en «…${liso(texto).slice(-30)}»`, hacer: "termina la frase; si has borrado algo sin querer, recupéralo desde el historial" };
   return undefined;
@@ -79,7 +101,7 @@ function queLePasa(texto: string, antes: string, ya: (trozo: string) => boolean)
 export function avisosDeDespistes(cambios: CambioTexto[], publicado: string): Aviso[] {
   const yaPublicado = liso(publicado);
   return cambios.flatMap((c) => {
-    const fecha = anoRaro(c);
+    const fecha = anoRaro(c) ?? tituloRaro(c);
     if (fecha) return [{ grave: false, donde: c.etiqueta, ...fecha }];
     // una lista de textos (los párrafos, el horario) llega entera: se mira cada uno
     const suyo = [c.antes].flat().filter((t) => typeof t === "string").join("\n");
@@ -97,8 +119,22 @@ function anoRaro(c: CambioTexto): { que: string; hacer: string } | undefined {
   const iso = (v: any) => (v instanceof Date && !isNaN(v.getTime()) ? v.toISOString() : typeof v === "string" ? v : "");
   const ano = (v: any) => Number(iso(v).match(/^(\d{4})-\d{2}-\d{2}/)?.[1] ?? NaN);
   const [a, d, hoy] = [ano(c.antes), ano(c.despues), new Date().getFullYear()];
-  if (isNaN(d) || a === d || (d <= hoy + 10 && d >= 1800)) return undefined;
+  // 1926 existe, pero no si antes ponía 2026: un salto de 80 años o más en algo reciente son dos cifras bailadas
+  const salto = a >= hoy - 40 && Math.abs(a - d) >= 80;
+  if (isNaN(d) || a === d || (d <= hoy + 10 && d >= 1800 && !salto)) return undefined;
   return { que: `pone el año ${String(d).padStart(4, "0")}`, hacer: "mira si has bailado dos cifras; si es a propósito, no hace falta nada" };
+}
+
+const ES_TITULO = /^(?:title|t[ií]tulo|titular|headline|heading|encabezado|name|nombre)$/i;
+const SOLO_ENLACE = /^https?:\/\/\S+$/i;
+
+/** En el campo del título ha caído otra cosa: un enlace o un párrafo entero. */
+function tituloRaro(c: CambioTexto): { que: string; hacer: string } | undefined {
+  if (!ES_TITULO.test(c.def?.name ?? "") || typeof c.despues !== "string") return undefined;
+  const [a, d] = [String(c.antes ?? "").trim(), c.despues.trim()];
+  if (SOLO_ENLACE.test(d) && !SOLO_ENLACE.test(a)) return { que: `es una dirección de internet en el sitio del título: «${d.slice(0, 40)}»`, hacer: "escribe el título; el enlace va en su propio campo o dentro del texto" };
+  if (d.length > 150 && a.length <= 100) return { que: `es muy largo para un título (${d.length} letras)`, hacer: "deja una frase corta y pasa lo demás al texto" };
+  return undefined;
 }
 
 // Lo que se escribe en Markdown para dar formato. Si el campo no lo admite, el visitante lee los asteriscos.
@@ -139,6 +175,13 @@ export function rutasDeLaWeb(dir: string): Set<string> {
 }
 
 const enlacesDe = (html: string) => [...html.matchAll(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map((m) => (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&").trim());
+
+/** ¿Enlaza esta página a alguna de estas direcciones («/posts/tarta/»)? Vale también si la web vive en una subcarpeta. */
+export function enlazaA(html: string, pagina: string, direcciones: string[]): boolean {
+  const limpia = (d: string) => d.replace(/^\/+|\/+$|\.html$/g, "");
+  const buscadas = direcciones.map(limpia).filter(Boolean);
+  return enlacesDe(html).map((h) => rutaDe(h, pagina)).some((r) => !!r && buscadas.some((b) => `/${limpia(r)}`.endsWith(`/${b}`)));
+}
 
 /** A dónde va un enlace, desde la raíz y sin barras a los lados; undefined si sale de la web o no se puede leer. */
 function rutaDe(href: string, pagina: string): string | undefined {
@@ -233,6 +276,10 @@ function listas(campos: CampoPanel[], antes: any, datos: any, etiqueta: string):
       avisos.push({ grave: false, donde, que: `la lista se ha quedado vacía (tenía ${a.length})`, hacer: "si no lo querías borrar todo, recupera la versión anterior desde el historial; si es a propósito, no hace falta nada" });
       continue;
     }
+    // el último es igual que otro y antes no había ninguno repetido: se ha duplicado para cambiarlo y se ha quedado así
+    const iguales = (l: any[]) => l.length - new Set(l.map((x) => JSON.stringify(x))).size;
+    if (Array.isArray(a) && Array.isArray(d) && d.length > a.length && !iguales(a) && iguales(d) && !vacio(d.at(-1)))
+      avisos.push({ grave: false, donde, que: "hay un elemento repetido: saldrá dos veces en la web", hacer: "cambia uno de los dos o bórralo" });
     if (c.type !== "object" || !c.fields) continue;
     if (Array.isArray(d)) {
       const textos = c.fields.filter((f) => TEXTOS.includes(f.type)).map((f) => f.name);

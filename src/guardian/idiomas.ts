@@ -25,9 +25,20 @@ function dondeEstan(campos: CampoPanel[], buscados: string, ruta: string[] = [])
   return undefined;
 }
 
+const IDIOMAS = ["es", "en", "ca", "va", "fr", "de", "it", "pt", "eu", "gl"];
+const NOMBRES = /espa[nñ]ol|castellano|spanish|english|ingl[eé]s|valenci[aà]|catal[aà]|franc[eé]s|fran[cç]ais|french|deutsch|german|alem[aá]n|italian|portugu|euskera|gal[ei]go|gallego/i;
+
+/** ¿Dice de qué idioma es? En la ruta («en/web.json», «web-en.json») o en su nombre del panel («Contenido (EN)», «Inglés»). */
+function diceIdioma(a: ArchivoDeDatos): boolean {
+  const enLaRuta = a.archivo.replace(/\.\w+$/, "").split("/").some((p) => IDIOMAS.includes(p) || IDIOMAS.includes(/[-_.]([a-z]{2})$/i.exec(p)?.[1].toLowerCase() ?? ""));
+  return enLaRuta || NOMBRES.test(a.etiqueta) || IDIOMAS.includes(/(?:^|[(\s·-])([A-Z]{2})\)?$/.exec(a.etiqueta)?.[1].toLowerCase() ?? "");
+}
+
 /**
  * Archivos del panel que son el mismo contenido en otro idioma aunque no lo diga su nombre: tienen los
  * mismos campos (en un .pages.yml suele ser un ancla YAML repetida), tal cual o dentro de un bloque.
+ * Al menos uno tiene que decir de qué idioma es: dos páginas sueltas («El premio», «La fundación») también tienen
+ * los mismos campos (webs nuevas, 23-12).
  * Solo «type: file»: las entradas de una colección tienen todas los mismos campos y no son traducciones.
  */
 export function gemelosDelPanel(archivos: ArchivoDeDatos[]): Map<string, Gemelo[]> {
@@ -36,7 +47,7 @@ export function gemelosDelPanel(archivos: ArchivoDeDatos[]): Map<string, Gemelo[
   const anadir = (de: string, g: Gemelo) => salida.set(de, [...(salida.get(de) ?? []), g]);
   for (const a of sueltos)
     for (const b of sueltos) {
-      if (a === b || a.campos.length < 2) continue; // un solo campo igual no basta para decir que es una traducción
+      if (a === b || a.campos.length < 2 || !(diceIdioma(a) || diceIdioma(b))) continue; // un solo campo igual no basta para decir que es una traducción
       const ruta = dondeEstan(b.campos, JSON.stringify(a.campos));
       if (!ruta) continue;
       anadir(a.archivo, { archivo: b.archivo, etiqueta: b.etiqueta, quitar: [], poner: ruta });
@@ -44,8 +55,6 @@ export function gemelosDelPanel(archivos: ArchivoDeDatos[]): Map<string, Gemelo[
     }
   return salida;
 }
-
-const IDIOMAS = ["es", "en", "ca", "va", "fr", "de", "it", "pt", "eu", "gl"];
 
 /** Las otras versiones del mismo archivo: carpeta por idioma (content/es/x.md) o sufijo (x.es.md). */
 export function versionesEnOtrosIdiomas(archivo: string, todos: string[]): string[] {

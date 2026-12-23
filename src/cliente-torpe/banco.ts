@@ -36,6 +36,7 @@ export class Banco {
   private originales = new Map<string, string>();
   private huellaBase = new Map<string, string>();
   private yaRotas = new Set<string>();
+  private miradas = new Set<string>(); // páginas de la versión publicada que ya se han abierto
   private trabajos: Trabajo[] = [];
   private cola: ((t: Trabajo) => void)[] = [];
 
@@ -71,6 +72,7 @@ export class Banco {
       const paginas = [...(cfg.paginas ?? []), ...todas.filter((p) => !cfg.paginas?.includes(p))].slice(0, 40);
       this.problemasBase = unicos([...recursosRotos(join(this.base, cfg.salida), paginas), ...(await mirarEnNavegador(this.browser, s.url, paginas))]);
       s.server.close();
+      this.miradas = new Set(paginas);
     }
     this.yaRotas = new Set(this.problemasBase.map((p) => this.clave(p)));
   }
@@ -125,7 +127,7 @@ export class Banco {
       const r = await this.revisar(t.carpeta, t.url);
       despues?.(t.carpeta); // para mirar la web generada antes de que la copia se use para otra cosa
       if (todos) return r;
-      if (this.talCual) await this.mirarBase(r);
+      await this.mirarBase(r);
       return { ...r, problemas: r.problemas.filter((p) => !this.yaRotas.has(this.clave(p))) };
     } finally {
       this.soltar(t);
@@ -147,7 +149,9 @@ export class Banco {
     const suyas = r.paginas.filter((p) => existsSync(join(dir, p)));
     const tipos = new Set(r.paginas.filter((p) => !suyas.includes(p)).map(tipoDePagina));
     const parecidas = [...tipos].flatMap((t) => [...this.huellaBase.keys()].filter((p) => tipoDePagina(p) === t).slice(0, 3));
-    const paginas = [...new Set([...suyas, ...parecidas])];
+    const paginas = [...new Set([...suyas, ...parecidas])].filter((p) => !this.miradas.has(p));
+    if (!paginas.length) return;
+    for (const p of paginas) this.miradas.add(p);
     const s = await servir(dir);
     const vistos = [...recursosRotos(dir, paginas), ...(await mirarEnNavegador(this.browser, s.url, paginas))];
     s.server.close();

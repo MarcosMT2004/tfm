@@ -92,6 +92,9 @@ test("borrar una entrada a propósito no avisa de que su página ya no existe; s
   assert.deepEqual(sinLasQueBorro(pares, 1), [pares[1]]);
   assert.deepEqual(sinLasQueBorro([...pares, { de: "/contacto/", a: undefined }], 1).length, 3);
   assert.deepEqual(sinLasQueBorro(pares, 0), pares);
+  // la página de una etiqueta que solo tenía esa entrada se va con ella (23-12)
+  const etiqueta = { de: "/tags/dulce/", a: undefined };
+  assert.deepEqual(sinLasQueBorro([...pares, etiqueta], 1, (de) => de === "/tags/dulce/"), [pares[1]]);
 });
 
 test("anadirRedirecciones: un nombre con espacios o tildes va escrito como en la barra del navegador (con espacios, la línea no vale)", () => {

@@ -245,7 +245,8 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
     const mirarUna = async (i: number) => {
       const pagina = paginas[i], problemas = porPagina[i];
       const page = await ctx.newPage();
-      page.on("pageerror", (e) => problemas.push({ tipo: "error-js", firma: `error-js: ${tipoDePagina(pagina)}: ${e.message.split("\n")[0].slice(0, 90)}`, detalle: e.message.slice(0, 300) }));
+      page.on("pageerror", (e) => problemas.push({ tipo: "error-js", // sin «http://127.0.0.1:43403»: el puerto cambia en cada prueba y el mismo error parecería otro
+        firma: `error-js: ${tipoDePagina(pagina)}: ${e.message.split("\n")[0].replaceAll(url, "").slice(0, 90)}`, detalle: e.message.slice(0, 300) }));
       // lo que la página pide al abrirse (fotos o datos que pone el JavaScript, como en Tierra Llana) y no existe:
       // en las webs que se generan esto ya lo ve recursosRotos() en el HTML; aquí sale aunque no esté en el HTML
       page.on("response", (res) => {
@@ -295,11 +296,12 @@ export function unicos(ps: Problema[]): Problema[] {
 
 /**
  * Para agrupar fallos, una noticia o un proyecto concreto cuentan como «su tipo de página»:
- * noticias/feria-de-productos/index.html → noticias/*. Así el mismo fallo en dos noticias es uno solo.
+ * noticias/feria-de-productos/index.html y noticias/feria.html → noticias/*. Así el mismo fallo en dos noticias
+ * es uno solo. «carta/index.html» es una página suelta y se queda con su nombre.
  */
 export function tipoDePagina(pagina: string): string {
   const partes = pagina.split("/");
-  return partes.length >= 3 ? `${partes[0]}/*` : pagina;
+  return partes.length >= 3 || (partes.length === 2 && partes[1] !== "index.html") ? `${partes[0]}/*` : pagina;
 }
 
 /** Huella de cada página HTML generada, para saber cuáles cambian con cada prueba. */

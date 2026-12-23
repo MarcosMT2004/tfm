@@ -1,22 +1,29 @@
 // Despistes al escribir: lo que no rompe nada y por eso nadie avisa (medida en webs nuevas, 22-12). npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avisosDeDespistes, avisosDeEnlacesPerdidos, avisosDeEntradas, avisosDeMarcasALaVista } from "./despistes.js";
+import { avisosDeDespistes, avisosDeEnlacesPerdidos, avisosDeEntradas, avisosDeMarcasALaVista, enlazaA } from "./despistes.js";
 
 const texto = (despues: any, antes: any = "Abrimos todos los días del año, también los festivos.", type = "text") => avisosDeDespistes([{ etiqueta: "Inicio › Texto", antes, despues, def: { name: "texto", type } as any }], "");
 const avisa = (re: RegExp, despues: any, antes?: any, type?: string) => {
   const a = texto(despues, antes, type);
   assert.equal(a.length, 1, `«${String(despues).slice(0, 60)}» tendría que dar un aviso y da ${a.length}`);
   assert.match(a[0].que, re);
-  assert.equal(a[0].grave, false);
+  assert.equal(!!a[0].grave, false);
+};
+/** Lo mismo, pero no lo deja publicar. */
+const frena = (re: RegExp, despues: any, antes?: any, type?: string) => {
+  const a = texto(despues, antes, type);
+  assert.equal(a.length, 1, String(despues).slice(0, 60));
+  assert.match(a[0].que, re);
+  assert.equal(a[0].grave, true, `«${String(despues).slice(0, 60)}» tendría que frenar`);
 };
 const calla = (despues: any, antes?: any, type?: string) => assert.deepEqual(texto(despues, antes, type), [], String(despues));
 
 test("texto de relleno o de prueba", () => {
-  avisa(/relleno/, "Lorem ipsum dolor sit amet, consectetur.");
-  avisa(/relleno/, "Texto de ejemplo. Escribe aquí tu texto.");
+  frena(/relleno/, "Lorem ipsum dolor sit amet, consectetur.");
+  frena(/relleno/, "Texto de ejemplo. Escribe aquí tu texto.");
   avisa(/prueba/, "prueba");
-  avisa(/prueba/, "asdf asdf");
+  frena(/prueba/, "asdf asdf");
   calla("Por ejemplo, el texto de la placa sigue pendiente desde 1930.");
   calla("La prueba del vino es los jueves");
   // ya estaba publicado: no es de este cambio
@@ -24,30 +31,31 @@ test("texto de relleno o de prueba", () => {
 });
 
 test("notas para uno mismo", () => {
-  avisa(/nota/, "Abrimos. XXXX PONER AQUÍ EL HORARIO XXXX");
-  avisa(/nota/, "Abrimos los lunes. PONER AQUÍ EL HORARIO"); // la tilde no puede cortar la búsqueda (23-12)
-  avisa(/nota/, "Abrimos todos los días (falta: preguntar a Ana)");
-  avisa(/nota/, "We open every day. TODO: opening hours");
+  frena(/nota/, "Abrimos. XXXX PONER AQUÍ EL HORARIO XXXX");
+  frena(/nota/, "Abrimos los lunes. PONER AQUÍ EL HORARIO"); // la tilde no puede cortar la búsqueda (23-12)
+  frena(/nota/, "Abrimos todos los días (falta: preguntar a Ana)");
+  frena(/nota/, "We open every day. TODO: opening hours");
   avisa(/nota/, "Bienvenidos a [Nombre del bar], el mejor sitio.");
   calla("XXX aniversario, con TODO incluido");
   calla("Mira [nombre](https://x.es) y [carta](/carta/)");
   calla("LO TENEMOS TODO: vino, queso y pan");
   calla("Llama (pendiente de cita previa)");
+  calla("Tallas de la S a la XXXXL");
 });
 
 test("la respuesta de una IA pegada entera", () => {
-  avisa(/inteligencia artificial/, "¡Claro! Aquí tienes una versión mejorada del texto:\n\nAbrimos todos los días.");
-  avisa(/inteligencia artificial/, "Here's a more polished version of your text:\n\nWe open every day.");
-  avisa(/inteligencia artificial/, "Abrimos todos los días.\n\n¿Quieres que lo adapte a un tono más cercano?");
+  frena(/inteligencia artificial/, "¡Claro! Aquí tienes una versión mejorada del texto:\n\nAbrimos todos los días.");
+  frena(/inteligencia artificial/, "Here's a more polished version of your text:\n\nWe open every day.");
+  frena(/inteligencia artificial/, "Abrimos todos los días.\n\n¿Quieres que lo adapte a un tono más cercano?");
   calla("¡Claro que sí! Aquí tienes tu sitio para celebrar lo que quieras.");
   calla("¿Quieres que te llamemos? Déjanos tu teléfono.");
   calla("Let me know if you'd like a quote for your garden.");
 });
 
 test("letras rotas al pegar", () => {
-  avisa(/estropead/, "MÃ¡s informaciÃ³n en la pÃ¡gina.");
-  avisa(/estropead/, "Itâ€™s open today.");
-  avisa(/estropead/, "Informaci\uFFFDn");
+  frena(/estropead/, "MÃ¡s informaciÃ³n en la pÃ¡gina.");
+  frena(/estropead/, "Itâ€™s open today.");
+  frena(/estropead/, "Informaci\uFFFDn");
   calla("AÇÃO E TRADIÇÃO: «São João», IRMÃ» y MANHÃ”");
 });
 
@@ -71,8 +79,8 @@ test("texto cortado a medias", () => {
 
 test("enlaces que solo funcionan en su ordenador", () => {
   avisa(/ordenador/, "Mira la carta en C:\\Users\\Ana\\carta.pdf");
-  avisa(/ordenador/, "[carta](http://localhost:4321/carta/)");
-  avisa(/ordenador/, "file:///Users/ana/carta.pdf");
+  frena(/ordenador/, "[carta](http://localhost:4321/carta/)");
+  frena(/ordenador/, "file:///Users/ana/carta.pdf");
   calla("Escríbenos a C: Mayor, 3");
 });
 
@@ -82,6 +90,8 @@ test("un año imposible en una fecha", () => {
   avisa(/0206/, "0206-05-03", "2026-05-03", "date");
   calla("1998-05-03", "2026-05-03", "date");
   calla("2028-05-03", "2026-05-03", "date");
+  avisa(/1926/, "1926-05-03", "2024-05-03", "date"); // el año existe, pero antes era de hace nada (23-12)
+  calla("1926-05-03", "1931-05-03", "date");
 });
 
 test("marcas de Markdown que se leen tal cual: solo si salen en la página", () => {
@@ -151,4 +161,44 @@ test("listas: vaciada entera o con un elemento en blanco", () => {
   assert.equal(lista([{ nombre: "Arroz", precio: 12 }, { nombre: "Flan", precio: 4 }, { nombre: "" }])[0].donde, "Carta › Platos (nº 3)");
   assert.deepEqual(lista([{ nombre: "Arroz", precio: 12 }]), []);
   assert.deepEqual(lista([{ nombre: "Arroz" }, { nombre: "" }], [{ nombre: "Arroz" }, { nombre: "" }]), []);
+});
+
+// ---- webs nuevas, segunda ronda (23-12) ----
+test("un borrador, un mensaje de WhatsApp o una contraseña no se publican", () => {
+  frena(/borrador/, "BORRADOR, NO PUBLICAR. Abrimos todos los días.");
+  frena(/borrador/, "Draft, do not publish. We open every day.");
+  frena(/WhatsApp/, "[12/12/26, 18:45:02] Ana: Abrimos todos los días.");
+  frena(/WhatsApp/, "12/12/26, 18:45 - Ana: Abrimos todos los días.");
+  frena(/contraseña/, "Usuario: admin Contraseña: Verano2026!");
+  calla("Del borrador al cuadro: así se pinta un mural");
+  calla("Sábado 12/12/26, 18:45. Guía: Ana.");
+  calla("La contraseña del wifi está en la barra.");
+});
+
+test("interrogaciones donde había tildes o apóstrofos", () => {
+  avisa(/tilde/, "Abrimos el s?bado por la ma?ana.");
+  avisa(/tilde/, "We?re open on Saturday.");
+  calla("¿Dudas?Escríbenos. ¿Vienes con niños? Avisa");
+  calla("Mira https://ejemplo.es/carta?dia=lunes y [esto](/carta?dia=martes)");
+});
+
+test("en el título ha caído un enlace o un párrafo entero", () => {
+  const titulo = (despues: string, antes = "La tasca") => avisosDeDespistes([{ etiqueta: "Inicio › Título", antes, despues, def: { name: "title", type: "string" } as any }], "");
+  assert.match(titulo("https://www.instagram.com/p/C1a2/")[0].que, /título/);
+  assert.match(titulo("Abrimos todos los días del año. ".repeat(8))[0].que, /muy largo/);
+  assert.deepEqual(titulo("La tasca de siempre, ahora también con terraza y música en directo"), []);
+});
+
+test("un elemento de una lista añadido dos veces", () => {
+  const campos = [{ name: "vinos", label: "Vinos", type: "object", list: true, fields: [{ name: "nombre", type: "string" }] }] as any;
+  const ver = (antes: string[], ahora: string[]) => avisosDeEntradas([{ etiqueta: "Carta", campos, datos: { vinos: ahora.map((nombre) => ({ nombre })) }, antes: { vinos: antes.map((nombre) => ({ nombre })) }, hermanas: [] }]);
+  assert.match(ver(["Tinto", "Blanco"], ["Tinto", "Blanco", "Blanco"])[0].que, /repetido/);
+  assert.deepEqual(ver(["Tinto", "Tinto"], ["Tinto", "Tinto", "Tinto"]), [], "ya había repetidos: es así a propósito");
+  assert.deepEqual(ver(["Tinto"], ["Tinto", "Blanco"]), []);
+});
+
+test("enlazaA: la página de una etiqueta enlaza a la entrada que se ha borrado", () => {
+  assert.equal(enlazaA('<a href="/posts/tarta/">Tarta</a>', "tags/dulce/index.html", ["/posts/tarta/"]), true);
+  assert.equal(enlazaA('<a href="/taller/posts/tarta">Tarta</a>', "tags/dulce/index.html", ["/posts/tarta/"]), true, "web en subcarpeta");
+  assert.equal(enlazaA('<a href="/posts/otra-tarta/">x</a>', "tags/dulce/index.html", ["/posts/tarta/", "/"]), false);
 });

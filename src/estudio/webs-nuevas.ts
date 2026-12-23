@@ -7,7 +7,7 @@
 //        ambos    · cualquiera de las dos
 // Los casos están en webs-nuevas-casos.ts y los campos los elige webs-nuevas-campos.ts, sin mirar ningún resultado.
 //
-//   npx tsx src/estudio/webs-nuevas.ts --web <carpeta de webs-de-prueba> [--idioma en] [--ver] [--solo texto] [--salida resultados/webs-nuevas]
+//   npx tsx src/estudio/webs-nuevas.ts --web <carpeta de webs-de-prueba> [--idioma en] [--ver] [--solo texto,texto] [--salida resultados/webs-nuevas]
 //
 // --familias conocida,nueva,final,otra: qué familias (sin esto, «conocida» y «nueva»).
 // --ver: enseña los campos elegidos y no prueba nada.
@@ -100,7 +100,7 @@ async function main() {
   const publicada = join(base, cfg.salida);
   const texto = cfg.construir.trim() ? [...paginasHtml(publicada).values()].join(" ") : await textoPintado(publicada, cfg.paginas ?? ["index.html"]);
   const campos = elegirCampos(copia, cfg.panel, texto, [...htmlDeLaWeb(publicada).values()].join(" "));
-  const casos = casosDe(campos, arg("familias")?.split(",")).filter((c) => !arg("solo") || c.id.includes(arg("solo")!));
+  const casos = casosDe(campos, arg("familias")?.split(",")).filter((c) => !arg("solo") || arg("solo")!.split(",").some((s) => c.id.includes(s)));
   for (const [k, e] of Object.entries(campos)) if (e) console.log(`${id} · ${k}: ${"campo" in e ? `${e.campo.archivo} › ${e.campo.ruta.join(".")} = ${sinDatosPersonales(JSON.stringify(e.valor)).slice(0, 90)}` : `${e.carpeta} (${e.entradas.length} entradas)`}`);
   console.log(`${id} · ${casos.length} casos`);
   if (process.argv.includes("--ver")) return;

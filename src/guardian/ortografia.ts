@@ -145,6 +145,7 @@ export function avisosDeOrtografia(cambios: { etiqueta: string; antes: unknown; 
     for (const m of texto.matchAll(/\p{L}+/gu)) {
       const p = m[0];
       if (p.length < 4 || antes.has(p.toLowerCase())) continue;
+      if (/[^a-zñáéíóúü]/i.test(p)) continue; // «crème», «Søn»: lleva letras que el español no tiene, es de otro idioma
       // con mayúscula solo se mira si empieza la frase; en medio es un nombre propio
       const empieza = /(^|[.!?¡¿:\n«"])\s*$/.test(texto.slice(0, m.index));
       if (/\p{Lu}/u.test(p.slice(1)) || (/^\p{Lu}/u.test(p) && (!empieza || nombres.has(p)))) continue;

@@ -111,3 +111,21 @@ test("«5 < 6» y «<3» son texto, no etiquetas, aunque la web los ponga tal cu
   assert.equal(textoVisible(`<p>${texto}</p><p>Fin</p>`), `${texto} Fin`);
   assert.equal(fragmento("Hoy 2 < 3 y <b>mañana</b> 4 > 1"), "Hoy 2 < 3 y mañana 4 1");
 });
+
+// webs nuevas, segunda ronda (23-12)
+const uno = (antes: string, despues: string, textoAntes: string, textoDespues: string, htmlDespues = "") =>
+  avisosDeVisibilidad({ cambios: [{ etiqueta: "Inicio › Texto", archivo: "a.md", antes, despues }], textoAntes, textoDespues, htmlDespues, datos: { "a.md": { texto: despues } }, datosAntes: { "a.md": { texto: antes } }, ahora });
+
+test("un asterisco que se publica tal cual se encuentra", () => {
+  assert.deepEqual(uno("Menú del día", "Menú del día* (*laborables)", "Hola Menú del día", "Hola Menú del día* (*laborables)"), []);
+});
+
+test("lo que solo va en la descripción de una foto o en el título de la pestaña también está publicado", () => {
+  assert.deepEqual(uno("Foto del bar", "Foto de la terraza", "Foto del bar", "Hola", '<img src="a.jpg" alt="Foto de la terraza">'), []);
+  assert.deepEqual(uno("Foto del bar", "Pan &amp; «vino» de aquí".replace("&amp;", "&"), "Foto del bar", "Hola", "<title>Pan &amp; «vino» de aquí</title>"), []);
+  assert.equal(uno("Foto del bar", "Foto de la terraza", "Foto del bar", "Hola", "<p>otra</p>").length > 0, true);
+});
+
+test("si el único texto que se leía se ha reescrito y se ve, la página no ha desaparecido", () => {
+  assert.deepEqual(uno("Abrimos todos los días", "Cerramos en agosto por obras", "Hola Abrimos todos los días", "Hola Cerramos en agosto por obras"), []);
+});

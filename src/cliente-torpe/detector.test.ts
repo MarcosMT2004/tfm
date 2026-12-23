@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { construir, mirarEnNavegador, paginasQueMirar, recursosRotos, servir, subcarpetaDe } from "./detector.js";
+import { construir, mirarEnNavegador, paginasQueMirar, recursosRotos, servir, subcarpetaDe, tipoDePagina } from "./detector.js";
 
 test("construir: una web que no se genera (orden vacía) está lista al momento, sin ejecutar nada", async () => {
   const r = await construir("/carpeta-que-no-existe", "");
@@ -139,4 +139,26 @@ test("servir: no entrega nada de fuera de la carpeta de la web", async () => {
   } finally {
     server.close();
   }
+});
+
+test("tipoDePagina: noticias/feria.html y noticias/feria/index.html son del mismo tipo; una página suelta, no", () => {
+  assert.equal(tipoDePagina("noticias/feria.html"), "noticias/*");
+  assert.equal(tipoDePagina("noticias/feria/index.html"), "noticias/*");
+  assert.equal(tipoDePagina("carta/index.html"), "carta/index.html");
+  assert.equal(tipoDePagina("carta.html"), "carta.html");
+});
+
+test("mirarEnNavegador: el mismo error de JavaScript es el mismo aunque cambie el puerto (webs nuevas, 23-12)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "torpe-puerto-"));
+  writeFileSync(join(dir, "index.html"), "<p>Hola</p><script>throw new Error('no carga ' + location.origin + '/a.js')</script>");
+  const browser = await chromium.launch();
+  const firmas: string[] = [];
+  for (let i = 0; i < 2; i++) {
+    const { server, url } = await servir(dir);
+    firmas.push((await mirarEnNavegador(browser, url, ["index.html"]))[0].firma);
+    server.close();
+  }
+  await browser.close();
+  assert.match(firmas[0], /no carga \/a\.js/);
+  assert.equal(firmas[0], firmas[1]);
 });

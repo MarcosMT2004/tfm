@@ -184,6 +184,11 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
     const deTexto = ["larguisimo", "palabra-sin-espacios", "codigo-html", "solo-espacios"].filter((k) => cambios.get(k)?.problemas.some((p) => p.tipo !== "se-sale"));
     // (si la web ya exige un formato, la regla de formato lo cubre: no hace falta bloquear el campo)
     if (["string", "text"].includes(d.type) && deTexto.length >= 3 && !yaHay.has(`${campo}|pattern`)) {
+      // si es un enlace, lo que no aguanta es un texto que no lo sea: con otra dirección se prueba antes de cerrarlo
+      if (/^https?:\/\/\S+$/.test(String(actual)) && !(await rompe("https://www.ejemplo.es/otra-pagina/")())) {
+        poner("pattern", "^https?://[^\\s<>]+\\.[^\\s<>]+$", `con un texto que no es una dirección, ${que(cambios.get(deTexto[0])!)}`, "Tiene que ser una dirección que empiece por https://");
+        continue;
+      }
       poner("readonly", true, `con casi cualquier texto distinto, ${que(cambios.get(deTexto[0])!)}: solo admite valores concretos`);
       continue;
     }

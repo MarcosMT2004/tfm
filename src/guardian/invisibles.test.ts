@@ -21,7 +21,7 @@ test("limpiarInvisibles: quita los invisibles y cambia los espacios duros por no
 test("avisos: campo que parece relleno pero solo tiene invisibles → aviso de que saldrá vacío", () => {
   const a = avisosDeInvisibles([{ etiqueta: "Portada › Título", despues: "​ " }]);
   assert.equal(a.length, 1);
-  assert.equal(a[0].grave, false);
+  assert.equal(a[0].grave, true);
   assert.match(a[0].que, /vacío/);
 });
 

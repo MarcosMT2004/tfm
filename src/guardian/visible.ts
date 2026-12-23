@@ -22,7 +22,8 @@ export function fragmento(texto: string): string {
 }
 
 // comillas y apóstrofos «bonitos» (“ ” ‘ ’ « ») cuentan como los normales: muchos generadores los cambian
-const normal = (t: string) => t.replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").toLowerCase();
+// y las marcas de Markdown se quitan de los dos lados: «Menú* (*laborables)» se publica con sus asteriscos
+const normal = (t: string) => t.replace(/[#*_`>~|]/g, " ").replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").toLowerCase();
 const seVe = (texto: string, enLaWeb: string) => normal(enLaWeb).includes(normal(fragmento(texto)));
 const fechaCorta = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
 
@@ -52,7 +53,14 @@ export interface EntradaVisibilidad {
   datos: Record<string, Record<string, any>>; // datos de cada archivo cambiado, en la versión nueva
   hermanas?: Record<string, string[]>; // para entradas nuevas: textos de las otras entradas de su colección
   datosAntes?: Record<string, Record<string, any>>; // datos de cada archivo cambiado, en la versión publicada
+  htmlDespues?: string; // el HTML de la web con el cambio: hay textos que solo van en atributos (la descripción de una foto)
   ahora: Date;
+}
+
+/** Los textos que la página lleva sin enseñarlos en el cuerpo: título de la pestaña, descripción para Google, texto de una foto. */
+export function textosDeAtributos(html: string): string {
+  const trozos = [...html.matchAll(/<title[^>]*>([^<]*)<|\s(?:alt|title|content|aria-label|placeholder)="([^"]*)"/gi)].map((m) => m[1] ?? m[2]);
+  return trozos.join(" · ").replace(/&(?:quot|#34);/g, '"').replace(/&(?:#39|#x27|apos);/gi, "'").replace(/&amp;/g, "&");
 }
 
 const MINIMO = 6; // textos más cortos («Hola», «12») aparecen por casualidad: no dicen nada
@@ -60,12 +68,13 @@ const MINIMO = 6; // textos más cortos («Hola», «12») aparecen por casualid
 export function avisosDeVisibilidad(e: EntradaVisibilidad): Aviso[] {
   const avisos: Aviso[] = [];
   const nuevasVistas = new Set<string>();
+  const enAtributos = textosDeAtributos(e.htmlDespues ?? "");
   // 1. Campos que ya existían: el texto antiguo se veía y el nuevo no.
   for (const c of e.cambios) {
     if (typeof c.despues !== "string" || fragmento(c.despues).length < MINIMO) continue;
     if (c.antes === undefined) continue; // entrada nueva: se mira abajo, entera
     if (typeof c.antes !== "string" || fragmento(c.antes).length < MINIMO || !seVe(c.antes, e.textoAntes)) continue;
-    if (seVe(c.despues, e.textoDespues)) continue;
+    if (seVe(c.despues, e.textoDespues) || seVe(c.despues, enAtributos)) continue;
     if (e.cambios.some((x) => x !== c && x.archivo === c.archivo && x.antes === c.despues)) continue; // ha cambiado de sitio en una lista (ronda 12)
     avisos.push({
       grave: false,
@@ -99,6 +108,8 @@ export function avisosDeVisibilidad(e: EntradaVisibilidad): Aviso[] {
     const textos = Object.values(e.datosAntes?.[archivo] ?? {}).filter((v): v is string => typeof v === "string" && fragmento(v).length >= MINIMO);
     const visibles = textos.filter((t) => seVe(t, e.textoAntes));
     if (!visibles.length || visibles.some((t) => seVe(t, e.textoDespues))) continue;
+    // si se ve lo que acaba de escribir, la entrada sigue ahí: ha cambiado el único texto suyo que se leía
+    if (e.cambios.some((c) => c.archivo === archivo && typeof c.despues === "string" && fragmento(c.despues).length >= MINIMO && (seVe(c.despues, e.textoDespues) || seVe(c.despues, enAtributos)))) continue;
     const donde = e.cambios.find((c) => c.archivo === archivo)!.etiqueta.split(" › ")[0];
     if ([...yaAvisados].some((d) => d.startsWith(donde))) continue;
     avisos.push({

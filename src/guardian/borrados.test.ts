@@ -36,3 +36,16 @@ test("avisos: un párrafo corto que se queda en una letra o dos también se preg
   assert.deepEqual(avisosDeBorrados([{ etiqueta: "x", antes: frase, despues: "Cerrado por obras" }]), []);
   assert.deepEqual(avisosDeBorrados([{ etiqueta: "x", antes: "Sí", despues: "No" }]), []);
 });
+
+// webs nuevas, segunda ronda (23-12)
+test("quitar un elemento de una lista no es borrar un texto, y los que suben un puesto tampoco", () => {
+  assert.deepEqual(avisosDeBorrados([{ etiqueta: "Opiniones (nº 5) › Texto", antes: largo, despues: undefined, quitado: true }]), []);
+  const otro = "Otra opinión distinta. ".repeat(3);
+  assert.deepEqual(avisosDeBorrados([{ etiqueta: "nº 1", antes: largo, despues: otro }, { etiqueta: "nº 2", antes: otro, despues: largo }]), []);
+});
+
+test("un título que se queda en un punto", () => {
+  assert.match(avisosDeBorrados([{ etiqueta: "Título", antes: "La tasca", despues: "." }])[0].que, /«\.»/);
+  assert.deepEqual(avisosDeBorrados([{ etiqueta: "Título", antes: "La tasca", despues: "🎄" }]), []);
+  assert.deepEqual(avisosDeBorrados([{ etiqueta: "Precio", antes: "12", despues: "-" }]), []);
+});

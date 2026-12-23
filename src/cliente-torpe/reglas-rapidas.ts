@@ -6,7 +6,7 @@
 //   - obligatorio: un texto o una foto que está relleno en todas las entradas;
 //   - sin código: un texto que nunca lleva < ni > (si se pega código, puede ejecutarse en la página);
 //   - formato: un campo donde todo son enlaces https://, correos o teléfonos;
-//   - tope de letras: con 3 ejemplos o más, el más largo × 1,5 más 15 letras de holgura, redondeado;
+//   - tope de letras: con 3 ejemplos o más, el más largo × 1,5 (× 2 si son frases, de 80 letras o más), redondeado;
 //   - palabras seguidas: con 3 ejemplos o más, la más larga + 5 letras (nunca menos de 20); con menos, 30;
 //   - listas: si nunca están vacías, al menos 1; como mucho, el doble de la más larga (mínimo 6).
 // Son propuestas, no medidas: Marcos dice sí o no a cada una en la app («Reglas del panel»), igual que con las
@@ -17,7 +17,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { formatoDe, leerDatos } from "./datos.js";
-import { HOLGURA_LETRAS, HOLGURA_PALABRA, MIN_EJEMPLOS, valoresDelContenido } from "./contenido.js";
+import { HOLGURA_PALABRA, MIN_EJEMPLOS, topeDeLetras, valoresDelContenido } from "./contenido.js";
 import { archivoDelPanel, leerPanel, rutaTexto, type CampoPanel } from "./panel.js";
 import type { Regla } from "./reglas.js";
 import { reglaPuesta } from "../app/reglas-elegidas.js";
@@ -109,7 +109,7 @@ export function reglasRapidas(carpeta: string, archivoPanel: string): Regla[] {
         }
         if (textos.length >= MIN_EJEMPLOS) {
           const mas = Math.max(...textos.map(largo));
-          propuestas.push(nueva("maxlength", redondo(Math.max(mas * 1.5, mas + HOLGURA_LETRAS)), `de ${textos.length} textos, el más largo mide ${mas} letras`));
+          propuestas.push(nueva("maxlength", redondo(topeDeLetras(mas)), `de ${textos.length} textos, el más largo mide ${mas} letras`));
         }
       }
     }

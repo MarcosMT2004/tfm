@@ -19,7 +19,7 @@ import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
 import { avisosDeFotos, avisosDeForma, fotosConUbicacion, leerFoto } from "./fotos.js";
 import { avisosDePersonales } from "./personales.js";
-import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par, sinLasQueBorro } from "./redirecciones.js";
+import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par, sinLasQueBorro, urlDePagina } from "./redirecciones.js";
 import { paginasHtml } from "../cliente-torpe/metamorficas.js";
 import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenido.js";
 import { avisosDelComprobador } from "./comprobador.js";
@@ -33,7 +33,7 @@ import { avisosDeBorrados } from "./borrados.js";
 import { avisosDeCodigoALaVista, avisosDeComido } from "./comido.js";
 import { avisosDeMalEscrito } from "./mal-escrito.js";
 import { huellas } from "../cliente-torpe/detector.js";
-import { avisosDeDespistes, avisosDeEnlacesPerdidos, avisosDeEntradas, avisosDeMarcasALaVista, rutasDeLaWeb, type EntradaMirada } from "./despistes.js";
+import { avisosDeDespistes, avisosDeEnlacesPerdidos, avisosDeEntradas, avisosDeMarcasALaVista, enlazaA, rutasDeLaWeb, type EntradaMirada } from "./despistes.js";
 import { sinRecorteDeAntes } from "./recorte-heredado.js";
 import { avisosDeIdiomas, gemelosDelPanel } from "./idiomas.js";
 import { capturasAntesDespues, elegirPagina } from "./capturas.js";
@@ -237,7 +237,7 @@ async function main() {
     }
     // terceros (YouTube, Google Maps, Instagram…) que la web empieza a cargar por lo que pegó el cliente
     avisos.push(...avisosDeTerceros({ antes: [...htmlDeLaWeb(join(banco.base, cfg.salida)).values()], despues: [...htmlDespues.values()], cambios: dif.cambios }));
-    avisos.push(...avisosDeVisibilidad({ cambios: dif.cambios, textoAntes, textoDespues, datos, hermanas, datosAntes, ahora: new Date() }));
+    avisos.push(...avisosDeVisibilidad({ cambios: dif.cambios, textoAntes, textoDespues, datos, hermanas, datosAntes, htmlDespues: [...htmlDespues.values()].join("\n"), ahora: new Date() }));
     // código pegado a medias que se traga el resto de la página (ronda 11): sustituye al «no aparece en la web» de ese campo
     const cambiados = new Set(dif.cambios.map((c) => c.etiqueta));
     const comido = await avisosDeComido({ cambios: dif.cambios, textos: textosDelPanel(despues, dif.archivos).filter((t) => !cambiados.has(t.etiqueta)), antes: htmlDeLaWeb(join(banco.base, cfg.salida)), despues: htmlDespues });
@@ -253,7 +253,13 @@ async function main() {
   }
   // si la web tiene archivo de redirecciones, se añaden en la versión nueva (el flujo de GitHub lo sube)
   if (cfg.redirecciones) anadirRedirecciones(despues, cfg.redirecciones, pares);
-  avisos.push(...avisosDeRedirecciones(sinLasQueBorro(pares, dif.entradasBorradas.filter((e) => !dif.renombradas.some((r) => r.de === e)).length), !!cfg.redirecciones, dif.entradasBorradas.length > 0));
+  const seVan = pares.filter((p) => !p.a).map((p) => p.de);
+  const htmlAntes = seVan.length > 1 ? htmlDeLaWeb(join(banco.base, cfg.salida)) : new Map<string, string>();
+  const enlazaAOtraQueSeVa = (de: string) => {
+    const pagina = [...htmlAntes.keys()].find((p) => urlDePagina(p) === de);
+    return !!pagina && enlazaA(htmlAntes.get(pagina)!, pagina, seVan.filter((p) => p !== de));
+  };
+  avisos.push(...avisosDeRedirecciones(sinLasQueBorro(pares, dif.entradasBorradas.filter((e) => !dif.renombradas.some((r) => r.de === e)).length, enlazaAOtraQueSeVa), !!cfg.redirecciones, dif.entradasBorradas.length > 0));
 
   // la página que se enseña en la vista previa: donde se ve el cambio
   const paginaVista = capturas && existsSync(copiaDespues) ? elegirPagina(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(copiaDespues), dif.cambios) : undefined;

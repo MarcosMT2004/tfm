@@ -126,3 +126,10 @@ test("avisos: también dentro de una lista de textos que el panel cambia entera 
   assert.equal(a.length, 1);
   assert.match(a[0].que, /«15»/);
 });
+
+test("dos páginas sueltas con los mismos campos no son la misma en dos idiomas (webs nuevas, 23-12)", () => {
+  const campos = [{ name: "title", type: "string" }, { name: "body", type: "rich-text" }] as any;
+  const pagina = (archivo: string, etiqueta: string) => ({ archivo, etiqueta, campos, formato: "json" as any });
+  assert.equal(gemelosDelPanel([pagina("de-prijs.md", "De Prijs"), pagina("de-stichting.md", "De Stichting")]).size, 0);
+  assert.equal(gemelosDelPanel([pagina("web.json", "Contenido"), pagina("web-en.json", "Contenido (inglés)")]).size, 2);
+});

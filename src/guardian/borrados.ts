@@ -18,13 +18,21 @@ export function piezas(t: string) {
 
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 
-export function avisosDeBorrados(cambios: { etiqueta: string; antes: any; despues: any }[]): Aviso[] {
+export function avisosDeBorrados(cambios: { etiqueta: string; antes: any; despues: any; quitado?: boolean }[]): Aviso[] {
   const avisos: Aviso[] = [];
   for (const c of cambios) {
+    if (c.quitado) continue; // ha quitado el elemento entero de la lista: es lo que quería
+    // al quitar uno de en medio, los de detrás suben un puesto: el texto no se ha borrado, está en otro sitio
+    if (typeof c.antes === "string" && cambios.some((x) => x !== c && x.despues === c.antes)) continue;
     // ronda 12: seleccionar todo el párrafo y tocar una tecla, aunque el párrafo fuera corto
     const resto = typeof c.despues === "string" ? c.despues.trim() : "";
     if (typeof c.antes === "string" && c.antes.trim().length >= 30 && c.antes.length < MINIMO && resto.length > 0 && resto.length <= 3) {
       avisos.push({ grave: false, donde: c.etiqueta, que: `el texto entero (${c.antes.trim().length} letras) se ha quedado en «${resto}»`, hacer: "si no lo querías borrar, recupera la versión anterior desde el historial; si es a propósito, no hace falta nada" });
+      continue;
+    }
+    // borrar un título y dejar un punto para que el panel deje guardar
+    if (typeof c.antes === "string" && /\p{L}{2}/u.test(c.antes) && resto && !/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(resto)) {
+      avisos.push({ grave: false, donde: c.etiqueta, que: `el texto se ha quedado en «${resto.slice(0, 20)}»`, hacer: "escribe el texto; si no quieres que salga nada, déjalo vacío" });
       continue;
     }
     if (typeof c.antes !== "string" || c.antes.length < MINIMO) continue;

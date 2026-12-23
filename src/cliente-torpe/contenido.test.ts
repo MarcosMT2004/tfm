@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { aprender, incumple, valoresDelContenido } from "./contenido.js";
+import { aprender, incumple, valoresDelContenido, topeDeLetras } from "./contenido.js";
 
 function web(): string {
   const dir = mkdtempSync(join(tmpdir(), "contenido-"));
@@ -96,4 +96,10 @@ test("un párrafo algo más largo que los demás no es raro: solo ocupa alguna l
   const parrafo = { tipo: "largo", min: 103, max: 117, ejemplos: 3 } as any;
   assert.equal(incumple(parrafo, "a ".repeat(89)), undefined); // 178 letras
   assert.equal(incumple(parrafo, "ab".repeat(140)), "mide 280 letras y los demás, entre 103 y 117");
+});
+
+test("topeDeLetras: un título puede crecer la mitad; una descripción de una frase, el doble (webs nuevas, 23-12)", () => {
+  assert.equal(topeDeLetras(60), 90);
+  assert.equal(topeDeLetras(94), 188);
+  assert.equal(topeDeLetras(10), 25);
 });

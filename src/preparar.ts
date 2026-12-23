@@ -19,7 +19,8 @@ function arg(nombre: string, defecto?: string): string | undefined {
   return i > 0 ? process.argv[i + 1] : defecto;
 }
 
-const SALIDAS = ["dist", "_site", "build", "public", "out", "docs", "."];
+// las de dentro («dist/client» de Astro con Cloudflare, la de Vercel…), antes que la carpeta que las contiene
+const SALIDAS = ["dist/client", "dist", "_site", ".vercel/output/static", ".output/public", "build/client", "build", "public", "out", "docs", "."];
 
 function ficheros(dir: string): Set<string> {
   const s = new Set<string>();
