@@ -26,3 +26,10 @@ test("leerDatos y escribirDatos: una entrada Markdown se queda igual tras leerla
   escribirDatos(f, "yaml-frontmatter", leerDatos(f, "yaml-frontmatter"));
   assert.equal(readFileSync(f, "utf-8"), "---\ntitle: Hola\n---\nTexto\n");
 });
+
+test("cabecera vacía y una raya «---» más abajo: la raya es del texto (samanasevanasite, 23-12)", () => {
+  const ruta = join(mkdtempSync(join(tmpdir(), "datos-")), "a.md");
+  const texto = "## Novedades\n\n*Desde: hoy* sigue abierto: ven.\n\n---\n\nFin\n";
+  writeFileSync(ruta, `---\n---\n${texto}`);
+  assert.deepEqual(leerDatos(ruta, "yaml-frontmatter"), { body: texto });
+});

@@ -19,7 +19,7 @@ export function leerDatos(ruta: string, formato: Formato): any {
   if (formato === "json") return JSON.parse(texto);
   if (formato === "yaml") return YAML.parse(texto) ?? {};
   // la cabecera puede estar vacía («---» y «---» seguidos) si el cliente vació todos los campos
-  const m = texto.match(/^---\r?\n(?:([\s\S]*?)\r?\n)?---\r?\n?([\s\S]*)$/);
+  const m = texto.match(/^---\r?\n(?:([\s\S]*?)\r?\n)??---[ \t]*(?:\r?\n|$)([\s\S]*)$/);
   if (!m) return { body: texto };
   return { ...(YAML.parse(m[1] ?? "") ?? {}), body: m[2] };
 }
