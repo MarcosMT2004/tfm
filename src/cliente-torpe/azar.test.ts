@@ -72,3 +72,18 @@ test("azar: solo cuenta como realista lo que el control del panel puede guardar"
   assert.equal(controlLoGuarda(campo("select"), ""), false);
   assert.equal(controlLoGuarda(campo("string"), ""), false); // vaciar borra el campo (comprobado en el código de Pages CMS)
 });
+
+test("azar que conoce el tipo: cada campo recibe algo de su tipo y el panel lo deja guardar casi siempre", async () => {
+  const { valorDelTipo } = await import("./azar.js");
+  const { BORRAR } = await import("./mutaciones.js");
+  const campo = (type: string, list = false, options = {}) => ({ archivo: "x", formato: "json" as const, ruta: ["a"], def: { name: "a", type, list, options }, medio: { input: "img", output: "/img" }, defRuta: { entrada: 0, nombres: ["a"] } });
+  const g = azar(3);
+  const salen = (c: ReturnType<typeof campo>, actual?: any) => Array.from({ length: 40 }, () => valorDelTipo(g, c, actual, ["a.jpg", "b.jpg"])[1]).filter((v) => v !== BORRAR);
+  assert.ok(salen(campo("string")).every((v) => typeof v === "string"));
+  assert.ok(salen(campo("number")).every((v) => typeof v === "number"));
+  assert.ok(salen(campo("date")).every((v) => /^\d{4}-\d\d-\d\d$/.test(v as string)));
+  assert.ok(salen(campo("select", false, { values: ["si", { value: "no" }] })).every((v) => ["si", "no"].includes(v as string)));
+  assert.ok(salen(campo("image")).every((v) => /^\/img\/[ab]\.jpg$/.test(v as string)));
+  assert.ok(salen(campo("object", true), [{ t: 1 }]).every((v) => Array.isArray(v) && v.length >= 1));
+  assert.equal(salen(campo("object")).length, 0);
+});

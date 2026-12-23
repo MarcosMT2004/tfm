@@ -8,6 +8,7 @@ import type { Resumen } from "./informe.js";
 export interface Comparacion {
   web: string;
   pruebas: number;
+  pruebasAzar: number;
   semillas: number;
   torpe: Cifras;
   azar: Cifras; // media de las semillas
@@ -41,13 +42,13 @@ function cifras(r: Resumen): Cifras {
   };
 }
 
-export function comparar(carpeta: string): Comparacion | undefined {
+export function comparar(carpeta: string, contra: "azar" | "azartipos" = "azar"): Comparacion | undefined {
   const base = join(carpeta, "resumen.json");
   if (!existsSync(base)) return undefined;
   const ref: Resumen = JSON.parse(readFileSync(base, "utf-8"));
   const padre = dirname(carpeta);
   const azares: Resumen[] = readdirSync(padre)
-    .filter((d) => d.startsWith(`${basename(carpeta)}-azar-`) && existsSync(join(padre, d, "resumen.json")))
+    .filter((d) => d.startsWith(`${basename(carpeta)}-${contra}-`) && existsSync(join(padre, d, "resumen.json")))
     .map((d) => JSON.parse(readFileSync(join(padre, d, "resumen.json"), "utf-8")));
   if (!azares.length) return undefined;
   const media = (f: (c: Cifras) => number) => Math.round((azares.reduce((s, a) => s + f(cifras(a)), 0) / azares.length) * 10) / 10;
@@ -56,6 +57,7 @@ export function comparar(carpeta: string): Comparacion | undefined {
   return {
     web: ref.web,
     pruebas: ref.probados,
+    pruebasAzar: azares[0].probados,
     semillas: azares.length,
     torpe: cifras(ref),
     azar: { realistas: media((c) => c.realistas), rompenRealistas: media((c) => c.rompenRealistas), pares: media((c) => c.pares), causas: media((c) => c.causas), graves: media((c) => c.graves) },
@@ -65,7 +67,7 @@ export function comparar(carpeta: string): Comparacion | undefined {
 }
 
 export function comparacionMarkdown(c: Comparacion): string {
-  const l = [`# Cliente Torpe frente a cambios al azar · ${c.web}`, "", `- ${c.pruebas} pruebas cada uno; al azar, media de ${c.semillas} semillas.`, ""];
+  const l = [`# Cliente Torpe frente a cambios al azar · ${c.web}`, "", `- ${c.pruebas} pruebas del Cliente Torpe y ${c.pruebasAzar} de cada azar; al azar, media de ${c.semillas} semillas.`, ""];
   l.push("| | Cliente Torpe | Al azar (media) |", "|---|---|---|");
   l.push(`| Cambios realistas (el panel los deja guardar) | ${c.torpe.realistas} | ${c.azar.realistas} |`);
   l.push(`| De ellos rompen algo | ${c.torpe.rompenRealistas} | ${c.azar.rompenRealistas} |`);
