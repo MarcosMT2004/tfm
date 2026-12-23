@@ -103,7 +103,7 @@ test("cambiar el orden de una lista no avisa aunque un texto de la obra solo sal
   const e = { textoAntes: "Óleo sobre lienzo grande", textoDespues: "Óleo sobre lienzo grande", datos: {}, ahora: new Date() };
   const [a, b] = ["Óleo sobre lienzo grande", "Acuarela pequeña sobre papel"];
   assert.deepEqual(avisosDeVisibilidad({ ...e, cambios: [c(0, a, b), c(1, b, a)] }), []);
-  assert.equal(avisosDeVisibilidad({ ...e, cambios: [c(0, a, b)] }).length, 1);
+  assert.equal(avisosDeVisibilidad({ ...e, textoDespues: "Obras", cambios: [c(0, a, b)] }).length, 1);
 });
 
 test("«5 < 6» y «<3» son texto, no etiquetas, aunque la web los ponga tal cual", () => {
@@ -128,4 +128,8 @@ test("lo que solo va en la descripción de una foto o en el título de la pesta�
 
 test("si el único texto que se leía se ha reescrito y se ve, la página no ha desaparecido", () => {
   assert.deepEqual(uno("Abrimos todos los días", "Cerramos en agosto por obras", "Hola Abrimos todos los días", "Hola Cerramos en agosto por obras"), []);
+});
+
+test("si el texto viejo sigue saliendo, no era de este campo: no se avisa de que falta el nuevo", () => {
+  assert.deepEqual(uno("Puertas de madera y aluminio", "Todo para tu casa en un sitio", "Puertas de madera y aluminio", "Puertas de madera y aluminio"), []);
 });

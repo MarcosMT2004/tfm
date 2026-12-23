@@ -75,6 +75,7 @@ export function avisosDeVisibilidad(e: EntradaVisibilidad): Aviso[] {
     if (c.antes === undefined) continue; // entrada nueva: se mira abajo, entera
     if (typeof c.antes !== "string" || fragmento(c.antes).length < MINIMO || !seVe(c.antes, e.textoAntes)) continue;
     if (seVe(c.despues, e.textoDespues) || seVe(c.despues, enAtributos)) continue;
+    if (seVe(c.antes, e.textoDespues)) continue; // el viejo sigue ahí: lo ponía otro campo, y este la web no lo enseñaba
     if (e.cambios.some((x) => x !== c && x.archivo === c.archivo && x.antes === c.despues)) continue; // ha cambiado de sitio en una lista (ronda 12)
     avisos.push({
       grave: false,
