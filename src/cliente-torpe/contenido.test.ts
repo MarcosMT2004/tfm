@@ -91,3 +91,9 @@ test("valoresDelContenido: también los valores de un archivo que es una lista e
   const v = valoresDelContenido(d, ".pages.yml").get("0:titulo");
   assert.deepEqual(v?.valores.map((x) => [x.ruta, x.valor]), [[[0, "titulo"], "Uno"], [[1, "titulo"], "Dos"]]);
 });
+
+test("un párrafo algo más largo que los demás no es raro: solo ocupa alguna línea más (webs nuevas del 22-12)", () => {
+  const parrafo = { tipo: "largo", min: 103, max: 117, ejemplos: 3 } as any;
+  assert.equal(incumple(parrafo, "a ".repeat(89)), undefined); // 178 letras
+  assert.equal(incumple(parrafo, "ab".repeat(140)), "mide 280 letras y los demás, entre 103 y 117");
+});

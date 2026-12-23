@@ -12,6 +12,7 @@ import { archivoDelPanel } from "./panel.js";
 export const MIN_EJEMPLOS = 3; // con menos, cualquier «regla» es casualidad
 // Holgura fija, además del margen: con 3 títulos de 17 a 20 letras, uno de 32 es normal (caso ajat-titulo)
 export const HOLGURA_LETRAS = 15;
+const PARRAFO = 100; // letras: a partir de aquí no es un rótulo ni un título, es un párrafo
 export const CABE_SIEMPRE = 30; // letras: un texto así de corto cabe en casi cualquier hueco (webs nuevas, 22-12: «Material», de 9 a 25)
 export const HOLGURA_PALABRA = 5;
 
@@ -108,7 +109,9 @@ export function incumple(r: ReglaDeContenido, v: any, margen = 0.5): string | un
   if (r.tipo === "largo" && typeof v === "string" && v.trim()) {
     const n = largo(v);
     // solo «demasiado largo»: un texto corto casi nunca rompe una web (en Víctor daba falsas alarmas)
-    if (n > max * (1 + margen) && n > max + HOLGURA_LETRAS && n > CABE_SIEMPRE) return `mide ${n} letras y los demás, entre ${min} y ${max}`;
+    // a un párrafo se le deja el doble de margen: por medir algo más solo ocupa alguna línea más
+    const deja = max >= PARRAFO ? margen * 2 : margen;
+    if (n > max * (1 + deja) && n > max + HOLGURA_LETRAS && n > CABE_SIEMPRE) return `mide ${n} letras y los demás, entre ${min} y ${max}`;
   }
   if (r.tipo === "palabra" && typeof v === "string") {
     const n = palabraMasLarga(v);

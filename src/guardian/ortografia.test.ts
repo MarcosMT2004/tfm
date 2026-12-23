@@ -61,3 +61,7 @@ test("«numero», «pagina» o «ultimo» sin tilde son verbos que nadie usa: se
 test("una entrada nueva entera y las listas de textos también se miran", () => {
   assert.equal(avisosDeOrtografia([cambio(["Diseño de jardines", "Reforma de baños tambien"], undefined)], WEB).length, 1);
 });
+
+test("«Bora Bora» al empezar: si la misma palabra sale con mayúscula en medio de la frase, es un nombre (webs nuevas del 22-12)", () => {
+  assert.deepEqual(avisosDeOrtografia([cambio("Bora Bora, paso a paso")], WEB), []);
+});
