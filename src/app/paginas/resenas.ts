@@ -1,9 +1,8 @@
 // Pantalla «Cartel para pedir reseñas» (ronda 14, función 4).
 import { avisoDelEnlace, FRASE, htmlDelCartel, type Cartel } from "../../resenas/resenas.js";
 import { crudo, html } from "../vista.js";
-import { pantalla } from "./comun.js";
+import { pantalla, pdfDeHoja } from "./comun.js";
 import { firma } from "./firma.js";
-import { pdfDeHoja } from "./presupuesto.js";
 
 const deLaPantalla = (v: Record<string, string>): Cartel => ({ negocio: (v.cliente ?? "").trim().slice(0, 60), frase: (v.frase ?? "").trim().slice(0, 60), enlace: (v.enlace ?? "").trim(), color: v.color ?? "", tarjetas: v.formato === "tarjetas" });
 export const vistaResenas = (v: Record<string, string>): string => htmlDelCartel(deLaPantalla(v));

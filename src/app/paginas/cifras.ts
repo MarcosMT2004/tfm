@@ -1,8 +1,8 @@
 // Pantalla «Cifras»: los números de todas las webs juntos, tal como irían a la memoria del TFM
 // (capítulo de resultados): qué encuentra el Cliente Torpe, cuánto mejora el panel con las reglas
 // propuestas y qué hace el Guardián en GitHub Actions de verdad.
-import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
+import { casosGuardian, mejoraConReglas } from "../medidas.js";
 import { leerWebs } from "../registro.js";
 import { MINUTOS_GRATIS, minutosDelMes } from "../minutos.js";
 import { chip, cuantos, html, type Html, num, pagina, vacio } from "../vista.js";
@@ -31,19 +31,13 @@ export async function cifras(): Promise<string> {
   const frenados = pasos.filter(({ p }) => p.estado === "frenado").length;
   const tiempos = pasos.map(({ p }) => p.segundos ?? 0).filter(Boolean).sort((a, b) => a - b);
   const mediana = tiempos.length ? tiempos[Math.floor(tiempos.length / 2)] : 0;
-  const casos = existsSync("resultados/guardian/README.md") ? readFileSync("resultados/guardian/README.md", "utf-8").replace(/^# .*\n/, "") : "";
-  const tablaCasos = casos.split("\n").filter((l) => l.startsWith("|"));
-  const filas = tablaCasos.slice(2).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
-  const aciertos = filas.filter((f) => f[4] === "✅").length;
+  const { filas, aciertos } = casosGuardian();
 
   const comparaciones = comparacionesDe(conInforme);
-  const medidas = conInforme.filter((e) => e.conReglas);
-  const hoy = medidas.reduce((n, e) => n + e.resumen!.rompenRealistas, 0);
-  const luego = medidas.reduce((n, e) => n + e.conReglas!.rompenRealistas, 0);
-  const evita = hoy ? Math.round((1 - luego / hoy) * 100) : 0;
+  const { medidas, hoy, luego, evita } = mejoraConReglas(estados);
   const tope = Math.ceil(Math.max(1, ...medidas.map((e) => e.resumen!.rompenRealistas)) / 10) * 10;
   const corto = (n: string) => n.replace(/^Mairie d'/, "").replace(/ \(.*\)$/, "");
-  const topeAzar = Math.max(1, ...comparacionesDe(conInforme).map((c) => c.torpe.pares));
+  const topeAzar = Math.max(1, ...comparaciones.map((c) => c.torpe.pares));
   const medida = leerReservadas();
   const nuevas = bloqueWebsNuevas(medida);
   const otras = medida?.reglas;

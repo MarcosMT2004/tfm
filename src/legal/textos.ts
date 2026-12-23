@@ -6,6 +6,7 @@
 //   privacidad  → artículo 13 del Reglamento (UE) 2016/679 (RGPD) y el decálogo de la AEPD
 //   cookies     → artículo 22.2 de la LSSI y la guía de cookies de la AEPD (apartado 3.1.1)
 // Es un punto de partida: lo tiene que revisar quien lleve lo legal del negocio.
+import { esc } from "../app/vista.js";
 
 export type CualLegal = "aviso-legal" | "privacidad" | "cookies";
 
@@ -55,7 +56,6 @@ export function queDetecta(paginas: { formularios: number; terceros: string[]; c
 }
 
 const OBLIGATORIOS: [keyof DatosLegales, string][] = [["titular", "el titular"], ["nif", "el NIF"], ["domicilio", "el domicilio"], ["correo", "el correo"], ["web", "la dirección de la web"], ["actividad", "a qué se dedica"]];
-export const faltan = (d: DatosLegales): string[] => OBLIGATORIOS.filter(([k]) => !String(d[k] ?? "").trim()).map(([, n]) => n);
 
 /** Un texto es una lista de apartados; de aquí salen igual el HTML y el Markdown. */
 interface Apartado {
@@ -153,7 +153,6 @@ function cookies(d: DatosLegales, usados: Servicio[]): TextoLegal {
 }
 
 const mayuscula = (t: string) => t[0].toUpperCase() + t.slice(1);
-const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const conMarcas = (t: string) => esc(t).replace(/\[FALTA: [^\]]+\]/g, "<mark>$&</mark>").replace(/https?:\/\/[^\s)<]+[^\s)<.,]/g, (u) => `<a href="${u}">${u}</a>`);
 
 /** Solo el contenido (sin <html>): se pega dentro de una página de la web y coge su letra y sus colores. */

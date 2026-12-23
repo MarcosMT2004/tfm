@@ -6,8 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pdfDelInforme } from "../app/informe-pdf.js";
 import { htmlDeLaGuia } from "./guia.js";
-
-const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
+import { arg } from "../argumentos.js";
 
 async function main() {
   const carpeta = arg("carpeta")!;

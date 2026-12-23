@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fuente, type Marca } from "../app/informe-pdf.js";
 import type { FichaCampo } from "../cliente-torpe/mapa.js";
+import { esc } from "../app/vista.js";
 
 export interface DatosGuia {
   nombre: string;
@@ -16,7 +17,6 @@ export interface DatosGuia {
   secciones: { seccion: string; campos: FichaCampo[] }[];
 }
 
-const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const nombrePagina = (p: string) => (/^index\.html$/.test(p) ? "la portada" : p.replace(/(\/index)?\.html$/, "").replace(/[-_/]+/g, " "));
 
 export function htmlDeLaGuia(d: DatosGuia): string {

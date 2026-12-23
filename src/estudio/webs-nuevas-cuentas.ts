@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { FilaNueva } from "./webs-nuevas.js";
+import { arg } from "../argumentos.js";
 
 type Parte = "nada" | "reglas" | "guardian" | "ambos";
 export interface Cuenta extends Record<Parte, { vistos: number; sinMotivo: number }> {
@@ -32,7 +33,6 @@ export function leerFilas(dir: string, webs?: string[]): FilaNueva[] {
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("webs-nuevas-cuentas.ts")) {
-  const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
   const filas = leerFilas(arg("de")!, arg("webs")?.split(",")).filter((f) => !arg("familias") || arg("familias")!.split(",").includes(f.familia));
   const pct = (n: number, de: number) => `${n}/${de}${de ? ` (${Math.round((100 * n) / de)} %)` : ""}`;
   for (const [titulo, suyas] of [...["conocida", "nueva", "final", "otra", "cerrada"].map((x) => [`Familia «${x}»`, filas.filter((f) => f.familia === x)] as const), ["Todas", filas] as const]) {

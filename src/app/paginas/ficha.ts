@@ -1,5 +1,6 @@
 // Lo que comparten las pantallas de una web: la cabecera con sus pestañas, la etiqueta del estado y el aviso de
 // cuando una propuesta no sale. Cada pestaña está en su archivo: resumen, fallos, reglas, historial y guardian.
+import { estaAceptado } from "../aceptados.js";
 import { enClaro, EstadoWeb, sinHistorial } from "../estado.js";
 import { ErrorGitHub } from "../github.js";
 import { Web } from "../registro.js";
@@ -47,6 +48,13 @@ export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: stri
       ${cuerpo}`,
   });
 }
+
+/** Lo que se enseña cuando ha salido bien. `lista`: lo que lleva dentro, si hace falta contarlo. */
+export const salioBien = (que: string, texto: Html | string, botones: Html, lista: Html | string = "") =>
+  html`<section class="caja"><p>${punto("bien")}<strong>${que}</strong> ${texto}</p>${lista}<p>${botones}</p></section>`;
+
+/** ¿Marcos dio por bueno ese aviso de la web publicada? Entonces no se enseña. */
+export const dadoPorBueno = (w: Web) => (que: string) => estaAceptado(w.id, { grave: false, donde: DONDE_VIGILANCIA, que });
 
 /** Lo que se enseña si una propuesta no sale. Casi siempre es que al token le falta permiso (GitHub contesta 401, 403 o 404). */
 export function noSePudoProponer(err: any, titulo: string, volver: [string, string]): Html {

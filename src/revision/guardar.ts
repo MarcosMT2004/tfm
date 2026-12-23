@@ -7,7 +7,7 @@ import type { Web } from "../app/registro.js";
 import type { Revision } from "./evaluar.js";
 import type { RevisionDeWeb } from "./informe.js";
 
-export const REVISIONES = join("resultados", "revisiones");
+const REVISIONES = join("resultados", "revisiones");
 const CALLADOS = join("datos", "revision-callados.json");
 
 /** Solo las de Marcos o de un cliente y con dirección: probar rutas privadas en webs de otros no se hace. */

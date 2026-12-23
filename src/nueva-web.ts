@@ -13,6 +13,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { dirname, join, relative, resolve } from "node:path";
 import { herramientaParaLaWeb } from "./app/instalar.js";
 import { flujosExtra } from "./app/actualizaciones.js";
+import { arg } from "./argumentos.js";
 
 /** «Panadería Luna» → «panaderia-luna» (carpeta, proyecto de Cloudflare). */
 export function idDe(nombre: string): string {
@@ -120,7 +121,6 @@ export function crearWeb(nombre: string, carpeta: string, raiz = "."): string[] 
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("src/nueva-web.ts")) {
-  const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
   const nombre = arg("nombre");
   if (!nombre) {
     console.error('Uso: npm run nueva-web -- --nombre "Panadería Luna" [--carpeta ../web-panaderia-luna]');

@@ -9,8 +9,8 @@ import { ICONO_ORDEN } from "../iconos.js";
 import { Web } from "../registro.js";
 import { aplicarElegidas, apuntarDecision, panelDeLaCopia, reglaPuesta, reglasMedidas } from "../reglas-elegidas.js";
 import { agruparPorTipo, nombreEnElPanel, type TipoDeRegla } from "../reglas-por-tipo.js";
-import { bloque, crudo, cuantos, html, Html, punto } from "../vista.js";
-import { ficha, noSePudoProponer } from "./ficha.js";
+import { bloque, crudo, cuantos, html, Html } from "../vista.js";
+import { ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 /**
  * Mejora 2 (2026-12-16): todas las reglas de una web, en un orden fijo (las posiciones viajan en el formulario):
@@ -114,7 +114,7 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
       archivos: new Map([[".pages.yml", Buffer.from(aplicarElegidas(panel.texto, reglas, elegidas))]]),
     });
     apuntarDecision(w.id, reglas, elegidas, yaPuestas); // cuando ya hay propuesta: un intento fallido no es una decisión
-    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.</strong> Ábrela y pulsa el botón verde «Merge pull request» y luego «Confirm merge». El panel cambia al aceptarla.</p><p><a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a>${e.instalar && !e.repo?.guardianInstalado ? html` <a class="boton" href="/web/${w.id}/instalar">Ya la he aceptado</a>` : ""}</p></section>`;
+    cuerpo = salioBien(`Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.`, "Ábrela y pulsa el botón verde «Merge pull request» y luego «Confirm merge». El panel cambia al aceptarla.", html`<a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a>${e.instalar && !e.repo?.guardianInstalado ? html` <a class="boton" href="/web/${w.id}/instalar">Ya la he aceptado</a>` : ""}`);
   } catch (err: any) {
     cuerpo = noSePudoProponer(err, "No se ha podido preparar la propuesta", [`/web/${w.id}/reglas`, "Volver"]);
   }

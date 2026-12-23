@@ -1,10 +1,12 @@
 // Lo que comparten las pantallas de «Herramientas»: la cabecera, elegir la web y cómo se cuenta que una propuesta
 // ha salido o no. Todas funcionan igual: se elige la web, se ve qué va a cambiar y se propone en GitHub; nada
 // cambia hasta que Marcos lo acepta.
-import { resolve } from "node:path";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { enClaro } from "../estado.js";
 import { ErrorGitHub } from "../github.js";
 import { DIBUJOS_ESTADO } from "../iconos.js";
+import { pdfDelInforme } from "../informe-pdf.js";
 import { leerWebs, type Web } from "../registro.js";
 import { bloque, crudo, fallo, html, type Html, inicial, pagina, vacio } from "../vista.js";
 import { leerClientes } from "./clientes.js";
@@ -59,3 +61,14 @@ export function hostDe(direccion: string): string | undefined {
 }
 
 export const TSX = resolve("node_modules/tsx/dist/cli.mjs");
+
+/** Una hoja en PDF. No se queda ninguna copia: lleva el nombre de un cliente. */
+export async function pdfDeHoja(hoja: string, papel: "A4" | "A5" = "A4"): Promise<Buffer> {
+  const carpeta = join("datos", "cache", "hojas");
+  mkdirSync(carpeta, { recursive: true });
+  const f = join(carpeta, `${Date.now()}.pdf`);
+  await pdfDelInforme(hoja, f, { top: "0", bottom: "0", left: "0", right: "0" }, papel);
+  const datos = readFileSync(f);
+  rmSync(f);
+  return datos;
+}

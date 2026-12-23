@@ -10,6 +10,7 @@ import { leerFoto } from "../guardian/fotos.js";
 import { huellaGit, rehacerFoto } from "../guardian/arreglos.js";
 import { listaDeArchivos, type ArchivoDelRepo } from "./contenido-web.js";
 import { leerArchivo, leerBinario } from "./github.js";
+import { arg } from "../argumentos.js";
 
 const PESADA = 300 * 1024; // por debajo no merece la pena tocarla
 type Tamano = { ancho: number; alto: number; bytes: number };
@@ -50,7 +51,6 @@ export function fotosPesadas(archivos: ArchivoDelRepo[], noSePublica = ""): Arch
 }
 
 async function main() {
-  const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
   const [repo, rama, salida] = [arg("repo")!, arg("rama") ?? "contenido", arg("salida")!];
   rmSync(salida, { recursive: true, force: true });
   const originales = join(salida, "originales");

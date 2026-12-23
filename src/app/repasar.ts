@@ -7,7 +7,7 @@ import { enCurso, lanzar, type Paso, type Tarea } from "./tareas.js";
 import type { Web } from "./registro.js";
 import type { Comparacion } from "../cliente-torpe/regresion.js";
 
-export const archivoRegresion = (w: Web) => join(w.resultados ?? `resultados/${w.id}`, "regresion.json");
+const archivoRegresion = (w: Web) => join(w.resultados ?? `resultados/${w.id}`, "regresion.json");
 
 export function leerRegresion(w: Web): (Comparacion & { cuando: string }) | undefined {
   const f = archivoRegresion(w);

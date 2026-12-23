@@ -21,7 +21,7 @@ const cierraSolo = (abierto: string, nuevo: string) =>
 
 const ETIQUETA = /<!--[\s\S]*?-->|<![^>]*>|<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
 
-export function leerAtributos(t: string): Record<string, string> {
+function leerAtributos(t: string): Record<string, string> {
   const a: Record<string, string> = {};
   for (const m of t.matchAll(/([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) a[m[1].toLowerCase()] ??= descifrar(m[2] ?? m[3] ?? m[4] ?? "");
   return a;

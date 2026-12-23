@@ -29,6 +29,7 @@ import { textoPintado } from "../guardian/texto-pintado.js";
 import { sinDatosPersonales } from "./comparativa-cuentas.js";
 import { archivoDeLaFoto, elegirCampos, type Campos, type Elegido } from "./webs-nuevas-campos.js";
 import { casosDe, ponerValor, type Caso, type Contexto } from "./webs-nuevas-casos.js";
+import { arg } from "../argumentos.js";
 
 export interface FilaNueva {
   web: string;
@@ -44,7 +45,6 @@ export interface FilaNueva {
   segundos: number;
 }
 
-const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
 const TSX = resolve("node_modules/tsx/dist/cli.mjs");
 
 /** ¿Deja el panel guardar esto? Con el .pages.yml que hay en «carpeta». Solo se sabe de los cambios de un campo. */

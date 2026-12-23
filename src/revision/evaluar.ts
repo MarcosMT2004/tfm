@@ -67,7 +67,7 @@ export interface Revision {
 }
 
 const DIA = 86_400_000;
-export const DIAS_ENTRE_REVISIONES = 7;
+const DIAS_ENTRE_REVISIONES = 7;
 
 /** Las protecciones que un servidor puede pedir al navegador, y cómo se reconoce cada una. */
 const PROTECCIONES: [nombre: string, puesta: (c: Record<string, string>) => boolean][] = [

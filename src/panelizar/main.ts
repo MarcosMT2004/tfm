@@ -10,6 +10,7 @@ import { servir } from "../cliente-torpe/detector.js";
 import { conAvisoEnElPanel, conEtiqueta } from "../guardian/aviso-web.js";
 import { idDe, LEEME, ponerAviso, ponerGuardian, todos } from "../nueva-web.js";
 import { type Datos, panelizar } from "./extraer.js";
+import { arg } from "../argumentos.js";
 
 export interface InformePanel {
   nombre: string;
@@ -126,7 +127,6 @@ async function comparar(origen: string, nueva: string, paginas: InformePanel["pa
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("panelizar/main.ts")) {
-  const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
   (async () => {
     const [origen, nombre] = [arg("origen"), arg("nombre")];
     if (!origen || !nombre) throw new Error('Uso: npm run poner-panel -- --origen carpeta --nombre "Bar Pepe" [--salida carpeta]');

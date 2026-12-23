@@ -1,6 +1,5 @@
 // Pantalla «Mis webs»: lo urgente arriba, una tarjeta por web y los últimos cambios.
 import type { Vigilancia } from "../../vigilar/vigilar.js";
-import { estaAceptado } from "../aceptados.js";
 import { contarPendientes, pendientes } from "../bandeja.js";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, estadoWeb, EstadoWeb, frenadosAhora } from "../estado.js";
 import { problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
@@ -13,7 +12,7 @@ import { apuntarPendientes, bloque, crudo, cuando, cuantos, fallo, html, Html, m
 import { filaDePendiente, filaPendiente, filasDeMejoras } from "./bandeja.js";
 import { dondeCambio, filaCambio, motivo } from "./cambio.js";
 import { pendientesDeClientes } from "./clientes.js";
-import { botonAceptar, DONDE_VIGILANCIA, estado } from "./ficha.js";
+import { botonAceptar, dadoPorBueno, DONDE_VIGILANCIA, estado } from "./ficha.js";
 
 export async function misWebs(): Promise<string> {
   const webs = leerWebs();
@@ -57,7 +56,7 @@ export async function misWebs(): Promise<string> {
  */
 export function tarjetaWeb(e: EstadoWeb, vigilancias: Vigilancia[], conFoto = false): Html {
   const w = e.web;
-  const s = semaforo(e, vigilancias, (que) => estaAceptado(w.id, { grave: false, donde: DONDE_VIGILANCIA, que }));
+  const s = semaforo(e, vigilancias, dadoPorBueno(w));
   const frase = !s.publicada ? e.frase : s.luz === "rojo" ? "La web publicada falla" : "Mirar la web publicada";
   const porque = s.publicada ?? (e.sinPermiso ? e.detalle : e.errorGitHub) ?? e.detalle;
   const cambios = cambiosDelCliente(e.pasos);

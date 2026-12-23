@@ -32,7 +32,7 @@ const EN_LINEA = /^(a|abbr|b|br|cite|code|em|i|mark|q|small|span|strong|sub|sup|
 const NO_TOCAR = /^(nav|form|script|style|svg|noscript|template|iframe|video|audio|picture|canvas|pre|select|button|object|math|dialog)$/;
 const hayLetras = (t: string) => /[\p{L}\p{N}]/u.test(t);
 const junta = (t: string) => t.replace(/[ \t\r\n]+/g, " ").trim();
-export const clave = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 28).replace(/_+$/, "");
+const clave = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 28).replace(/_+$/, "");
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** El HTML de un párrafo, como lo escribiría el cliente. Si al volver a HTML se pierde algo, no vale

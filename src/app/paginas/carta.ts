@@ -1,15 +1,14 @@
 // Herramienta «Carta e impresos con QR» (ronda 10, función 2): la pantalla. Lee la web de GitHub y no cambia nada.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { adivinarColumnas, type Columnas, type Lista, listasDelPanel, paraImprimir } from "../../carta/datos.js";
 import { htmlDeLaCarta } from "../../carta/impreso.js";
 import { bajarContenido, type CopiaDelContenido } from "../contenido-web.js";
 import { leerBinario } from "../github.js";
-import { pdfDelInforme } from "../informe-pdf.js";
 import type { Web } from "../registro.js";
 import { crudo, html, vacio, type Html } from "../vista.js";
 import { firma } from "./firma.js";
-import { elegirWeb, noSePudo, pantalla, sinWebs, webDe, webs } from "./comun.js";
+import { elegirWeb, noSePudo, pantalla, pdfDeHoja, sinWebs, webDe, webs } from "./comun.js";
 
 const FOTOS = join("datos", "cache", "carta");
 const COLUMNAS: [keyof Columnas, string][] = [["titulo", "Nombre"], ["precio", "Precio"], ["texto", "Descripción"], ["grupo", "Agrupar por"], ["foto", "Foto"]];
@@ -103,12 +102,7 @@ export async function impreso(v: Record<string, string>): Promise<string | undef
 export async function pdfCarta(v: Record<string, string>): Promise<{ datos: Buffer; nombre: string } | undefined> {
   const hoja = await impreso(v);
   if (!hoja) return undefined;
-  mkdirSync(FOTOS, { recursive: true });
-  const f = join(FOTOS, `${Date.now()}.pdf`);
-  await pdfDelInforme(hoja, f, { top: "0", bottom: "0", left: "0", right: "0" }, v.papel === "A5" ? "A5" : "A4");
-  const datos = readFileSync(f);
-  rmSync(f);
-  return { datos, nombre: `carta-${webDe(v.web)!.id}.pdf` };
+  return { datos: await pdfDeHoja(hoja, v.papel === "A5" ? "A5" : "A4"), nombre: `carta-${webDe(v.web)!.id}.pdf` };
 }
 
 export async function paginaCarta(v: Record<string, string>): Promise<string> {

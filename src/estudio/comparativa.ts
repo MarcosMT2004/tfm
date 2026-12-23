@@ -23,10 +23,9 @@ import { prepararFotosRaras } from "../cliente-torpe/imagenes.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
 import { CASOS, WEBS, type WebDeComparar } from "./comparativa-casos.js";
 import { type Fila, type Mirada, novedades, sinDatosPersonales } from "./comparativa-cuentas.js";
+import { arg } from "../argumentos.js";
 
 const VALIDADOR = "html-validate@11.30.0"; // con npx: solo hace falta para repetir este estudio
-const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
-
 /** Abre las páginas como un visitante: apunta lo que no carga, los enlaces rotos y una captura en móvil y en ordenador. */
 async function mirar(b: Browser, carpeta: string, paginas: string[], sinGenerar: boolean): Promise<Mirada> {
   const s = await servir(carpeta);

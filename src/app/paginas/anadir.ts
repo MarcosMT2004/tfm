@@ -2,11 +2,11 @@
 // webs-de-prueba/, instala lo que necesita la web y pasa «npm run preparar» (Cliente Torpe + reglas +
 // archivos del Guardián), enseñando el progreso en directo. Nunca toca la web original.
 import { movilesDemo } from "./demo.js";
-import { cpSync, existsSync, readFileSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import type { Resultado } from "../../guardian/resultado.js";
 import { basename, resolve, sep } from "node:path";
 import { token } from "../github.js";
-import { guardarWeb, idDesde, leerWebs, repoDesde, TipoWeb } from "../registro.js";
+import { guardarWeb, idDesde, leerWebs, leerOrigen, TipoWeb } from "../registro.js";
 import { enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
 import { chip, duracion, fecha, html, Html, markdown, mayuscula, pagina, punto, type Tono } from "../vista.js";
 import { bloqueAviso, puerta } from "../puerta.js";
@@ -116,8 +116,7 @@ function estadoChip(t: Tarea) {
 export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: string } {
   const origen = (v.origen ?? "").trim();
   if (!origen) return { error: "Falta el repositorio o la carpeta." };
-  const local = existsSync(origen) && statSync(origen).isDirectory() ? resolve(origen) : undefined;
-  const repo = local ? undefined : repoDesde(origen);
+  const { local, repo } = leerOrigen(origen);
   if (!local && !repo) return { error: "No reconozco eso como repositorio de GitHub («dueño/nombre» o su enlace) ni como carpeta de este ordenador." };
   const nombre = (v.nombre ?? "").trim() || (repo ? repo.split("/")[1] : basename(local!));
   const webs = leerWebs();

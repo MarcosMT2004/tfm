@@ -66,7 +66,7 @@ export function maquetaDe(v: Record<string, string>, fotos: string[] = []): Maqu
 
 const RAIZ = join("plantillas", "web-nueva");
 /** El CSS con las letras dentro: la maqueta es un solo archivo que se abre en cualquier sitio, sin internet. */
-export const estilosDentro = (raiz = RAIZ): string => readFileSync(join(raiz, "css", "estilo.css"), "utf-8").replace(/url\(\/fuentes\/([\w-]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(join(raiz, "fuentes", f)).toString("base64")})`);
+const estilosDentro = (raiz = RAIZ): string => readFileSync(join(raiz, "css", "estilo.css"), "utf-8").replace(/url\(\/fuentes\/([\w-]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(join(raiz, "fuentes", f)).toString("base64")})`);
 
 export const htmlDeLaMaqueta = (m: Maqueta, boceto = "Boceto. Los textos, los precios y las fotos se cambian por los tuyos."): string => pagina(m.datos, { ...m.diseno, boceto, estilos: estilosDentro() });
 

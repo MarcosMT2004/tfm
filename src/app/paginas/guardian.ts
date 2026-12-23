@@ -10,7 +10,7 @@ import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, 
 import { DATOS_CORREO, type PasoPuesta, pasosPuesta } from "../puesta-en-marcha.js";
 import { Web } from "../registro.js";
 import { bloque, crudo, fecha, html, Html, markdown, punto } from "../vista.js";
-import { ficha, noSePudoProponer } from "./ficha.js";
+import { ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 /** La pestaña «Guardián» de una web que ya lo tiene: qué versión lleva, qué hace por ella y el botón de actualizar. */
 export function guardianPuesto(w: Web, e: EstadoWeb): Html {
@@ -154,11 +154,11 @@ export async function proponerGuardian(w: Web): Promise<string> {
       archivos,
       renovar: CARPETA_HERRAMIENTA,
     });
-    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Ya casi está: falta aceptarla.</strong> Abre la propuesta y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Hasta entonces la web no cambia.</p><p><a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a> ${instalado ? html`<a class="boton" href="/pendiente">Volver a Pendiente</a>` : html`<a class="boton" href="/web/${w.id}/instalar">Ya la he aceptado</a>`}</p></section>`;
+    cuerpo = salioBien("Ya casi está: falta aceptarla.", "Abre la propuesta y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Hasta entonces la web no cambia.", html`<a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a> ${instalado ? html`<a class="boton" href="/pendiente">Volver a Pendiente</a>` : html`<a class="boton" href="/web/${w.id}/instalar">Ya la he aceptado</a>`}`);
   } catch (err: any) {
     const yaAlDia = err instanceof ErrorGitHub && err.estado === 200; // «No hay nada que cambiar»
     cuerpo = yaAlDia
-      ? html`<section class="caja"><p>${punto("bien")}<strong>La web ya está al día.</strong> Ya lleva esta versión del Guardián (seguramente aceptaste la propuesta hace un momento). No hace falta hacer nada.</p><p><a class="boton" href="/web/${w.id}">Volver a la web</a></p></section>`
+      ? salioBien("La web ya está al día.", "Ya lleva esta versión del Guardián (seguramente aceptaste la propuesta hace un momento). No hace falta hacer nada.", html`<a class="boton" href="/web/${w.id}">Volver a la web</a>`)
       : noSePudoProponer(err, "No se ha podido preparar la propuesta", [`/web/${w.id}`, "Volver"]);
   }
   return ficha(e, e.repo?.guardianInstalado ? "resumen" : "instalar", cuerpo, `Guardián · ${w.nombre}`);

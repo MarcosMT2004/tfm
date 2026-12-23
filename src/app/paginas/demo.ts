@@ -11,7 +11,7 @@ import { pantalla } from "./comun.js";
 
 const DEMO = join("plantillas", "demo");
 const publicada = () => JSON.parse(readFileSync(join(DEMO, "datos", "inicio.json"), "utf-8"));
-export const ID_DEMO = "probar-demo"; // «probar-»: el Guardián trabaja en una sola carpeta, así que una prueba cada vez
+const ID_DEMO = "probar-demo"; // «probar-»: el Guardián trabaja en una sola carpeta, así que una prueba cada vez
 
 /** Lo escrito en el formulario, guardado como lo haría Pages CMS: un campo vacío no se guarda. */
 function datosDe(v: Record<string, string>): Record<string, unknown> {

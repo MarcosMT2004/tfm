@@ -95,7 +95,7 @@ const SOLUCION: Record<string, string> = {
   "referencia-rota": "lo vigila el Guardián: avisa si se borra algo que se usa en otro sitio",
 };
 
-export const GRAVES = new Set(["no-publica", "frenado", "despliegue", "ejecuta-codigo", "recurso-roto", "no-carga"]);
+const GRAVES = new Set(["no-publica", "frenado", "despliegue", "ejecuta-codigo", "recurso-roto", "no-carga"]);
 
 /** «cacaoteros-del-bosque.contacto.canales[0].nombre» → «Contacto › Canales › Nombre» (sin la entrada). */
 export function campoLegible(campo: string): string {

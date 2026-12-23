@@ -25,7 +25,7 @@ function pareja(host: string, otra?: string): { antes: ExamenGuardado; ahora: Ex
   return antes ? { antes: JSON.parse(antes), ahora, fotoAntes: join(carpetaExamen(host), "antes.jpg") } : undefined;
 }
 
-export const hayAntes = (host: string) => !!pareja(host);
+const hayAntes = (host: string) => !!pareja(host);
 const otrasWebs = (host: string) => (existsSync(EXAMENES) ? readdirSync(EXAMENES) : []).filter((h) => h !== host && leerExamen(h));
 
 /** La hoja en HTML: es lo que enseña la vista previa y lo que se pasa a PDF. */

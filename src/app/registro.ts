@@ -1,7 +1,8 @@
 // Las webs que lleva la app, en datos/webs.json. Un archivo sencillo en vez de una base de datos: cabe
 // en el repositorio, se lee a simple vista y, cuando haya clientes, se cambia por una base de datos
 // sin tocar las pantallas (solo estas funciones).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import { guardarJson, leerJson } from "./guardar.js";
 
 export type TipoWeb = "cliente" | "prueba" | "ajena";
@@ -71,4 +72,9 @@ export function repoDesde(texto: string): string | undefined {
   const t = texto.trim();
   const m = t.match(/^(?:https?:\/\/github\.com\/|git@github\.com:)?([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?\/?$/);
   return m ? `${m[1]}/${m[2]}` : undefined;
+}
+
+/** Lo que se ha escrito en «carpeta o repositorio»: una de las dos cosas, o ninguna si no se entiende. */
+export function leerOrigen(texto: string): { local?: string; repo?: string } {
+  return existsSync(texto) && statSync(texto).isDirectory() ? { local: resolve(texto) } : { repo: repoDesde(texto) };
 }

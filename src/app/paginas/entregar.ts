@@ -16,9 +16,7 @@ import { campoFirma, firma, guardarFirma } from "./firma.js";
 
 const carpetaEntrega = (id: string) => join("datos", "cache", "entregas", id);
 
-const ENTREGAS = "datos/entregas.json";
-
-// lo que Marcos ha marcado a mano, por web
+const ENTREGAS = "datos/entregas.json"; // lo que Marcos ha marcado a mano, por web
 const leerHechas = (): Record<string, string[]> => leerJson(ENTREGAS, {});
 
 const urlDe = (e: { web: Web; repo?: { web?: string } }) => e.web.url ?? e.repo?.web;

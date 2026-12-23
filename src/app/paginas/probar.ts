@@ -18,7 +18,7 @@ const TIPOS_SENCILLOS = new Set(["string", "text", "rich-text", "code", "number"
 const sePuedeProbar = (w: Web) => !!(w.copia && w.config && existsSync(join(w.copia, ".pages.yml")) && existsSync(w.config));
 
 /** Los campos sencillos del panel (un valor, no listas ni bloques), con su valor de hoy. */
-export function camposSencillos(w: Web): { campo: Campo; id: string; nombre: string; valor: string }[] {
+function camposSencillos(w: Web): { campo: Campo; id: string; nombre: string; valor: string }[] {
   const cfg = leerConfig(w.config!);
   const panel = leerPanel(w.copia!, cfg.panel);
   const textoPanel = readFileSync(join(w.copia!, ".pages.yml"), "utf-8");

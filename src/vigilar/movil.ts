@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { semaforo, type Luz } from "../app/semaforo.js";
 import type { Tono } from "../app/vista.js";
 import type { Vigilancia, WebVigilada } from "./vigilar.js";
+import { arg } from "../argumentos.js";
 
 const LUZ: Record<Luz, string> = { rojo: "🔴", amarillo: "🟡", verde: "🟢", gris: "⚪" };
 
@@ -40,7 +41,6 @@ export function resumenMovil(filas: { nombre: string; luz: Luz; porque: string }
 const TITULO = "Semáforo de tus webs";
 
 async function main() {
-  const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
   const destino = arg("repo");
   if (!destino || !process.env.GITHUB_TOKEN) return console.log("Sin repositorio privado o sin token (secreto GUARDIAN_TOKEN): no se deja el semáforo para el móvil.");
   // se importa aquí: github.ts lee el token y la dirección al cargarse

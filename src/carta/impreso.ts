@@ -2,6 +2,7 @@
 import { fuente } from "../app/informe-pdf.js";
 import type { Grupo } from "./datos.js";
 import { qrSvg } from "./qr.js";
+import { esc } from "../app/vista.js";
 
 export interface Impreso {
   titulo: string;
@@ -12,8 +13,6 @@ export interface Impreso {
   url?: string; // sin dirección, no hay QR
   fotos: Map<string, string>; // ruta de la foto → «data:…»
 }
-
-const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function htmlDeLaCarta(d: Impreso): string {
   const color = /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : "#1b1d21";

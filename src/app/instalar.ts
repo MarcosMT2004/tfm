@@ -16,11 +16,11 @@ import { join, posix } from "node:path";
  * necesario para instalarlo. Ni la app ni las pruebas: así un cambio en una pantalla no deja «viejo» al
  * Guardián de las webs, y las webs de los clientes no llevan archivos que no usan.
  */
-export const ENTRADA_GUARDIAN = "src/guardian/main.ts";
-export const ENTRADA_MI_CAMBIO = "src/guardian/mi-cambio.ts";
+const ENTRADA_GUARDIAN = "src/guardian/main.ts";
+const ENTRADA_MI_CAMBIO = "src/guardian/mi-cambio.ts";
 // ronda 6, mejora 4: el informe del mes (flujo informe-mes.yml) corre también con la copia de la web, con sus letras
-export const ENTRADA_INFORME = "src/app/informe-mes.ts";
-export const PARTES_HERRAMIENTA = ["package.json", "package-lock.json", "tsconfig.json", "src/app/estatico/icono.svg", "src/app/estatico/fuentes/figtree.woff2", "src/app/estatico/fuentes/bricolage-grotesque.woff2", "src/app/estatico/fuentes/LICENSE-OFL-figtree.txt", "src/app/estatico/fuentes/LICENSE-OFL-bricolage-grotesque.txt"];
+const ENTRADA_INFORME = "src/app/informe-mes.ts";
+const PARTES_HERRAMIENTA = ["package.json", "package-lock.json", "tsconfig.json", "src/app/estatico/icono.svg", "src/app/estatico/fuentes/figtree.woff2", "src/app/estatico/fuentes/bricolage-grotesque.woff2", "src/app/estatico/fuentes/LICENSE-OFL-figtree.txt", "src/app/estatico/fuentes/LICENSE-OFL-bricolage-grotesque.txt"];
 export const CARPETA_HERRAMIENTA = ".guardian/herramienta/";
 export const ARCHIVO_VERSION = ".guardian/version.json";
 
@@ -59,7 +59,7 @@ export function archivosHerramienta(raiz = "."): Map<string, Buffer> {
  * arrancar, pero un cambio en ellas no cambia lo que revisa el Guardián ni el informe: no hace falta
  * actualizar las webs por eso (fallo del 17-12: un arreglo de la caché de la app dejó «vieja» la web).
  */
-export const INFORME_PROPIO = ["src/app/informe-mes.ts", "src/app/informe-pdf.ts", "src/app/mensual.ts", "src/app/salud.ts"];
+const INFORME_PROPIO = ["src/app/informe-mes.ts", "src/app/informe-pdf.ts", "src/app/mensual.ts", "src/app/salud.ts"];
 function cuentaParaLaHuella(ruta: string): boolean {
   return !ruta.startsWith("src/app/") || PARTES_HERRAMIENTA.includes(ruta) || INFORME_PROPIO.includes(ruta);
 }

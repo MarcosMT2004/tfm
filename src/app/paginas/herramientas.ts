@@ -166,7 +166,7 @@ const tarjetas = (hs: typeof HERRAMIENTAS) =>
  * ordenador de Marcos). Se adelanta al abrir la portada: cuando se elige una herramienta, ya está. Si falla no
  * pasa nada, porque la herramienta lo vuelve a pedir y es ella la que lo cuenta.
  */
-export const adelantarHerramientas = () => Promise.allSettled(webs().flatMap((w) => [textosDe(w), versionesDe(w.repo)]));
+const adelantarHerramientas = () => Promise.allSettled(webs().flatMap((w) => [textosDe(w), versionesDe(w.repo)]));
 
 export function portadaHerramientas(): string {
   void adelantarHerramientas();

@@ -7,6 +7,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { leerVarios, listaDeArchivos, type ArchivoDelRepo } from "./contenido-web.js";
 import { leerBinario } from "./github.js";
+import { arg } from "../argumentos.js";
 
 const FOTO = /\.(jpe?g|png|webp|avif|gif|heic)$/i;
 const TEXTO = /\.(html?|css|scss|js|mjs|cjs|jsx|ts|tsx|json|ya?ml|toml|md|mdx|astro|vue|svelte|njk|liquid|ejs|hbs|xml|txt|svg|webmanifest|php|py|rb|go|sh)$/i;
@@ -58,7 +59,6 @@ export interface SinUsar {
 }
 
 async function main() {
-  const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
   const [repo, rama, salida] = [arg("repo")!, arg("rama") ?? "contenido", arg("salida")!];
   rmSync(salida, { recursive: true, force: true });
   mkdirSync(salida, { recursive: true });

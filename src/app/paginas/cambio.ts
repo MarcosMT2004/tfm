@@ -8,7 +8,7 @@ import { bloqueAviso, puerta } from "../puerta.js";
 import { Web } from "../registro.js";
 import { leerMarcas } from "../uso-real.js";
 import { crudo, cuando, cuantos, duracion, fallo, fecha, html, Html, mayuscula, punto, ruta, type Tono } from "../vista.js";
-import { botonAceptar, estado, ficha, noSePudoProponer } from "./ficha.js";
+import { botonAceptar, estado, ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 export const ESTADO_PASO: Record<Paso["estado"], [string, Tono]> = {
   publicado: ["Publicado", "bien"],
@@ -115,12 +115,20 @@ export async function proponerArreglo(w: Web, id: number): Promise<string> {
         cuerpo: ["El Guardián frenó un cambio (o avisó de una foto) y ha preparado esto:", "", ...a.frases.map((f) => `- ${f}`), "", "Al aceptarla, el Guardián revisa la web otra vez y, si está bien, la publica."].join("\n"),
         archivos: a.archivos,
       });
-      cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista.</strong> Revísala y acéptala en GitHub; el Guardián revisará la web otra vez y la publicará.</p><ul>${a.frases.map((f) => html`<li>${f}</li>`)}</ul><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
+      cuerpo = salioBien("Propuesta lista.", "Revísala y acéptala en GitHub; el Guardián revisará la web otra vez y la publicará.", html`<a class="boton boton-principal" href="${url}">Abrir la pull request</a>`, html`<ul>${a.frases.map((f) => html`<li>${f}</li>`)}</ul>`);
     }
   } catch (err: any) {
     cuerpo = noSePudoProponer(err, "No se ha podido preparar el arreglo", volver);
   }
   return ficha(e, "historial", cuerpo, `Arreglo · ${w.nombre}`);
+}
+
+/** Si GitHub no lanza un flujo por algo que se arregla en otra pantalla, cuál. `noEsta`: lo que contesta si la web no lo tiene. */
+function noSePudoLanzar(err: any, w: Web, que: string, noEsta: number[]): Html | undefined {
+  if (!(err instanceof ErrorGitHub)) return undefined;
+  if (err.estado === 403 && !err.hasta) return fallo(`GitHub no deja lanzar ${que}`, "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message);
+  if (noEsta.includes(err.estado)) return fallo(`Esta web no tiene el ${que.replace("el ", "")} nuevo`, "Pon al día el Guardián de esta web (pestaña «Guardián») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message);
+  return undefined;
 }
 
 /**
@@ -139,15 +147,9 @@ export async function aprobarCambio(w: Web, id: number): Promise<string> {
     if (p.estado !== "esperando") throw new Error("Ese cambio no está esperando tu visto bueno.");
     if (ultimo?.id !== p.id || !p.sha || revisandoOtro(e.pasos)) throw new Error("El cliente ha guardado algo después: mira el último cambio, que es el que se publicaría.");
     await lanzarFlujo(w.repo, "guardian.yml", "contenido", { aprobado: p.sha });
-    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Visto bueno dado.</strong> El Guardián lo revisa otra vez y, si sigue bien, lo publica en un par de minutos.</p><p><a class="boton boton-principal" href="/web/${w.id}/historial">Ver el historial</a> <a class="boton" href="https://github.com/${w.repo}/actions/workflows/guardian.yml">Ver en GitHub</a></p></section>`;
+    cuerpo = salioBien("Visto bueno dado.", "El Guardián lo revisa otra vez y, si sigue bien, lo publica en un par de minutos.", html`<a class="boton boton-principal" href="/web/${w.id}/historial">Ver el historial</a> <a class="boton" href="https://github.com/${w.repo}/actions/workflows/guardian.yml">Ver en GitHub</a>`);
   } catch (err: any) {
-    const estado = err instanceof ErrorGitHub ? err.estado : 0;
-    cuerpo =
-      estado === 403 && !err.hasta
-        ? fallo("GitHub no deja lanzar el Guardián", "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message)
-        : estado === 422
-          ? fallo("Esta web no tiene el Guardián nuevo", "Pon al día el Guardián de esta web (pestaña «Guardián») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
-          : fallo("No se ha publicado", enClaro(err, w.repo), [`/web/${w.id}/historial${p ? `?cambio=${p.id}` : ""}`, "Volver al cambio"]);
+    cuerpo = noSePudoLanzar(err, w, "el Guardián", [422]) ?? fallo("No se ha publicado", enClaro(err, w.repo), [`/web/${w.id}/historial${p ? `?cambio=${p.id}` : ""}`, "Volver al cambio"]);
   }
   return ficha(e, "historial", cuerpo, `Visto bueno · ${w.nombre}`);
 }
@@ -185,15 +187,9 @@ export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
       if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub.");
       if (hasta !== "ultimo" && hasta !== "ayer") throw new Error("Elige «el último cambio» o «como estaba ayer».");
       await lanzarFlujo(w.repo, "deshacer.yml", "contenido", { hasta });
-      cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>En marcha.</strong> ${hasta === "ayer" ? "Se deshacen los cambios de hoy del panel" : "Se deshace el último cambio del cliente"}; en un par de minutos el Guardián revisará la web y la publicará como estaba.</p><p><a class="boton boton-principal" href="/web/${w.id}/historial?ver=todo">Ver el historial</a> <a class="boton" href="https://github.com/${w.repo}/actions/workflows/deshacer.yml">Ver en GitHub</a></p></section>`;
+      cuerpo = salioBien("En marcha.", `${hasta === "ayer" ? "Se deshacen los cambios de hoy del panel" : "Se deshace el último cambio del cliente"}; en un par de minutos el Guardián revisará la web y la publicará como estaba.`, html`<a class="boton boton-principal" href="/web/${w.id}/historial?ver=todo">Ver el historial</a> <a class="boton" href="https://github.com/${w.repo}/actions/workflows/deshacer.yml">Ver en GitHub</a>`);
     } catch (err: any) {
-      const estado = err instanceof ErrorGitHub ? err.estado : 0;
-      cuerpo =
-        estado === 403 && !err.hasta
-          ? fallo("GitHub no deja lanzar «Deshacer»", "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message)
-          : estado === 404 || estado === 422
-            ? fallo("Esta web no tiene el «Deshacer» nuevo", "Pon al día el Guardián de esta web (pestaña «Guardián») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
-            : fallo("No se ha podido deshacer", enClaro(err, w.repo), [`/web/${w.id}/historial`, "Volver al historial"]);
+      cuerpo = noSePudoLanzar(err, w, "«Deshacer»", [404, 422]) ?? fallo("No se ha podido deshacer", enClaro(err, w.repo), [`/web/${w.id}/historial`, "Volver al historial"]);
     }
   return ficha(e, "historial", cuerpo, `Deshacer · ${w.nombre}`);
 }

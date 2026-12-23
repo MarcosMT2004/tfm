@@ -2,7 +2,6 @@
 import { existsSync } from "node:fs";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import type { Vigilancia } from "../../vigilar/vigilar.js";
-import { estaAceptado } from "../aceptados.js";
 import { pendientes } from "../bandeja.js";
 import { cambiosDelCliente, estadoWeb, EstadoWeb, sinHistorial } from "../estado.js";
 import { type Paso, ultimaVigilancia } from "../github.js";
@@ -15,7 +14,7 @@ import { avisoPublicada } from "../semaforo.js";
 import { bloque, chip, cuando, cuantos, fallo, html, Html, mayuscula, punto, type Tono } from "../vista.js";
 import { filaDePendiente } from "./bandeja.js";
 import { detalleCambio, filaCambio } from "./cambio.js";
-import { botonAceptar, DONDE_VIGILANCIA, ficha } from "./ficha.js";
+import { botonAceptar, dadoPorBueno, DONDE_VIGILANCIA, ficha } from "./ficha.js";
 import { datosPuesta } from "./guardian.js";
 
 /** Ronda 5, mejora 13: cómo ha cambiado la cifra en la última semana («+3 esta semana»). */
@@ -41,7 +40,7 @@ export function cifrasFallos(sinReglas: number, conReglas: number | undefined, r
 export function comprobaciones(e: EstadoWeb, vigilancias: Vigilancia[] = []): { que: string; valor: string; tono: Tono; enlace?: string }[] {
   const pub = e.publicacion;
   const lista: ReturnType<typeof comprobaciones> = [];
-  const visto = avisoPublicada(e, vigilancias, (que) => estaAceptado(e.web.id, { grave: false, donde: DONDE_VIGILANCIA, que })).aviso;
+  const visto = avisoPublicada(e, vigilancias, dadoPorBueno(e.web)).aviso;
   const [valor, tono]: [string, Tono] = pub && !pub.responde ? ["No responde", "mal"] : visto ? [mayuscula(visto.que), visto.grave ? "mal" : "aviso"] : pub?.alDia === false ? ["Responde, con una versión vieja", "aviso"] : ["Funciona", "bien"];
   if (pub?.web) lista.push({ que: "La web en internet", valor, tono, enlace: pub.web });
   if (pub && pub.tipo !== "nada") lista.push({ que: "Última publicación", valor: mayuscula(PUBLICACION[pub.tipo][0]), tono: PUBLICACION[pub.tipo][1], enlace: pub.url });
@@ -102,7 +101,7 @@ export async function resumenWeb(w: Web): Promise<string> {
         ${e.repo?.guardianInstalado ? html`<a class="cifra cifra-enlace" href="/web/${w.id}/historial"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}${evolucion(cambios)}</span></a>` : ""}
       </div>`;
   // un aviso leve de la web publicada se arregla desde aquí: mirarla o darlo por bueno (regla del 22-12)
-  const leve = avisoPublicada(e, vigilancias ?? [], (que) => estaAceptado(w.id, { grave: false, donde: DONDE_VIGILANCIA, que })).aviso;
+  const leve = avisoPublicada(e, vigilancias ?? [], dadoPorBueno(w)).aviso;
   const mirar = leve && !leve.grave ? html`<div class="acciones mirar-leve"><a class="boton boton-principal" href="${w.url ?? e.publicacion?.web}">Abrir la web y mirarlo</a>${botonAceptar(w, { donde: DONDE_VIGILANCIA, que: leve.que }, `/web/${w.id}`)}</div>` : "";
   const pasado = html`
       ${porHacer(e, salud, mirar)}

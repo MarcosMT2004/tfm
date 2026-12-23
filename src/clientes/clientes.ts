@@ -30,7 +30,7 @@ export interface Cliente {
   renueva?: string;
 }
 
-export const sumarDias = (dia: string, n: number) => new Date(Date.parse(dia) + n * 86_400_000).toISOString().slice(0, 10);
+const sumarDias = (dia: string, n: number) => new Date(Date.parse(dia) + n * 86_400_000).toISOString().slice(0, 10);
 export const nuevoCliente = (nombre: string, ocupados: string[], hoy: string): Cliente => ({ id: idDesde(nombre, ocupados), nombre, fase: POR_HABLAR, creado: hoy, pagos: [] });
 
 const mesSiguiente = (hoy: string) => {

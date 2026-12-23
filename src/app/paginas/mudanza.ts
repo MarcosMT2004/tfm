@@ -5,7 +5,7 @@ import { sitio } from "../../examen/informe.js";
 import { dondeSePublica } from "../../guardian/aviso-web.js";
 import { conTildes, lineasDeRedireccion, type Mudanza } from "../../mudanza/mudanza.js";
 import { listaDeArchivos } from "../contenido-web.js";
-import { abrirPullRequest, leerArchivo } from "../github.js";
+import { abrirPullRequest, carpetaPublicada, leerArchivo } from "../github.js";
 import { ICONOS_MENU } from "../iconos.js";
 import { enCurso, lanzar, type Tarea } from "../tareas.js";
 import { bloque, chip, crudo, cuantos, fecha, html, type Html, mayuscula } from "../vista.js";
@@ -82,7 +82,7 @@ export async function proponerMudanza(host: string, v: Record<string, string>): 
   try {
     if (!w) throw new Error("Elige en qué web se ponen.");
     const rutas = (await listaDeArchivos(w.repo, "main", true)).map((a) => a.ruta);
-    const salida = JSON.parse((await leerArchivo(w.repo, ".guardian.json", "main", true)) ?? "{}").salida ?? ".";
+    const salida = await carpetaPublicada(w.repo);
     const sitio = dondeSePublica(rutas, salida, undefined);
     if (!sitio) throw new Error("No se sabe en qué carpeta va «_redirects» en esta web (no hay «public» ni «static»). Descarga el archivo y ponlo a mano.");
     const archivo = sitio.carpeta ? `${sitio.carpeta}/_redirects` : "_redirects";

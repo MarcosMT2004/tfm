@@ -1,10 +1,10 @@
 // Herramienta «Ponerle panel a una web» (ronda 10, función 1): la pantalla. Lo que hace está en src/panelizar.
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { idDe } from "../../nueva-web.js";
 import { type InformePanel, noVale } from "../../panelizar/main.js";
 import { DIBUJOS_ESTADO } from "../iconos.js";
-import { repoDesde } from "../registro.js";
+import { leerOrigen } from "../registro.js";
 import { enCurso, lanzar, type Paso, type Tarea } from "../tareas.js";
 import { bloque, cuantos, fecha, html, mayuscula, type Html } from "../vista.js";
 import { pantalla, TSX } from "./comun.js";
@@ -35,8 +35,7 @@ export function ponerPanelTarea(v: Record<string, string>): { tarea?: Tarea; err
   const [origen, nombre] = [(v.origen ?? "").trim().replace(/^"|"$/g, ""), (v.nombre ?? "").trim()];
   const id = idDe(nombre);
   if (!id) return { error: "Escribe el nombre del cliente." };
-  const local = existsSync(origen) && statSync(origen).isDirectory() ? resolve(origen) : undefined;
-  const repo = local ? undefined : repoDesde(origen);
+  const { local, repo } = leerOrigen(origen);
   if (!local && !repo) return { error: "No encuentro esa carpeta en este ordenador, ni parece un repositorio de GitHub («usuario/web»)." };
   const pega = local && noVale(local);
   if (pega) return { error: pega };

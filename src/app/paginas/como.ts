@@ -1,19 +1,12 @@
 // Mejora 8 (12-12): «Cómo funciona», una pantalla para explicar el Guardián en un minuto (por ejemplo, al
 // tribunal): los tres pasos con las cifras reales de las pruebas y la puerta con dos cambios de ejemplo.
-import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import type { Paso } from "../github.js";
 import { puerta } from "../puerta.js";
 import { leerReservadas, porLoQueHace } from "./en-webs-nuevas.js";
+import { casosGuardian, mejoraConReglas } from "../medidas.js";
 import { leerWebs } from "../registro.js";
 import { cuantos, html, pagina } from "../vista.js";
-
-/** Los casos de prueba del Guardián (resultados/guardian/README.md): cuántos acierta de cuántos. */
-export function casosGuardian(): { aciertos: number; total: number } {
-  const f = "resultados/guardian/README.md";
-  const filas = existsSync(f) ? readFileSync(f, "utf-8").split("\n").filter((l) => l.startsWith("|")).slice(2).map((l) => l.split("|").slice(1, -1).map((c) => c.trim())) : [];
-  return { aciertos: filas.filter((x) => x[4] === "✅").length, total: filas.length };
-}
 
 // Dos cambios de ejemplo, inventados pero como los de verdad (el del decimal pasó en la copia de Ajat).
 const ejemplo = (estado: Paso["estado"], campo: string, antes: string, despues: string): Paso => ({
@@ -25,11 +18,8 @@ const PUBLICADO = ejemplo("publicado", "Teléfono", "«600 123 456»", "«600 12
 
 export async function comoFunciona(): Promise<string> {
   const estados = await Promise.all(leerWebs().map((w) => estadoWeb(w)));
-  const medidas = estados.filter((e) => e.resumen && e.conReglas);
+  const { medidas, hoy, luego, evita } = mejoraConReglas(estados);
   const probados = medidas.reduce((n, e) => n + e.resumen!.probados, 0); // solo las webs que se cuentan al lado
-  const hoy = medidas.reduce((n, e) => n + e.resumen!.rompenRealistas, 0);
-  const luego = medidas.reduce((n, e) => n + e.conReglas!.rompenRealistas, 0);
-  const evita = hoy ? Math.round((1 - luego / hoy) * 100) : 0;
   const reales = estados.flatMap((e) => cambiosDelCliente(e.pasos));
   // la cifra del Guardián es la de Resultados: webs que no conocía. Sin ese archivo, los casos de prueba propios
   const nuevas = leerReservadas();

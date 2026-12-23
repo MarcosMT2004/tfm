@@ -1,7 +1,7 @@
 // Pruebas de «Páginas legales» (ronda 10, función 3).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aHtml, aMarkdown, faltan, queDetecta, textoLegal, type DatosLegales } from "./textos.js";
+import { aHtml, aMarkdown, queDetecta, textoLegal, type DatosLegales } from "./textos.js";
 
 const BAR: DatosLegales = { titular: "Ejemplo Bar, S. L.", nif: "B00000000", domicilio: "Calle Mayor 1, Madridejos", correo: "hola@bar.example", web: "https://bar.example", actividad: "un bar", formulario: true, conservacion: "un año", servicios: [] };
 const todo = (d: DatosLegales, cual: "aviso-legal" | "privacidad" | "cookies") => aMarkdown(textoLegal(cual, d));
@@ -15,8 +15,6 @@ test("lo opcional que no se rellena no deja huecos; lo obligatorio se marca", ()
   const t = todo({ ...BAR, nif: "" }, "aviso-legal");
   assert.ok(!/Registro|Colegio|undefined/.test(t));
   assert.match(t, /\[FALTA: el NIF\]/);
-  assert.deepEqual(faltan({ ...BAR, nif: " ", correo: "" }), ["el NIF", "el correo"]);
-  assert.deepEqual(faltan(BAR), []);
 });
 
 test("la privacidad cuenta para qué, con qué base, cuánto tiempo, a quién y los derechos", () => {

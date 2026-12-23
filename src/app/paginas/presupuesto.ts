@@ -1,26 +1,12 @@
 // Herramienta «Presupuesto» (ronda 11, función 2): la pantalla. Sale de una web ya examinada: se marca lo que se
 // arregla, se ajustan las horas y se ve la hoja al momento. Al descargarlo queda apuntado en «Clientes y cobros».
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
 import type { ExamenGuardado } from "../../examen/comparar.js";
 import { cuentas, horasDeEntrada, htmlDelPresupuesto, leerNumero, type Presupuesto } from "../../presupuesto/presupuesto.js";
-import { pdfDelInforme } from "../informe-pdf.js";
 import { crudo, html, mayuscula, num, vacio } from "../vista.js";
 import { apuntarPresupuesto, casillaApuntar, clienteLlamado } from "./clientes.js";
 import { campoFirma, firma, guardarFirma, VACIA } from "./firma.js";
 import { leerExamen } from "./examinar.js";
-import { pantalla } from "./comun.js";
-
-/** Una hoja en PDF. No se queda ninguna copia: lleva el nombre de un cliente. */
-export async function pdfDeHoja(hoja: string): Promise<Buffer> {
-  const carpeta = join("datos", "cache", "presupuestos");
-  mkdirSync(carpeta, { recursive: true });
-  const f = join(carpeta, `${Date.now()}.pdf`);
-  await pdfDelInforme(hoja, f, { top: "0", bottom: "0", left: "0", right: "0" });
-  const datos = readFileSync(f);
-  rmSync(f);
-  return datos;
-}
+import { pantalla, pdfDeHoja } from "./comun.js";
 
 function presupuestoDe(e: ExamenGuardado, v: Record<string, string>): Presupuesto {
   const extra = v.extra?.trim() ? [{ que: v.extra.trim().slice(0, 160), horas: leerNumero(v.hextra) ?? 0 }] : [];

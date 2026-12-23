@@ -11,8 +11,7 @@ import { conHistorial } from "./comparar.js";
 import { htmlDelExamen } from "./informe.js";
 import { puntuar } from "./puntuar.js";
 import { visitar } from "./visitar.js";
-
-const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
+import { arg } from "../argumentos.js";
 
 async function main() {
   const url = arg("url");

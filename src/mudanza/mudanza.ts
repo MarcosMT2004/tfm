@@ -8,6 +8,7 @@
 import { writeFileSync } from "node:fs";
 import { descifrar } from "../panelizar/html.js";
 import { enlacesInternos, paginasDelSitemap } from "../vigilar/vigilar.js";
+import { arg } from "../argumentos.js";
 
 const MAXIMO = 200;
 const NO_ES_PAGINA = /\.(jpe?g|png|webp|gif|svg|avif|ico|pdf|zip|docx?|xlsx?|css|js|xml|json|txt|mp4|mp3|woff2?)$|\/(feed|wp-json|wp-admin|wp-content|wp-login\.php|cdn-cgi)(\/|$)/i;
@@ -155,7 +156,6 @@ export interface Mudanza {
 }
 
 async function main() {
-  const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
   const con = (u: string) => (/^https?:/i.test(u) ? u : `https://${u}`);
   const [vieja, nueva, salida] = [con(arg("vieja")!), con(arg("nueva")!), arg("salida")!];
   const delArchivo = process.argv.includes("--archivo");

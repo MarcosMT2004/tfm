@@ -1,7 +1,7 @@
 // Herramienta «Aviso con fechas»: un aviso que sale y se quita solo. Lo que hace, en poner-aviso.ts.
 import { existsSync } from "node:fs";
 import { leerVarios, listaDeArchivos } from "../contenido-web.js";
-import { abrirPullRequest, leerArchivo } from "../github.js";
+import { abrirPullRequest, carpetaPublicada, leerArchivo } from "../github.js";
 import { archivoMiniatura } from "../miniatura.js";
 import { archivosDelAviso } from "../poner-aviso.js";
 import { panelDe } from "../puesta-en-marcha.js";
@@ -53,7 +53,7 @@ export async function proponerAviso(v: Record<string, string>): Promise<string> 
     const archivos = await listaDeArchivos(w.repo, "main", true);
     const panel = await leerArchivo(w.repo, ".pages.yml", "main", true);
     if (!panel) throw new Error("Esta web no tiene panel (.pages.yml).");
-    const salida = JSON.parse((await leerArchivo(w.repo, ".guardian.json", "main", true)) ?? "{}").salida ?? ".";
+    const salida = await carpetaPublicada(w.repo);
     const r = await archivosDelAviso({ archivos, salida, panel, color, leer: (rutas) => leerVarios(w.repo, rutas, "main", true) });
     const url = await abrirPullRequest(w.repo, {
       rama: ramaNueva("aviso"),
