@@ -637,7 +637,12 @@ export async function actualizacionesAbiertas(repo: string): Promise<{ numero: n
 /** La propuesta de esa rama que sigue abierta y lleva ya esta versión de la herramienta (la huella va en su texto). */
 export async function propuestaAbierta(repo: string, rama: string, huella: string): Promise<string | undefined> {
   const prs = (await pedirConCache(`/repos/${repo}/pulls?state=open&per_page=50`, 60)) as any[];
-  return prs.find((p) => p.head?.ref === rama && String(p.body ?? "").includes(huella))?.html_url;
+  const pr = prs.find((p) => p.head?.ref === rama && String(p.body ?? "").includes(huella));
+  if (!pr) return undefined;
+  // si se aceptó otra propuesta que toca el mismo archivo, GitHub ya no deja aceptar esta: es como si no estuviera, y se
+  // puede preparar otra vez sobre lo de ahora (abrirPullRequest pone al día la misma rama)
+  const choca = await pedirConCache(`/repos/${repo}/pulls/${pr.number}`, 60).then((p: any) => p.mergeable === false, () => false);
+  return choca ? undefined : pr.html_url;
 }
 
 /**

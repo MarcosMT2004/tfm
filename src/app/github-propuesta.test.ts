@@ -20,3 +20,17 @@ test("propuestaAbierta: solo la que sigue abierta en esa rama y lleva ya la vers
     server.close();
   }
 });
+
+test("propuestaAbierta: si GitHub ya no deja aceptarla (se aceptó otra que toca lo mismo), hay que prepararla otra vez", async () => {
+  const antes = globalThis.fetch;
+  globalThis.fetch = (async (u: string) => {
+    const x = String(u).includes("/pulls/3") ? { mergeable: false } : [{ number: 3, head: { ref: "guardian-reglas" }, body: "", html_url: "https://github.com/yo/choque/pull/3" }];
+    return new Response(JSON.stringify(x), { status: 200 });
+  }) as typeof fetch;
+  const { propuestaAbierta } = await import("./github.js");
+  try {
+    assert.equal(await propuestaAbierta("yo/choque", "guardian-reglas", ""), undefined);
+  } finally {
+    globalThis.fetch = antes;
+  }
+});

@@ -30,7 +30,7 @@ export interface PasoPuesta {
   boton?: { texto: string; url: string; enviar?: boolean }; // `enviar`: es un botón de la app (POST), no un enlace
 }
 
-const ACEPTAR = "Abre la propuesta en GitHub y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Después vuelve a esta página: se marca sola.";
+const ACEPTAR = "Abre la propuesta en GitHub y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Después vuelve a esta página: se marca sola. Si GitHub dice que hay conflictos, vuelve también: la podrás preparar otra vez.";
 
 /** Los cinco datos del correo, con lo que va en cada uno. Son los «secretos» que usa plantillas/guardian.yml. */
 export const DATOS_CORREO: [nombre: string, que: string][] = [
