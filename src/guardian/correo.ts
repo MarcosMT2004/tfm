@@ -81,6 +81,8 @@ export function htmlDelCorreo(d: DatosDelCorreo): string {
     publicado ? subtitulo("Lo que hemos visto") : subtitulo(graves.length === 1 ? "Corrige esto y guarda otra vez" : `Corrige estas ${graves.length} cosas y guarda otra vez`),
     ...(publicado ? leves : graves).map(aviso),
     d.panel ? `<p style="margin:20px 0 0;"><a href="${esc(d.panel)}" style="display:inline-block;padding:13px 22px;border-radius:8px;background:${colorDe(d.marca)};color:#ffffff;font-weight:bold;text-decoration:none;">Abrir mi panel</a></p>` : "",
+    // el botón lo pone el Guardián en «Acciones»: una foto borrada, por ejemplo, vuelve con él (probado en Pages CMS el 23-12-2026)
+    d.panel && !publicado ? `<p style="margin:14px 0 0;">¿Prefieres dejarlo como estaba? En tu panel, en «Acciones», pulsa «Deshacer mi último cambio».</p>` : "",
     d.adjuntos?.includes("panel.png") ? subtitulo("El campo, en tu panel") + imagen("panel.png", "Dibujo de tu panel con el campo que hay que corregir marcado en rojo") : "",
     d.adjuntos?.includes("comparacion.png")
       ? subtitulo(publicado ? "Cómo se veía y cómo se ve ahora" : "Cómo está tu web y cómo quedaría") + imagen("comparacion.png", `Tu web en el móvil: a la izquierda, como ${publicado ? "estaba" : "está"}; a la derecha, con tu cambio`)

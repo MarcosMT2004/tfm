@@ -95,7 +95,7 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       id: "prueba",
       titulo: "Dar el panel al cliente y probarlo",
       hecho: d.cambios > 0 && ramaBien,
-      texto: "Entra en el panel, cambia una frase y mira en «Historial» que se publica (unos 4 minutos). Para ver uno frenado, borra en «Medios» una foto que se use: no se publica y llega el correo. Luego invita al cliente en «Colaboradores» › «Invitar colaborador».",
+      texto: "Entra en el panel, cambia una frase, pulsa «Save» (guardar) y mira en «Historial» que se publica (unos 4 minutos). Para ver uno frenado, borra en «Medios» una foto que se use: no se publica y llega el correo. Luego invita al cliente en «Colaboradores» › «Invitar colaborador».",
       boton: { texto: "Abrir el panel", url: panelDe(d.repo) },
     },
   ];

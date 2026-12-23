@@ -79,3 +79,10 @@ test("de una foto se dice el nombre y no la carpeta, salvo que solo cambie la ca
   assert.deepEqual(sinCarpetas({ antes: "«/a/x.jpg»", despues: "«/b/x.jpg»" }), { antes: "«/a/x.jpg»", despues: "«/b/x.jpg»" });
   assert.equal(sinCarpetas({ antes: "«uno»", despues: "«mira en www.bar.es/foto.jpg»" }).despues, "«mira en www.bar.es/foto.jpg»");
 });
+
+test("si se frena, dice también cómo dejarlo como estaba; si se publicó o no hay panel, no", () => {
+  const con = (grave: boolean, panel?: string) => htmlDelCorreo({ web: "Taller", avisos: [{ grave, donde: "Servicios", que: "se ha borrado la foto", hacer: "elige otra" }], cambios: [], panel });
+  assert.match(con(true, "https://p.org"), /«Acciones», pulsa «Deshacer mi último cambio»/);
+  assert.doesNotMatch(con(false, "https://p.org"), /Deshacer/);
+  assert.doesNotMatch(con(true), /Deshacer/);
+});
