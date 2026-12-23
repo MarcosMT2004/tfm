@@ -3,6 +3,7 @@
 //   1 = la web está mal ahora (cambio frenado, error del Guardián, publicación fallida)
 //   2 = la web no está bien protegida (Guardián a medias, más frágil tras un cambio tuyo)
 //   3 = se puede mejorar (Guardián sin actualizar, reglas sin poner, un cliente que repite el mismo aviso)
+import { cambiarRama } from "./puesta-en-marcha.js";
 import { cambiosDelCliente, revisandoOtro, type EstadoWeb } from "./estado.js";
 import type { Web } from "./registro.js";
 import { estaAceptado } from "./aceptados.js";
@@ -56,7 +57,7 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
     if (ultimo?.estado === "esperando" && !revisandoOtro(e.pasos)) ps.push({ web: w, urgencia: 1, tono: "acento", que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${ultimo.resultado.delicados[0]}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (ultimo?.estado === "error") ps.push({ web: w, urgencia: 1, que: "El Guardián falló al revisar el último cambio", hacer: "Mira el registro en GitHub", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: proteger, que: "Falta un paso para que el Guardián revise lo que guarda el cliente", hacer: "La rama «contenido» se crea sola en un minuto. Si no aparece, aquí te dice qué mirar", enlace: `${base}/instalar#rama` });
-    else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: proteger, que: "Lo que guarda el cliente se publica sin pasar por el Guardián", hacer: `En los ajustes de GitHub, en «Default branch», pulsa el botón de la derecha de «${e.repo.ramaPrincipal}», elige «contenido» y pulsa «Update»`, enlace: `${e.repo.url}/settings` });
+    else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: proteger, que: "Lo que guarda el cliente se publica sin pasar por el Guardián", hacer: cambiarRama(e.repo.ramaPrincipal), enlace: `${e.repo.url}/settings` });
     if (e.alDia === false && !yaSale) ps.push({ web: w, urgencia: 3, que: "Hay una versión nueva del Guardián", ...actualizarGuardian(e, "La web sigue protegida con la que tiene. Pulsa el botón y acepta la propuesta en GitHub") });
     // reglas propuestas que todavía no están en el panel de la web (si no se pudo leer el panel, por la última prueba)
     if (e.ramasViejas?.length) ps.push({ web: w, urgencia: 3, que: `${e.ramasViejas.length === 1 ? "Queda 1 rama vieja" : `Quedan ${e.ramasViejas.length} ramas viejas`} de propuestas ya aceptadas o cerradas en GitHub (${e.ramasViejas.join(", ")})`, hacer: "No molestan, pero ensucian. Se borran con un clic", enlace: `${base}#por-hacer`, accion: { texto: "Borrarlas", ruta: `${base}/ramas` } });

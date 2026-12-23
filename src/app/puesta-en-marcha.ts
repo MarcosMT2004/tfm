@@ -32,6 +32,10 @@ export interface PasoPuesta {
 
 const ACEPTAR = "Abre la propuesta en GitHub y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Después vuelve a esta página: se marca sola. Si GitHub dice que hay conflictos, vuelve también: la podrás preparar otra vez.";
 
+/** Cómo se cambia la rama principal, con lo que se ve en GitHub (visto el 23-12-2026): al lado de las flechas hay un lápiz que la renombra. */
+export const cambiarRama = (rama: string) =>
+  `En los ajustes de GitHub, en «Default branch», pulsa las dos flechas que hay a la derecha de «${rama}» (el lápiz no). Elige «contenido», pulsa «Update» y confirma con el botón rojo`;
+
 /** Los cinco datos del correo, con lo que va en cada uno. Son los «secretos» que usa plantillas/guardian.yml. */
 export const DATOS_CORREO: [nombre: string, que: string][] = [
   ["CORREO_SERVIDOR", "El servidor que manda el correo. Con Gmail, smtp.gmail.com"],
@@ -74,7 +78,7 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       texto:
         d.instalado && d.ramaContenido === false
           ? "El Guardián está creando la rama «contenido» en GitHub. Tarda un minuto; vuelve a abrir esta página. Si no sale, mira en «Actions» si se ha parado."
-          : `En los ajustes de GitHub, baja a «Default branch», pulsa el botón que hay a la derecha de «${d.ramaPrincipal}», elige «contenido» y pulsa «Update». Sin esto, lo que guarde el cliente se publica sin revisar.`,
+          : `${cambiarRama(d.ramaPrincipal)}. Sin esto, lo que guarde el cliente se publica sin revisar.`,
       boton: d.instalado && d.ramaContenido === false ? { texto: "Ver «Actions» en GitHub", url: `${github}/actions` } : { texto: "Abrir los ajustes de GitHub", url: `${github}/settings` },
     },
     {
@@ -84,7 +88,7 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       texto:
         d.correo === "falla"
           ? "El último correo no salió. Casi siempre es la clave: revisa estos datos en GitHub y vuelve a probar."
-          : "En GitHub, pulsa «New repository secret» una vez por cada dato. Se marca como hecho cuando salga el primer correo.",
+          : "En GitHub, pulsa «New repository secret» una vez por cada dato: el nombre va en «Name», lo tuyo en «Secret» y se guarda con «Add secret». Se marca como hecho cuando salga el primer correo.",
       boton: { texto: "Abrir los datos en GitHub", url: `${github}/settings/secrets/actions` },
     },
     {

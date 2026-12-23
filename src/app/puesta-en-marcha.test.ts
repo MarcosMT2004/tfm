@@ -129,3 +129,8 @@ test("Reglas: sin ninguna marcada, el botón no dice «las 0 reglas»", () => {
   assert.equal(textoProponer(1), "Proponer la regla marcada");
   assert.equal(textoProponer(4), "Proponer las 4 reglas marcadas");
 });
+
+test("cambiar la rama principal: se dice qué botón es y que hay que confirmar (en GitHub el lápiz de al lado la renombra)", () => {
+  const p = pasosPuesta({ ...nueva, instalado: true, ramaContenido: true }).find((x) => x.id === "rama")!;
+  for (const x of [/dos flechas/, /lápiz no/, /«Update»/, /confirma/]) assert.match(p.texto, x);
+});
