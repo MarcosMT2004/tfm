@@ -183,7 +183,7 @@ test("interrogaciones donde había tildes o apóstrofos", () => {
 });
 
 test("en el título ha caído un enlace o un párrafo entero", () => {
-  const titulo = (despues: string, antes = "La tasca") => avisosDeDespistes([{ etiqueta: "Inicio › Título", antes, despues, def: { name: "title", type: "string" } as any }], "");
+  const titulo = (despues: string, antes = "La tasca") => avisosDeDespistes([{ etiqueta: "Inicio › Título", antes, despues, def: { name: "SITE_TITLE", type: "string" } as any }], "");
   assert.match(titulo("https://www.instagram.com/p/C1a2/")[0].que, /título/);
   assert.match(titulo("Abrimos todos los días del año. ".repeat(8))[0].que, /muy largo/);
   assert.deepEqual(titulo("La tasca de siempre, ahora también con terraza y música en directo"), []);

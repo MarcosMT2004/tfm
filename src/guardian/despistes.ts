@@ -125,12 +125,12 @@ function anoRaro(c: CambioTexto): { que: string; hacer: string } | undefined {
   return { que: `pone el año ${String(d).padStart(4, "0")}`, hacer: "mira si has bailado dos cifras; si es a propósito, no hace falta nada" };
 }
 
-const ES_TITULO = /^(?:title|t[ií]tulo|titular|headline|heading|encabezado|name|nombre)$/i;
+const ES_TITULO = /(?:^|[\s_-])(?:title|t[ií]tulo|titular|headline|heading|encabezado|name|nombre)$/i;
 const SOLO_ENLACE = /^https?:\/\/\S+$/i;
 
 /** En el campo del título ha caído otra cosa: un enlace o un párrafo entero. */
 function tituloRaro(c: CambioTexto): { que: string; hacer: string } | undefined {
-  if (!ES_TITULO.test(c.def?.name ?? "") || typeof c.despues !== "string") return undefined;
+  if (!(ES_TITULO.test(c.def?.name ?? "") || ES_TITULO.test(c.def?.label ?? "")) || typeof c.despues !== "string") return undefined;
   const [a, d] = [String(c.antes ?? "").trim(), c.despues.trim()];
   if (SOLO_ENLACE.test(d) && !SOLO_ENLACE.test(a)) return { que: `es una dirección de internet en el sitio del título: «${d.slice(0, 40)}»`, hacer: "escribe el título; el enlace va en su propio campo o dentro del texto" };
   if (d.length > 150 && a.length <= 100) return { que: `es muy largo para un título (${d.length} letras)`, hacer: "deja una frase corta y pasa lo demás al texto" };
