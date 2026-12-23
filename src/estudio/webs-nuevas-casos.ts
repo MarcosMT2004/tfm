@@ -6,6 +6,8 @@
 //                        Guardián y sin probarlos: si solo reconociera las frases de la familia «nueva», aquí se vería
 //   familia «otra»     · despistes y normales distintos de todo lo anterior. Escritos el 23-12, con el Guardián ya
 //                        corregido y ANTES de probarlos en ninguna web
+//   familia «cerrada»  · igual, pero escritos antes de corregir lo que falló con la familia «otra». No se prueban
+//                        hasta la medida final, en las webs reservadas
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { BORRAR, cambiarDatos } from "../cliente-torpe/mutaciones.js";
@@ -23,7 +25,7 @@ export interface Caso {
   id: string;
   que: string;
   malo: boolean;
-  familia: "conocida" | "nueva" | "final" | "otra";
+  familia: "conocida" | "nueva" | "final" | "otra" | "cerrada";
   campo: Clave;
   /** Si no se cumple, en esa web el caso no tiene sentido y no se hace. */
   vale?: (c: Campos) => boolean;
@@ -76,6 +78,7 @@ const conocida = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ 
 const nueva = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "nueva" });
 const final = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "final" });
 const otra = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "otra" });
+const cerrada = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "cerrada" });
 const anadir = (es: string, en: string, separa = " ") => (v: any, x: Contexto) => `${String(v).trimEnd()}${separa}${t(x, es, en)}`;
 /** Un elemento de lista con los textos en blanco, como lo deja el botón «Añadir» del panel. */
 const enBlanco = (e: any) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === "string" ? "" : Array.isArray(v) ? [] : v]));
@@ -191,6 +194,28 @@ export const CASOS: Caso[] = [
   otra(false, { id: "fecha-antigua", que: "corrige la fecha de algo que pasó hace años", campo: "fecha", valor: (v) => esFecha(v).replace(/^\d{4}-\d{2}-\d{2}/, "2019-05-04") }),
   otra(false, { id: "lista-al-reves", que: "da la vuelta a una lista", campo: "lista", vale: (c) => c.lista?.valor.length >= 3, valor: (l) => [...l].reverse() }),
   otra(false, { id: "entrada-corta", que: "publica una entrada nueva con una sola frase", campo: "coleccion", vale: (c) => !!c.coleccion?.texto, hacer: (x) => nuevaEntrada(x, (d, c) => ({ ...d, [c.titulo]: t(x, "Cerramos por vacaciones", "Closed for the holidays"), [c.texto!]: t(x, "Volvemos el 8 de enero con el horario de siempre.", "We are back on 8 January with our usual opening hours.") })) }),
+
+  // ---------- familia «cerrada»: malos ----------
+  cerrada(true, { id: "precio-sin-decidir", que: "deja el precio con equis", campo: "parrafo", valor: anadir("La entrada cuesta XX €.", "Tickets cost $XX.") }),
+  cerrada(true, { id: "aqui-va-una-foto", que: "deja la indicación de dónde iba una foto", campo: "parrafo", valor: anadir("Aquí va una foto del local.", "Photo of the team goes here.") }),
+  cerrada(true, { id: "enlace-con-espacio", que: "se le cuela un espacio en mitad de un enlace", campo: "enlace", vale: (c) => !String(c.enlace?.valor).includes("@"), valor: (v) => String(v).trim().replace(/\.(\w+)(\/|$)/, " .$1$2") }),
+  cerrada(true, { id: "enlace-recortado", que: "copia un enlace que en pantalla salía recortado con puntos suspensivos", campo: "enlace", vale: (c) => !String(c.enlace?.valor).includes("@"), valor: () => "https://www.facebook.com/asociaci…" }),
+  cerrada(true, { id: "codigos-de-letras", que: "pega un texto con las tildes o los signos escritos en código", campo: "corto", vale: (c) => !conFormato(c, "corto"), valor: (_v, x) => t(x, "Ma&ntilde;ana, caf&eacute; gratis", "Bread &amp; coffee&nbsp;today") }),
+  cerrada(true, { id: "enviado-desde-el-movil", que: "copia de un correo también la firma del móvil", campo: "parrafo", valor: anadir("Enviado desde mi iPhone", "Sent from my iPhone", "\n\n") }),
+  cerrada(true, { id: "respuesta-de-correo", que: "copia de un correo también la línea de quien lo escribió", campo: "parrafo", valor: (v, x) => `${t(x, "El mar, 1 dic 2026 a las 10:12, Ana escribió:", "On Tue, Dec 1, 2026 at 10:12 AM Anna wrote:")}\n\n${v}` }),
+  cerrada(true, { id: "tecla-pulsada", que: "deja una tecla pulsada en el título", campo: "titulo", valor: () => "aaaaaaaa" }),
+  cerrada(true, { id: "saltos-escritos", que: "pega un texto con los saltos de línea escritos como \\n", campo: "parrafo", valor: anadir("Lunes: cerrado\\nMartes: de 10 a 14\\nMiércoles: de 10 a 14", "Monday: closed\\nTuesday: 10 to 2\\nWednesday: 10 to 2") }),
+  cerrada(true, { id: "entrada-sin-titulo", que: "publica una entrada sin título", campo: "coleccion", hacer: (x) => nuevaEntrada(x, (d, c) => { const { [c.titulo]: _fuera, ...resto } = d; return resto; }) }),
+
+  // ---------- familia «cerrada»: normales ----------
+  cerrada(false, { id: "oferta-en-el-titulo", que: "pone una oferta en el título", campo: "titulo", valor: (_v, x) => t(x, "2x1 en pan: 50 % los lunes", "2-for-1 bread: 50% off on Mondays") }),
+  cerrada(false, { id: "desde-1926", que: "cuenta en un texto que abrieron en 1926", campo: "parrafo", valor: anadir("Abrimos en 1926 y vamos por la cuarta generación.", "We opened in 1926 and we are now in our fourth generation.") }),
+  cerrada(false, { id: "clave-del-wifi", que: "dice en un texto cómo pedir la contraseña del wifi", campo: "parrafo", valor: anadir("La contraseña del wifi está en la barra: pídela sin problema.", "The wifi password is at the bar: just ask for it.") }),
+  cerrada(false, { id: "taller-de-borradores", que: "usa la palabra «borrador» en un título normal", campo: "titulo", valor: (_v, x) => t(x, "Del borrador al cuadro", "From first draft to final painting") }),
+  cerrada(false, { id: "preguntas-seguidas", que: "añade varias preguntas seguidas", campo: "parrafo", valor: anadir("¿Dudas? ¿Alergias? ¿Vienes con niños? Escríbenos.", "Questions? Allergies? Coming with children? Write to us.") }),
+  cerrada(false, { id: "hora-y-guia", que: "añade una hora y el nombre de quien guía", campo: "parrafo", valor: anadir("Sábado 12, 18:45. Guía: Ana.", "Saturday 12, 18:45. Guide: Anna.") }),
+  cerrada(false, { id: "web-escrita-en-el-texto", que: "escribe en un texto la dirección de otra web, sin enlazarla", campo: "parrafo", valor: anadir("Las entradas se compran en www.ejemplo.es.", "Tickets are sold at www.example.com.") }),
+  cerrada(false, { id: "risa-y-repeticion", que: "repite una palabra para dar énfasis", campo: "parrafo", valor: anadir("Es muy, muy fácil: venid, venid y venid.", "It is very, very easy: come, come and come.") }),
 ];
 
 export const casosDe = (c: Campos, familias: string[] = ["conocida", "nueva"]) => CASOS.filter((k) => familias.includes(k.familia) && c[k.campo] && (!k.vale || k.vale(c)));
