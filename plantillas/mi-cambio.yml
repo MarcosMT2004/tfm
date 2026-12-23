@@ -80,12 +80,20 @@ jobs:
 
       - name: Instalar
         run: |
-          cd tfm && npm ci && npx playwright install --with-deps chromium && cd ..
+          cat > instalar.sh <<'FIN'
+          set -e
+          (cd tfm; npm ci; npx playwright install chromium)
           if [ -n "$PIP_PAQUETES" ]; then pip install --quiet $PIP_PAQUETES; fi
           for d in antes despues; do
-            if [ -f $d/package-lock.json ]; then (cd $d && npm ci); fi
+            if [ -f $d/package-lock.json ]; then (cd $d; npm ci); fi
             if [ -f $d/requirements.txt ]; then pip install -r $d/requirements.txt; fi
           done
+          FIN
+          # a veces una descarga se queda parada: a los 5 minutos se corta y se prueba una vez más
+          intento() { timeout -k 10 "${LIMITE_INSTALAR:-300}" bash instalar.sh; }
+          intento || intento
+          # letras y librerías de más para Chrome: GitHub ya trae las que hacen falta. Si van lentas (el 23-12-2026, 12 minutos), se sigue sin ellas
+          cd tfm && sudo env "PATH=$PATH" timeout -k 10 "${LIMITE_LETRAS:-90}" npx playwright install-deps chromium || echo "Se sigue sin las letras de más"
 
       - name: Guardián al revés
         id: revisar

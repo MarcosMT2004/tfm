@@ -1,7 +1,7 @@
 // Pruebas de la plantilla de GitHub Actions del Guardián (npm test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -222,3 +222,27 @@ test("guardian.yml: si el correo no enseña la comparación (dos fotos iguales),
   const p = readFileSync("plantillas/guardian.yml", "utf-8");
   assert.ok(p.indexOf("rm -f capturas/comparacion.png") > 0 && p.indexOf("rm -f capturas/comparacion.png") < p.indexOf("- name: Correo al cliente"));
 });
+
+// 23-12: en GitHub de verdad, una descarga se quedó parada y la revisión no acababa. Se corta y se prueba otra vez.
+for (const flujo of ["guardian.yml", "mi-cambio.yml"])
+  test(`${flujo}: si «Instalar» se queda parado, se corta y se repite; si falla las dos veces, el paso falla`, () => {
+    const pasos = Object.values((YAML.parse(readFileSync(`plantillas/${flujo}`, "utf-8")) as any).jobs).flatMap((j: any) => j.steps);
+    const orden = pasos.find((p: any) => p.name === "Instalar").run as string;
+    const probar = (npx: string, sudo = "exit 0") => {
+      const d = mkdtempSync(join(tmpdir(), "instalar-"));
+      for (const c of ["bin", "tfm", "antes", "despues"]) mkdirSync(join(d, c));
+      const falso = (n: string, s: string) => writeFileSync(join(d, "bin", n), `#!/bin/bash\n${s}\n`, { mode: 0o755 });
+      falso("npm", "exit 0");
+      falso("sudo", sudo);
+      falso("npx", `echo x >> ${d}/veces; ${npx.replaceAll("VECES", `$(wc -l < ${d}/veces)`)}`);
+      const r = spawnSync("bash", ["-e", "-c", orden], { cwd: d, env: { PATH: `${join(d, "bin")}:${process.env.PATH}`, LIMITE_INSTALAR: "1" }, timeout: 20000 });
+      return { salida: r.status, veces: readFileSync(join(d, "veces"), "utf-8").trim().split("\n").length };
+    };
+    assert.deepEqual(probar("exit 0"), { salida: 0, veces: 1 });
+    assert.deepEqual(probar('[ "VECES" -gt 1 ] || sleep 30'), { salida: 0, veces: 2 });
+    // las letras de más no son imprescindibles: si su descarga falla o se corta, se revisa igual
+    assert.deepEqual(probar("exit 0", "exit 124"), { salida: 0, veces: 1 });
+    const mal = probar("exit 1");
+    assert.equal(mal.veces, 2);
+    assert.notEqual(mal.salida, 0);
+  });
