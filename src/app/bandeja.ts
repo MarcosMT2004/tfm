@@ -5,6 +5,7 @@
 //   3 = se puede mejorar (Guardián sin actualizar, reglas sin poner, un cliente que repite el mismo aviso)
 import { cambiarRama } from "./puesta-en-marcha.js";
 import { cambiosDelCliente, revisandoOtro, type EstadoWeb } from "./estado.js";
+import { avisosNuevos } from "./mensual.js";
 import type { Web } from "./registro.js";
 import { estaAceptado } from "./aceptados.js";
 
@@ -67,8 +68,9 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
       ps.push({ web: w, urgencia: 3, que: `Reglas sin poner: el cliente puede romperla de ${e.resumen.rompenRealistas} formas; con las reglas, ${e.conReglas.rompenRealistas}`, hacer: "Elige las reglas y aplícalas", enlace: `${base}/reglas` });
     // el mismo aviso dos o más veces: el cliente tropieza siempre en lo mismo
     const veces = new Map<string, { n: number; ultimo: number }>(); // cuántas veces y en qué cambio fue la última
-    // (sin los leves que Marcos ya dio por buenos: ronda 6, mejora 3)
-    for (const p of cambios) for (const a of new Set((p.resultado?.avisos ?? []).filter((a) => !estaAceptado(w.id, a)).map((a) => `${a.donde}: ${a.que}`))) veces.set(a, { n: (veces.get(a)?.n ?? 0) + 1, ultimo: veces.get(a)?.ultimo ?? p.id });
+    // (sin lo que solo arrastra de un cambio sin corregir, ni los leves que Marcos ya dio por buenos: ronda 6, mejora 3)
+    const nuevos = avisosNuevos(e.pasos);
+    for (const p of cambios) for (const a of new Set((nuevos.get(p) ?? []).filter((a) => !estaAceptado(w.id, a)).map((a) => `${a.donde}: ${a.que}`))) veces.set(a, { n: (veces.get(a)?.n ?? 0) + 1, ultimo: veces.get(a)?.ultimo ?? p.id });
     for (const [a, { n, ultimo }] of veces) if (n >= 2) ps.push({ web: w, urgencia: 3, que: `El cliente ha tropezado ${n} veces con lo mismo (${a})`, hacer: "Pon una regla en el panel o explícaselo", enlace: `${base}/historial?cambio=${ultimo}` });
   }
   return ps.sort((a, b) => a.urgencia - b.urgencia || (b.fecha ?? "").localeCompare(a.fecha ?? ""));

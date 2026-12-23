@@ -65,3 +65,8 @@ test("una entrada nueva entera y las listas de textos también se miran", () => 
 test("«Bora Bora» al empezar: si la misma palabra sale con mayúscula en medio de la frase, es un nombre (webs nuevas del 22-12)", () => {
   assert.deepEqual(avisosDeOrtografia([cambio("Bora Bora, paso a paso")], WEB), []);
 });
+
+test("las palabras de una carta que no están en el diccionario no son faltas (mes simulado del 23-12)", () => {
+  assert.deepEqual("ajillo boletus carrilleras lechazo salpicón burrata rúcula quinoa risotto canelones albariño".split(" ").filter((p) => !conoce(p)), []);
+  assert.ok(!conoce("pimiemto"));
+});

@@ -50,6 +50,12 @@ jobs:
             LISTA=$(del_panel --since="@$DESDE")
           else
             LISTA=$(del_panel | head -1)
+            # Pages CMS guarda aparte la foto que se sube y el cambio que la usa: si el último usa las que se
+            # subieron justo antes, se van con él (una foto rota que nadie usa también frena)
+            for c in $(del_panel | sed -n '2,6p'); do
+              FOTO=$(git show --format= --name-status "$c" | sed -n 's/^A\t.*\///p; s/^A\t//p' | head -1)
+              if [ -n "$FOTO" ] && git show --format= "$(echo $LISTA | cut -d' ' -f1)" | grep '^+' | grep -qF -- "$FOTO"; then LISTA="$LISTA $c"; else break; fi
+            done
           fi
           if [ -z "$LISTA" ]; then
             echo "No hay ningún cambio del cliente que deshacer." >> "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,7 @@
 // Pruebas de la idea 5 (npm test): informe mensual para el cliente.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cifrasDelMes, informeMensual } from "./mensual.js";
+import { avisosNuevos, cifrasDelMes, informeMensual } from "./mensual.js";
 import type { Paso } from "./github.js";
 
 const paso = (fecha: string, estado: Paso["estado"], extra: Partial<Paso> = {}): Paso => ({ id: 1, url: "u", fecha, rama: "contenido", titulo: "Update datos/inicio.json (via Pages CMS)", autor: "cliente", estado, ...extra });
@@ -66,4 +66,25 @@ test("informeMensual: el día y el mes son los de España, no los de Greenwich",
 test("informeMensual: las sumas cuadran aunque algo falle o espere", () => {
   const t = informeMensual("Ajat", "2026-12", [paso("2026-12-03T10:00:00Z", "publicado"), paso("2026-12-04T10:00:00Z", "frenado"), paso("2026-12-05T10:00:00Z", "esperando"), paso("2026-12-06T10:00:00Z", "error")]);
   assert.match(t, /\*\*4\*\* cambios desde el panel: 1 se publicó, 1 se frenó antes de llegar a la web, 1 espera el visto bueno y 1 no se pudo revisar\./);
+});
+
+// Mes simulado (23-12): 7 problemas distintos salían en el informe como «33 veces que la web se habría roto».
+test("informeMensual: lo que se queda detrás de un cambio sin corregir no cuenta como otro frenado", () => {
+  const foto = { grave: true, donde: "Eventos «cata»", que: "se ha borrado la foto", hacer: "" };
+  const nota = { grave: true, donde: "Menú › Postre", que: "hay una nota sin quitar", hacer: "" };
+  const con = (...avisos: any[]) => ({ resultado: { cambios: [{ campo: "Portada › Frase", antes: "a", despues: "b" }], avisos } as any });
+  const pasos = [
+    paso("2026-12-01T10:00:00Z", "frenado", con(foto)),
+    paso("2026-12-02T10:00:00Z", "frenado", con(foto)), // cambia otra cosa y sigue sin arreglar la foto
+    paso("2026-12-03T10:00:00Z", "frenado", con(foto, nota)), // y ahora, además, rompe otra
+    paso("2026-12-04T10:00:00Z", "sin-cambios"), // lo deshace
+    paso("2026-12-05T10:00:00Z", "frenado", con(nota)), // tropieza otra vez con lo mismo: esto sí es nuevo
+  ];
+  assert.deepEqual(pasos.map((p) => avisosNuevos(pasos).get(p)!.length), [1, 0, 1, 0, 1]);
+  assert.deepEqual(cifrasDelMes("2026-12", pasos).map((c) => c.n), [0, 3, 1]);
+  const t = informeMensual("Mesón", "2026-12", pasos);
+  assert.match(t, /\*\*4\*\* cambios desde el panel: 0 se publicaron, 3 se frenaron antes de llegar a la web y 1 se quedó detrás de otro sin corregir\./);
+  assert.match(t, /3 veces que la web se habría roto/);
+  assert.equal(t.match(/^- .*se corrigió el 04\/12/gm)?.length, 2); // deshacerlo también es arreglarlo
+  assert.equal(t.match(/sin arreglar todavía/g)?.length, 1);
 });

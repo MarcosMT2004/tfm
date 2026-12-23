@@ -1,7 +1,11 @@
 // El correo que recibe el cliente cuando un cambio se frena (ronda 18): lo que hay que hacer, sin nada técnico.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { correoDelInforme, htmlDelCorreo, sinCarpetas, textoDelCorreo } from "./correo.js";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { cambiosSinPublicar, correoDelInforme, htmlDelCorreo, sinCarpetas, textoDelCorreo } from "./correo.js";
 
 const base = {
   web: "Bar <Olmo>",
@@ -85,4 +89,39 @@ test("si se frena, dice también cómo dejarlo como estaba; si se publicó o no 
   assert.match(con(true, "https://p.org"), /«Acciones», pulsa «Deshacer mi último cambio»/);
   assert.doesNotMatch(con(false, "https://p.org"), /Deshacer/);
   assert.doesNotMatch(con(true), /Deshacer/);
+});
+
+test("si hay varios cambios sin publicar, dice que salen todos al corregir y qué quita el botón (mes simulado del 23-12)", () => {
+  const panel = "https://app.pagescms.org/github/yo/bar/contenido";
+  const solo = htmlDelCorreo({ ...base, panel, sinPublicar: 1 });
+  assert.doesNotMatch(solo, /sin publicar/);
+  assert.match(solo, /¿Prefieres dejarlo como estaba\?/);
+  const varios = htmlDelCorreo({ ...base, panel, sinPublicar: 3 });
+  assert.match(varios, /Tienes 3 cambios guardados sin publicar\.<\/b> Saldrán todos en cuanto corrijas esto/);
+  assert.match(varios, /«Deshacer mi último cambio» quita solo lo último que guardaste/);
+  assert.doesNotMatch(varios, /¿Prefieres dejarlo como estaba\?/);
+});
+
+test("cambiosSinPublicar: los guardados desde lo publicado, sin las fotos sueltas ni lo deshecho", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sin-publicar-"));
+  const git = (quien: string, ...a: string[]) => execFileSync("git", ["-C", join(dir, "despues"), "-c", `user.name=${quien}`, "-c", "user.email=x@x", ...a], { stdio: "ignore" });
+  const guardar = (archivo: string, mensaje: string) => {
+    writeFileSync(join(dir, "despues", archivo), mensaje);
+    git("Rosa", "add", "-A");
+    git("Rosa", "commit", "-qm", mensaje);
+  };
+  try {
+    execFileSync("git", ["init", "-q", join(dir, "despues")]);
+    guardar("a.json", "Primera versión");
+    git("Rosa", "worktree", "add", "-q", "--detach", "../antes");
+    guardar("a.json", "Update a.json (via Pages CMS)");
+    guardar("foto.jpg", "Create foto.jpg (via Pages CMS)");
+    guardar("b.json", "Create b.json (via Pages CMS)");
+    assert.equal(cambiosSinPublicar(join(dir, "antes"), join(dir, "despues")), 2);
+    git("Guardián", "revert", "--no-edit", "HEAD");
+    assert.equal(cambiosSinPublicar(join(dir, "antes"), join(dir, "despues")), 1);
+    assert.equal(cambiosSinPublicar(dir, dir), undefined);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

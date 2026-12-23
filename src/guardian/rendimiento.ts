@@ -60,18 +60,29 @@ export async function medirPagina(web: string, pagina: string): Promise<Medida> 
     const page = await navegador.newPage({ viewport: { width: 390, height: 844 } });
     let bytes = 0;
     let archivos = 0;
-    page.on("requestfinished", async (req) => {
-      archivos++;
+    let enCamino = 0;
+    // Cada archivo lo pide Node, que cuenta lo que ocupa, y se lo pasa al navegador. El tamaño que dice Chrome no vale:
+    // se dejaba fotos sin contar, y la misma página pesaba 59 KB una vez y 255 la siguiente (mes simulado del 23-12).
+    await page.route("**", async (ruta) => {
+      enCamino++;
       try {
-        bytes += (await req.sizes()).responseBodySize;
+        const respuesta = await ruta.fetch({ timeout: 10_000 });
+        const cuerpo = await respuesta.body();
+        archivos++;
+        bytes += cuerpo.length;
+        await ruta.fulfill({ response: respuesta, body: cuerpo });
       } catch {
-        // la petición ya no existe (página cerrada): no cuenta
+        await ruta.abort().catch(() => {}); // no existe, no contesta o la página ya se cerró: no cuenta
       }
+      enCamino--;
     });
     await page.goto(`${s.url}/${pagina.replace(/index\.html$/, "")}`, { waitUntil: "load" });
-    // lo que carga al bajar (fotos «lazy»): se baja hasta el final
-    await page.evaluate(`window.scrollTo(0, document.body.scrollHeight)`);
-    await page.waitForTimeout(800);
+    // lo que carga al bajar (fotos «lazy»): se baja poco a poco hasta el final
+    await page.evaluate(`(async () => { for (let y = 0; y < Math.min(document.body.scrollHeight, 40000); y += 800) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, document.body.scrollHeight); })()`);
+    // y se espera a que llegue todo, 10 segundos como mucho: con una pausa fija, lo que tardaba no se contaba
+    const limite = Date.now() + 10_000;
+    do await page.waitForTimeout(500);
+    while (enCamino > 0 && Date.now() < limite);
     const datos = (await page.evaluate(LEER)) as Omit<Medida, "bytes" | "archivos">;
     return { bytes, archivos, ...datos };
   } finally {

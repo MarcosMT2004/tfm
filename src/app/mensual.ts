@@ -9,25 +9,43 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "
 export const diaAqui = (iso: string | Date) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Madrid" });
 const dia = (iso: string) => diaAqui(iso).slice(5).split("-").reverse().join("/");
 
-/** Un aviso grave de un frenado y, si lo hay, el cambio publicado más tarde que tocó el mismo campo. */
-export function arreglos(delMes: Paso[]): { fecha: string; donde: string; que: string; arreglado?: string }[] {
-  const orden = [...delMes].sort((a, b) => a.fecha.localeCompare(b.fecha));
-  const salida: { fecha: string; donde: string; que: string; arreglado?: string }[] = [];
-  for (const [i, p] of orden.entries()) {
-    if (p.estado !== "frenado") continue;
-    for (const a of p.resultado?.avisos.filter((x) => x.grave) ?? []) {
-      // se arregló si después se publicó un cambio en ese campo (o, si el aviso es general, cualquier cambio)
-      const luego = orden.slice(i + 1).find((q) => q.estado.startsWith("publicado") && (q.resultado?.cambios ?? []).some((c) => c.campo === a.donde || !p.resultado?.cambios.some((x) => x.campo === a.donde)));
-      salida.push({ fecha: p.fecha, donde: a.donde, que: a.que, arreglado: luego?.fecha });
-    }
-  }
-  return salida;
+type AvisoVisto = NonNullable<Paso["resultado"]>["avisos"][number];
+/** Las revisiones de lo que guarda el cliente, de la más vieja a la más nueva. También cuando deshace («sin-cambios»). */
+const revisadas = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && !["en-curso", "sincronizado", "agrupado"].includes(p.estado)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+/**
+ * Los avisos que trae cada revisión, sin los que arrastra. Mientras un cambio frenado no se corrige, todo lo que se
+ * guarda detrás se frena también y con el mismo aviso: es un solo tropiezo (mes simulado del 23-12: 7 salían como 33).
+ */
+export function avisosNuevos(pasos: Paso[]): Map<Paso, AvisoVisto[]> {
+  const orden = revisadas(pasos);
+  const clave = (a: AvisoVisto) => `${a.donde}: ${a.que}`;
+  return new Map(orden.map((p, i) => {
+    const antes = orden[i - 1];
+    const yaEstaban = new Set(antes?.estado === "frenado" ? antes.resultado?.avisos.map(clave) : []);
+    return [p, (p.resultado?.avisos ?? []).filter((a) => !yaEstaban.has(clave(a)))];
+  }));
+}
+
+/** Frenado por algo suyo, y no solo por estar detrás de otro. Si no se pudo leer el aviso, cuenta. */
+const porLoSuyo = (nuevos: Map<Paso, AvisoVisto[]>) => (p: Paso) => p.estado === "frenado" && (!p.resultado?.avisos.some((a) => a.grave) || !!nuevos.get(p)?.some((a) => a.grave));
+
+/** Cada aviso grave que frenó algo y cuándo se arregló: en la primera revisión de después que sale bien, aunque sea deshaciéndolo. */
+export function arreglos(pasos: Paso[]): { fecha: string; donde: string; que: string; arreglado?: string }[] {
+  const orden = revisadas(pasos);
+  const nuevos = avisosNuevos(pasos);
+  return orden.flatMap((p, i) => {
+    if (p.estado !== "frenado") return [];
+    const luego = orden.slice(i + 1).find((q) => q.estado === "sin-cambios" || q.estado.startsWith("publicado"));
+    return nuevos.get(p)!.filter((a) => a.grave).map((a) => ({ fecha: p.fecha, donde: a.donde, que: a.que, arreglado: luego?.fecha }));
+  });
 }
 
 export const nombreDelMes = (mes: string) => `${MESES[Number(mes.slice(5)) - 1]} de ${mes.slice(0, 4)}`;
 
 /** Los cambios del cliente en ese mes que llegaron a algo: se publicaron o se frenaron. */
 const cambiosDelMes = (mes: string, pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && diaAqui(p.fecha).startsWith(mes) && !["en-curso", "sin-cambios", "sincronizado", "agrupado"].includes(p.estado));
+const arreglosDelMes = (mes: string, pasos: Paso[]) => arreglos(pasos).filter((x) => diaAqui(x.fecha).startsWith(mes));
 const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 export interface Cifra {
@@ -39,8 +57,8 @@ export function cifrasDelMes(mes: string, pasos: Paso[]): Cifra[] {
   const delMes = cambiosDelMes(mes, pasos);
   if (!delMes.length) return [];
   const publicados = delMes.filter((p) => p.estado.startsWith("publicado")).length;
-  const frenados = delMes.filter((p) => p.estado === "frenado").length;
-  const pendientes = new Set(arreglos(delMes).filter((x) => !x.arreglado).map((x) => x.donde)).size;
+  const frenados = delMes.filter(porLoSuyo(avisosNuevos(pasos))).length;
+  const pendientes = new Set(arreglosDelMes(mes, pasos).filter((x) => !x.arreglado).map((x) => x.donde)).size;
   return [
     { n: publicados, que: publicados === 1 ? "cambio publicado" : "cambios publicados" },
     { n: frenados, que: frenados === 1 ? "frenado antes de romper la web" : "frenados antes de romper la web" },
@@ -54,11 +72,14 @@ export function informeMensual(web: string, mes: string, pasos: Paso[]): string 
   const l = [`# Tu web en ${nombreDelMes(mes)}`, "", `${web}`, ""];
   if (!delMes.length) return [...l, "No has hecho cambios este mes. La web sigue como estaba y el Guardián está atento.", ""].join("\n");
   const publicados = delMes.filter((p) => p.estado.startsWith("publicado"));
-  const frenados = delMes.filter((p) => p.estado === "frenado");
+  const nuevos = avisosNuevos(pasos);
+  const frenados = delMes.filter(porLoSuyo(nuevos));
+  const detras = delMes.filter((p) => p.estado === "frenado").length - frenados.length;
   const de = (estado: Paso["estado"]) => delMes.filter((p) => p.estado === estado).length;
   const partes = [
     cuantos(publicados.length, "se publicó", "se publicaron"),
     `${cuantos(frenados.length, "se frenó", "se frenaron")} antes de llegar a la web`,
+    ...(detras ? [`${cuantos(detras, "se quedó", "se quedaron")} detrás de otro sin corregir`] : []),
     // estos casi nunca salen, pero sin ellos la suma no cuadraría
     ...(de("esperando") ? [cuantos(de("esperando"), "espera el visto bueno", "esperan el visto bueno")] : []),
     ...(de("error") ? [cuantos(de("error"), "no se pudo revisar", "no se pudieron revisar")] : []),
@@ -75,13 +96,13 @@ export function informeMensual(web: string, mes: string, pasos: Paso[]): string 
     if (cambiados.size > 25) l.push(`- … y ${cuantos(cambiados.size - 25, "cambio", "cambios")} más`);
     l.push("");
   }
-  const lista = arreglos(delMes);
+  const lista = arreglosDelMes(mes, pasos);
   if (frenados.length) {
     l.push("## Lo que se frenó", "");
     for (const x of lista) l.push(`- ${dia(x.fecha)} · ${x.donde}: ${x.que}${x.arreglado ? ` · se corrigió el ${dia(x.arreglado)}` : " · **sin arreglar todavía**"}`);
     l.push("");
   }
-  const leves = delMes.flatMap((p) => (p.resultado?.avisos ?? []).filter((x) => !x.grave).map((x) => ({ p, x })));
+  const leves = delMes.flatMap((p) => nuevos.get(p)!.filter((x) => !x.grave).map((x) => ({ p, x })));
   if (leves.length) {
     l.push("## Se publicó, pero conviene mirarlo", "");
     for (const { p, x } of leves) l.push(`- ${dia(p.fecha)} · ${x.donde}: ${x.que}`);

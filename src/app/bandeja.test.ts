@@ -68,6 +68,13 @@ test("pendientes (ronda 6): un cambio delicado que espera tu visto bueno es urge
   assert.equal(ps[0].enlace, "/web/w/historial?cambio=4");
 });
 
+test("pendientes: seguir guardando sin arreglar lo frenado no es tropezar más veces (mes simulado del 23-12)", () => {
+  const av = [{ grave: true, donde: "Eventos «cata»", que: "se ha borrado la foto", hacer: "elige otra" }];
+  const tropiezos = (...pasos: Paso[]) => pendientes([web({ pasos })]).filter((p) => /tropezado/.test(p.que)).map((p) => p.que);
+  assert.deepEqual(tropiezos(paso(4, "publicado"), paso(3, "frenado", av), paso(2, "frenado", av), paso(1, "frenado", av)), []);
+  assert.match(tropiezos(paso(4, "frenado", av), paso(3, "frenado", av), paso(2, "sin-cambios"), paso(1, "frenado", av))[0], /tropezado 2 veces/);
+});
+
 test("pendientes (ronda 6): un aviso leve repetido que diste por bueno ya no pide una regla", async () => {
   const { aceptar } = await import("./aceptados.js");
   const { mkdtempSync } = await import("node:fs");

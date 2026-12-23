@@ -8,6 +8,7 @@ import { join } from "node:path";
 import YAML from "yaml";
 
 const flujo = YAML.parse(readFileSync("plantillas/guardian.yml", "utf-8"));
+const deshacer: string = YAML.parse(readFileSync("plantillas/deshacer.yml", "utf-8")).jobs.deshacer.steps.find((s: any) => s.name === "Deshacer").run;
 
 test("plantilla (ronda 3, idea 4): espera a que el cliente acabe y solo revisa el último cambio de la sesión", () => {
   const esperar = flujo.jobs.esperar;
@@ -246,3 +247,46 @@ for (const flujo of ["guardian.yml", "mi-cambio.yml"])
     assert.equal(mal.veces, 2);
     assert.notEqual(mal.salida, 0);
   });
+
+// Mes simulado (23-12): lo que se ve al encadenar muchos cambios.
+/** Pulsa «Deshacer mi último cambio»: el mismo paso del flujo, firmado por el Guardián. */
+function pulsarDeshacer(r: ReturnType<typeof repositorio>) {
+  r.git("fetch", "-q");
+  r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+  const { GIT_AUTHOR_NAME: _, GIT_AUTHOR_EMAIL: __, ...env } = process.env;
+  execFileSync("bash", ["-e", "-c", deshacer], { cwd: join(r.dir, "despues"), env: { ...env, GIT_CONFIG_GLOBAL: "/dev/null", HASTA: "ultimo", GITHUB_STEP_SUMMARY: join(r.dir, "resumen") }, stdio: "ignore" });
+  r.git("fetch", "-q");
+}
+
+test("deshacer: un cambio que se quitó de main se deshace él, no el bueno de antes", () => {
+  const r = repositorio();
+  try {
+    r.guardar("bueno.json", "bueno\n", "Create bueno.json (via Pages CMS)");
+    r.subir("main", "main:contenido");
+    r.guardar("a.json", "roto\n", "Update a.json (via Pages CMS)");
+    r.subir("main");
+    r.paso("publicar", (s) => /Quitar de main/.test(s.name ?? ""), { BASE: r.mirar().base, GIT_AUTHOR_NAME: "Guardián" }); // así firma en GitHub
+    pulsarDeshacer(r);
+    assert.equal(r.ver("contenido", "a.json"), "uno");
+    assert.equal(r.ver("contenido", "bueno.json"), "bueno");
+  } finally {
+    r.fin();
+  }
+});
+
+test("deshacer: la foto que se subió para ese cambio se va con él; otra que no usa, no", () => {
+  const r = repositorio();
+  try {
+    r.git("checkout", "-q", "contenido");
+    r.guardar("otra.jpg", "otra", "Create otra.jpg (via Pages CMS)");
+    r.guardar("nueva.heic", "foto", "Create nueva.heic (via Pages CMS)");
+    r.guardar("a.json", "foto: nueva.heic\n", "Update a.json (via Pages CMS)");
+    r.subir("contenido");
+    pulsarDeshacer(r);
+    assert.equal(r.ver("contenido", "a.json"), "uno");
+    assert.throws(() => r.ver("contenido", "nueva.heic"));
+    assert.equal(r.ver("contenido", "otra.jpg"), "otra");
+  } finally {
+    r.fin();
+  }
+});

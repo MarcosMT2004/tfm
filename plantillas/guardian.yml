@@ -339,7 +339,10 @@ jobs:
           git config user.email "guardian@users.noreply.github.com"
           cambios=$(git log --first-parent --no-merges --format='%H %s' "$BASE..$GITHUB_SHA" | grep '(via Pages CMS)$' | cut -d' ' -f1)
           git checkout -B quitar "$GITHUB_SHA"
-          git revert --no-edit $cambios
+          # con mensaje propio y no el de Git («This reverts commit…»): el cambio sigue en «contenido», y
+          # «Deshacer» lo daría por deshecho y quitaría uno bueno de antes
+          git revert --no-commit $cambios
+          git commit -m "Guardián: fuera de la web hasta que se arregle (sigue en «contenido»)"
           # «-s ours»: contenido apunta que ya conoce esa marcha atrás, pero se queda con lo del cliente
           git checkout -B contenido origin/contenido
           if git merge --no-edit -X theirs "$GITHUB_SHA"; then git merge --no-edit -s ours quitar; else git merge --abort; fi

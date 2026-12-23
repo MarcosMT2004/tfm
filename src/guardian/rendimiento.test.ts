@@ -1,7 +1,11 @@
 // Pruebas de la mejora 4 de la segunda tanda (2026-12-16): velocidad y Google en cada cambio.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avisosDeRendimiento, type Medida } from "./rendimiento.js";
+import { createServer } from "node:http";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { avisosDeRendimiento, medirPagina, type Medida } from "./rendimiento.js";
 
 const base: Medida = { bytes: 400_000, archivos: 12, titulo: "Panadería Luna · Pan de masa madre", descripcion: "Pan de masa madre cada mañana", h1: 1, fotosSinAlt: 0, idioma: "es" };
 
@@ -33,4 +37,20 @@ test("avisosDeRendimiento: lo que ya estaba mal antes no se repite; un título q
   assert.deepEqual(avisosDeRendimiento(mal, { ...mal }), []);
   const largo = avisosDeRendimiento(base, { ...base, titulo: "Panadería Luna · Pan de masa madre, bollería y café de especialidad en el centro" });
   assert.match(largo[0].que, /Google lo cortará/);
+});
+
+test("medirPagina: cuenta todo lo que baja, también las fotos que tardan, y siempre lo mismo (mes simulado del 23-12)", async () => {
+  // una foto que carga al bajar y tarda segundo y medio (GitHub, o un ordenador ocupado)
+  const lenta = createServer((_, res) => setTimeout(() => res.end(Buffer.alloc(200_000)), 1500)).listen(0);
+  const dir = mkdtempSync(join(tmpdir(), "peso-"));
+  try {
+    const html = `<!doctype html><h1>Hola</h1><img alt="" src="a.jpg"><img alt="" src="b.jpg"><img alt="" src="c.jpg"><div style="height:9000px"></div><img loading="lazy" alt="" width="100" height="100" src="http://127.0.0.1:${(lenta.address() as any).port}/foto.jpg">`;
+    writeFileSync(join(dir, "index.html"), html);
+    for (const f of "abc") writeFileSync(join(dir, `${f}.jpg`), Buffer.alloc(150_000));
+    const veces = [await medirPagina(dir, "index.html"), await medirPagina(dir, "index.html"), await medirPagina(dir, "index.html")];
+    assert.deepEqual(veces.map((v) => v.bytes), Array(3).fill(html.length + 450_000 + 200_000));
+  } finally {
+    lenta.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

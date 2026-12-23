@@ -6,6 +6,7 @@
 // Los estilos van dentro de cada etiqueta porque Gmail y Outlook quitan buena parte de los que van aparte, y no
 // hay imágenes de fuera: las capturas viajan dentro del propio correo («cid:», ronda 20) y se ven en su sitio, no
 // como archivos sueltos al final. El texto se entiende igual aunque el programa no las enseñe.
+import { execFileSync } from "node:child_process";
 import type { Resultado } from "./resultado.js";
 
 export interface DatosDelCorreo {
@@ -15,8 +16,26 @@ export interface DatosDelCorreo {
   /** Dirección del panel del cliente. Sin ella no sale el botón. */
   panel?: string;
   marca?: { nombre?: string; color?: string };
+  /** Cuántas veces ha guardado sin que se publique nada. Con más de una, lo que frena puede no ser lo último. */
+  sinPublicar?: number;
   /** Las imágenes que van en el correo (panel.png, comparacion.png). */
   adjuntos?: string[];
+}
+
+/**
+ * Cuántos cambios del panel siguen guardados sin publicar: los que hay en «contenido» y no en lo publicado, menos los
+ * deshechos (los firma el Guardián). Una foto subida no cuenta aparte: va con el cambio que la usa. Sin Git, no se sabe.
+ */
+export function cambiosSinPublicar(antes: string, despues: string): number | undefined {
+  const git = (carpeta: string, ...a: string[]) => execFileSync("git", ["-C", carpeta, ...a], { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    const lineas = git(despues, "log", "--no-merges", "--grep=(via Pages CMS)", "--format=%an|%s", `${git(antes, "rev-parse", "HEAD")}..HEAD`).split("\n").filter(Boolean);
+    const cuentan = lineas.filter((l) => !/Create \S.*\.(jpe?g|png|webp|avif|gif|heic|svg|pdf|mp4)\b/i.test(l));
+    const deshechos = cuentan.filter((l) => l.startsWith("Guardián|")).length;
+    return cuentan.length - 2 * deshechos;
+  } catch {
+    return undefined;
+  }
 }
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -77,12 +96,15 @@ export function htmlDelCorreo(d: DatosDelCorreo): string {
   };
   const cambio = (c: DatosDelCorreo["cambios"][number]) =>
     `<li style="margin:0 0 6px;"><b>${esc(c.campo)}</b><br>Antes: ${esc(c.antes)}<br>${publicado ? "Ahora" : "Tu cambio"}: ${esc(c.despues)}</li>`;
+  // con varios cambios parados, el botón quitaría el último, que puede ser bueno (mes simulado del 23-12: así se perdían)
+  const varios = !publicado && (d.sinPublicar ?? 0) > 1;
   const cuerpo = [
+    varios ? `<p style="margin:24px 0 0;"><b>Tienes ${d.sinPublicar} cambios guardados sin publicar.</b> Saldrán todos en cuanto corrijas esto.${d.panel ? " Es mejor corregir que deshacer: el botón «Deshacer mi último cambio» quita solo lo último que guardaste, y el fallo puede venir de antes." : ""}</p>` : "",
     publicado ? subtitulo("Lo que hemos visto") : subtitulo(graves.length === 1 ? "Corrige esto y guarda otra vez" : `Corrige estas ${graves.length} cosas y guarda otra vez`),
     ...(publicado ? leves : graves).map(aviso),
     d.panel ? `<p style="margin:20px 0 0;"><a href="${esc(d.panel)}" style="display:inline-block;padding:13px 22px;border-radius:8px;background:${colorDe(d.marca)};color:#ffffff;font-weight:bold;text-decoration:none;">Abrir mi panel</a></p>` : "",
     // el botón lo pone el Guardián en «Acciones»: una foto borrada, por ejemplo, vuelve con él (probado en Pages CMS el 23-12-2026)
-    d.panel && !publicado ? `<p style="margin:14px 0 0;">¿Prefieres dejarlo como estaba? En tu panel, en «Acciones», pulsa «Deshacer mi último cambio».</p>` : "",
+    d.panel && !publicado && !varios ? `<p style="margin:14px 0 0;">¿Prefieres dejarlo como estaba? En tu panel, en «Acciones», pulsa «Deshacer mi último cambio».</p>` : "",
     d.adjuntos?.includes("panel.png") ? subtitulo("El campo, en tu panel") + imagen("panel.png", "Dibujo de tu panel con el campo que hay que corregir marcado en rojo") : "",
     d.adjuntos?.includes("comparacion.png")
       ? subtitulo(publicado ? "Cómo se veía y cómo se ve ahora" : "Cómo está tu web y cómo quedaría") + imagen("comparacion.png", `Tu web en el móvil: a la izquierda, como ${publicado ? "estaba" : "está"}; a la derecha, con tu cambio`)

@@ -41,7 +41,7 @@ import { compararCapturas } from "./comparar.js";
 import { avisosDeRendimiento, medirPagina } from "./rendimiento.js";
 import { avisosDeTerceros, htmlDeLaWeb } from "./terceros.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
-import { htmlDelCorreo, textoDelCorreo } from "./correo.js";
+import { cambiosSinPublicar, htmlDelCorreo, textoDelCorreo } from "./correo.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 import { dibujarPanel } from "./foto-panel.js";
 import { type Arreglo, buscarCorte, fotoAArreglar, frasesDelArreglo, huellaGit, rehacerFoto, textoRecortado } from "./arreglos.js";
@@ -62,13 +62,16 @@ function entradasMiradas(dif: Diferencias, antes: string, despues: string): Entr
   const renombrada = (f: string) => dif.renombradas.find((r) => r.a === f)?.de;
   return dif.archivos.filter((f) => tocados.has(f.archivo)).map((f) => {
     const viejo = renombrada(f.archivo) ?? f.archivo;
-    const hermanas = dif.archivos.filter((h) => h !== f && h.campos === f.campos && dirname(h.archivo) === dirname(f.archivo) && existsSync(join(antes, h.archivo)));
+    const deSuColeccion = dif.archivos.filter((h) => h !== f && h.campos === f.campos && dirname(h.archivo) === dirname(f.archivo));
+    const hermanas = deSuColeccion.filter((h) => existsSync(join(antes, h.archivo)));
+    const nuevas = deSuColeccion.filter((h) => !hermanas.includes(h) && existsSync(join(despues, h.archivo)) && dif.archivos.indexOf(h) < dif.archivos.indexOf(f));
     return {
       etiqueta: f.etiqueta,
       campos: f.campos,
       datos: leerDatos(join(despues, f.archivo), f.formato),
       antes: existsSync(join(antes, viejo)) ? leerDatos(join(antes, viejo), f.formato) : undefined,
       hermanas: hermanas.map((h) => ({ nombre: nombre(h.archivo), datos: leerDatos(join(antes, h.archivo), h.formato) })),
+      nuevas: nuevas.map((h) => ({ nombre: nombre(h.archivo), datos: leerDatos(join(despues, h.archivo), h.formato) })),
     };
   });
 }
@@ -343,7 +346,7 @@ async function main() {
   if (correo && m.avisos.length && !delicados.length) {
     const repo = process.env.GITHUB_REPOSITORY;
     const adjuntos = ["panel.png", "comparacion.png"].filter((f) => capturas && existsSync(join(capturas, f)) && (f !== "comparacion.png" || vistaPrevia)); // dos fotos iguales no dicen nada
-    const html = htmlDelCorreo({ web: cfg.nombre, avisos: m.avisos, cambios: dif.cambios.map((c) => ({ campo: c.etiqueta, antes: corto(c.antes), despues: corto(c.despues) })), panel: repo && `https://app.pagescms.org/github/${repo}/contenido`, marca: cfg.marca, adjuntos });
+    const html = htmlDelCorreo({ web: cfg.nombre, avisos: m.avisos, cambios: dif.cambios.map((c) => ({ campo: c.etiqueta, antes: corto(c.antes), despues: corto(c.despues) })), panel: repo && `https://app.pagescms.org/github/${repo}/contenido`, marca: cfg.marca, adjuntos, sinPublicar: cambiosSinPublicar(antes, despues) });
     writeFileSync(correo, html);
     writeFileSync(correo.replace(/\.html$/, "") + ".txt", textoDelCorreo(html));
   }

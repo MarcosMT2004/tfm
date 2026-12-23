@@ -268,6 +268,7 @@ export interface EntradaMirada {
   datos: any;
   antes?: any; // sin esto, es una entrada nueva
   hermanas: { nombre: string; datos: any }[]; // las demás de su colección, publicadas
+  nuevas?: { nombre: string; datos: any }[]; // y las que siguen sin publicar, si van antes que esta (así se avisa de una sola)
 }
 
 const TEXTOS = ["string", "text", "rich-text", "markdown", "code"];
@@ -282,7 +283,7 @@ function nueva(e: EntradaMirada): Aviso[] {
   const nombre = (c: CampoPanel) => c.label || c.name;
   const cuentan = e.campos.filter((c) => TEXTOS.includes(c.type) && !(c as any).hidden && !c.list);
   // igual en todo menos en la fecha: se ha guardado dos veces, o se ha duplicado y no se ha cambiado nada
-  const gemela = e.hermanas.find((h) => cuentan.length && cuentan.every((c) => String(h.datos?.[c.name] ?? "").trim() === String(e.datos?.[c.name] ?? "").trim()));
+  const gemela = [...e.hermanas, ...(e.nuevas ?? [])].find((h) => cuentan.length && cuentan.every((c) => String(h.datos?.[c.name] ?? "").trim() === String(e.datos?.[c.name] ?? "").trim()));
   if (gemela) return [{ grave: false, donde: e.etiqueta, que: `es igual que «${gemela.nombre}»: saldrá dos veces en la web`, hacer: "si la has duplicado para cambiarla, cámbiala; si no, borra una de las dos" }];
   const avisos: Aviso[] = [];
   for (const c of cuentan) {

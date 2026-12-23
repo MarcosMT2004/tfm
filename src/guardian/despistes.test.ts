@@ -139,6 +139,13 @@ const texto100 = (t: string) => `${t}. `.repeat(12);
 const hermanas = [1, 2, 3].map((n) => ({ nombre: `noticia-${n}`, datos: { title: `Noticia ${n}`, date: `2026-0${n}-01`, body: texto100(`Cosas del mes ${n}`) } }));
 const entrada = (datos: any, h: { nombre: string; datos: any }[] = hermanas) => avisosDeEntradas([{ etiqueta: "Noticias «nueva»", campos, datos, hermanas: h }]);
 
+test("entrada repetida cuando la original tampoco se ha publicado: se avisa una vez (mes simulado del 23-12)", () => {
+  const datos = { title: "Cenas de empresa", date: "2026-11-26", body: texto100("Menús para grupos") };
+  const una = { nombre: "cenas", datos }, otra = { nombre: "cenas-copia", datos };
+  const dos = [{ etiqueta: "cenas", campos, datos, hermanas, nuevas: [] }, { etiqueta: "cenas-copia", campos, datos: otra.datos, hermanas, nuevas: [una] }];
+  assert.deepEqual(avisosDeEntradas(dos).map((a) => [a.donde, /igual que «cenas»/.test(a.que)]), [["cenas-copia", true]]);
+});
+
 test("entrada nueva repetida, con el texto de otra o a medias", () => {
   assert.match(entrada({ ...hermanas[1].datos })[0].que, /igual que «noticia-2»/);
   assert.match(entrada({ ...hermanas[1].datos, date: "2026-09-01" })[0].que, /igual que «noticia-2»/);

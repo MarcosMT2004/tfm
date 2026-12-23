@@ -67,8 +67,15 @@ function seForma(palabra: string, marcas: string, veces = 2): boolean {
   return false;
 }
 
+/**
+ * Palabras de cualquier carta que el diccionario no trae y se parecen a otra que sí («ajillo», «bajillo»). Salen de
+ * pasar 161 palabras de bar y restaurante: avisaba de 16, y un aviso falso cada semana hace que se dejen de leer.
+ */
+const DE_CARTA = new Set("ajillo boletus carrillera carrilleras lechazo lechazos salpicón escalivada mahonesa burrata foie rúcula quinoa tartar risotto risottos canelón canelones albariño".split(" "));
+
 /** ¿Está bien escrita? Vale tal cual, en minúsculas o con un comienzo como «des», «re» o «anti». */
 export function conoce(palabra: string): boolean {
+  if (DE_CARTA.has(palabra.toLowerCase())) return true;
   for (const p of new Set([palabra, palabra.toLowerCase()])) {
     if (seForma(p, "")) return true;
     for (let n = 1; n < p.length - 2; n++)
