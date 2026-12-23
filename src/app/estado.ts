@@ -2,7 +2,7 @@
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { actualizacionesAbiertas, propuestaAbierta, cabezaDeRama, conMemoria, correoAlCliente, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoCorreo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token, SIN_CONEXION } from "./github.js";
+import { actualizacionesAbiertas, propuestaAbierta, propuestasDeLaApp, cabezaDeRama, conMemoria, correoAlCliente, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoCorreo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token, SIN_CONEXION } from "./github.js";
 import { cambioSinRevisar } from "./vigilante.js";
 import { estadoPublicacion, mirarWebPublicada, ultimaFallida, type TipoPublicacion } from "./publicado.js";
 import { avisoDirectos } from "./directos.js";
@@ -38,6 +38,8 @@ export interface EstadoWeb {
   alDia?: boolean;
   /** La propuesta de actualización ya hecha y sin aceptar en GitHub: entonces lo que falta es aceptarla. */
   propuestaGuardian?: string;
+  /** Lo que ha preparado la app y espera a que se acepte (sin la de actualizar el Guardián, que va aparte). */
+  propuestas?: Awaited<ReturnType<typeof propuestasDeLaApp>>;
   /** Idea 4: cómo fue la publicación tras el último cambio publicado, y si la web en internet responde. */
   publicacion?: { tipo: TipoPublicacion; url?: string; web?: string; responde?: boolean; alDia?: boolean };
   /** Idea 5: cuántas reglas propuestas faltan en el panel de la web (leído de GitHub). */
@@ -124,6 +126,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
         if (directos) (e.pendientesExtra ??= []).push({ ...directos, enlace: directos.enlace || `/web/${web.id}#por-hacer` });
         if (directos?.urgencia === 1) e.sinRevisar = directos.que;
       }
+      if (conHistorial) e.propuestas = (await propuestasDeLaApp(web.repo).catch(() => [])).filter((p) => p.rama !== "guardian-actualizar");
       if (conHistorial) e.ramasViejas = await ramasViejas(web.repo).catch(() => undefined);
       // ronda 6, mejora 6: actualizaciones de Dependabot que siguen abiertas (las que no se pudieron unir solas)
       if (conHistorial && e.repo.guardianInstalado) {

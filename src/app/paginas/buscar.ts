@@ -7,7 +7,7 @@ import { buscarEnTextos, cambiarTexto, defDe, porQueNoCabe, type TextoDelPanel, 
 import { bajarContenido } from "../contenido-web.js";
 import { enClaro } from "../estado.js";
 import { abrirPullRequest } from "../github.js";
-import { crudo, cuantos, fallo, html, type Html, punto, vacio } from "../vista.js";
+import { enlacePropuesta, crudo, cuantos, fallo, html, type Html, punto, vacio } from "../vista.js";
 import { ConRepo, pantalla, ramaNueva, sinWebs, webs } from "./comun.js";
 
 /** Todos los textos del panel de una web, tal como están en «contenido». Las rutas de las fotos no: cambiarlas las rompe. */
@@ -85,11 +85,12 @@ export function ponerValor(datos: any, ruta: (string | number)[], valor: unknown
   o[ruta[ruta.length - 1]] = valor;
 }
 
-export async function proponerCambio(v: Record<string, string>): Promise<string> {
+export async function proponerCambio(v: Record<string, string>): Promise<string | { redirigir: string }> {
   const { q = "", nuevo = "" } = v;
   const enteras = v.enteras === "si";
   const volver = `/herramientas/buscar?${new URLSearchParams({ q, nuevo, ...(enteras ? { enteras: "si" } : {}) })}`;
   const hechas: Html[] = [];
+  const propuestas: string[] = [];
   for (const w of webs()) {
     const elegidos = new Set(Object.keys(v).filter((k) => k.startsWith(`${w.id}|`)).map((k) => k.slice(w.id.length + 1)));
     if (!elegidos.size || !q.trim() || !nuevo.trim()) continue;
@@ -112,14 +113,16 @@ export async function proponerCambio(v: Record<string, string>): Promise<string>
         cuerpo: [`En ${cuantos(cambios.length, "texto", "textos")}:`, "", ...cambios.slice(0, 100).map((t) => `- ${t.etiqueta}`), "", "Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
         archivos,
       });
-      hechas.push(html`<li>${punto("bien")}<div><strong>${w.nombre}</strong><p>${cuantos(cambios.length, "texto cambiado", "textos cambiados")}</p></div><a class="boton boton-principal" href="${url}">Abrir en GitHub</a></li>`);
+      hechas.push(html`<li>${punto("bien")}<div><strong>${w.nombre}</strong><p>${cuantos(cambios.length, "texto cambiado", "textos cambiados")}</p></div><a class="boton" href="${enlacePropuesta(w.id, url)}">Ver qué cambia</a></li>`);
+      propuestas.push(enlacePropuesta(w.id, url));
     } catch (e: any) {
       hechas.push(html`<li>${punto("mal")}<div><strong>${w.nombre}</strong><p>${enClaro(e, w.repo)}</p></div><a class="boton" href="${volver}">Volver</a></li>`);
     }
   }
+  if (propuestas.length === 1 && hechas.length === 1) return { redirigir: propuestas[0] };
   return pantalla(
     "Buscar y cambiar",
     `«${q}» por «${nuevo}»`,
-    hechas.length ? html`<ul class="propuestas">${hechas}</ul><p class="nota">Cada web tiene su propuesta. Al aceptarla, el Guardián la revisa antes de publicar.</p>` : fallo("No se ha cambiado nada", "Marca algún texto y escribe por qué se cambia.", [volver, "Volver"]),
+    hechas.length ? html`<ul class="propuestas">${hechas}</ul>${propuestas.length ? html`<p class="acciones"><a class="boton boton-principal" href="/propuestas">Aceptarlas</a> <span class="nota">Cada web tiene su propuesta. Al aceptarla, el Guardián la revisa antes de publicar.</span></p>` : ""}` : fallo("No se ha cambiado nada", "Marca algún texto y escribe por qué se cambia.", [volver, "Volver"]),
   );
 }

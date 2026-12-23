@@ -13,7 +13,7 @@ import { problemasDelVigilante, type ProblemaVigilante } from "./vigilante.js";
 
 export { ARCHIVO_TOKEN, token, SIN_CONEXION, ErrorGitHub, falloDeGitHub, modoSinInternet, conMemoria, pedirConCache, edadDeLoServido, releer, guardarToken, pedirGitHub, enviarGitHub } from "./github-conexion.js";
 export { vaciarCache, type Paso, historial, imagenDelArtefacto, arregloDeEjecucion, correoDeLosPasos, correoDeLosTrabajos, estadoCorreo, correoAlCliente } from "./github-historial.js";
-export { lanzarFlujo, ramasViejas, borrarRamasViejas, abrirPullRequest, actualizacionesAbiertas, propuestaAbierta } from "./github-propuestas.js";
+export { lanzarFlujo, ramasViejas, borrarRamasViejas, abrirPullRequest, actualizacionesAbiertas, propuestaAbierta, type Propuesta, propuestasDeLaApp, leerPropuesta, aceptarPropuesta, descartarPropuesta } from "./github-propuestas.js";
 
 async function existe(ruta: string): Promise<boolean> {
   try {

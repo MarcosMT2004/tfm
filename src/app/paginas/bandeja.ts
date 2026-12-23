@@ -20,6 +20,7 @@ export function textoBoton(enlace: string): string {
   if (/^https:\/\/github\.com\//.test(enlace)) return "Abrir en GitHub";
   if (/^https:\/\/app\.pagescms\.org\//.test(enlace)) return "Abrir el panel";
   if (/^https?:/.test(enlace)) return "Abrir la web";
+  if (/\/propuesta\/\d+$/.test(enlace)) return "Ver y aceptar";
   if (enlace.includes("?cambio=")) return "Ver el cambio";
   if (enlace.endsWith("/historial")) return "Ver el historial";
   if (enlace.endsWith("/reglas")) return "Elegir reglas";
@@ -59,8 +60,8 @@ export function filasDeMejoras(ps: Pendiente[]): Html[] {
     <div class="tarea-texto">
       <p class="tarea-de">${actualizar.length} webs</p>
       <h3>Hay una versión nueva del Guardián</h3>
-      <p class="tarea-hacer">Siguen protegidas con la que tienen. Pulsa cada una y acepta la propuesta en GitHub.</p>
-      <div class="acciones">${actualizar.map((p) => html`<form method="post" action="${p.accion!.ruta}"><button class="boton" type="submit"><span class="solo-lector">Actualizar el Guardián de </span>${p.web.nombre}</button></form>`)}</div>
+      <p class="tarea-hacer">Siguen protegidas con la que tienen. Se prepara en todas a la vez y la aceptas al final.</p>
+      <div class="acciones"><form method="post" action="/guardian/actualizar" data-espera="Preparando la versión nueva en ${actualizar.length} webs"><button class="boton boton-principal" type="submit">Actualizar las ${actualizar.length}</button></form>${actualizar.map((p) => html`<form method="post" action="${p.accion!.ruta}"><button class="boton" type="submit"><span class="solo-lector">Actualizar el Guardián de </span>${p.web.nombre}</button></form>`)}</div>
     </div>
   </li>`;
   return [junta, ...ps.filter((p) => !actualizar.includes(p)).map((p) => filaDePendiente(p))];

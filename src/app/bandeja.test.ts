@@ -115,8 +115,8 @@ test("pendientes: con la propuesta ya abierta, lo que falta es aceptarla y el bo
   for (const extra of [undefined, [sinRevisar]]) {
     const [p] = pendientes([web({ alDia: false, propuestaGuardian: url, pendientesExtra: extra })]);
     assert.equal(p.accion, undefined);
-    assert.equal(p.enlace, url);
-    assert.match(p.hacer, /Merge pull request/);
+    assert.equal(p.enlace, "/web/w/propuesta/9");
+    assert.match(p.hacer, /solo falta aceptarla/);
   }
 });
 

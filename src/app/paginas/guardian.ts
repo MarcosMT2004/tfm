@@ -3,13 +3,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { conBotones } from "../../guardian/botones.js";
 import { flujosExtra } from "../actualizaciones.js";
-import { estadoWeb, EstadoWeb, guardadosEnElPanel } from "../estado.js";
+import { enClaro, estadoWeb, EstadoWeb, guardadosEnElPanel } from "../estado.js";
 import { abrirPullRequest, archivosDeLaRaiz, ErrorGitHub, leerArchivo, propuestaAbierta, releer } from "../github.js";
 import { ICONO_ORDEN } from "../iconos.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
 import { DATOS_CORREO, type PasoPuesta, pasosPuesta } from "../puesta-en-marcha.js";
-import { Web } from "../registro.js";
-import { bloque, crudo, fecha, html, Html, markdown, punto } from "../vista.js";
+import { leerWebs, Web } from "../registro.js";
+import { aVerla, bloque, crudo, enlacePropuesta, fallo, fecha, html, Html, markdown, pagina, punto } from "../vista.js";
 import { ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 /** La pestaña «Guardián» de una web que ya lo tiene: qué versión lleva, qué hace por ella y el botón de actualizar. */
@@ -20,9 +20,9 @@ export function guardianPuesto(w: Web, e: EstadoWeb): Html {
       ? bloque("marca", ICONO_ORDEN, "Hay una versión nueva del Guardián", `La web sigue protegida con la que tiene. ${version}`)
       : bloque("bien", ICONO_ORDEN, "El Guardián está al día", `Revisa cada cambio del cliente antes de publicarlo. ${version}`);
   const boton = e.propuestaGuardian
-    ? html`<p><a class="boton boton-principal" href="${e.propuestaGuardian}">Aceptar la actualización en GitHub</a></p>`
+    ? html`<p><a class="boton boton-principal" href="${enlacePropuesta(w.id, e.propuestaGuardian)}">Ver y aceptar la actualización</a></p>`
     : e.alDia === false
-      ? html`<form class="acciones" method="post" action="/web/${w.id}/guardian"><button class="boton boton-principal" type="submit">Actualizar el Guardián</button> <span class="nota">Prepara una propuesta en GitHub. La web no cambia hasta que la aceptes.</span></form>`
+      ? html`<form class="acciones" method="post" action="/web/${w.id}/guardian"><button class="boton boton-principal" type="submit">Actualizar el Guardián</button> <span class="nota">Se prepara y la ves antes de aceptarla.</span></form>`
       : "";
   return html`${cabeza}${boton}
     <h2>Qué hace en esta web</h2>
@@ -117,44 +117,48 @@ export function listaPuesta(pasos: PasoPuesta[]): Html {
 
 const MARCA_HECHO = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>`;
 
-/** Abre la pull request para instalar o poner al día el Guardián, y cuenta qué ha pasado. */
-export async function proponerGuardian(w: Web): Promise<string> {
+/** Prepara en GitHub la propuesta de instalar o poner al día el Guardián y devuelve su dirección. */
+async function prepararPropuesta(w: Web, e: EstadoWeb): Promise<string> {
+  if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub apuntado.");
+  const instalado = e.repo?.guardianInstalado;
+  if (!instalado && !e.instalar) throw new Error("Primero hay que preparar la web (Añadir web) para tener sus archivos de instalación.");
+  const flujoActual = (await leerArchivo(w.repo, ".github/workflows/guardian.yml", "main", true)) ?? "";
+  const archivos = instalado ? archivosParaActualizar(flujoActual) : archivosParaInstalar(join(w.resultados!, "instalar"), ".", !(await leerArchivo(w.repo, ".pages.yml", "main", true)));
+  // ronda 6: informe del mes, actualizaciones probadas solas y dependabot.yml (según lo que usa la web)
+  for (const [ruta, datos] of flujosExtra(await archivosDeLaRaiz(w.repo).catch(() => []), flujoActual || archivos.get(".github/workflows/guardian.yml")?.toString() || "")) archivos.set(ruta, datos);
+  // si la web tiene lista de lo que no se publica (se publica desde la raíz), que no publique lo del Guardián
+  const ignorar = await leerArchivo(w.repo, ".assetsignore", "main", true);
+  const ignorarNuevo = ignorar === undefined ? undefined : assetsIgnoreConGuardian(ignorar);
+  if (ignorarNuevo) archivos.set(".assetsignore", Buffer.from(ignorarNuevo));
+  // ronda 7: los botones del cliente en su panel (deshacer y volver a revisar), si todavía no los tiene
+  const panel = archivos.get(".pages.yml")?.toString("utf-8") ?? (await leerArchivo(w.repo, ".pages.yml", "main", true));
+  const panelNuevo = panel && conBotones(panel);
+  if (panelNuevo) archivos.set(".pages.yml", Buffer.from(panelNuevo));
+  const v = versionLocal();
+  return abrirPullRequest(w.repo, {
+    rama: instalado ? "guardian-actualizar" : "guardian-instalar",
+    titulo: instalado ? `Guardián: poner al día (versión del ${v.fecha})` : "Guardián: revisar los cambios del panel antes de publicarlos",
+    cuerpo: [
+      instalado ? "Pone al día la copia del Guardián que lleva la web. Se conservan su flujo de publicar y sus paquetes." : "Instala el Guardián: revisa cada cambio del panel (rama `contenido`) antes de pasarlo a `main`.",
+      "",
+      `- Versión de la herramienta: \`${v.huella}\` (${v.fecha})`,
+      `- Archivos: ${archivos.size}`,
+      panelNuevo ? "- En el panel del cliente salen dos botones: «Deshacer mi último cambio» y «Volver a revisar mi web»" : "",
+      instalado ? "" : "\nDespués de aceptarla, vuelve a la app: en «Instalar el Guardián» te dice el paso que sigue. La rama `contenido` se crea sola.",
+      "",
+      "Propuesta hecha desde la app del Guardián.",
+    ].join("\n"),
+    archivos,
+    renovar: CARPETA_HERRAMIENTA,
+  });
+}
+
+/** «Actualizar el Guardián» o «Preparar la propuesta»: al acabar, a verla y aceptarla. */
+export async function proponerGuardian(w: Web): Promise<string | { redirigir: string }> {
   const e = await estadoWeb(w, false);
   let cuerpo: Html;
   try {
-    if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub apuntado.");
-    const instalado = e.repo?.guardianInstalado;
-    if (!instalado && !e.instalar) throw new Error("Primero hay que preparar la web (Añadir web) para tener sus archivos de instalación.");
-    const flujoActual = (await leerArchivo(w.repo, ".github/workflows/guardian.yml", "main", true)) ?? "";
-    const archivos = instalado ? archivosParaActualizar(flujoActual) : archivosParaInstalar(join(w.resultados!, "instalar"), ".", !(await leerArchivo(w.repo, ".pages.yml", "main", true)));
-    // ronda 6: informe del mes, actualizaciones probadas solas y dependabot.yml (según lo que usa la web)
-    for (const [ruta, datos] of flujosExtra(await archivosDeLaRaiz(w.repo).catch(() => []), flujoActual || archivos.get(".github/workflows/guardian.yml")?.toString() || "")) archivos.set(ruta, datos);
-    // si la web tiene lista de lo que no se publica (se publica desde la raíz), que no publique lo del Guardián
-    const ignorar = await leerArchivo(w.repo, ".assetsignore", "main", true);
-    const ignorarNuevo = ignorar === undefined ? undefined : assetsIgnoreConGuardian(ignorar);
-    if (ignorarNuevo) archivos.set(".assetsignore", Buffer.from(ignorarNuevo));
-    // ronda 7: los botones del cliente en su panel (deshacer y volver a revisar), si todavía no los tiene
-    const panel = archivos.get(".pages.yml")?.toString("utf-8") ?? (await leerArchivo(w.repo, ".pages.yml", "main", true));
-    const panelNuevo = panel && conBotones(panel);
-    if (panelNuevo) archivos.set(".pages.yml", Buffer.from(panelNuevo));
-    const v = versionLocal();
-    const url = await abrirPullRequest(w.repo, {
-      rama: instalado ? "guardian-actualizar" : "guardian-instalar",
-      titulo: instalado ? `Guardián: poner al día (versión del ${v.fecha})` : "Guardián: revisar los cambios del panel antes de publicarlos",
-      cuerpo: [
-        instalado ? "Pone al día la copia del Guardián que lleva la web. Se conservan su flujo de publicar y sus paquetes." : "Instala el Guardián: revisa cada cambio del panel (rama `contenido`) antes de pasarlo a `main`.",
-        "",
-        `- Versión de la herramienta: \`${v.huella}\` (${v.fecha})`,
-        `- Archivos: ${archivos.size}`,
-        panelNuevo ? "- En el panel del cliente salen dos botones: «Deshacer mi último cambio» y «Volver a revisar mi web»" : "",
-        instalado ? "" : "\nDespués de aceptarla, vuelve a la app: en «Instalar el Guardián» te dice el paso que sigue. La rama `contenido` se crea sola.",
-        "",
-        "Propuesta hecha desde la app del Guardián.",
-      ].join("\n"),
-      archivos,
-      renovar: CARPETA_HERRAMIENTA,
-    });
-    cuerpo = salioBien("Ya casi está: falta aceptarla.", "Abre la propuesta y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Hasta entonces la web no cambia.", html`<a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a> ${instalado ? html`<a class="boton" href="/pendiente">Volver a Pendiente</a>` : html`<a class="boton" href="/web/${w.id}/instalar">Ya la he aceptado</a>`}`);
+    return aVerla(w, await prepararPropuesta(w, e));
   } catch (err: any) {
     const yaAlDia = err instanceof ErrorGitHub && err.estado === 200; // «No hay nada que cambiar»
     cuerpo = yaAlDia
@@ -162,4 +166,20 @@ export async function proponerGuardian(w: Web): Promise<string> {
       : noSePudoProponer(err, "No se ha podido preparar la propuesta", [`/web/${w.id}`, "Volver"]);
   }
   return ficha(e, e.repo?.guardianInstalado ? "resumen" : "instalar", cuerpo, `Guardián · ${w.nombre}`);
+}
+
+/** Una versión nueva del Guardián, en todas las webs que la necesitan de una vez. Después se aceptan juntas en «Propuestas». */
+export async function actualizarGuardianes(): Promise<string | { redirigir: string }> {
+  const estados = await Promise.all(leerWebs().filter((w) => w.repo && w.tipo !== "ajena").map((w) => estadoWeb(w)));
+  const mal: string[] = [];
+  await Promise.all(
+    estados.filter((e) => e.alDia === false && !e.propuestaGuardian).map((e) =>
+      prepararPropuesta(e.web, e).catch((err) => {
+        // estado 200: «no hay nada que cambiar», la web ya la tenía
+        if (!(err instanceof ErrorGitHub && err.estado === 200)) mal.push(`${e.web.nombre}: ${enClaro(err, e.web.repo)}.`);
+      }),
+    ),
+  );
+  if (!mal.length) return { redirigir: "/propuestas" };
+  return pagina({ titulo: "Actualizar el Guardián", seccion: "pendiente", cuerpo: fallo("Alguna web no se ha podido preparar", mal.join(" "), ["/propuestas", "Ver las que sí"]) });
 }

@@ -271,7 +271,7 @@ export async function guardarToken(t: string): Promise<{ usuario?: string; error
   return { usuario };
 }
 
-export async function enviar(ruta: string, metodo: "POST" | "PATCH" | "DELETE", cuerpo?: unknown): Promise<any> {
+export async function enviar(ruta: string, metodo: "POST" | "PATCH" | "PUT" | "DELETE", cuerpo?: unknown): Promise<any> {
   if (sinInternet) throw new ErrorGitHub(0, "Modo sin internet: no se puede proponer nada a GitHub");
   const t = token();
   if (!t) throw new ErrorGitHub(401, "Hace falta un token de GitHub para proponer cambios");

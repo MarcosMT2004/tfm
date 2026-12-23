@@ -173,7 +173,7 @@ export function portadaHerramientas(): string {
   return pagina({
     titulo: "Herramientas",
     seccion: "herramientas",
-    cuerpo: html`<div class="banda"><div class="encabezado"><div><h1>Herramientas</h1><p class="subtitulo">Trabajo que ya no haces a mano. Todo se propone en GitHub: nada cambia hasta que lo aceptas.</p></div></div></div>
+    cuerpo: html`<div class="banda"><div class="encabezado"><div><h1>Herramientas</h1><p class="subtitulo">Trabajo que ya no haces a mano. Nada cambia en una web hasta que lo ves y lo aceptas.</p></div></div></div>
       <div class="encontrar" data-encontrar hidden><label class="solo-lector" for="encontrar">Encontrar una herramienta</label><input type="search" id="encontrar" placeholder="¿Qué quieres hacer? Precios, cookies, cobrar…" autocomplete="off"><nav aria-label="Las que más usas"></nav></div>
       ${(Object.keys(FASES) as (keyof typeof FASES)[]).map((f) => html`<section class="fase-herramientas"><h2 class="grupo-herramientas">${FASES[f]}</h2>${tarjetas(HERRAMIENTAS.filter((h) => h.fase === f))}</section>`)}
       <p class="nota nada-encontrado" role="status" hidden>No hay ninguna con esa palabra. Prueba con otra o borra lo escrito para verlas todas.</p>`,

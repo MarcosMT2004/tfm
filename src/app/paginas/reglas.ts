@@ -9,7 +9,7 @@ import { ICONO_ORDEN } from "../iconos.js";
 import { Web } from "../registro.js";
 import { aplicarElegidas, apuntarDecision, panelDeLaCopia, reglaPuesta, reglasMedidas } from "../reglas-elegidas.js";
 import { agruparPorTipo, nombreEnElPanel, type TipoDeRegla } from "../reglas-por-tipo.js";
-import { bloque, crudo, cuantos, html, Html } from "../vista.js";
+import { aVerla, bloque, crudo, cuantos, html, Html } from "../vista.js";
 import { ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 /**
@@ -76,7 +76,7 @@ export async function reglasWeb(w: Web): Promise<string> {
             ? html`<details class="plegado"><summary>Más reglas, por lo que ya tiene escrito la web</summary><p class="nota">Estas no se han probado: salen de mirar sus textos. Marca solo las que tengan sentido.</p>${filasDeReglas(deducidas, false, puede)}</details>`
             : html`<h2>Por lo que ya tiene escrito la web</h2><p class="nota">No se han probado: salen de mirar sus textos. Desmarca lo que no quieras; abre una fila para elegir campo a campo.</p>${filasDeReglas(deducidas, puede, puede)}`
           : ""}
-        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit" data-proponer${marcadas ? "" : crudo(" disabled")}>${textoProponer(marcadas)}</button> <span class="nota">Se abre una propuesta en GitHub. El panel no cambia hasta que la aceptas.</span></p>` : html`<p class="nota">${w.repo ? "Es una web del experimento: no se proponen cambios en su repositorio." : "Esta web no tiene su repositorio de GitHub apuntado, así que no se pueden proponer."}</p>`}
+        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit" data-proponer${marcadas ? "" : crudo(" disabled")}>${textoProponer(marcadas)}</button> <span class="nota">Luego ves el cambio y lo aceptas. Hasta entonces, el panel sigue igual.</span></p>` : html`<p class="nota">${w.repo ? "Es una web del experimento: no se proponen cambios en su repositorio." : "Esta web no tiene su repositorio de GitHub apuntado, así que no se pueden proponer."}</p>`}
       </form>` : ""}
       ${yaEstan.length ? html`<details class="plegado"><summary>Las que ya están en su panel</summary>${filasDeReglas(yaEstan, false, false)}</details>` : ""}
       ${panel.deLaWeb || !puede ? "" : html`<p class="nota">No se ha podido leer el panel en GitHub: se compara con el de la copia de prueba.</p>`}`,
@@ -97,7 +97,7 @@ export async function panelActual(w: Web, reglas: Regla[], fresco = false): Prom
 }
 
 /** Propone el .pages.yml con las reglas elegidas y apunta la decisión. */
-export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<string> {
+export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<string | { redirigir: string }> {
   const e = await estadoWeb(w, false);
   const reglas = reglasDeLaWeb(w); // las del Cliente Torpe y, detrás, las rápidas (mismo orden que en las pantallas)
   const panel = await panelActual(w, reglas, true); // al proponer, el panel de ahora mismo
@@ -114,7 +114,7 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
       archivos: new Map([[".pages.yml", Buffer.from(aplicarElegidas(panel.texto, reglas, elegidas))]]),
     });
     apuntarDecision(w.id, reglas, elegidas, yaPuestas); // cuando ya hay propuesta: un intento fallido no es una decisión
-    cuerpo = salioBien(`Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.`, "Ábrela y pulsa el botón verde «Merge pull request» y luego «Confirm merge». El panel cambia al aceptarla.", html`<a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a>${e.instalar && !e.repo?.guardianInstalado ? html` <a class="boton" href="/web/${w.id}/instalar">Ya la he aceptado</a>` : ""}`);
+    return aVerla(w, url);
   } catch (err: any) {
     cuerpo = noSePudoProponer(err, "No se ha podido preparar la propuesta", [`/web/${w.id}/reglas`, "Volver"]);
   }

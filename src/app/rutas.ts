@@ -37,7 +37,7 @@ import { archivoExamen, examinar, paginaComparar, paginaExamen, paginaExaminar, 
 import { paginaExcel, plantillaExcel, proponerExcel } from "./paginas/excel.js";
 import { informeWeb, proponerArregloCss } from "./paginas/fallos.js";
 import { aligerarFotos, fotoAligerada, fotoSinUsar, paginaFotos, proponerBorrarFotos, proponerFotos } from "./paginas/fotos.js";
-import { instalarWeb, proponerGuardian } from "./paginas/guardian.js";
+import { actualizarGuardianes, instalarWeb, proponerGuardian } from "./paginas/guardian.js";
 import { portadaHerramientas } from "./paginas/herramientas.js";
 import { correoWeb, historialWeb } from "./paginas/historial.js";
 import { informeMensualPdf, mensualWeb } from "./paginas/informe-mes.js";
@@ -49,6 +49,7 @@ import { paginaNueva, pdfNueva, vistaNueva } from "./paginas/nueva.js";
 import { paginaPanelHecho, paginaPonerPanel, ponerPanelTarea, portadaDelPanel } from "./paginas/poner-panel.js";
 import { paginaPresupuesto, pdfPresupuesto, vistaPresupuesto } from "./paginas/presupuesto.js";
 import { formularioProbar, probar } from "./paginas/probar.js";
+import { aceptarUna, aceptarVarias, descartarUna, paginaPropuesta, paginaPropuestas } from "./paginas/propuesta.js";
 import { proponerReglas, reglasWeb } from "./paginas/reglas.js";
 import { paginaResenas, pdfResenas, vistaResenas } from "./paginas/resenas.js";
 import { resumenWeb } from "./paginas/resumen.js";
@@ -152,6 +153,14 @@ export const RUTAS: Ruta[] = [
       return noSePuede("No se pudieron borrar", "GitHub no deja borrar las ramas", "El token necesita permiso de escritura en «Contents».", ["/token", "Revisar el token"], e.message);
     }
   }),
+
+  // ── Lo que ha preparado la app: verlo y aceptarlo sin entrar en GitHub ──
+  get("/propuestas", () => paginaPropuestas()),
+  post("/propuestas/aceptar", ({ v }) => aceptarVarias(v)),
+  getWeb("/propuesta/:n", ({ w, p }) => paginaPropuesta(w, Number(p.n))),
+  postWeb("/propuesta/:n/aceptar", ({ w, p, v }) => aceptarUna(w, Number(p.n), v.sha ?? "")),
+  postWeb("/propuesta/:n/descartar", ({ w, p }) => descartarUna(w, Number(p.n))),
+  post("/guardian/actualizar", () => actualizarGuardianes()),
 
   // ── Un cambio del cliente ──
   // vista previa (segunda tanda, mejora 1): las imágenes que dejó el Guardián en GitHub

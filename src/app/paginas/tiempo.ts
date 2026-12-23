@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { bajarContenido } from "../contenido-web.js";
 import { abrirPullRequest, leerBinario, versionesDe } from "../github.js";
 import { claveRecuperable, fotosQueFaltan, loQueHabia, meses, type Recuperable, recuperar } from "../tiempo.js";
-import { bloque, crudo, cuantos, fecha, html, type Html, mayuscula } from "../vista.js";
-import { ConRepo, DIBUJO_BIEN, elegirWeb, noSePudo, pantalla, propuestaLista, ramaNueva, sinWebs, webDe, webs } from "./comun.js";
+import { aVerla, bloque, crudo, cuantos, fecha, html, type Html, mayuscula } from "../vista.js";
+import { ConRepo, DIBUJO_BIEN, elegirWeb, noSePudo, pantalla, ramaNueva, sinWebs, webDe, webs } from "./comun.js";
 
 const NOMBRE_MES = (mes: string) => mayuscula(new Date(`${mes}-15T12:00:00Z`).toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" }));
 
@@ -55,7 +55,7 @@ export async function paginaTiempo(id?: string, sha?: string): Promise<string> {
   return pantalla("Máquina del tiempo", "Lo que ha escrito el cliente en su panel, tal como estaba cualquier día.", webs().length ? html`${elegirWeb("/herramientas/tiempo", w)}${cuerpo}` : sinWebs());
 }
 
-export async function proponerRecuperar(v: Record<string, string>): Promise<string> {
+export async function proponerRecuperar(v: Record<string, string>): Promise<string | { redirigir: string }> {
   const w = webDe(v.web);
   if (!w || !/^\w{6,40}$/.test(v.version ?? "")) return paginaTiempo(v.web);
   const volver = `/herramientas/tiempo?web=${w.id}&version=${v.version}`;
@@ -74,7 +74,7 @@ export async function proponerRecuperar(v: Record<string, string>): Promise<stri
       cuerpo: ["Vuelve a poner esto, sin quitar nada de lo que se ha añadido después:", "", ...elegidas.slice(0, 100).map((c) => `- ${c.etiqueta}`), "", "Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
       archivos,
     });
-    cuerpo = propuestaLista(`${mayuscula(cuantos(elegidas.length, "cosa recuperada", "cosas recuperadas"))} en ${w.nombre}. Al aceptarla, el Guardián revisa la web y la publica.`, url);
+    return aVerla(w, url);
   } catch (e) {
     cuerpo = noSePudo("No se ha podido recuperar", e, volver);
   }

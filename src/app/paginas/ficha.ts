@@ -21,7 +21,7 @@ export function estado(tono: Tono, texto: string): Html {
 
 type Pestana = "resumen" | "informe" | "reglas" | "historial" | "instalar";
 
-export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: string): string {
+export function ficha(e: EstadoWeb, actual: Pestana | undefined, cuerpo: Html, titulo?: string): string {
   const w = e.web;
   const pestanas: [Pestana, string, boolean][] = [
     ["resumen", "Resumen", true],

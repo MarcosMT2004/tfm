@@ -256,3 +256,11 @@ Marcos pidió que las pantallas no se vean tan grandes, con Resultados como ejem
 - Con datos viejos en pantalla, la línea de arriba dice de cuándo son y por qué no llegan los nuevos.
 - Los errores, en español: qué pasa, qué hacer y un botón. Lo técnico, plegado en «Detalle técnico».
 - «Mis webs» enseña como mucho tres cosas urgentes y un botón a Pendiente. Con más de ocho webs, en el móvil las tarjetas van sin foto.
+
+## Bloques más tranquilos y aceptar sin salir (24-12-2026, ronda 26)
+
+Marcos: «los cuadrados que son súper grandes y súper llamativos, hacerlos un pelín más pequeños». Sustituye a «Que se note» en lo que toca a los bloques.
+- **El color va en el dibujo, no en todo el bloque.** El bloque de arriba (`.resumen-estado`, `.alerta`, `.detalle-cabeza`) lleva el 11 % del color del estado sobre `--alto` y un borde fino del mismo color. El dibujo, de 38 px, va a color entero. El título baja de 34 a 20 px. Se sigue sabiendo cómo está todo antes de leer.
+- **Un solo botón a color entero por pantalla:** el que hay que pulsar.
+- **Propuestas** (`paginas/propuesta.ts`): lo que prepara la app se ve y se acepta aquí, sin entrar en GitHub. Arriba, si se puede aceptar ya; debajo, lo de antes tachado y lo nuevo. En `/propuestas` salen las de todas las webs con su casilla.
+- **Decide siempre la persona.** Si GitHub la está probando, «Aceptar» deja de ser el botón principal; si no pasa la prueba, no hay botón de aceptar.

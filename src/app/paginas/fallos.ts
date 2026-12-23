@@ -8,7 +8,7 @@ import { abrirPullRequest, leerArchivo } from "../github.js";
 import { DIBUJO_PROBAR } from "../iconos.js";
 import { leerWebs, Web } from "../registro.js";
 import { nombreEnElPanel } from "../reglas-por-tipo.js";
-import { bloque, cuantos, fecha, html, Html, num, punto } from "../vista.js";
+import { aVerla, bloque, cuantos, fecha, html, Html, num, punto } from "../vista.js";
 import { ficha, noSePudoProponer, salioBien } from "./ficha.js";
 import { panelActual } from "./reglas.js";
 
@@ -80,7 +80,7 @@ function arregloCss(w: Web): Html {
   </section>`;
 }
 
-export async function proponerArregloCss(w: Web): Promise<string> {
+export async function proponerArregloCss(w: Web): Promise<string | { redirigir: string }> {
   const e = await estadoWeb(w, false);
   let cuerpo: Html;
   try {
@@ -96,7 +96,7 @@ export async function proponerArregloCss(w: Web): Promise<string> {
       cuerpo: [`Arreglos de una línea que encontró el Cliente Torpe probando en una copia de la web (${Object.values(a).flat().length} sitios). Se añaden al final de \`${hoja}\`.`, "", "Antes de aceptar, mira la web en el móvil. Después, en la app, «Repasar mi último cambio»."].join("\n"),
       archivos: new Map([[hoja, Buffer.from(css.replace(/\s*$/, "\n") + bloqueCss(a, new Date().toISOString().slice(0, 10)))]]),
     });
-    cuerpo = salioBien("Propuesta lista.", "Revísala y acéptala en GitHub; la web cambia cuando la aceptes.", html`<a class="boton boton-principal" href="${url}">Abrir la pull request</a>`);
+    return aVerla(w, url);
   } catch (err: any) {
     cuerpo = noSePudoProponer(err, "No se ha podido preparar el arreglo", [`/web/${w.id}/informe`, "Volver"]);
   }

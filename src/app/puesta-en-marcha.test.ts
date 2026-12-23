@@ -32,8 +32,8 @@ test("pasosPuesta: las reglas no paran a nadie: si el Guardián ya está, se sig
 
 test("pasosPuesta: con la propuesta hecha, lo que toca es aceptarla en GitHub", () => {
   const p = pasosPuesta({ ...nueva, propuestaReglas: "https://github.com/marcos/taller/pull/1" })[1];
-  assert.equal(p.boton?.url, "https://github.com/marcos/taller/pull/1");
-  assert.match(p.texto, /Merge pull request/);
+  assert.equal(p.boton?.url, "/web/taller/propuesta/1");
+  assert.match(p.texto, /acéptala/);
 });
 
 test("pasosPuesta: todo hecho cuando el correo sale y el cliente ya ha guardado algo", () => {

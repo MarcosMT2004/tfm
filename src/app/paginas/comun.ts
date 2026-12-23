@@ -47,9 +47,6 @@ export function noSePudo(titulo: string, e: any, volver: string): Html {
 /** Una rama nueva cada vez: así una propuesta sin aceptar no se machaca con la siguiente. */
 export const ramaNueva = (que: string) => `guardian-${que}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`;
 
-export const propuestaLista = (texto: string, url: string) =>
-  html`${bloque("bien", DIBUJO_BIEN, "Propuesta lista", texto)}<p class="acciones-herramienta"><a class="boton boton-principal" href="${url}">Abrir en GitHub</a> <a class="boton" href="/herramientas">Volver a Herramientas</a></p>`;
-
 /** Solo direcciones web normales: ni archivos del ordenador ni órdenes. */
 export function hostDe(direccion: string): string | undefined {
   try {

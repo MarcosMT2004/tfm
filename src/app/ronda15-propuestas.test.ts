@@ -46,7 +46,7 @@ test("Excel y Buscar: solo se propone lo marcado, sobre lo último que ha guarda
   const { proponerExcel, paginaExcel } = await import("./paginas/excel.js");
   const { proponerCambio } = await import("./paginas/buscar.js");
   /** Lo que se lee en la pantalla: si algo falla, sale una línea y no la página entera. */
-  const leer = (h: string) => h.slice(h.indexOf("<main")).replace(/<(?!a )[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 1500);
+  const leer = (h: string | { redirigir: string }) => typeof h !== "string" ? h.redirigir : h.slice(h.indexOf("<main")).replace(/<(?!a )[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 1500);
   /** Lo que quedaría en la web si se acepta la última propuesta. */
   const quedaria = () => JSON.parse(enviado.filter((x) => x.u.endsWith("/git/trees")).at(-1).tree[0].content);
   try {
@@ -55,7 +55,7 @@ test("Excel y Buscar: solo se propone lo marcado, sobre lo último que ha guarda
 
     // el cliente cambia la nota mientras Marcos mira la tabla; y Marcos desmarca el pisto (fila 2)
     platos[0] = { nombre: "Gazpacho", precio: 6, nota: "Muy frío", interno: "a1" };
-    assert.match(leer(await proponerExcel({ ...v, vistas: "1,2,3", si1: "si", si3: "si" })), /pull\/7/);
+    assert.match(leer(await proponerExcel({ ...v, vistas: "1,2,3", si1: "si", si3: "si" })), /\/propuesta\/7$/);
     assert.deepEqual(quedaria(), [{ nombre: "Gazpacho", precio: 6.5, nota: "Muy frío", interno: "a1" }, { nombre: "Pisto", precio: 9 }, { nombre: "Flan", precio: 4 }, { nombre: "Tarta", precio: 1200, nota: "De boda" }]);
     assert.equal(enviado.at(-1).base, "contenido");
     assert.match(enviado.at(-1).body, /Gazpacho.*de «6» a «6,5/);
@@ -71,7 +71,7 @@ test("Excel y Buscar: solo se propone lo marcado, sobre lo último que ha guarda
     const pagina = await (await import("./paginas/buscar.js")).paginaBuscar({ q: "manchego", nuevo: "toledano" });
     const claves = [...pagina.matchAll(/name="(guardian-prueba\|[^"]+)"/g)].map((m) => m[1].replaceAll("&quot;", '"').replaceAll("&gt;", ">"));
     assert.equal(claves.length, 3);
-    assert.match(leer(await proponerCambio({ q: "manchego", nuevo: "toledano", [claves[2]]: "si" })), /pull\/7/);
+    assert.match(leer(await proponerCambio({ q: "manchego", nuevo: "toledano", [claves[2]]: "si" })), /\/propuesta\/7$/);
     assert.deepEqual(quedaria(), [{ nombre: "Pisto manchego", nota: "manchego" }, { nombre: "Queso toledano" }]);
   } finally {
     server.close();

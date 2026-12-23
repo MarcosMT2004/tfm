@@ -7,9 +7,9 @@ import type { CampoPanel } from "../../cliente-torpe/panel.js";
 import { bajarContenido } from "../contenido-web.js";
 import { abrirPullRequest } from "../github.js";
 import { aplicarCarga, aTexto, comoTexto, desdeLosTitulos, destinos, emparejarColumnas, leerTabla, prepararCarga, type Carga, type Destino, type FilaDeLaCarga } from "../tabla.js";
-import { bloque, chip, crudo, cuantos, html, mayuscula, vacio, type Html } from "../vista.js";
+import { aVerla, bloque, chip, crudo, cuantos, html, mayuscula, vacio, type Html } from "../vista.js";
 import { escribirXlsx, leerXlsx, textoDelArchivo } from "../xlsx.js";
-import { DIBUJO_BIEN, DIBUJO_MAL, elegirWeb, noSePudo, pantalla, propuestaLista, ramaNueva, sinWebs, webDe, webs, type ConRepo } from "./comun.js";
+import { DIBUJO_BIEN, DIBUJO_MAL, elegirWeb, noSePudo, pantalla, ramaNueva, sinWebs, webDe, webs, type ConRepo } from "./comun.js";
 
 /** «Fecha (opcional; sin fecha sale la primera)» → «Fecha»: en la hoja solo hace falta el nombre. */
 const nombreCorto = (c: CampoPanel) => (c.label ?? c.name).replace(/\s*\([^)]*\)/g, "").trim() || c.name;
@@ -169,7 +169,7 @@ function tablaRevisada(w: ConRepo, d: Destino, v: Record<string, string>, { tabl
     </form>`;
 }
 
-export async function proponerExcel(v: Record<string, string>): Promise<string> {
+export async function proponerExcel(v: Record<string, string>): Promise<string | { redirigir: string }> {
   const w = webDe(v.web);
   if (!w || !v.tabla) return paginaExcel(v);
   let cuerpo: Html;
@@ -197,7 +197,7 @@ export async function proponerExcel(v: Record<string, string>): Promise<string> 
       archivos: new Map(escritos.map((a) => [a, readFileSync(join(carpeta, a))])),
       borrar: borrados,
     });
-    cuerpo = propuestaLista(`${mayuscula(queHace)} en «${d.etiqueta}» de ${w.nombre}. Al aceptarla, el Guardián revisa la web y la publica.`, url);
+    return aVerla(w, url);
   } catch (e) {
     cuerpo = noSePudo("No se ha podido cargar la tabla", e, `/herramientas/excel?web=${w.id}`);
   }

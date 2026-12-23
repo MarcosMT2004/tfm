@@ -5,8 +5,8 @@ import { abrirPullRequest, carpetaPublicada, leerArchivo } from "../github.js";
 import { archivoMiniatura } from "../miniatura.js";
 import { archivosDelAviso } from "../poner-aviso.js";
 import { panelDe } from "../puesta-en-marcha.js";
-import { fecha, html, type Html, punto } from "../vista.js";
-import { elegirWeb, noSePudo, pantalla, propuestaLista, ramaNueva, sinWebs, webDe, webs } from "./comun.js";
+import { aVerla, fecha, html, type Html, punto } from "../vista.js";
+import { elegirWeb, noSePudo, pantalla, ramaNueva, sinWebs, webDe, webs } from "./comun.js";
 
 /** ¿Se ve hoy el aviso? Las fechas del panel son «2026-08-01» y se comparan como textos. */
 export function estadoDelAviso(a: { texto?: string; desde?: string; hasta?: string }, hoy: string): { tono: "bien" | "neutro" | "acento"; que: string } {
@@ -43,7 +43,7 @@ export async function paginaAviso(id?: string): Promise<string> {
   return pantalla("Aviso con fechas", "Un aviso que sale el día que toca y se quita solo. Sin cookies y sin servicios de fuera.", webs().length ? html`${elegirWeb("/herramientas/aviso", w)}${cuerpo}` : sinWebs());
 }
 
-export async function proponerAviso(v: Record<string, string>): Promise<string> {
+export async function proponerAviso(v: Record<string, string>): Promise<string | { redirigir: string }> {
   const w = webDe(v.web);
   if (!w) return paginaAviso();
   let cuerpo: Html;
@@ -61,7 +61,7 @@ export async function proponerAviso(v: Record<string, string>): Promise<string> 
       cuerpo: ["Añade al panel el apartado «Aviso con fechas»: el cliente escribe el texto y, si quiere, desde y hasta qué día. La web lo enseña solo esos días.", "", `Se carga desde: ${r.paginas.map((p) => `\`${p}\``).join(", ")}`, "", "Mientras no haya nada escrito, la web se ve igual que antes."].join("\n"),
       archivos: r.archivos,
     });
-    cuerpo = propuestaLista(`Al aceptarla, el panel de ${w.nombre} tendrá el apartado «Aviso con fechas». Hasta que el cliente escriba algo, la web se ve igual.`, url);
+    return aVerla(w, url);
   } catch (e) {
     cuerpo = noSePudo("No se ha podido poner el aviso", e, `/herramientas/aviso?web=${w.id}`);
   }

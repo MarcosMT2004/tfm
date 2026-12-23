@@ -8,8 +8,8 @@ import { listaDeArchivos } from "../contenido-web.js";
 import { abrirPullRequest, carpetaPublicada, leerArchivo } from "../github.js";
 import { ICONOS_MENU } from "../iconos.js";
 import { enCurso, lanzar, type Tarea } from "../tareas.js";
-import { bloque, chip, crudo, cuantos, fecha, html, type Html, mayuscula } from "../vista.js";
-import { DIBUJO_BIEN, hostDe, noSePudo, pantalla, propuestaLista, ramaNueva, TSX, webs } from "./comun.js";
+import { aVerla, bloque, chip, crudo, cuantos, fecha, html, type Html, mayuscula } from "../vista.js";
+import { DIBUJO_BIEN, hostDe, noSePudo, pantalla, ramaNueva, TSX, webs } from "./comun.js";
 
 const MUDANZAS = join("datos", "cache", "mudanzas");
 
@@ -75,7 +75,7 @@ const paresDe = (v: Record<string, string>) => Object.keys(v).filter((k) => /^de
 
 export const archivoMudanza = (v: Record<string, string>) => ({ datos: Buffer.from(lineasDeRedireccion(paresDe(v))), nombre: "_redirects" });
 
-export async function proponerMudanza(host: string, v: Record<string, string>): Promise<string> {
+export async function proponerMudanza(host: string, v: Record<string, string>): Promise<string | { redirigir: string }> {
   const w = webs().find((x) => x.id === v.web);
   const volver = `/herramientas/mudanza/${host}`;
   let cuerpo: Html;
@@ -96,7 +96,7 @@ export async function proponerMudanza(host: string, v: Record<string, string>): 
       cuerpo: [`Quien entre por una dirección de la web vieja llegará a su página nueva. ${cuantos(nuevas.length, "línea", "líneas")} en \`${archivo}\`.`, "", "Google tarda unas semanas en cambiar las direcciones; mientras, las viejas siguen llevando a la nueva."].join("\n"),
       archivos: new Map([[archivo, Buffer.from((hay && !hay.endsWith("\n") ? `${hay}\n` : hay) + nuevas.join("\n") + "\n")]]),
     });
-    cuerpo = propuestaLista(`Las direcciones de ${host} llevarán a ${w.nombre} cuando la aceptes.`, url);
+    return aVerla(w, url);
   } catch (e) {
     cuerpo = noSePudo("No se han podido proponer", e, volver);
   }

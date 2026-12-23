@@ -3,6 +3,8 @@
 // cosas había que adivinarlas (la rama principal y qué escribir en cada dato del correo). Ahora es una lista que
 // se marca sola con lo que se lee de GitHub. Aquí solo se decide el estado de cada paso; se dibuja en paginas/guardian.ts.
 
+import { enlacePropuesta } from "./vista.js";
+
 /** El panel del cliente (Pages CMS), abierto en la rama que mira el Guardián. */
 export const panelDe = (repo: string) => `https://app.pagescms.org/github/${repo}/contenido`;
 
@@ -30,7 +32,7 @@ export interface PasoPuesta {
   boton?: { texto: string; url: string; enviar?: boolean }; // `enviar`: es un botón de la app (POST), no un enlace
 }
 
-const ACEPTAR = "Abre la propuesta en GitHub y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Después vuelve a esta página: se marca sola. Si GitHub dice que hay conflictos, vuelve también: la podrás preparar otra vez.";
+const ACEPTAR = "Ya está preparada. Mira qué cambia y acéptala; al volver a esta página, el paso se marca solo.";
 
 /** Cómo se cambia la rama principal, con lo que se ve en GitHub (visto el 23-12-2026): al lado de las flechas hay un lápiz que la renombra. */
 export const cambiarRama = (rama: string) =>
@@ -62,14 +64,14 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       titulo: "Poner las reglas en su panel",
       hecho: d.revisada && reglasPuestas,
       texto: d.propuestaReglas ? ACEPTAR : "Con ellas, el panel no deja guardar los errores más típicos. Elige las que quieras.",
-      boton: d.propuestaReglas ? { texto: "Abrir la propuesta", url: d.propuestaReglas } : { texto: "Elegir las reglas", url: `/web/${d.id}/reglas` },
+      boton: d.propuestaReglas ? { texto: "Ver y aceptar", url: enlacePropuesta(d.id, d.propuestaReglas) } : { texto: "Elegir las reglas", url: `/web/${d.id}/reglas` },
     },
     {
       id: "guardian",
       titulo: "Poner el Guardián",
       hecho: d.instalado,
-      texto: d.propuestaGuardian ? ACEPTAR : "La app prepara una propuesta en GitHub. Lo que se ve en la web no cambia: se añaden el Guardián y dos botones en el panel del cliente (deshacer y volver a revisar).",
-      boton: d.propuestaGuardian ? { texto: "Abrir la propuesta", url: d.propuestaGuardian } : { texto: "Preparar la propuesta", url: `/web/${d.id}/guardian`, enviar: true },
+      texto: d.propuestaGuardian ? ACEPTAR : "La app lo prepara todo y tú lo aceptas. Lo que se ve en la web no cambia: se añaden el Guardián y dos botones en el panel del cliente (deshacer y volver a revisar).",
+      boton: d.propuestaGuardian ? { texto: "Ver y aceptar", url: enlacePropuesta(d.id, d.propuestaGuardian) } : { texto: "Preparar la propuesta", url: `/web/${d.id}/guardian`, enviar: true },
     },
     {
       id: "rama",

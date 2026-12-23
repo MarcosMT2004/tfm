@@ -27,7 +27,7 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }, trae?: 
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
         <h1>Conexión con GitHub</h1>
-        <p class="subtitulo">Sirve para ver los cambios de tus clientes y proponer arreglos. La app nunca cambia una web directamente: abre una pull request que aceptas tú.</p>
+        <p class="subtitulo">Sirve para ver los cambios de tus clientes y proponer arreglos. La app nunca cambia una web por su cuenta: prepara el cambio y lo aceptas tú.</p>
       </div></div></div>
       ${mensaje?.bien ? html`<p class="aviso-caja">${mensaje.bien} <a href="/">Ir a Mis webs</a></p>` : ""}
       ${mensaje?.error ? html`<p class="error">${mensaje.error}</p>` : ""}

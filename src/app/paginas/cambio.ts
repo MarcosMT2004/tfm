@@ -7,7 +7,7 @@ import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, lanzarFlujo, type Pa
 import { bloqueAviso, puerta } from "../puerta.js";
 import { Web } from "../registro.js";
 import { leerMarcas } from "../uso-real.js";
-import { crudo, cuando, cuantos, duracion, fallo, fecha, html, Html, mayuscula, punto, ruta, type Tono } from "../vista.js";
+import { aVerla, crudo, cuando, cuantos, duracion, fallo, fecha, html, Html, mayuscula, punto, ruta, type Tono } from "../vista.js";
 import { botonAceptar, estado, ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 export const ESTADO_PASO: Record<Paso["estado"], [string, Tono]> = {
@@ -79,7 +79,7 @@ export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
       ${aceptados.length ? html`<details class="aceptados"><summary class="nota">${cuantos(aceptados.length, "aviso leve que diste por bueno", "avisos leves que diste por buenos")}</summary>${aceptados.map((a) => html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-donde">${ruta(a.donde)}</p><p class="aviso-que">${mayuscula(a.que)}.</p></div><form method="post" action="/web/${w.id}/volver-a-avisar"><input type="hidden" name="firma" value="${firmaAviso(a)}"><input type="hidden" name="volver" value="${volver}"><button class="boton boton-pequeno" type="submit">Volver a avisar</button></form></div>`)}</details>` : ""}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
       ${p.estado === "esperando" && w.repo ? html`<section class="caja visto-bueno"><p><strong>Toca algo que quieres ver antes de publicar</strong></p><ul>${(r?.delicados ?? []).map((x) => html`<li>${x}</li>`)}</ul>${hayOtroDespues ? html`<p class="nota">El cliente ha guardado algo después. El visto bueno se da en el último cambio, que lo lleva todo junto.</p>` : html`<form method="post" action="/web/${w.id}/aprobar/${p.id}"><button class="boton boton-principal" type="submit">Dar el visto bueno y publicar</button> <span class="nota">El Guardián lo vuelve a revisar y, si sigue bien, lo publica. Si no te convence, usa «Deshacer…».</span></form>`}</section>` : ""}
-      ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Abre una propuesta en GitHub con el arreglo; la web cambia cuando la aceptes.</span></form></section>` : ""}
+      ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Ves cómo queda antes de aceptarlo.</span></form></section>` : ""}
       ${p.error ? html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-que">${mayuscula(p.error.que)}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
         ${p.estado === "frenado" && r ? html`<a class="boton boton-principal" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
@@ -97,7 +97,7 @@ export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
  * arreglados el Guardián. Antes mira que el cliente no haya vuelto a guardar esos archivos (si no, el arreglo
  * desharía lo nuevo).
  */
-export async function proponerArreglo(w: Web, id: number): Promise<string> {
+export async function proponerArreglo(w: Web, id: number): Promise<string | { redirigir: string }> {
   const e = await estadoWeb(w, false);
   const volver: [string, string] = [`/web/${w.id}/historial?cambio=${id}`, "Volver al cambio"];
   let cuerpo: Html;
@@ -115,7 +115,7 @@ export async function proponerArreglo(w: Web, id: number): Promise<string> {
         cuerpo: ["El Guardián frenó un cambio (o avisó de una foto) y ha preparado esto:", "", ...a.frases.map((f) => `- ${f}`), "", "Al aceptarla, el Guardián revisa la web otra vez y, si está bien, la publica."].join("\n"),
         archivos: a.archivos,
       });
-      cuerpo = salioBien("Propuesta lista.", "Revísala y acéptala en GitHub; el Guardián revisará la web otra vez y la publicará.", html`<a class="boton boton-principal" href="${url}">Abrir la pull request</a>`, html`<ul>${a.frases.map((f) => html`<li>${f}</li>`)}</ul>`);
+      return aVerla(w, url);
     }
   } catch (err: any) {
     cuerpo = noSePudoProponer(err, "No se ha podido preparar el arreglo", volver);

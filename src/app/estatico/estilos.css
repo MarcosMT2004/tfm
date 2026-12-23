@@ -836,23 +836,24 @@ h2 { font-size: 19px; margin-top: 34px; }
 .menu a[aria-current="page"] .icono { color: var(--neon); }
 
 /* Arriba de Mis webs: un bloque liso del color del estado, con letra oscura */
-.resumen-estado, .alerta { --tono: var(--bien); --tinta: #0a0b0d; margin: 24px 0 0; border: 0; border-radius: 14px; background: var(--tono); color: var(--tinta); }
+.resumen-estado, .alerta { --tono: var(--bien); margin: 24px 0 0; }
+/* El color del estado, apenas teñido: lo lleva entero el dibujo (24-12, Marcos: «súper grandes y súper llamativos») */
+.resumen-estado, .alerta, .detalle-cabeza { --tinta: var(--texto); border: 0; border-radius: 12px; background: color-mix(in srgb, var(--tono) 11%, var(--alto)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tono) 30%, transparent); color: var(--tinta); }
 .resumen-aviso { --tono: var(--aviso); }
 .resumen-mal, .alerta { --tono: var(--mal); }
 .resumen-estado h2, .alerta h2 { margin: 0; font-weight: 650; line-height: 1.1; letter-spacing: -.03em; }
 .resumen-estado h2 a { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
-.resumen-estado p { margin: 6px 0 0; max-width: 60ch; overflow-wrap: anywhere; color: var(--tinta); font-size: 15px; }
-.resumen-icono { background: var(--tinta); color: var(--tono); width: 44px; height: 44px; }
+.resumen-estado p { margin: 6px 0 0; max-width: 60ch; overflow-wrap: anywhere; color: color-mix(in srgb, var(--texto) 78%, transparent); font-size: 14px; }
+.resumen-icono { background: var(--tono); color: #0a0b0d; width: 38px; height: 38px; }
 .resumen-cifras dt { color: var(--tinta); text-align: left; }
 .resumen-cifras b { color: var(--tinta); font-size: 34px; line-height: 1.1; }
 .resumen-cifras a b { display: block; }
 .resumen-cifras a:hover b { color: var(--tinta); }
-.alerta .alerta-estado, .alerta .alerta-estado .punto { color: var(--tinta); }
+.alerta .alerta-estado, .alerta .alerta-estado .punto { color: var(--tono); }
 .alerta h2 { margin: 8px 0; }
 .alerta .ruta > span { color: inherit; }
-.alerta .boton, .resumen-estado .boton { background: var(--tinta); border-color: var(--tinta); color: #fff; }
-.alerta .boton:hover, .resumen-estado .boton:hover { background: #23262c; border-color: #23262c; }
-.alerta :focus-visible, .resumen-estado :focus-visible { outline-color: var(--tinta); }
+.alerta .boton { background: var(--tono); border-color: var(--tono); color: #0a0b0d; }
+.alerta .boton:hover { background: color-mix(in srgb, var(--tono) 85%, #fff); }
 .alerta + .alerta { margin-top: 12px; }
 .alerta + .alerta-suave { margin-top: 16px; }
 
@@ -888,10 +889,10 @@ h2 { font-size: 19px; margin-top: 34px; }
 /* Resultados: el dato del TFM, en grande. Frenar, avisar y callar: la barra va a escala y se distinguen por la trama,
    no solo por el tono */
 .webs-nuevas h2 { font: 600 15px/1.3 "Figtree", sans-serif; letter-spacing: 0; color: inherit; } .webs-nuevas .resultado-nota { font-size: 14px; max-width: none; }
-.reparto { display: flex; overflow: hidden; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--tinta); height: 18px; }
-.reparto .frena, .reparto-cifras .frena { background: var(--tinta); } .reparto .avisa, .reparto-cifras .avisa { background: repeating-linear-gradient(135deg, var(--tinta) 0 3px, transparent 3px 8px); } .reparto .avisa { border-right: 2px solid var(--tinta); }
+.reparto { display: flex; overflow: hidden; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--tono); height: 18px; }
+.reparto .frena, .reparto-cifras .frena { background: var(--tono); } .reparto .avisa, .reparto-cifras .avisa { background: repeating-linear-gradient(135deg, var(--tono) 0 3px, transparent 3px 8px); } .reparto .avisa { border-right: 2px solid var(--tono); }
 .reparto-cifras { display: flex; flex-wrap: wrap; margin: 10px 0 0; padding: 0; list-style: none; } .reparto-cifras li { display: flex; align-items: center; }
-.reparto-cifras i { flex: none; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--tinta); } .reparto-cifras b { font: 650 24px/1 var(--titulos); }
+.reparto-cifras i { flex: none; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--tono); } .reparto-cifras b { font: 650 24px/1 var(--titulos); }
 .resultado { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 56px; align-items: center; }
 .resultado .resultado-cifra { margin: 0; font-size: 17px; line-height: 1.35; }
 .resultado-cifra b { display: block; font: 650 72px/.9 var(--titulos); letter-spacing: -.05em; white-space: nowrap; }
@@ -924,10 +925,10 @@ h2 { font-size: 19px; margin-top: 34px; }
 h2:target { width: fit-content; padding-bottom: 6px; border-bottom: 4px solid var(--neon); }
 
 /* Un cambio (ficha e historial): la cabecera, del color de cómo acabó */
-.detalle-cabeza { --tono: var(--linea-fuerte); --tinta: var(--texto); border-radius: 14px; background: var(--tono); color: var(--tinta); }
-.detalle-bien { --tono: var(--bien); --tinta: #0a0b0d; }
-.detalle-aviso { --tono: var(--aviso); --tinta: #0a0b0d; }
-.detalle-mal { --tono: var(--mal); --tinta: #0a0b0d; }
+.detalle-cabeza { --tono: var(--linea-fuerte); }
+.detalle-bien { --tono: var(--bien); }
+.detalle-aviso { --tono: var(--aviso); }
+.detalle-mal { --tono: var(--mal); }
 .detalle-cabeza .estado { padding: 0; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 600; }
 .detalle-cabeza .estado .punto { width: 16px; height: 16px; color: inherit; }
 .detalle .detalle-cabeza h2 { line-height: 1.15; }
@@ -977,7 +978,7 @@ h2:target { width: fit-content; padding-bottom: 6px; border-bottom: 4px solid va
 /* El ámbar, solo si algo va mal (22-12). Lo que te toca a ti sin que haya nada roto va en lima */
 .estado-acento { color: var(--neon); border-color: color-mix(in srgb, var(--neon) 30%, transparent); background: color-mix(in srgb, var(--neon) 8%, transparent); }
 .tarjeta .estado-acento { background: color-mix(in srgb, var(--neon) 16%, var(--fondo)); }
-.detalle-acento { --tono: var(--neon); --tinta: #0a0b0d; }
+.detalle-acento { --tono: var(--neon); }
 .tira .tira-acento { background: var(--neon); }
 
 /* ===== Herramientas (ronda 8). Ver DESIGN.md ===== */
@@ -1558,9 +1559,9 @@ main > .formulario, .direcciones ~ .formulario { max-width: none; } :is(main > .
 
 /* Más pequeño (ronda 24): Marcos pidió que las pantallas no se vean tan grandes. Lo mismo en menos sitio: bloques más
    bajos, dos columnas donde caben y dibujos al lado del texto. En el móvil solo bajan los tamaños. */
-.resumen-estado, .alerta { margin-top: 20px; padding: 16px 22px; gap: 12px 18px; }
-.resumen-estado h2, .alerta h2 { font-size: 25px; }
-.resumen-estado p { margin-top: 3px; } .resumen-icono svg { width: 24px; height: 24px; }
+.resumen-estado, .alerta { margin-top: 20px; padding: 13px 18px; gap: 10px 16px; }
+.resumen-estado h2, .alerta h2 { font-size: 20px; letter-spacing: -.02em; }
+.resumen-estado p { margin-top: 3px; max-width: 88ch; } .resumen-icono svg { width: 20px; height: 20px; }
 .cifras, h2 + .cifras, .nota + .cifras { gap: 12px; margin: 16px 0 24px; }
 .cifra, .cifra + .cifra { padding: 14px 18px; }
 .cifra b, .ficha-principal .cifra b { font-size: 30px; }
@@ -1625,7 +1626,7 @@ main { padding-bottom: 40px; } .plegado { margin-top: 22px; } .bloque details { 
 @media (max-width: 1000px) { .webs-nuevas { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .webs-nuevas-barras { grid-template-columns: minmax(0, 1fr); gap: 16px; } .cifra-enlace { padding-right: 44px; }
-  .resumen-estado h2, .alerta h2 { font-size: 21px; } .resumen-estado { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 16px; } .webs-nuevas { grid-template-columns: minmax(0, 1fr); } .webs-nuevas h2 { font-size: 14px; } .resumen-icono { width: 40px; height: 40px; }
+  .resumen-estado h2, .alerta h2 { font-size: 18px; } .resumen-estado { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 16px; } .webs-nuevas { grid-template-columns: minmax(0, 1fr); } .webs-nuevas h2 { font-size: 14px; } .resumen-icono { width: 40px; height: 40px; }
   .bloque { padding: 16px; }
   .cifra, .cifra + .cifra { grid-template-columns: 96px minmax(0, 1fr); padding: 10px 16px; } .cifra b, .ficha-principal .cifra b { font-size: 24px; }
   .barra { grid-template-columns: 90px minmax(0, 1fr) minmax(40px, max-content); gap: 10px; } .grafico li { grid-template-columns: 1fr auto; padding: 5px 0; }
@@ -1640,3 +1641,11 @@ main { padding-bottom: 40px; } .plegado { margin-top: 22px; } .bloque details { 
 }
 /* En los móviles más estrechos, un botón con el nombre largo de una web pasa a dos líneas en vez de salirse. */
 @media (max-width: 400px) { .tarea .boton { white-space: normal; max-width: 100%; height: auto; } }
+
+/* Propuestas: ver qué cambia y aceptarlo desde la app (24-12, src/app/paginas/propuesta.ts) */
+.acciones-propuesta { margin: 14px 0 8px; } .acciones-propuesta form { margin: 0; }
+.marca-propuesta { display: grid; place-items: center; width: 34px; height: 44px; cursor: pointer; } .marca-propuesta input { margin: 0; } .marca-propuesta:has(:disabled) { cursor: default; opacity: .4; }
+.lista-propuestas { margin-bottom: 24px; } .lista-propuestas .tarea-de, .lista-propuestas .tarea-hacer { display: flex; align-items: center; gap: 8px; } .lista-propuestas .inicial { width: 20px; height: 20px; border-radius: 5px; font-size: 11px; }
+.antes { color: var(--suave); text-decoration: line-through; text-decoration-color: var(--rotulo); }
+.grupos-propuesta { list-style: none; margin: 0; padding: 4px 18px; border-radius: 12px; background: var(--alto); } .grupos-propuesta li + li { border-top: 1px solid var(--linea-fuerte); } .grupos-propuesta summary { padding: 11px 0; }
+.texto-propuesta { max-width: 76ch; margin: 16px 0; padding: 14px 18px; border-radius: 12px; background: var(--alto); } .texto-propuesta > :first-child { margin-top: 0; } .texto-propuesta > :last-child { margin-bottom: 0; }

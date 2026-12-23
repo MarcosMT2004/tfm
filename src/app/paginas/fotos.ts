@@ -8,8 +8,8 @@ import { ICONOS_MENU } from "../iconos.js";
 import { buscarWeb } from "../registro.js";
 import { fotosSinUsar, type SinUsar } from "../sin-usar.js";
 import { enCurso, lanzar, type Tarea } from "../tareas.js";
-import { bloque, cuantos, fecha, html, type Html, mayuscula, num } from "../vista.js";
-import { DIBUJO_BIEN, elegirWeb, noSePudo, pantalla, propuestaLista, ramaNueva, sinWebs, TSX, webDe, webs } from "./comun.js";
+import { aVerla, bloque, cuantos, fecha, html, type Html, mayuscula, num } from "../vista.js";
+import { DIBUJO_BIEN, elegirWeb, noSePudo, pantalla, ramaNueva, sinWebs, TSX, webDe, webs } from "./comun.js";
 
 const carpetaFotos = (id: string) => join("datos", "cache", "fotos", id);
 
@@ -83,7 +83,7 @@ export function aligerarFotos(v: Record<string, string>): Tarea | undefined {
   );
 }
 
-export async function proponerFotos(v: Record<string, string>): Promise<string> {
+export async function proponerFotos(v: Record<string, string>): Promise<string | { redirigir: string }> {
   const w = webDe(v.web);
   const r = w && leerFotos(w.id);
   if (!w || !r?.fotos.length) return paginaFotos(v.web);
@@ -101,14 +101,14 @@ export async function proponerFotos(v: Record<string, string>): Promise<string> 
       cuerpo: [`${cuantos(siguen.length, "foto", "fotos")} con el mismo nombre y la misma forma, reducidas a 2000 píxeles como mucho.`, "", "| Foto | Antes | Después |", "|---|---|---|", ...siguen.map((f) => `| ${f.archivo} | ${megas(f.antes.bytes)} | ${megas(f.despues.bytes)} |`), "", "Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
       archivos: new Map(siguen.map((f) => [f.archivo, readFileSync(join(carpetaFotos(w.id), "nuevas", f.archivo))])),
     });
-    cuerpo = propuestaLista(`${mayuscula(cuantos(siguen.length, "foto", "fotos"))} de ${w.nombre}: de ${suma("antes")} a ${suma("despues")}.`, url);
+    return aVerla(w, url);
   } catch (e) {
     cuerpo = noSePudo("No se han podido proponer las fotos", e, `/herramientas/fotos?web=${w.id}`);
   }
   return pantalla("Aligerar fotos", w.nombre, cuerpo);
 }
 
-export async function proponerBorrarFotos(v: Record<string, string>): Promise<string> {
+export async function proponerBorrarFotos(v: Record<string, string>): Promise<string | { redirigir: string }> {
   const w = webDe(v.web);
   const s = w && leerSinUsar(w.id);
   const marcadas = s?.fotos.filter((_f, i) => v[`foto-${i}`]) ?? [];
@@ -129,7 +129,7 @@ export async function proponerBorrarFotos(v: Record<string, string>): Promise<st
       archivos: new Map(),
       borrar: quitar.map((f) => f.archivo),
     });
-    cuerpo = propuestaLista(`Quitar ${cuantos(quitar.length, "foto", "fotos")} de ${w.nombre}.`, url);
+    return aVerla(w, url);
   } catch (e) {
     cuerpo = noSePudo("No se ha podido proponer", e, `/herramientas/fotos?web=${w.id}`);
   }

@@ -93,6 +93,11 @@ export function inicial(nombre: string) {
   return html`<span class="inicial" aria-hidden="true">${[...nombre.trim()][0]?.toUpperCase() ?? "?"}</span>`;
 }
 
+/** La pantalla de la app para una propuesta de GitHub («…/pull/7»). Lo que no sea una propuesta se deja como está. */
+export const enlacePropuesta = (web: string, url: string) => url.replace(/^https:\/\/github\.com\/.*\/pull\/(\d+)$/, `/web/${web}/propuesta/$1`);
+/** Propuesta hecha: lo siguiente es verla y aceptarla. */
+export const aVerla = (w: { id: string }, url: string) => ({ redirigir: enlacePropuesta(w.id, url) });
+
 /** «Proyectos › Casa del lago › Título»: lo de delante, suave; el campo, que es lo que se busca, destacado. */
 export function ruta(campo: string): Html {
   const corte = campo.lastIndexOf(" › ") + 3;
@@ -288,7 +293,7 @@ export function pagina(p: Pagina): string {
   <a class="marca" href="/">${LOGO.trim()}Guardián</a>
   <nav class="menu" aria-label="Principal">${MENU.map((m) => entradaMenu(m, p)).join("")}</nav>
   ${menuWebs(p.webId)}
-  <div class="pie"><span>Esta app no cambia tus webs: solo propone cambios que tú aceptas en GitHub.</span><a href="/token">Conexión con GitHub</a></div>
+  <div class="pie"><span>Nada cambia en tus webs hasta que tú lo aceptas.</span><a href="/token">Conexión con GitHub</a></div>
 </header>
 <main id="contenido">
 <!--edad-->

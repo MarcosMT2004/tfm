@@ -1,5 +1,5 @@
 // Escribir en GitHub. La app no cambia nunca una web directamente: deja los cambios en una rama nueva y abre una pull
-// request. Marcos la mira en GitHub y decide si la acepta. Hace falta un token con permiso para «Contents», «Pull
+// request. Marcos la mira en la app (o en GitHub) y decide si la acepta. Hace falta un token con permiso para «Contents», «Pull
 // requests» y «Workflows» de escritura (Workflows hace falta para cambiar .github/workflows).
 import { enviar, ErrorGitHub, olvidarLoLeido, pedir, pedirConCache } from "./github-conexion.js";
 import { entradasDelArbol } from "./instalar.js";
@@ -100,4 +100,77 @@ export async function propuestaAbierta(repo: string, rama: string, huella: strin
   // puede preparar otra vez sobre lo de ahora (abrirPullRequest pone al día la misma rama)
   const choca = await pedirConCache(`/repos/${repo}/pulls/${pr.number}`, 60).then((p: any) => p.mergeable === false, () => false);
   return choca ? undefined : pr.html_url;
+}
+
+/** Una propuesta hecha por la app. `sha` es lo que lleva dentro: sirve para aceptar justo lo que se ha visto. */
+export interface Propuesta {
+  numero: number;
+  titulo: string;
+  cuerpo: string;
+  rama: string;
+  destino: string; // «main» (la web) o «contenido» (lo que edita el cliente)
+  sha: string;
+  url: string;
+  fecha: string;
+  /** Si se puede aceptar: «lista», «comprobando» (GitHub la está probando), «falla» (no pasa la prueba), «choca» (hay algo más nuevo) o ya cerrada. */
+  como: "lista" | "comprobando" | "falla" | "choca" | "aceptada" | "descartada";
+}
+
+// Solo las que abre la app: rama «guardian-…» del mismo repositorio. En una web pública, cualquiera puede mandar una
+// propuesta desde su copia con ese nombre de rama, y esa no se puede aceptar desde aquí.
+const esDeLaApp = (repo: string, p: any) => /^guardian-[\w-]+$/.test(p.head?.ref) && p.head.repo?.full_name?.toLowerCase() === repo.toLowerCase();
+
+const propuesta = (p: any, como: Propuesta["como"]): Propuesta => ({ numero: p.number, titulo: p.title, cuerpo: p.body ?? "", rama: p.head.ref, destino: p.base.ref, sha: p.head.sha, url: p.html_url, fecha: p.created_at, como });
+
+/** Las que esperan a que se acepten en una web. */
+export async function propuestasDeLaApp(repo: string): Promise<Pick<Propuesta, "numero" | "titulo" | "rama" | "fecha">[]> {
+  const prs = (await pedirConCache(`/repos/${repo}/pulls?state=open&per_page=50`, 60)) as any[];
+  return prs.filter((p) => esDeLaApp(repo, p)).map((p) => ({ numero: p.number, titulo: p.title, rama: p.head.ref, fecha: p.created_at }));
+}
+
+/** Una propuesta tal como está ahora mismo en GitHub (sin usar nada guardado). */
+export async function leerPropuesta(repo: string, numero: number): Promise<Propuesta> {
+  let p = await pedir(`/repos/${repo}/pulls/${numero}`);
+  if (!esDeLaApp(repo, p)) throw new Error("Esa propuesta no la ha hecho la app: mírala en GitHub.");
+  if (p.state === "closed") return propuesta(p, p.merged ? "aceptada" : "descartada");
+  // recién hecha, GitHub tarda un momento en saber si choca con algo (mientras, «mergeable» viene vacío)
+  for (let i = 0; i < 3 && p.mergeable === null; i++) {
+    await new Promise((ok) => setTimeout(ok, 700));
+    p = await pedir(`/repos/${repo}/pulls/${numero}`);
+  }
+  if (p.mergeable === false) return propuesta(p, "choca");
+  // «Revisar mi cambio» prueba en GitHub cada propuesta para main. De cada flujo cuenta la última vez que pasó.
+  const { workflow_runs } = await pedir(`/repos/${repo}/actions/runs?head_sha=${p.head.sha}&per_page=30`);
+  const ultimas = (workflow_runs as any[]).filter((r, i, todas) => todas.findIndex((x) => x.workflow_id === r.workflow_id) === i);
+  if (ultimas.some((r) => ["failure", "timed_out"].includes(r.conclusion))) return propuesta(p, "falla");
+  return propuesta(p, ultimas.some((r) => r.status !== "completed") ? "comprobando" : "lista");
+}
+
+const borrarRama = (repo: string, rama: string) => enviar(`/repos/${repo}/git/refs/heads/${rama}`, "DELETE").catch(() => undefined); // si no se deja, sale en «ramas viejas»
+
+/** Lo mismo que el botón verde de GitHub. `sha` es lo que Marcos ha visto: si desde entonces ha cambiado, no se acepta. */
+export async function aceptarPropuesta(repo: string, numero: number, sha: string): Promise<Propuesta> {
+  const p = await leerPropuesta(repo, numero);
+  if (p.como === "aceptada") return p;
+  if (p.como === "descartada") throw new Error("Esa propuesta ya se descartó.");
+  if (p.sha !== sha) throw new Error("La propuesta ha cambiado desde que la abriste. Mírala otra vez antes de aceptarla.");
+  if (p.como === "choca") throw new Error("La web ha cambiado después y la propuesta ya no encaja. Descártala y prepárala otra vez.");
+  if (p.como === "falla") throw new Error("No ha pasado la comprobación de GitHub, así que la app no la acepta.");
+  const unir = (forma: "merge" | "squash") => enviar(`/repos/${repo}/pulls/${numero}/merge`, "PUT", { sha, merge_method: forma });
+  await unir("merge").catch((e) => {
+    if (e instanceof ErrorGitHub && e.estado === 405 && /not allowed/i.test(e.message)) return unir("squash"); // hay repositorios que solo admiten esta
+    throw e;
+  });
+  await borrarRama(repo, p.rama);
+  olvidarLoLeido(repo);
+  return { ...p, como: "aceptada" };
+}
+
+/** Cierra una propuesta sin aceptarla. En GitHub queda su historia. */
+export async function descartarPropuesta(repo: string, numero: number): Promise<void> {
+  const p = await leerPropuesta(repo, numero);
+  if (p.como === "aceptada") throw new Error("Esa propuesta ya se aceptó.");
+  if (p.como !== "descartada") await enviar(`/repos/${repo}/pulls/${numero}`, "PATCH", { state: "closed" });
+  await borrarRama(repo, p.rama);
+  olvidarLoLeido(repo);
 }

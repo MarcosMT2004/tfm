@@ -26,7 +26,7 @@ let espera;
 // formularios pueden traer su frase (data-espera); si no, sale de a dónde se mandan.
 const FRASES = [
   [/\/ramas$/, "Borrando las ramas viejas"], [/\/guardian$/, "Preparando la actualización"], [/^\/(actualizar|sin-internet)$/, "Leyendo GitHub"],
-  [/\/reglas$|\/arreglo-css$|\/arreglar\//, "Preparando la propuesta"], [/\/aprobar\//, "Publicando el cambio"], [/\/deshacer$/, "Deshaciendo el cambio"],
+  [/\/reglas$|\/arreglo-css$|\/arreglar\//, "Preparando la propuesta"], [/\/propuesta\/\d+\/aceptar$/, "Aceptando la propuesta"], [/\/aprobar\//, "Publicando el cambio"], [/\/deshacer$/, "Deshaciendo el cambio"],
   [/\/token$/, "Comprobando el token"], [/\/borrar$/, "Borrando"], [/\/convertir$/, "Creando su web"],
 ];
 function pantallaDeEspera(frase) {
@@ -348,6 +348,27 @@ setInterval(() => {
       for (const i of document.querySelectorAll(".hoja-previa iframe")) i.contentWindow.location.replace(url); // sin llenar el botón «atrás»
     }, 350);
   });
+}
+
+// Lo que cambia solo mientras se mira (una propuesta que GitHub está probando): se vuelve a leer cada pocos segundos y
+// solo se toca la pantalla si algo es distinto. Lo que la persona haya desmarcado se respeta.
+{
+  const alDia = async () => {
+    const viejo = document.querySelector("[data-al-dia]");
+    if (!viejo) return;
+    if (!document.hidden && !document.querySelector("[aria-busy=true]")) {
+      const r = await fetch(location.pathname).then((x) => x.text()).catch(() => "");
+      const main = document.querySelector("main"), nuevo = new DOMParser().parseFromString(r, "text/html").querySelector("main");
+      const sinHora = (m) => m.textContent.replace(/hace \d+ \w+|ahora mismo/g, "").replace(/\s+/g, " ");
+      if (nuevo && sinHora(nuevo) !== sinHora(main)) {
+        const quitadas = [...main.querySelectorAll("input[type=checkbox]:not(:checked, :disabled)")].map((c) => c.name);
+        main.replaceChildren(...nuevo.childNodes);
+        for (const c of main.querySelectorAll("input[type=checkbox]")) if (quitadas.includes(c.name)) c.checked = false;
+      }
+    }
+    setTimeout(alDia, viejo.dataset.alDia * 1000);
+  };
+  addEventListener("DOMContentLoaded", () => setTimeout(alDia, (document.querySelector("[data-al-dia]")?.dataset.alDia ?? 0) * 1000));
 }
 
 // Cronómetro de la prueba con usuarios: cuenta desde la hora que guardó la app, así aguanta una recarga.
