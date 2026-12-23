@@ -7,10 +7,10 @@ import type { Aviso } from "./comprobaciones.js";
 import { DE_SU_ORDENADOR } from "./despistes.js";
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/;
-const TELEFONO = /^(?:\+|00)?[\d\s().-]{9,20}$/;
+const TELEFONO = /^\(?(?:\+|00)?[\d\s().-]{9,20}$/;
 const cifras = (t: string) => t.replace(/\D/g, "");
 /** Las cifras sin el prefijo de España; undefined si es de otro país (allí pueden ser más o menos). */
-const nacional = (t: string) => (/^\s*(\+|00)/.test(t) ? (/^\s*(\+|00)\s*34/.test(t) ? cifras(t).replace(/^(00)?34/, "") : undefined) : cifras(t));
+const nacional = (t: string) => (/^[\s(]*(\+|00)/.test(t) ? (/^[\s(]*(\+|00)\s*34/.test(t) ? cifras(t).replace(/^(00)?34/, "") : undefined) : cifras(t));
 
 /** «6,50», «15 €» o «1.200 €» como número; undefined si hay algo más que un precio. */
 function precio(v: unknown): number | undefined {

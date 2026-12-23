@@ -31,7 +31,8 @@ const TECLAS_AL_AZAR = /asdf|qwer/i; // «Test» puede ser un título; esto, no
 const NOTA = /(?<!\p{L})x{4,}(?!\p{L})|\((?:pendiente|faltan?|revisar|preguntar|todo|tbd|tbc|check|missing)\s*:[^)]*\)|\[(?:tu|your|nombre|name|insert\w*|empresa|company|direcci[oó]n|address|tel[eé]fono|phone|fecha|date)\b[^\]\n]{0,40}\](?!\()/iu;
 // estas, solo en mayúsculas («poner aquí» es una frase normal) y TODO, solo al empezar («lo tenemos TODO: …»)
 const NOTA_EN_MAYUSCULAS = /(?:^|[.\n]\s*)TODO:|\b(?:FIXME|TBD|TBC|PDTE)\b|\b(?:PONER|AÑADIR|ESCRIBIR|METER|ADD|INSERT|PUT)\b[^.\n]{0,30}\b(?:AQU[IÍ]|HERE)(?!\p{L})/u;
-const PLANTILLA = /^\[/; // «[Name]» también lo escribe un periodista en una cita: avisa, pero no frena
+// «[Name]» también lo escribe un periodista en una cita, y «TODO: calamares y pulpo» es una carta: avisan, pero no frenan
+const PLANTILLA = /^(?:\[|[.\s]*TODO:)/;
 const BORRADOR = /(?:^|[\n(\[])\s*(?:BORRADOR|DRAFT)\s*(?:[.,:;)\]–-]|$)/;
 // como orden suelta: «La familia nos pidió no publicar su nombre» es una frase normal
 const NO_PUBLICAR = /(?:^|[.,:;\n(\[])\s*(?:no publicar|do not publish)(?=\s*(?:[.,:;!)\]\n]|$|todav|a[uú]n\b|hasta|yet))/i;

@@ -34,7 +34,7 @@ test("notas para uno mismo", () => {
   frena(/nota/, "Abrimos. XXXX PONER AQUÍ EL HORARIO XXXX");
   frena(/nota/, "Abrimos los lunes. PONER AQUÍ EL HORARIO"); // la tilde no puede cortar la búsqueda (23-12)
   frena(/nota/, "Abrimos todos los días (falta: preguntar a Ana)");
-  frena(/nota/, "We open every day. TODO: opening hours");
+  avisa(/nota/, "We open every day. TODO: opening hours");
   avisa(/nota/, "Bienvenidos a [Nombre del bar], el mejor sitio.");
   calla("XXX aniversario, con TODO incluido");
   calla("Mira [nombre](https://x.es) y [carta](/carta/)");

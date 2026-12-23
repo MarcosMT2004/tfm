@@ -61,3 +61,8 @@ test("varios correos y enlaces menos corrientes también valen (revisión del 23
   assert.equal(ver("https://bar.es", "pregunta en la barra")[0].grave, true);
   assert.equal(ver("https://bar.es", "https://bar")[0].grave, true);
 });
+
+test("un teléfono con el prefijo entre paréntesis tiene nueve cifras", () => {
+  assert.deepEqual(avisosDeMalEscrito([{ etiqueta: "Teléfono", antes: "600 100 200", despues: "(+34) 600100200" }]), []);
+  assert.equal(avisosDeMalEscrito([{ etiqueta: "Teléfono", antes: "600 100 200", despues: "(+34) 60010020" }]).length, 1);
+});
