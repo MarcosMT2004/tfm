@@ -7,6 +7,10 @@ import type { AddressInfo } from "node:net";
 import { crearServidor } from "./servidor.js";
 import { avisos, lanzar, type Paso, type Tarea } from "./tareas.js";
 
+// La app lee el token una sola vez y lo recuerda: el de mentira se pone antes de la primera lectura. Si no,
+// en un ordenador sin token (GitHub Actions) recordaría «no hay» y la prueba de abajo fallaría.
+process.env.GITHUB_TOKEN = "ghp_dementira";
+
 /** Pide una dirección tal cual, con la cabecera Host que se quiera (fetch no deja ponerla). */
 function pedir(puerto: number, path: string, host = `127.0.0.1:${puerto}`, metodo = "GET", cuerpo = ""): Promise<{ estado: number; cabeceras: Record<string, any>; texto: string }> {
   return new Promise((ok, mal) => {
@@ -70,16 +74,9 @@ async function correrPaso(codigo: string, paso: Partial<Paso> = {}): Promise<Tar
 }
 
 test("tareas: el código de una web ajena no recibe el token de GitHub", async () => {
-  const antes = process.env.GITHUB_TOKEN;
-  process.env.GITHUB_TOKEN = "ghp_dementira";
-  try {
-    const mirar = "console.log('veo:' + [process.env.GITHUB_TOKEN, process.env.GH_TOKEN, process.env.GUARDIAN_TOKEN].filter(Boolean).length)";
-    assert.ok((await correrPaso(mirar)).lineas.includes("veo:0"));
-    assert.ok(!(await correrPaso(mirar, { conToken: true })).lineas.includes("veo:0"), "el que lo pide, sí");
-  } finally {
-    if (antes === undefined) delete process.env.GITHUB_TOKEN;
-    else process.env.GITHUB_TOKEN = antes;
-  }
+  const mirar = "console.log('veo:' + [process.env.GITHUB_TOKEN, process.env.GH_TOKEN, process.env.GUARDIAN_TOKEN].filter(Boolean).length)";
+  assert.ok((await correrPaso(mirar)).lineas.includes("veo:0"));
+  assert.ok(!(await correrPaso(mirar, { conToken: true })).lineas.includes("veo:0"), "el que lo pide, sí");
 });
 
 test("tareas: una tilde partida entre dos trozos se lee bien, y los avisos no se mezclan con lo demás", async () => {
