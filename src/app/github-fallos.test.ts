@@ -99,7 +99,7 @@ test("historial: si no se puede leer el aviso de un cambio frenado, sigue salien
 });
 
 test("historial: sin poder leer el aviso, un cambio que espera el visto bueno no sale como publicado (visto en GitHub de verdad)", async () => {
-  let trabajos: { name: string; conclusion: string }[] = [];
+  let trabajos: { name: string; conclusion: string; steps?: { name: string; conclusion: string }[] }[] = [];
   contestar = (q, r) => {
     const id = Number(/yo\/espera(\d)/.exec(q.url!)?.[1]);
     if (q.url!.includes("/runs?")) return json(r, { workflow_runs: [{ id: 987660 + id, html_url: "", created_at: "2026-12-23T17:21:29Z", head_branch: "contenido", display_title: "Update a.json (via Pages CMS)", status: "completed", conclusion: "success" }] });
@@ -113,4 +113,7 @@ test("historial: sin poder leer el aviso, un cambio que espera el visto bueno no
   }
   trabajos = [{ name: "revisar", conclusion: "success" }]; // el Guardián de antes: un solo trabajo que revisa y publica
   assert.equal((await historial("yo/espera3"))[0].estado, "publicado");
+  // «publicar» también se ejecuta para escribirle al cliente que su cambio espera: lo que cuenta es si pasó a main
+  trabajos = [{ name: "revisar", conclusion: "success" }, { name: "publicar", conclusion: "success", steps: [{ name: "Publicar (pasar el cambio a main)", conclusion: "skipped" }, { name: "Correo al cliente", conclusion: "success" }] }];
+  assert.equal((await historial("yo/espera4"))[0].estado, "esperando");
 });

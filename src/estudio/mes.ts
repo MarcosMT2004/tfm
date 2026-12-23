@@ -134,7 +134,7 @@ async function pasarMes(cliente: Cliente, sesiones: Sesion[], foto: (cual: strin
     const n = String(revisiones.length).padStart(2, "0");
     const detalle = resolve("resultados/tmp/mes", cliente);
     mkdirSync(detalle, { recursive: true });
-    for (const [de, a] of [["aviso.md", "md"], ["correo.txt", "correo.txt"], ["resultado.json", "json"]]) if (existsSync(join(r, de))) writeFileSync(join(detalle, `${n}-${s.id}.${a}`), readFileSync(join(r, de)));
+    for (const [de, a] of [["aviso.md", "md"], ["correo.txt", "correo.txt"], ["correo.html", "correo.html"], ["resultado.json", "json"]]) if (existsSync(join(r, de))) writeFileSync(join(detalle, `${n}-${s.id}.${a}`), readFileSync(join(r, de)));
     writeFileSync(join(salida, `${cliente}.json`), JSON.stringify(revisiones, null, 1) + "\n");
     console.log(`${cliente} · ${hora()} · ${accion} ${s.id} (${s.tipo}) → ${res.veredicto}${rev.avisos.length ? ` [${rev.avisos.map((a) => (a.grave ? "!" : "") + a.que.slice(0, 70)).join(" | ")}]` : ""}${rev.pendientes.length ? ` · sin arreglar: ${rev.pendientes}` : ""}${rev.pierde.length ? ` · PERDIDO: ${rev.pierde}` : ""}`);
   }

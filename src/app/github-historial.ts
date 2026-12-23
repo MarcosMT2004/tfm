@@ -122,7 +122,9 @@ async function acabadoBien(repo: string, ejecucion: number): Promise<"publicado"
   const j = await pedirConCache(`/repos/${repo}/actions/runs/${ejecucion}/jobs`, 86400).catch(() => undefined); // ya ha terminado: no cambia
   const saltado = (nombre: string) => ((j?.jobs ?? []) as any[]).some((t) => t.name === nombre && t.conclusion === "skipped");
   if (saltado("revisar")) return "agrupado"; // había otro más nuevo y se revisó con él
-  return saltado("publicar") ? "esperando" : "publicado"; // revisado y sin publicar: espera el visto bueno
+  // revisado y sin publicar: espera el visto bueno (aunque el trabajo «publicar» se haya usado para escribir al cliente)
+  const sinPasar = ((j?.jobs ?? []) as any[]).some((t) => t.steps?.some((p: any) => p.name.startsWith("Publicar (pasar") && p.conclusion === "skipped"));
+  return saltado("publicar") || sinPasar ? "esperando" : "publicado";
 }
 
 /** Qué paso falló en una ejecución, en palabras normales. */
@@ -222,11 +224,11 @@ export async function estadoCorreo(repo: string, ejecucion: number) {
 
 /**
  * ¿Le llegan los correos al cliente? Lo dice el último que tenía que salir. Un cambio frenado siempre manda uno; uno
- * publicado con avisos, solo si están encendidos (AVISOS_AL_CLIENTE): si no salió, se mira el anterior.
+ * publicado con avisos o que espera el visto bueno, solo si están encendidos (AVISOS_AL_CLIENTE): si no salió, se mira el anterior.
  */
 export async function correoAlCliente(pasos: Pick<Paso, "id" | "rama" | "estado">[], leer: (id: number) => ReturnType<typeof estadoCorreo>) {
   for (const p of pasos) {
-    if (p.rama !== "contenido" || !["frenado", "publicado-con-avisos"].includes(p.estado)) continue;
+    if (p.rama !== "contenido" || !["frenado", "publicado-con-avisos", "esperando"].includes(p.estado)) continue;
     const correo = await leer(p.id);
     if (p.estado === "frenado" || correo === "sale" || correo === "falla") return correo;
   }

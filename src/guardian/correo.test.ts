@@ -125,3 +125,19 @@ test("cambiosSinPublicar: los guardados desde lo publicado, sin las fotos suelta
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("un cambio que espera el visto bueno: está guardado, quién lo mira y que no hay que hacer nada (mes simulado del 23-12)", () => {
+  const d = { web: "Bar", avisos: [], cambios: [{ campo: "Carta › Precio", antes: "«12»", despues: "«15»" }], espera: ["Carta › Precio: de «12» a «15»"], panel: "https://app.pagescms.org/github/yo/bar/contenido", marca: { nombre: "Marcos <web>" } };
+  const h = htmlDelCorreo(d);
+  assert.match(h, /Tu cambio está guardado[^]*Marcos &lt;web&gt; lo mira antes de publicarlo[^]*No tienes que hacer nada/);
+  assert.match(h, /Carta › Precio: de «12» a «15»/);
+  assert.match(h, /«Deshacer mi último cambio»/); // por si fue sin querer
+  assert.doesNotMatch(h, /Corrige|no se ha publicado|ya está en la web|Abrir mi panel|Lo que hemos visto/);
+  assert.match(htmlDelCorreo({ ...d, espera: ["Se borra la página «eventos/vendimia.json»"] }), /Se borra la página «vendimia»/);
+  // sin marca, y con un aviso leve y otro cambio parado
+  const otro = htmlDelCorreo({ ...d, marca: undefined, sinPublicar: 2, avisos: [base.avisos[0]] });
+  assert.match(otro, /Quien lleva tu web lo mira/);
+  assert.match(otro, /Tienes 2 cambios guardados sin publicar\.<\/b> Saldrán juntos/);
+  assert.match(otro, /Ya que estás, mira también[^]*Se recorta un poco/);
+  assert.doesNotMatch(otro, /«Deshacer mi último cambio»/);
+});

@@ -112,6 +112,8 @@ test("correoAlCliente: cuenta el último correo que tenía que salir, no solo el
   assert.equal(await correoAlCliente([p(2, "publicado-con-avisos"), p(1, "frenado")], leer({ 2: "sin-poner", 1: "sale" })), "sale");
   assert.equal(await correoAlCliente([p(2, "frenado"), p(1, "frenado")], leer({ 2: "falla", 1: "sale" })), "falla");
   assert.equal(await correoAlCliente([p(1, "publicado")], leer({})), undefined);
+  // el que avisa de que un cambio espera el visto bueno también cuenta
+  assert.equal(await correoAlCliente([p(2, "esperando"), p(1, "frenado")], leer({ 2: "falla", 1: "sale" })), "falla");
 });
 
 test("Instalar: un enlace a un paso («…/instalar#correo») abre ese paso", () => {

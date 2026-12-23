@@ -147,6 +147,10 @@ test("plantilla (ronda 19): el cliente recibe correo si se frena su cambio y tam
   const paso = p.slice(p.indexOf("- name: Correo al cliente"));
   assert.match(paso, /RESULTADO == 'failure'/);
   assert.match(paso, /AVISOS_AL_CLIENTE == 'si' && env\.VEREDICTO == 'publicado-con-avisos'/);
+  // y si espera el visto bueno: si no, ve la web igual y no sabe por qué (mes simulado del 23-12)
+  assert.match(paso, /AVISOS_AL_CLIENTE == 'si' && env\.VEREDICTO == 'esperando' && github\.ref_name == 'contenido'/);
+  assert.match(flujo.jobs.publicar.if, /github\.ref_name == 'contenido' && needs\.revisar\.outputs\.veredicto == 'esperando' && needs\.revisar\.outputs\.correo == 'si'/);
+  assert.match(flujo.jobs.publicar.steps.find((s: any) => /^Publicar/.test(s.name ?? "")).if, /VEREDICTO != 'esperando'/); // y no publica
   assert.match(paso, /html_body: file:\/\/correo\.html/);
   // se escribe después de publicar: si la publicación falla, no se le dice que ya está en la web
   assert.ok(p.indexOf("- name: Publicar (pasar") < p.indexOf("- name: Correo al cliente"));

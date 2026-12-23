@@ -59,8 +59,8 @@ env:
   # esperan unos minutos y solo se revisa el último cambio de la «sesión»: así no se frena ni se avisa al
   # cliente por un paso a medias que el siguiente ya arregla. 0 = revisar cada cambio al momento.
   ESPERA_MINUTOS: "3"
-  # Si el cambio se publica pero hay algo raro (una foto muy recortada, un texto de relleno…), ¿se le escribe al
-  # cliente? «no»: solo recibe correo cuando el cambio se frena.
+  # Si el cambio se publica pero hay algo raro (una foto muy recortada, un texto de relleno…), o si espera el
+  # visto bueno, ¿se le escribe al cliente? «no»: solo recibe correo cuando el cambio se frena.
   AVISOS_AL_CLIENTE: "si"
 
 concurrency:
@@ -269,7 +269,8 @@ jobs:
     if: >-
       !cancelled() && ((needs.revisar.result == 'success' && needs.revisar.outputs.resultado == 'success' && needs.revisar.outputs.veredicto != 'esperando') ||
       (github.ref_name == 'main' && (needs.revisar.outputs.veredicto == 'frenado' || needs.revisar.outputs.veredicto == 'esperando')) ||
-      (github.ref_name == 'contenido' && needs.revisar.outputs.resultado == 'failure' && needs.revisar.outputs.correo == 'si'))
+      (github.ref_name == 'contenido' && needs.revisar.outputs.resultado == 'failure' && needs.revisar.outputs.correo == 'si') ||
+      (github.ref_name == 'contenido' && needs.revisar.outputs.veredicto == 'esperando' && needs.revisar.outputs.correo == 'si'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -364,7 +365,7 @@ jobs:
       - name: Correo al cliente
         id: correo
         continue-on-error: true # el cambio ya está publicado o frenado: que falle el correo no lo cambia
-        if: needs.revisar.outputs.correo == 'si' && hashFiles('correo.html') != '' && ((github.ref_name == 'contenido' && env.RESULTADO == 'failure') || (env.AVISOS_AL_CLIENTE == 'si' && env.VEREDICTO == 'publicado-con-avisos'))
+        if: needs.revisar.outputs.correo == 'si' && hashFiles('correo.html') != '' && ((github.ref_name == 'contenido' && env.RESULTADO == 'failure') || (env.AVISOS_AL_CLIENTE == 'si' && env.VEREDICTO == 'publicado-con-avisos') || (env.AVISOS_AL_CLIENTE == 'si' && env.VEREDICTO == 'esperando' && github.ref_name == 'contenido'))
         uses: dawidd6/action-send-mail@27bf7a883db6de205849f760badd38a1a3ce0dd0 # v24 (fijada: la etiqueta la puede mover su autor)
         with:
           server_address: ${{ secrets.CORREO_SERVIDOR }}
@@ -375,7 +376,7 @@ jobs:
           to: ${{ secrets.CORREO_CLIENTE }}
           bcc: ${{ secrets.CORREO_COPIA }}
           from: Tu web <${{ secrets.CORREO_USUARIO }}>
-          subject: ${{ env.RESULTADO == 'failure' && 'Tu último cambio en la web no se ha publicado' || 'Tu cambio ya está en la web, pero mira esto' }}
+          subject: ${{ env.RESULTADO == 'failure' && 'Tu último cambio en la web no se ha publicado' || env.VEREDICTO == 'esperando' && 'Tu cambio está guardado y espera el visto bueno' || 'Tu cambio ya está en la web, pero mira esto' }}
           body: file://correo.txt # lo mismo, solo texto
           html_body: file://correo.html
           reply_to: ${{ secrets.CORREO_COPIA }} # si el cliente contesta, le llega a Marcos

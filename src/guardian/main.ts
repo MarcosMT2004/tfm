@@ -343,10 +343,10 @@ async function main() {
   if (informe) writeFileSync(informe, m.texto);
   // el correo para el cliente (ronda 18): lo mismo, pero solo lo que él tiene que hacer
   const correo = arg("correo");
-  if (correo && m.avisos.length && !delicados.length) {
+  if (correo && (m.avisos.length || delicados.length)) {
     const repo = process.env.GITHUB_REPOSITORY;
     const adjuntos = ["panel.png", "comparacion.png"].filter((f) => capturas && existsSync(join(capturas, f)) && (f !== "comparacion.png" || vistaPrevia)); // dos fotos iguales no dicen nada
-    const html = htmlDelCorreo({ web: cfg.nombre, avisos: m.avisos, cambios: dif.cambios.map((c) => ({ campo: c.etiqueta, antes: corto(c.antes), despues: corto(c.despues) })), panel: repo && `https://app.pagescms.org/github/${repo}/contenido`, marca: cfg.marca, adjuntos, sinPublicar: cambiosSinPublicar(antes, despues) });
+    const html = htmlDelCorreo({ web: cfg.nombre, avisos: m.avisos, cambios: dif.cambios.map((c) => ({ campo: c.etiqueta, antes: corto(c.antes), despues: corto(c.despues) })), panel: repo && `https://app.pagescms.org/github/${repo}/contenido`, marca: cfg.marca, adjuntos, sinPublicar: cambiosSinPublicar(antes, despues), espera: delicados });
     writeFileSync(correo, html);
     writeFileSync(correo.replace(/\.html$/, "") + ".txt", textoDelCorreo(html));
   }
