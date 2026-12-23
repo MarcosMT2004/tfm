@@ -5,7 +5,7 @@ import { htmlDelCorreo } from "../../guardian/correo.js";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
-import { explicarCausa, leerReglas, reglaLegible, type Regla } from "../explicar.js";
+import { explicarCausa, juntarFallos, leerReglas, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, historial, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { avisoPublicada, semaforo, TONO_LUZ } from "../semaforo.js";
 import { estaAceptado, firmaAviso, separarAceptados } from "../aceptados.js";
@@ -352,7 +352,7 @@ export async function informeWeb(w: Web): Promise<string> {
   const r = e.resumen!;
   const panel = await panelActual(w, []);
   const nombre = (campo: string) => nombreEnElPanel(panel.texto, { campo });
-  const fallos = r.causas.map((c) => explicarCausa(c, nombre)).sort((a, b) => ORDEN_TONO(a) - ORDEN_TONO(b) || b.campos.length - a.campos.length);
+  const fallos = juntarFallos(r.causas.map((c) => explicarCausa(c, nombre))).sort((a, b) => ORDEN_TONO(a) - ORDEN_TONO(b) || b.campos.length - a.campos.length);
   const realistas = fallos.filter((f) => f.realista);
   const otros = fallos.filter((f) => !f.realista);
   const reglas = leerReglas(w.resultados!);
@@ -360,9 +360,10 @@ export async function informeWeb(w: Web): Promise<string> {
   const filaFallo = (f: ReturnType<typeof explicarCausa>) => html`
     <li class="fallo">
       ${punto(f.grave ? "mal" : "aviso")}
-      <div class="fallo-frase">${f.frase}</div>
+      <div class="fallo-frase">${f.que}</div>
+      <div class="fallo-pasa">${f.pasa}.</div>
       <div class="fallo-solucion"><strong>Solución:</strong> ${f.solucion}.</div>
-      <details><summary>Detalle técnico</summary><div class="tecnico">${f.tecnico}${f.campos.filter((c) => c !== "?").length ? html`<br>Campos: ${f.campos.filter((c) => c !== "?").join(", ")}` : ""}${f.detalle ? html`<br>${f.detalle}` : ""}</div></details>
+      <details class="fallo-campos"><summary>En ${cuantos(f.campos.length, "campo", "campos")}</summary>${f.campos.some((c) => c !== "?") ? html`<ul>${[...new Set(f.campos.filter((c) => c !== "?").map(nombre))].map((n) => html`<li>${n}</li>`)}</ul>` : ""}<div class="tecnico">${f.tecnico}${f.detalle ? html`<br>${f.detalle}` : ""}</div></details>
     </li>`;
   return ficha(
     e,
@@ -375,7 +376,7 @@ export async function informeWeb(w: Web): Promise<string> {
         `Se probaron ${num(r.probados)} cambios en una copia de la web.`,
         [[r.rompenRealistas, "hoy"], ...(e.conReglas ? [[e.conReglas.rompenRealistas, "con las reglas propuestas"] as [number, string]] : [])],
       )}
-      <h2>Qué puede romper el cliente</h2>
+      <h2>Con qué la puede romper</h2>
       <p class="nota">${punto("mal")} Grave: la web no se publica o queda rota. &nbsp; ${punto("aviso")} Leve: se ve mal, pero se publica.</p>
       ${realistas.length ? html`<ul class="fallos">${realistas.map(filaFallo)}</ul>` : html`<p class="vacio">Ningún cambio que el panel deja guardar rompe la web.</p>`}
       ${otros.length ? html`<details class="plegado" style="margin-top:8px"><summary>${cuantos(otros.length, "fallo más", "fallos más")} que el panel ya impide</summary><ul class="fallos">${otros.map(filaFallo)}</ul></details>` : ""}

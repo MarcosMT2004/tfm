@@ -215,6 +215,14 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Todos los correos comparten hoja:** franja de color con lo que ha pasado, qué hacer, un botón y el pie. El del informe del mes enseña las cifras; el detalle va en el PDF.
 - **Las barras fijas casi no transparentan (96 %):** el desenfoque no se ve en todos los navegadores, y sin él se leía el texto de debajo.
 
+## Fallos, herramientas y demo (23-12-2026, ronda 21)
+
+- **Un fallo son dos golpes de vista:** qué hace el cliente (en negrita) y qué pasa. Los campos, a la derecha y plegados; el mismo despiste no sale dos veces por ser de otro tipo de campo.
+- **Herramientas en el móvil van en filas:** dibujo pequeño a la izquierda y texto al lado, para verlas todas sin bajar tanto.
+- **«Cómo funciona» usa la misma cifra que Resultados** (webs que no conocía), nunca la de los casos propios.
+- **Lo que recibe el cliente se enseña tal cual:** es el correo de verdad, el mismo código que lo manda.
+- **«Enséñalo» en móvil y tableta:** botones, móvil de la web y, debajo, el panel. Al pulsar un botón se tiene que ver lo que pasa sin bajar.
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

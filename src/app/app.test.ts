@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { leerZip } from "./zip.js";
 import { avisoAResultado, avisoDelRegistro } from "./aviso.js";
-import { campoLegible, explicarCausa, reglaLegible, resumenDeMarkdown } from "./explicar.js";
+import { campoLegible, explicarCausa, juntarFallos, reglaLegible, resumenDeMarkdown } from "./explicar.js";
 import { idDesde, repoDesde } from "./registro.js";
 import { diaDe, esc, haceCuanto, html, markdown } from "./vista.js";
 import { agruparNotas, cifrasFallos, evolucion, filtrarHistorial, textoSinAviso, tituloLegible } from "./paginas/webs.js";
@@ -144,7 +144,7 @@ test("servidor: páginas que no necesitan GitHub", async () => {
     assert.match(await anadir.text(), /Añadir web/);
     const informe = await fetch(`${base}/web/federacion-kit/informe`);
     assert.equal(informe.status, 200);
-    assert.match(await informe.text(), /Si el cliente/);
+    assert.match(await informe.text(), /Con qué la puede romper/);
     assert.equal((await fetch(`${base}/web/no-existe`)).status, 404);
     assert.equal((await fetch(`${base}/estatico/estilos.css`)).headers.get("content-type"), "text/css; charset=utf-8");
     assert.equal((await fetch(`${base}/estatico/../../registro.ts`)).status, 404);
@@ -237,4 +237,12 @@ test("avisoDelRegistro y avisoAResultado: un cambio delicado que espera el visto
   const aviso = avisoDelRegistro(registro)!;
   assert.match(aviso, /^# ⏸️/);
   assert.equal(avisoAResultado(aviso).veredicto, "esperando");
+});
+
+test("fallos: el mismo despiste en campos de varios tipos sale una vez, con el despiste y el resultado por separado", () => {
+  const c = (tipoCampo: string, campos: string[]) => explicarCausa({ tipoCampo, cambio: "correo-largo", rotura: "se-sale", realista: true, campos, ejemplo: "", detalle: "" });
+  const juntos = juntarFallos([c("string", ["a.x", "a.y"]), c("text", ["a.z"])]);
+  assert.equal(juntos.length, 1);
+  assert.deepEqual([juntos[0].que, juntos[0].pasa, juntos[0].campos.length], ["Pega un correo electrónico largo", "Algo se sale de la pantalla", 3]);
+  assert.equal(explicarCausa({ tipoCampo: "string", cambio: "vaciar", rotura: "no-publica", realista: true, campos: ["a.x"], ejemplo: "", detalle: "" }).que, "Deja un campo vacío");
 });

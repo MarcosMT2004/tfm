@@ -105,12 +105,13 @@ test("Probar: el resultado se enseña con la puerta, los avisos y el correo pleg
   const { resultadoPrueba } = await import("./paginas/anadir.js");
   const r = paso(1, "frenado", "2026-12-12", [{ campo: "Inicio › Título", antes: "«Hola»", despues: "«Holaaaaaaaaaaaaaaaaaaaaaaaaaaa»" }]).resultado!;
   r.avisos.push({ grave: true, donde: "Inicio › Título", que: "se sale de la pantalla en el móvil", hacer: "acórtalo" });
-  const h = String(resultadoPrueba(r, "# ⛔ Tu cambio no se ha publicado\n"));
+  const h = String(resultadoPrueba(r));
   assert.match(h, /El Guardián lo frenaría/);
   assert.match(h, /class="puerta puerta-frenado"/);
   assert.match(h, /<strong>Qué hacer:<\/strong> Acórtalo\./);
-  assert.match(h, /<details class="plegado"><summary>Lo que recibiría el cliente<\/summary>/);
-  const bien = String(resultadoPrueba({ ...r, veredicto: "publicado", avisos: [] }, "# ✅ Bien\n"));
+  assert.match(h, /<details class="plegado"><summary>El correo que recibiría el cliente<\/summary>[^]*srcdoc="[^"]*Tu cambio no se ha publicado/);
+  const bien = String(resultadoPrueba({ ...r, veredicto: "publicado", avisos: [] }));
+  assert.match(bien, /no recibiría ningún correo/);
   assert.match(bien, /Se publicaría/);
   assert.match(bien, /puerta-pasa/);
 });

@@ -39,6 +39,12 @@ test("puntuar: la web que no se abre saca un 0, no un 80 por lo que no se pudo m
   assert.match(e.hallazgos[0].que, /portada no se abre/);
 });
 
+test("puntuar: si hay páginas que dan error, no dice a la vez que todos los enlaces funcionan", () => {
+  const e = puntuar(visita([pagina(), pagina({ ruta: "/mapa", estado: 404 })]));
+  assert.match(e.hallazgos[0].que, /página da error/);
+  assert.doesNotMatch(e.bien.join(), /enlaces/);
+});
+
 test("puntuar: encuentra lo que más importa a un negocio", () => {
   assert.match(que(visita([pagina({ noindex: true })])), /no la enseñe/);
   assert.match(que(visita([pagina({ enlaces: ["Inicio /"] })])), /aviso legal/);

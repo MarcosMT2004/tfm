@@ -2,6 +2,7 @@
 // - la puerta: lo que quiso poner a un lado, lo que se ve en la web al otro y, en medio, el Guardián;
 // - la tira: un trazo por cambio, para ver de un vistazo cómo le va a cada web.
 import type { Paso } from "./github.js";
+import { sinCarpetas } from "../guardian/correo.js";
 import { html, Html, mayuscula, punto, ruta } from "./vista.js";
 
 const MAX_CAMPOS = 6;
@@ -29,7 +30,7 @@ export function puerta(p: Paso): Html {
   // ronda 6, mejora 5: un cambio delicado que espera a Marcos se dibuja como frenado, pero en lima
   const espera = p.estado === "esperando";
   const frenado = p.estado === "frenado" || espera;
-  const cambios = p.resultado?.cambios ?? [];
+  const cambios = (p.resultado?.cambios ?? []).map(sinCarpetas);
   if (!cambios.length || (!frenado && !p.estado.startsWith("publicado"))) return html``;
   const lado = (titulo: string, clase: string, valor: (c: (typeof cambios)[number]) => string | Html) => html`
     <div class="puerta-lado ${clase}">

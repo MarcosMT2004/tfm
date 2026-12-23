@@ -22,6 +22,13 @@ export interface DatosDelCorreo {
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
+/** «/img/subidas/bodegon.jpg» → «bodegon.jpg»: el cliente elige la foto por su nombre, y la carpeta solo estorba. */
+export function sinCarpetas<C extends { antes: string; despues: string }>(c: C): C {
+  const corta = (v: string) => v.replace(/^«[^\s»]*\/([^\s\/»]+\.(?:jpe?g|png|webp|avif|gif|svg|heic|pdf))»$/i, "«$1»");
+  const [antes, despues] = [corta(c.antes), corta(c.despues)];
+  return antes === despues ? c : { ...c, antes, despues }; // si solo cambia la carpeta, hay que verla
+}
+
 /** No se sabe qué campo es: el aviso habla de todo lo que se ha cambiado a la vez. */
 const esDeTodo = (a: { donde: string }) => a.donde === "los cambios de esta vez";
 
@@ -79,7 +86,7 @@ export function htmlDelCorreo(d: DatosDelCorreo): string {
       ? subtitulo(publicado ? "Cómo se veía y cómo se ve ahora" : "Cómo está tu web y cómo quedaría") + imagen("comparacion.png", `Tu web en el móvil: a la izquierda, como ${publicado ? "estaba" : "está"}; a la derecha, con tu cambio`)
       : "",
     !publicado && leves.length ? subtitulo("Ya que estás, mira también") + leves.map(aviso).join("\n") : "",
-    d.cambios.length ? `${subtitulo(publicado ? "Lo que has cambiado" : "Lo que habías cambiado")}<ul style="margin:0;padding-left:20px;">${d.cambios.slice(0, 10).map(cambio).join("")}${d.cambios.length > 10 ? `<li>Y ${d.cambios.length - 10} más.</li>` : ""}</ul>` : "",
+    d.cambios.length ? `${subtitulo(publicado ? "Lo que has cambiado" : "Lo que habías cambiado")}<ul style="margin:0;padding-left:20px;">${d.cambios.slice(0, 10).map(sinCarpetas).map(cambio).join("")}${d.cambios.length > 10 ? `<li>Y ${d.cambios.length - 10} más.</li>` : ""}</ul>` : "",
   ];
   return hoja({
     web: d.web,

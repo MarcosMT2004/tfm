@@ -16,7 +16,7 @@ const QUE_HACE: Record<string, string> = {
   "valor-raro": "deja un elemento vacío o que no es lo que toca en",
   larguisimo: "escribe un texto larguísimo en",
   "palabra-sin-espacios": "pega un enlace o una palabra muy larga sin espacios en",
-  "codigo-html": "pega un texto con código (signos < y >) en",
+  "codigo-html": "pega un texto con código (signos < y >) en",
   "correo-largo": "pega un correo electrónico largo en",
   "quitar-lista": "borra todos los elementos de",
   "lista-vacia": "deja sin elementos",
@@ -39,6 +39,17 @@ const QUE_HACE: Record<string, string> = {
   "sube-gigante": "sube una foto de 14.000 × 14.000 píxeles en",
   "sube-transparente": "sube un PNG con fondo transparente en",
   "sube-alargada": "sube una foto muy estrecha y alta en",
+};
+
+/** Los que no se entienden al quitar el nombre del campo. */
+const SIN_CAMPO: Record<string, string> = {
+  vaciar: "deja un campo vacío",
+  nulo: "borra un campo del todo",
+  "quitar-lista": "borra todos los elementos de una lista",
+  "lista-vacia": "deja una lista sin elementos",
+  "foto-borrada": "borra de la biblioteca una foto que se usa",
+  "opcion-rara": "deja una opción que ya no está en la lista",
+  "referencia-rota": "borra una entrada que se usa en otro sitio",
 };
 
 /** Qué le pasa a la web. */
@@ -66,7 +77,7 @@ const SOLUCION: Record<string, string> = {
   "valor-raro": "un formato en el panel para los elementos de la lista",
   larguisimo: "poner un máximo de letras en el panel",
   "palabra-sin-espacios": "que la web corte las palabras largas, o un máximo de letras",
-  "codigo-html": "que la web escape el texto; mientras, no aceptar < y > en el panel",
+  "codigo-html": "que la web enseñe esos signos como texto; mientras, no aceptar < y > en el panel",
   "correo-largo": "que la web corte las palabras largas («overflow-wrap: anywhere»), o un máximo de letras",
   "quitar-lista": "pedir al menos 1 elemento en el panel",
   "lista-vacia": "pedir al menos 1 elemento en el panel",
@@ -93,6 +104,10 @@ export function campoLegible(campo: string): string {
 }
 
 export interface Fallo {
+  cambio: string;
+  rotura: string;
+  que: string; // «Pega un correo electrónico largo»
+  pasa: string; // «Algo se sale de la pantalla»
   frase: string; // «Si el cliente deja vacío «Título», la web no se publica.»
   solucion: string;
   grave: boolean;
@@ -108,12 +123,17 @@ export function explicarCausa(c: Resumen["causas"][number], nombre: (campo: stri
     QUE_HACE[c.cambio] ??
     (c.cambio.startsWith("aprendido-") ? "pone un valor que ya frenó el Guardián en otra web, en" : c.cambio.startsWith("azar-") ? "pone un valor al azar en" : `hace «${c.cambio}» en`);
   const pasa = QUE_PASA[c.rotura] ?? c.rotura;
+  const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   // en los informes antiguos (Markdown) solo se sabe el nombre del primer campo: el resto son «?»
   const sinNombre = c.campos.filter((x) => x === "?").length;
   const nombres = [...new Set(c.campos.filter((x) => x !== "?").map(nombre))];
   const lista = nombres.length <= 3 ? nombres.map((n) => `«${n}»`).join(", ").replace(/, ([^,]*)$/, " o $1") : `${nombres.slice(0, 2).map((n) => `«${n}»`).join(", ")} u otros ${nombres.length - 2} campos`;
   const donde = sinNombre ? `${lista} (y ${sinNombre} ${sinNombre === 1 ? "campo parecido" : "campos parecidos"})` : lista;
   return {
+    cambio: c.cambio,
+    rotura: c.rotura,
+    que: mayuscula(SIN_CAMPO[c.cambio] ?? hace.replace(/,? (en|de)$/, "")),
+    pasa: mayuscula(pasa),
     frase: `Si el cliente ${hace} ${donde}, ${pasa}.`,
     solucion: SOLUCION[c.cambio] ?? (c.cambio.startsWith("aprendido-") ? "lo mismo que en la web donde se frenó: una regla en el panel o que lo vigile el Guardián" : c.cambio.startsWith("sube-") ? "lo vigila el Guardián: comprueba cada foto antes de publicar" : "revisarlo a mano"),
     grave: GRAVES.has(c.rotura),
@@ -122,6 +142,17 @@ export function explicarCausa(c: Resumen["causas"][number], nombre: (campo: stri
     tecnico: `${c.tipoCampo} · ${c.cambio} → ${c.rotura}`,
     detalle: c.detalle,
   };
+}
+
+/** El mismo despiste con el mismo resultado se cuenta una vez, aunque pase en campos de varios tipos. */
+export function juntarFallos(fallos: Fallo[]): Fallo[] {
+  const juntos = new Map<string, Fallo>();
+  for (const f of fallos) {
+    const k = `${f.cambio}|${f.rotura}|${f.realista}`;
+    const g = juntos.get(k);
+    juntos.set(k, g ? { ...g, campos: [...g.campos, ...f.campos], tecnico: `${g.tecnico} · ${f.tecnico}`, detalle: g.detalle || f.detalle } : f);
+  }
+  return [...juntos.values()];
 }
 
 /** Lee resumen.json; si no existe (informes antiguos), lo saca de las tablas de informe.md. */

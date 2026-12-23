@@ -366,7 +366,7 @@ addEventListener("click", (e) => {
   const f = b.closest("form");
   for (const [k, v] of Object.entries(JSON.parse(b.dataset.poner))) {
     const c = f.elements[k];
-    c.classList.toggle("recien", v !== c.defaultValue);
+    c.classList.toggle("recien", v !== (c.defaultValue ?? [...c.options].find((o) => o.defaultSelected)?.value)); // un desplegable no tiene defaultValue
     c.value = v;
   }
   f.presentacion?.dispatchEvent(new Event("input", { bubbles: true })); // rehace la vista previa

@@ -117,7 +117,7 @@ export function puntuar(v: Visita, hoy = new Date(v.fecha)): Examen {
   if (!portada) mal("portada", "funciona", "importante", "la portada no se abre", "nadie puede ver la web", "mirar el alojamiento", caidas.map((p) => p.ruta));
   else if (caidas.length) mal("caidas", "funciona", "importante", `${veces(caidas.length, "página da", "páginas dan")} error`, "quien llega a ellas se va", "arreglarlas o quitar los enlaces que llevan allí", caidas.map((p) => p.ruta));
   if (v.enlacesRotos.length) mal("enlaces", "funciona", v.enlacesRotos.length > 3 ? "importante" : "medio", `${veces(v.enlacesRotos.length, "enlace no lleva", "enlaces no llevan")} a ningún sitio`, "da sensación de web abandonada", "corregirlos o quitarlos", v.enlacesRotos.slice(0, 5).map((e) => e.url));
-  else if (ps.length) bien.push("Todos los enlaces que se han probado funcionan");
+  else if (ps.length && !caidas.length) bien.push("Todos los enlaces que se han probado funcionan");
   const rotos = [...new Set(ps.flatMap((p) => p.rotos))];
   if (rotos.length) mal("archivos", "funciona", "medio", `${veces(rotos.length, "archivo de la web no carga", "archivos de la web no cargan")} (fotos, letras o estilos)`, "se ven huecos o cosas descolocadas", "volver a subirlos", rotos.slice(0, 5));
   const conErrores = donde((p) => p.erroresJs);

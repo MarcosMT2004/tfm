@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { join, resolve } from "node:path";
 import { pagina as paginaDeLaWeb } from "../../../plantillas/demo/build.mjs";
 import { lanzar, todas, type Tarea } from "../tareas.js";
-import { html, type Html } from "../vista.js";
+import { crudo, html, type Html } from "../vista.js";
 import { pantalla } from "./herramientas.js";
 
 const DEMO = join("plantillas", "demo");
@@ -37,10 +37,13 @@ export const fotoDemo = (nombre: string): Buffer | undefined => {
   return existsSync(f) ? readFileSync(f) : undefined;
 };
 
+// en el panel de verdad la foto se elige de la biblioteca, no se escribe su dirección
+const FOTOS: [string, string][] = [["/img/subidas/bodegon.jpg", "El bodegón de siempre"], ["/img/subidas/IMG_2041.jpg", "IMG_2041.jpg (ya borrada)"]];
+
 // Cosas que hacen los clientes de verdad (salen del estudio de cambios reales y del Cliente Torpe)
 const TRASTADAS: [string, Record<string, string>][] = [
   ["Un nombre muy largo", { titulo: "Restaurante Casa Olmo de Madridejos" }],
-  ["Una foto que ya no está", { foto: "/img/subidas/IMG_2041.jpg" }],
+  ["Una foto que ya no está", { foto: FOTOS[1][0] }],
   ["Texto pegado de Word", { presentacion: "Abrimos también los lunes. <!--[if gte mso 9]> Normal 0 21" }],
   ["Un precio con letras", { precio1: "según mercado" }],
   ["Dejar el correo vacío", { correo: "" }],
@@ -58,7 +61,7 @@ export function paginaDemo(error?: string, escrito?: Record<string, string>): st
       <form class="formulario" method="post" action="/herramientas/demo" data-vista="/herramientas/demo/vista" data-espera="Revisando…">
         <div class="trastadas" role="group" aria-label="Pruébalo con un clic">${TRASTADAS.map(([t, x]) => html`<button type="button" class="boton" data-poner="${JSON.stringify({ ...hoy, ...x })}">${t}</button>`)}<button type="button" class="boton boton-texto" data-poner="${JSON.stringify(hoy)}">Dejarlo como estaba</button></div>
         <div class="panel-demo"><h2>El panel del bar</h2>
-          <div class="campo-doble">${campo("titulo", "Nombre del bar")}${campo("foto", "Foto")}</div>
+          ${campo("titulo", "Nombre del bar")}<div class="campo"><label for="foto">Foto</label><select id="foto" name="foto">${FOTOS.map(([ruta, nombre]) => html`<option value="${ruta}"${v.foto === ruta ? crudo(" selected") : ""}>${nombre}</option>`)}</select></div>
           ${campo("lema", "Frase")}
           <div class="campo"><label for="presentacion">Presentación</label><textarea id="presentacion" name="presentacion" rows="3" maxlength="2000">${v.presentacion ?? ""}</textarea></div>
           ${[0, 1, 2].map((i) => html`<div class="campo-doble">${campo(`plato${i}`, `Plato ${i + 1}`)}${campo(`precio${i}`, "Precio")}</div>`)}

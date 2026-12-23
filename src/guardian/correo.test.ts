@@ -1,7 +1,7 @@
 // El correo que recibe el cliente cuando un cambio se frena (ronda 18): lo que hay que hacer, sin nada técnico.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { correoDelInforme, htmlDelCorreo, textoDelCorreo } from "./correo.js";
+import { correoDelInforme, htmlDelCorreo, sinCarpetas, textoDelCorreo } from "./correo.js";
 
 const base = {
   web: "Bar <Olmo>",
@@ -72,4 +72,10 @@ test("versión solo texto: dice lo mismo, sin etiquetas y con la dirección del 
 test("el correo del informe del mes: las cifras delante y el resto, en el PDF", () => {
   const h = correoDelInforme({ web: "Bar <Olmo>", mes: "diciembre de 2026", cifras: [{ n: 4, que: "cambios publicados" }, { n: 0, que: "frenados" }], marca: { nombre: "Estudio Sol", color: "#123456" } });
   assert.match(h, /#123456[^]*Bar &lt;Olmo&gt;[^]*Tu web en diciembre de 2026[^]*>4<[^]*cambios publicados[^]*>0<[^]*PDF adjunto[^]*Estudio Sol/);
+});
+
+test("de una foto se dice el nombre y no la carpeta, salvo que solo cambie la carpeta", () => {
+  assert.deepEqual(sinCarpetas({ antes: "«/img/subidas/bodegon.jpg»", despues: "«/img/subidas/IMG_2041.JPG»" }), { antes: "«bodegon.jpg»", despues: "«IMG_2041.JPG»" });
+  assert.deepEqual(sinCarpetas({ antes: "«/a/x.jpg»", despues: "«/b/x.jpg»" }), { antes: "«/a/x.jpg»", despues: "«/b/x.jpg»" });
+  assert.equal(sinCarpetas({ antes: "«uno»", despues: "«mira en www.bar.es/foto.jpg»" }).despues, "«mira en www.bar.es/foto.jpg»");
 });

@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import type { Paso } from "../github.js";
 import { puerta } from "../puerta.js";
+import { leerReservadas, porLoQueHace } from "./en-webs-nuevas.js";
 import { leerWebs } from "../registro.js";
 import { cuantos, html, pagina } from "../vista.js";
 
@@ -30,6 +31,9 @@ export async function comoFunciona(): Promise<string> {
   const luego = medidas.reduce((n, e) => n + e.conReglas!.rompenRealistas, 0);
   const evita = hoy ? Math.round((1 - luego / hoy) * 100) : 0;
   const reales = estados.flatMap((e) => cambiosDelCliente(e.pasos));
+  // la cifra del Guardián es la de Resultados: webs que no conocía. Sin ese archivo, los casos de prueba propios
+  const nuevas = leerReservadas();
+  const malos = nuevas?.filas.length ? porLoQueHace(nuevas.filas).malos : undefined;
   const { aciertos, total } = casosGuardian();
   return pagina({
     titulo: "Cómo funciona",
@@ -40,8 +44,8 @@ export async function comoFunciona(): Promise<string> {
       </div></div></div>
       <ol class="como como-grande">
         <li><strong>1. Probar</strong>Antes de entregar la web, el Cliente Torpe prueba en una copia los cambios raros que podría hacer el cliente: textos larguísimos, decimales, fotos de móvil…<span class="como-cifra"><b>${probados.toLocaleString("es-ES")}</b> cambios probados en ${medidas.length} webs</span></li>
-        <li><strong>2. Poner reglas</strong>Con lo que rompe la web se preparan reglas para su panel, y el cliente ya no puede guardar eso.<span class="como-cifra"><b>${evita} %</b> de los fallos evitados (${hoy} → ${luego})</span></li>
-        <li><strong>3. Vigilar</strong>Lo que las reglas no pueden impedir lo frena el Guardián: revisa cada cambio antes de publicarlo y, si rompe algo, la web sigue igual y se avisa al cliente.<span class="como-cifra"><b>${aciertos} de ${total}</b> casos de prueba acertados${reales.length ? html`, ${cuantos(reales.length, "cambio real revisado", "cambios reales revisados")}` : ""}</span></li>
+        <li><strong>2. Poner reglas</strong>Con lo que rompe la web se preparan reglas para su panel, y el cliente ya no puede guardar eso.<span class="como-cifra"><b>${evita} %</b> menos de fallos posibles en esas ${medidas.length} webs (${hoy} → ${luego})</span></li>
+        <li><strong>3. Vigilar</strong>Lo que las reglas no pueden impedir lo mira el Guardián antes de publicar. Si rompe la web, no se publica. Si solo se ve raro, se publica y se avisa.<span class="como-cifra">${malos ? html`<b>${malos.total - malos.callados} de ${malos.total}</b> errores vistos en ${nuevas!.webs.length} webs que no conocía` : html`<b>${aciertos} de ${total}</b> casos de prueba acertados`}${reales.length ? html`, ${cuantos(reales.length, "cambio real revisado", "cambios reales revisados")}` : ""}</span></li>
       </ol>
       <h2>La puerta</h2>
       <p class="nota">Cada cambio del cliente pasa por el Guardián. Si rompe algo, se queda fuera y la web no cambia.</p>

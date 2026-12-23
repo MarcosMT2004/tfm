@@ -10,6 +10,7 @@ import { guardarWeb, idDesde, leerWebs, repoDesde, TipoWeb } from "../registro.j
 import { enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
 import { chip, duracion, fecha, html, Html, markdown, pagina, punto, type Tono } from "../vista.js";
 import { bloqueAviso, puerta } from "../puerta.js";
+import { htmlDelCorreo } from "../../guardian/correo.js";
 import { agruparAvisos } from "../aviso.js";
 import { leerAviso } from "./probar.js";
 
@@ -83,18 +84,20 @@ const VEREDICTO: Record<Resultado["veredicto"], [titulo: string, estado: string,
   esperando: ["Esperaría tu visto bueno (toca algo delicado)", "Espera tu visto bueno", "acento"],
 };
 
-export function resultadoPrueba(r: Resultado, avisoMd: string): Html {
+export function resultadoPrueba(r: Resultado): Html {
   const [titulo, estado, tono] = VEREDICTO[r.veredicto] ?? VEREDICTO.publicado;
   // puerta() dibuja un cambio del historial: se le pasa el resultado con la forma de un «paso»
   const comoPaso = { id: 0, url: "", fecha: r.fecha, rama: "contenido", titulo: "", autor: "", estado: r.veredicto, resultado: r };
   const avisos = agruparAvisos(r.avisos).sort((a, b) => Number(b.grave) - Number(a.grave));
+  // el mismo correo que manda el Guardián; si no hay nada que decir, no se manda ninguno
+  const correo = r.avisos.length && ["frenado", "publicado-con-avisos"].includes(r.veredicto) ? htmlDelCorreo({ web: r.web, avisos: r.avisos, cambios: r.cambios, panel: "https://app.pagescms.org" }) : undefined;
   return html`
     <section class="resultado-prueba detalle">
       <span class="etiqueta">${punto(tono)}${chip(estado, tono)}</span>
       <h2>${titulo}</h2>
       ${puerta(comoPaso)}
       ${avisos.map((a) => bloqueAviso(a))}
-      <details class="plegado"><summary>Lo que recibiría el cliente</summary><div class="correo"><div class="correo-cuerpo">${markdown(avisoMd)}</div></div></details>
+      ${correo ? html`<details class="plegado"><summary>El correo que recibiría el cliente</summary><div class="correo"><iframe class="correo-hoja" title="El correo" srcdoc="${correo}" sandbox></iframe></div></details>` : html`<p class="nota">El cliente no recibiría ningún correo: no hay nada que decirle.</p>`}
     </section>`;
 }
 
@@ -177,7 +180,7 @@ export function paginaTarea(id: string): string | undefined {
       ${t.aviso ? html`<div class="acciones">${frenado(t) && t.webId !== "probar-demo" ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="${t.webId === "probar-demo" ? "/herramientas/demo" : `/probar?web=${t.webId.replace(/^probar-/, "")}`}">Probar otro cambio</a></div>` : ""}
       </div></div>
       ${bloqueFinal(t)}
-      ${t.estado !== "en-curso" && leerAviso(t.aviso) ? (resultadoDe(t) ? resultadoPrueba(resultadoDe(t)!, leerAviso(t.aviso)!) : html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>`) : ""}
+      ${t.estado !== "en-curso" && leerAviso(t.aviso) ? (resultadoDe(t) ? resultadoPrueba(resultadoDe(t)!) : html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>`) : ""}
       ${t.webId === "probar-demo" && t.estado !== "en-curso" && resultadoDe(t) ? movilesDemo(resultadoDe(t)!.veredicto === "frenado") : ""}
       ${esPrueba && t.estado === "en-curso" ? html`<p class="revisando">${punto("acento")}El Guardián está revisando el cambio en una copia de la web. Suele tardar menos de un minuto.</p>` : ""}
       <ol class="pasos" ${t.pasos.length === 1 ? html`hidden` : ""}>${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>
