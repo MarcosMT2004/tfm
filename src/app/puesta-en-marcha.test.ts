@@ -2,11 +2,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { panelDe, pasosPuesta, type DatosPuesta } from "./puesta-en-marcha.js";
-import { correoDeLosPasos, correoDeLosTrabajos } from "./github.js";
+import { correoAlCliente, correoDeLosPasos, correoDeLosTrabajos } from "./github.js";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { guardadosEnElPanel } from "./estado.js";
 import { pendientes } from "./bandeja.js";
+import { listaPuesta, textoProponer } from "./paginas/webs.js";
 import { textoBoton } from "./paginas/bandeja.js";
 import { explicarCausa } from "./explicar.js";
 import { FOTOS_RARAS } from "../cliente-torpe/imagenes.js";
@@ -98,4 +99,33 @@ test("todas las direcciones del panel llevan «/github/»: sin eso, Pages CMS di
 test("correoDeLosTrabajos: sin los datos del correo, GitHub se salta el trabajo entero y no apunta ningún paso (visto en GitHub de verdad)", () => {
   assert.equal(correoDeLosTrabajos([{ name: "revisar", conclusion: "failure", steps: [{ name: "Guardián", conclusion: "success" }] }, { name: "publicar", conclusion: "skipped", steps: [] }]), "sin-poner");
   assert.equal(correoDeLosTrabajos([{ name: "publicar", conclusion: "success", steps: [{ name: "Correo al cliente", conclusion: "success" }] }]), "sale");
+});
+
+// Revisión del código del 23-12 (segunda vuelta)
+test("correoAlCliente: cuenta el último correo que tenía que salir, no solo el del último cambio frenado", async () => {
+  const p = (id: number, estado: string) => ({ id, estado, rama: "contenido" }) as any;
+  const leer = (r: Record<number, any>) => async (id: number) => r[id];
+  // frenado sin los datos puestos; después Marcos los pone y sale el de un cambio publicado con aviso
+  assert.equal(await correoAlCliente([p(3, "publicado"), p(2, "publicado-con-avisos"), p(1, "frenado")], leer({ 2: "sale", 1: "sin-poner" })), "sale");
+  // con los avisos al cliente apagados, que no salga ese no dice nada: se mira el anterior
+  assert.equal(await correoAlCliente([p(2, "publicado-con-avisos"), p(1, "frenado")], leer({ 2: "sin-poner", 1: "sale" })), "sale");
+  assert.equal(await correoAlCliente([p(2, "frenado"), p(1, "frenado")], leer({ 2: "falla", 1: "sale" })), "falla");
+  assert.equal(await correoAlCliente([p(1, "publicado")], leer({})), undefined);
+});
+
+test("Instalar: un enlace a un paso («…/instalar#correo») abre ese paso", () => {
+  // app.js abre lo que está plegado si el enlace apunta al propio <details>
+  assert.match(String(listaPuesta(pasosPuesta({ ...nueva, instalado: true }))), /<details id="correo"/);
+});
+
+test("Pendiente: si falta la rama «contenido», lleva al paso que lo explica (se crea sola, no hay que hacerla a mano)", () => {
+  const [p] = pendientes([{ ...base, repo: repo({ guardianInstalado: true }) }]);
+  assert.equal(p.enlace, "/web/taller/instalar#rama");
+  assert.match(p.hacer, /sola/);
+});
+
+test("Reglas: sin ninguna marcada, el botón no dice «las 0 reglas»", () => {
+  assert.equal(textoProponer(0), "Marca alguna regla");
+  assert.equal(textoProponer(1), "Proponer la regla marcada");
+  assert.equal(textoProponer(4), "Proponer las 4 reglas marcadas");
 });

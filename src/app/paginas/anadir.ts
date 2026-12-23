@@ -8,7 +8,7 @@ import { basename, resolve, sep } from "node:path";
 import { token } from "../github.js";
 import { guardarWeb, idDesde, leerWebs, repoDesde, TipoWeb } from "../registro.js";
 import { enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
-import { chip, duracion, fecha, html, Html, markdown, pagina, punto, type Tono } from "../vista.js";
+import { chip, duracion, fecha, html, Html, markdown, mayuscula, pagina, punto, type Tono } from "../vista.js";
 import { bloqueAviso, puerta } from "../puerta.js";
 import { htmlDelCorreo } from "../../guardian/correo.js";
 import { agruparAvisos } from "../aviso.js";
@@ -169,7 +169,7 @@ export function motivoDelFallo(t: Pick<Tarea, "lineas">): { que: string; hacer?:
   const i = dicho.findLastIndex((l) => l.startsWith("Qué hacer: "));
   if (i > 0) {
     const hacer = dicho[i].slice("Qué hacer: ".length);
-    return { que: dicho[i - 1], hacer: hacer[0].toUpperCase() + hacer.slice(1) };
+    return { que: dicho[i - 1], hacer: mayuscula(hacer) };
   }
   return { que: dicho.at(-1) ?? paso.find((l) => l.startsWith("✗")) ?? "" };
 }

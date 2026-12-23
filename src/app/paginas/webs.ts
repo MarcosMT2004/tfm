@@ -554,7 +554,7 @@ export async function correoWeb(w: Web, id: number): Promise<string | undefined>
   const frenado = p.resultado.veredicto === "frenado";
   // el mismo correo que manda el Guardián; las imágenes adjuntas solo están en el de verdad
   const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
-  const correo = htmlDelCorreo({ web: w.nombre, avisos: p.resultado.avisos, cambios: p.resultado.cambios, panel: w.repo && panelDe(w.repo!), marca: cfg.marca });
+  const correo = htmlDelCorreo({ web: w.nombre, avisos: p.resultado.avisos, cambios: p.resultado.cambios, panel: w.repo && panelDe(w.repo), marca: cfg.marca });
   return ficha(
     e,
     "historial",
@@ -654,7 +654,7 @@ async function propuestasDePuesta(repo: string) {
 }
 
 /** La lista de pasos: el que toca, abierto y en lima; los hechos, con su marca; los demás se pueden abrir igual. */
-function listaPuesta(pasos: PasoPuesta[]): Html {
+export function listaPuesta(pasos: PasoPuesta[]): Html {
   const hechos = pasos.filter((p) => p.estado === "hecho").length;
   const boton = (p: PasoPuesta) => {
     const clase = p.estado === "ahora" ? "boton boton-principal" : "boton";
@@ -665,7 +665,7 @@ function listaPuesta(pasos: PasoPuesta[]): Html {
     <p class="nota">La contraseña de aplicación se crea en <a href="https://myaccount.google.com/apppasswords">tu cuenta de Google</a>. Hace falta tener puesta la verificación en dos pasos.</p>`;
   return html`<h2 class="titulo-puesta">Paso a paso <span>${hechos} de ${pasos.length} hechos</span></h2>
     <ol class="puesta">${pasos.map(
-      (p, i) => html`<li class="puesta-${p.estado}" id="${p.id}"><details${p.estado === "ahora" ? crudo(" open") : ""}>
+      (p, i) => html`<li class="puesta-${p.estado}"><details id="${p.id}"${p.estado === "ahora" ? crudo(" open") : ""}>
         <summary><span class="puesta-numero" aria-hidden="true">${p.estado === "hecho" ? crudo(MARCA_HECHO) : i + 1}</span><strong>${p.titulo}</strong><span class="puesta-estado">${{ hecho: "Hecho", ahora: "Ahora", luego: "", opcional: "Cuando quieras" }[p.estado]}</span></summary>
         <div><p>${p.texto}</p>${p.id === "correo" ? datosCorreo : ""}${boton(p)}</div>
       </details></li>`,
@@ -984,7 +984,8 @@ export function reglasDeLaWeb(w: Web): Regla[] {
 }
 
 /** Cuántas se van a mandar: con «las marcadas» a secas, quien iba con prisa mandaba también las que no veía. (app.js lo pone al día) */
-const textoProponer = (n: number) => (n === 1 ? "Proponer la regla marcada" : `Proponer las ${n} reglas marcadas`);
+export const textoProponer = (n: number) => (n === 1 ? "Proponer la regla marcada" : n ? `Proponer las ${n} reglas marcadas` : "Marca alguna regla");
+const cuantasReglas = (tipos: TipoDeRegla[]) => tipos.reduce((n, t) => n + t.campos.reduce((m, c) => m + c.indices.length, 0), 0);
 
 /** Una fila por lo que evitan; dentro, campo a campo. `marcadas`: si vienen ya elegidas. */
 function filasDeReglas(tipos: TipoDeRegla[], marcadas: boolean, sePuede: boolean): Html {
@@ -1008,6 +1009,7 @@ export async function reglasWeb(w: Web): Promise<string> {
   const faltan = de((r, i) => medida(r) && !panel.puestas[i]);
   const deducidas = de((r, i) => !medida(r) && !panel.puestas[i]);
   const yaEstan = de((_r, i) => panel.puestas[i]);
+  const marcadas = cuantasReglas(faltan) || (medidas ? 0 : cuantasReglas(deducidas)); // las que salen ya marcadas
   const puede = !!w.repo && w.tipo !== "ajena";
   const quedan = total - puestas;
   return ficha(
@@ -1028,7 +1030,7 @@ export async function reglasWeb(w: Web): Promise<string> {
             ? html`<details class="plegado"><summary>Más reglas, por lo que ya tiene escrito la web</summary><p class="nota">Estas no se han probado: salen de mirar sus textos. Marca solo las que tengan sentido.</p>${filasDeReglas(deducidas, false, puede)}</details>`
             : html`<h2>Por lo que ya tiene escrito la web</h2><p class="nota">No se han probado: salen de mirar sus textos. Desmarca lo que no quieras; abre una fila para elegir campo a campo.</p>${filasDeReglas(deducidas, puede, puede)}`
           : ""}
-        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit" data-proponer>${textoProponer(faltan.flatMap((t) => t.campos.flatMap((c) => c.indices)).length || (medidas ? 0 : deducidas.flatMap((t) => t.campos.flatMap((c) => c.indices)).length))}</button> <span class="nota">Se abre una propuesta en GitHub. El panel no cambia hasta que la aceptas.</span></p>` : html`<p class="nota">${w.repo ? "Es una web del experimento: no se proponen cambios en su repositorio." : "Esta web no tiene su repositorio de GitHub apuntado, así que no se pueden proponer."}</p>`}
+        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit" data-proponer${marcadas ? "" : crudo(" disabled")}>${textoProponer(marcadas)}</button> <span class="nota">Se abre una propuesta en GitHub. El panel no cambia hasta que la aceptas.</span></p>` : html`<p class="nota">${w.repo ? "Es una web del experimento: no se proponen cambios en su repositorio." : "Esta web no tiene su repositorio de GitHub apuntado, así que no se pueden proponer."}</p>`}
       </form>` : ""}
       ${yaEstan.length ? html`<details class="plegado"><summary>Las que ya están en su panel</summary>${filasDeReglas(yaEstan, false, false)}</details>` : ""}
       ${panel.deLaWeb || !puede ? "" : html`<p class="nota">No se ha podido leer el panel en GitHub: se compara con el de la copia de prueba.</p>`}`,

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { comoSeGenera } from "./como-se-genera.js";
+import { comoSeGenera, errorAlGenerar } from "./como-se-genera.js";
 
 function web(archivos: Record<string, string>): string {
   const d = mkdtempSync(join(tmpdir(), "web-"));
@@ -75,4 +75,14 @@ test("comoSeGenera: si su flujo de publicar ejecuta un programa suyo, ese es el 
   // un flujo que no publica (una tarea suelta) no cuenta
   const otro = web({ "index.html": "", "scripts/importar.mjs": "", ".github/workflows/importar.yml": "on: workflow_dispatch\njobs:\n  d:\n    steps:\n      - run: node scripts/importar.mjs\n" });
   assert.equal(comoSeGenera(otro).construir, "");
+});
+
+test("comoSeGenera: un .guardian.json mal escrito se explica, no sale el error de JavaScript", () => {
+  assert.throws(() => comoSeGenera(web({ ".guardian.json": "{ construir: }", "index.html": "" })), /\.guardian\.json.*mal escrito[^]*\nQué hacer: /);
+});
+
+test("errorAlGenerar: se queda con el final de lo que dijo la web, que es donde está el error, y acaba con qué hacer", () => {
+  const t = errorAlGenerar("npm run build", "línea de siempre\n".repeat(500) + "Error: falta la foto");
+  assert.ok(t.length < 2500);
+  assert.match(t, /Error: falta la foto\nLa web no se genera ni sin tocar nada \(«npm run build»\)\.\nQué hacer: [^\n]+$/);
 });

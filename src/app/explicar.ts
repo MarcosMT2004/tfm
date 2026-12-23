@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Resumen } from "../cliente-torpe/informe.js";
+import { mayuscula } from "./vista.js";
 
 /** Lo que hace el cliente, empezando por un verbo («deja vacío»). */
 const QUE_HACE: Record<string, string> = {
@@ -124,7 +125,6 @@ export function explicarCausa(c: Resumen["causas"][number], nombre: (campo: stri
     QUE_HACE[c.cambio] ??
     (c.cambio.startsWith("aprendido-") ? "pone un valor que ya frenó el Guardián en otra web, en" : c.cambio.startsWith("azar-") ? "pone un valor al azar en" : `hace «${c.cambio}» en`);
   const pasa = QUE_PASA[c.rotura] ?? c.rotura;
-  const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   // en los informes antiguos (Markdown) solo se sabe el nombre del primer campo: el resto son «?»
   const sinNombre = c.campos.filter((x) => x === "?").length;
   const nombres = [...new Set(c.campos.filter((x) => x !== "?").map(nombre))];

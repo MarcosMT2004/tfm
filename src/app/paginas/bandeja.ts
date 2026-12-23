@@ -23,7 +23,7 @@ export function textoBoton(enlace: string): string {
   if (enlace.includes("?cambio=")) return "Ver el cambio";
   if (enlace.endsWith("/historial")) return "Ver el historial";
   if (enlace.endsWith("/reglas")) return "Elegir reglas";
-  if (enlace.endsWith("/instalar")) return "Seguir los pasos";
+  if (/\/instalar(#rama)?$/.test(enlace)) return "Seguir los pasos";
   if (enlace.endsWith("#correo")) return "Ver los datos";
   if (enlace.endsWith("#tus-cambios")) return "Ver qué se rompe";
   if (enlace.startsWith("/herramientas/clientes")) return "Abrir el cliente";

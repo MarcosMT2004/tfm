@@ -662,6 +662,19 @@ export async function estadoCorreo(repo: string, ejecucion: number) {
   return correoDeLosTrabajos(j.jobs);
 }
 
+/**
+ * ¿Le llegan los correos al cliente? Lo dice el último que tenía que salir. Un cambio frenado siempre manda uno; uno
+ * publicado con avisos, solo si están encendidos (AVISOS_AL_CLIENTE): si no salió, se mira el anterior.
+ */
+export async function correoAlCliente(pasos: Pick<Paso, "id" | "rama" | "estado">[], leer: (id: number) => ReturnType<typeof estadoCorreo>) {
+  for (const p of pasos) {
+    if (p.rama !== "contenido" || !["frenado", "publicado-con-avisos"].includes(p.estado)) continue;
+    const correo = await leer(p.id);
+    if (p.estado === "frenado" || correo === "sale" || correo === "falla") return correo;
+  }
+  return undefined;
+}
+
 /** Para programas fuera de la app (semáforo del móvil, ronda 6): leer y escribir en GitHub con el mismo token. */
 export const pedirGitHub = (ruta: string) => pedir(ruta);
 export const enviarGitHub = (ruta: string, metodo: "POST" | "PATCH", cuerpo: unknown) => enviar(ruta, metodo, cuerpo);

@@ -25,8 +25,10 @@ export function marcarCambio(valor: string, otro: string): Html {
   return html`${a.slice(0, i).join("")}${abre}<mark>${dentro}</mark>${cierra}${a.slice(a.length - j).join("")}`;
 }
 
-/** Lo frenado se queda a la izquierda de la puerta; lo publicado la cruza. */
-/** `simulado`: en «Probar un cambio» no se ha publicado nada, así que no puede decir «En la web ahora». */
+/**
+ * Lo frenado se queda a la izquierda de la puerta; lo publicado la cruza.
+ * `simulado`: en «Probar un cambio» no se ha publicado nada, así que no puede decir «En la web ahora».
+ */
 export function puerta(p: Paso, simulado = false): Html {
   // ronda 6, mejora 5: un cambio delicado que espera a Marcos se dibuja como frenado, pero en lima
   const espera = p.estado === "esperando";

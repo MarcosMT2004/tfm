@@ -2,7 +2,7 @@
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { actualizacionesAbiertas, propuestaAbierta, cabezaDeRama, conMemoria, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoCorreo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
+import { actualizacionesAbiertas, propuestaAbierta, cabezaDeRama, conMemoria, correoAlCliente, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoCorreo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
 import { cambioSinRevisar } from "./vigilante.js";
 import { estadoPublicacion, mirarWebPublicada, ultimaFallida, type TipoPublicacion } from "./publicado.js";
 import { avisoDirectos } from "./directos.js";
@@ -46,7 +46,7 @@ export interface EstadoWeb {
   ramasViejas?: string[];
   /** Ronda 8: el panel publicó cambios sin pasar por el Guardián y la web aún no tiene la versión que los revisa. */
   sinRevisar?: string;
-  /** ¿Le llegó al cliente el correo del último cambio frenado? (undefined: no se ha frenado nada o no se sabe) */
+  /** ¿Le llegó al cliente el último correo que tenía que salir? (undefined: aún no ha hecho falta ninguno o no se sabe) */
   correo?: Awaited<ReturnType<typeof estadoCorreo>>;
   /** Pendientes que añaden otras comprobaciones (publicación fallida, más frágil…), para la bandeja. */
   pendientesExtra?: Omit<import("./bandeja.js").Pendiente, "web">[];
@@ -101,8 +101,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
     try {
       e.repo = await estadoRepo(web.repo);
       if (conHistorial && e.repo.guardianInstalado) e.pasos = await historial(web.repo);
-      const frenado = e.pasos.find((p) => p.rama === "contenido" && p.estado === "frenado");
-      if (frenado) e.correo = await estadoCorreo(web.repo, frenado.id).catch(() => undefined);
+      e.correo = await correoAlCliente(e.pasos, (id) => estadoCorreo(web.repo!, id)).catch(() => undefined);
       if (e.repo.guardianInstalado) e.alDia = versionAlDia(e.repo.version ?? undefined, huellaLocal());
       // antes de decir «sin actualizar», se mira GitHub de verdad: la PR puede haberse aceptado hace un momento
       if (e.alDia === false) {

@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { basename, dirname, join, resolve } from "node:path";
 import { ConfigWeb } from "./cliente-torpe/config.js";
 import { leerPanel } from "./cliente-torpe/panel.js";
-import { comoSeGenera } from "./como-se-genera.js";
+import { comoSeGenera, errorAlGenerar } from "./como-se-genera.js";
 import { DATOS_CORREO } from "./app/puesta-en-marcha.js";
 import { inferirPanel } from "./cliente-torpe/inferir-panel.js";
 import { ARCHIVO_VERSION, archivosHerramienta, assetsIgnoreConGuardian, versionLocal } from "./app/instalar.js";
@@ -67,7 +67,7 @@ function averiguar(copia: string, nombre: string): { cfg: ConfigWeb; notas: stri
   try {
     if (orden) execSync(orden, { cwd: prueba, stdio: "pipe", timeout: 600_000 });
   } catch (e: any) {
-    throw new Error(`La web no se genera ni sin tocar nada («${orden}»). Qué hacer: prueba esa orden en tu ordenador dentro de la web y arregla el error que salga antes de preparar.\n${String(e.stdout ?? "") + String(e.stderr ?? "")}`.slice(0, 2000));
+    throw new Error(errorAlGenerar(orden, `${e.stdout ?? ""}${e.stderr ?? ""}`));
   }
   const salida = SALIDAS.find((s) => existsSync(join(prueba, s, "index.html")) && (s === "." || statSync(join(prueba, s, "index.html")).mtimeMs >= t)) ?? ".";
   if (construir) notas.push(`Se genera con «${construir}» en ${((Date.now() - t) / 1000).toFixed(0)} s y deja la web en «${salida}».`);

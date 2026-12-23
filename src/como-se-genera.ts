@@ -39,7 +39,12 @@ function programasDelFlujo(copia: string): string[] {
 export function comoSeGenera(copia: string, orden = ""): ComoSeGenera {
   if (orden) return { construir: orden, nota: `Se genera con la orden que has escrito: «${orden}».` };
   if (existsSync(join(copia, ".guardian.json"))) {
-    const suya = JSON.parse(readFileSync(join(copia, ".guardian.json"), "utf-8")).construir;
+    let suya: unknown;
+    try {
+      suya = JSON.parse(readFileSync(join(copia, ".guardian.json"), "utf-8")).construir;
+    } catch (e: any) {
+      throw new Error(`El archivo .guardian.json de la web está mal escrito (${e.message}).\nQué hacer: corrígelo o bórralo, y vuelve a intentarlo.`);
+    }
     if (typeof suya === "string") return { construir: suya, nota: suya ? `Se genera como dice su .guardian.json: «${suya.replaceAll("{python}", "python")}».` : "La web no se genera (lo dice su .guardian.json): se prueba la carpeta tal cual." };
   }
   const pkg = existsSync(join(copia, "package.json")) ? JSON.parse(readFileSync(join(copia, "package.json"), "utf-8")) : undefined;
@@ -76,3 +81,7 @@ export function comoSeGenera(copia: string, orden = ""): ComoSeGenera {
       "Qué hacer: en «Añadir web», abre «Si la web es especial» y escribe la «Orden que genera la web» (por ejemplo, hugo). Si la web está dentro de una subcarpeta, añade esa subcarpeta en vez del repositorio.",
   );
 }
+
+/** Lo que se dice si la web no se genera. Primero, el final de lo que dijo ella (ahí está el error); al final, qué hacer, que es lo que enseña la app. */
+export const errorAlGenerar = (orden: string, dicho: string) =>
+  `${dicho.trim().slice(-2000)}\nLa web no se genera ni sin tocar nada («${orden}»).\nQué hacer: prueba esa orden en tu ordenador dentro de la web y arregla el error que salga antes de volver a intentarlo.`;
