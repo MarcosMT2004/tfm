@@ -216,10 +216,12 @@ const MEDIR = String.raw`(() => {
               if (!visible(anc)) oculto = true;
             }
             // texto cortado a propósito dentro de su caja («…», overflow: hidden): no se sale de la pantalla
-            // (html y body no cuentan: si cortan ellos, es justo el desborde que se busca)
-            if (b !== caja) for (let a = el; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+            // (no cuentan html, body ni una sección tan ancha como la pantalla: si cortan ellos, es justo el desborde que
+            // se busca)
+            if (b.right > caja.right + 1) for (let a = el; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
               const st = getComputedStyle(a);
-              if (["hidden", "clip"].includes(st.overflowX) && a.getBoundingClientRect().right <= ancho + 1) { oculto = true; break; }
+              const c = a.getBoundingClientRect();
+              if (["hidden", "clip"].includes(st.overflowX) && c.right <= ancho + 1 && (a === el || c.width < ancho * 0.95)) { oculto = true; break; }
             }
             if (dentroDeCarrusel || oculto) continue;
             const culpable = el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "");

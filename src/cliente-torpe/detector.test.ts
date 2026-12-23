@@ -195,3 +195,20 @@ test("mirarEnNavegador: si un texto largo ensancha la columna, se nombra ese y n
   assert.equal(movil.length, 1);
   assert.match(movil[0].detalle, /«mmmm/);
 });
+
+test("mirarEnNavegador: una sección que corta lo que sobra no esconde un título cortado; unos puntos suspensivos sí son a propósito", async () => {
+  const largo = "Superextraordinariamentebonitoyespectacularmentelarguisimo";
+  const casos = {
+    "ancha.html": `<section style="overflow-x:clip"><div style="display:grid"><a><h3 style="font-size:27px">${largo}</h3></a></div></section>`, // la columna se ensancha
+    "fija.html": `<section style="overflow:hidden"><div><h3 style="font-size:27px">${largo}</h3></div></section>`, // el texto se sale de su caja
+    "puntos.html": `<section><h3 style="font-size:27px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${largo}</h3></section>`,
+  };
+  const dir = mkdtempSync(join(tmpdir(), "torpe-seccion-"));
+  for (const [f, html] of Object.entries(casos)) writeFileSync(join(dir, f), `<body style="margin:0">${html}</body>`);
+  const { server, url } = await servir(dir);
+  const browser = await chromium.launch();
+  const ps = await mirarEnNavegador(browser, url, Object.keys(casos));
+  await browser.close();
+  server.close();
+  assert.deepEqual(ps.filter((p) => p.tipo === "se-sale" && /movil/.test(p.firma)).map((p) => p.firma.match(/: (\S+)/)![1]), ["ancha.html", "fija.html"]);
+});
