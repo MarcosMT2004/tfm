@@ -1,0 +1,11 @@
+{
+  "nombre": "breda-accio-solidaria.github.io",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": [
+    "index.html",
+    "google0c6d696327fd2c41.html"
+  ],
+  "limiteArchivoMB": 100
+}

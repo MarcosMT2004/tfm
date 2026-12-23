@@ -1,0 +1,17 @@
+{
+  "nombre": "heritage",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html",
+    "about.html",
+    "browse.html",
+    "data.html",
+    "map.html",
+    "news.html",
+    "subjects.html",
+    "timeline.html"
+  ],
+  "limiteArchivoMB": 100
+}

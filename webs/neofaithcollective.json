@@ -1,0 +1,11 @@
+{
+  "nombre": "neofaithcollective",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": [
+    "index.html",
+    "FooterConfig.html"
+  ],
+  "limiteArchivoMB": 100
+}

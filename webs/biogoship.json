@@ -1,0 +1,17 @@
+{
+  "nombre": "biogoship",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": [
+    "index.html",
+    "404_dynamic.html",
+    "contact.html",
+    "cruises.html",
+    "data.html",
+    "faq.html",
+    "legal-notice.html",
+    "posts.html"
+  ],
+  "limiteArchivoMB": 100
+}

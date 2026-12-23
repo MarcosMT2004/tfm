@@ -1,0 +1,17 @@
+{
+  "nombre": "Point-Township-Church",
+  "construir": "",
+  "panel": ".pages.yml",
+  "salida": ".",
+  "paginas": [
+    "index.html",
+    "bible.html",
+    "media.html",
+    "offline.html",
+    "Point_Township_Church_of_the_Nazarene___Mount_Vernon__IN.html",
+    "prayer.html",
+    "quizzing.html",
+    "resources.html"
+  ],
+  "limiteArchivoMB": 100
+}

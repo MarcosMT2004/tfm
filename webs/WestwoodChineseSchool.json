@@ -1,0 +1,10 @@
+{
+  "nombre": "WestwoodChineseSchool",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html"
+  ],
+  "limiteArchivoMB": 100
+}

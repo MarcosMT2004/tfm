@@ -1,0 +1,17 @@
+{
+  "nombre": "clic-web",
+  "construir": "",
+  "panel": ".pages.yml",
+  "salida": ".",
+  "paginas": [
+    "index.html",
+    "agenda.html",
+    "archivo.html",
+    "equipo.html",
+    "informes.html",
+    "novedades.html",
+    "participa.html",
+    "pilares.html"
+  ],
+  "limiteArchivoMB": 100
+}
