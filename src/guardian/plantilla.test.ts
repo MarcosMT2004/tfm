@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import YAML from "yaml";
@@ -25,7 +25,7 @@ test("plantilla (ronda 3, idea 9): el Guardián hace capturas y el correo las ad
   const pasos = flujo.jobs.revisar.steps;
   assert.match(pasos.find((s: any) => s.id === "guardian").run, /--capturas \.\.\/capturas/);
   // solo las dos que se ven dentro del correo: «antes» y «después» sueltas repetían la comparación
-  assert.equal(pasos.find((s: any) => s.name === "Correo al cliente").with.attachments, "capturas/comparacion.png, capturas/panel.png");
+  assert.equal(flujo.jobs.publicar.steps.find((s: any) => s.name === "Correo al cliente").with.attachments, "capturas/comparacion.png, capturas/panel.png");
 });
 
 // Ronda 8: el panel guarda en «main» sin pasar por «contenido». Se ejecutan los mismos pasos del flujo (los
@@ -84,7 +84,7 @@ test("directos (ronda 8): lo que rompe se quita de main, y el cliente no pierde 
     r.guardar("a.json", "roto\n", "Update a.json (via Pages CMS)");
     r.subir("main");
     const { base } = r.mirar();
-    r.paso("revisar", (s) => /Quitar de main/.test(s.name ?? ""), { BASE: base });
+    r.paso("publicar", (s) => /Quitar de main/.test(s.name ?? ""), { BASE: base });
     r.git("fetch", "-q");
     assert.equal(r.ver("main", "a.json"), "uno"); // la web vuelve a como estaba…
     assert.equal(r.ver("main", "codigo.js"), "x"); // …sin perder lo de Marcos
@@ -94,7 +94,7 @@ test("directos (ronda 8): lo que rompe se quita de main, y el cliente no pierde 
     r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
     r.guardar("a.json", "arreglado\n", "Update a.json (via Pages CMS)");
     r.subir("contenido");
-    r.paso("revisar", (s) => /^Publicar/.test(s.name ?? ""));
+    r.paso("publicar", (s) => /^Publicar/.test(s.name ?? ""));
     r.git("fetch", "-q");
     assert.equal(r.ver("main", "a.json"), "arreglado");
     assert.equal(r.mirar().cuantos, "0");
@@ -108,7 +108,7 @@ test("directos (ronda 8): lo que está bien pasa a contenido", () => {
   try {
     r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
     r.subir("main");
-    r.paso("revisar", (s) => /Pasar a contenido lo guardado/.test(s.name ?? ""));
+    r.paso("publicar", (s) => /Pasar a contenido lo guardado/.test(s.name ?? ""));
     r.git("fetch", "-q");
     assert.equal(r.ver("contenido", "a.json"), "dos");
   } finally {
@@ -133,7 +133,7 @@ test("directos (ronda 8): si las dos ramas cambian la misma línea, no se queda 
     r.git("checkout", "-q", "main");
     r.guardar("a.json", "lo último\n", "Update a.json (via Pages CMS)");
     r.subir("main");
-    r.paso("revisar", (s) => /Pasar a contenido lo guardado/.test(s.name ?? ""));
+    r.paso("publicar", (s) => /Pasar a contenido lo guardado/.test(s.name ?? ""));
     r.git("fetch", "-q");
     assert.equal(r.ver("contenido", "a.json"), "lo último");
   } finally {
@@ -143,9 +143,9 @@ test("directos (ronda 8): si las dos ramas cambian la misma línea, no se queda 
 
 test("plantilla (ronda 19): el cliente recibe correo si se frena su cambio y también si se publica con avisos", () => {
   const p = readFileSync("plantillas/guardian.yml", "utf-8");
-  const paso = p.slice(p.indexOf("- name: Correo al cliente"), p.indexOf("- name: Marcar como fallido"));
-  assert.match(paso, /outcome == 'failure'/);
-  assert.match(paso, /AVISOS_AL_CLIENTE == 'si' && steps\.veredicto\.outputs\.veredicto == 'publicado-con-avisos'/);
+  const paso = p.slice(p.indexOf("- name: Correo al cliente"));
+  assert.match(paso, /RESULTADO == 'failure'/);
+  assert.match(paso, /AVISOS_AL_CLIENTE == 'si' && env\.VEREDICTO == 'publicado-con-avisos'/);
   assert.match(paso, /html_body: file:\/\/correo\.html/);
   // se escribe después de publicar: si la publicación falla, no se le dice que ya está en la web
   assert.ok(p.indexOf("- name: Publicar (pasar") < p.indexOf("- name: Correo al cliente"));
@@ -159,9 +159,61 @@ test("plantilla (ronda 20): el correo lleva versión de texto, y si el servidor 
     assert.equal(pasos[i].with.html_body, "file://correo.html");
     assert.equal(pasos[i].with.convert_markdown, undefined); // lo que escribe el cliente no pasa como HTML
   }
-  const pasos: any[] = flujo.jobs.revisar.steps;
+  const pasos: any[] = flujo.jobs.publicar.steps;
   const i = pasos.findIndex((s) => s.name === "Correo al cliente");
   assert.equal(pasos[i]["continue-on-error"], true);
   assert.match(pasos[i + 1].if, /steps\.correo\.outcome == 'failure'/);
   assert.match(pasos[i + 1].run, /::warning/);
+});
+
+// Revisión de seguridad (23-12): los programas de la web (npm ci, su generador) se ejecutan en un trabajo que
+// no puede escribir en el repositorio ni conoce la clave del correo; publica otro, que no los ejecuta.
+for (const archivo of ["guardian.yml", "mi-cambio.yml"])
+  test(`plantilla ${archivo}: lo que ejecuta programas de la web no puede escribir en el repositorio`, () => {
+    const texto = readFileSync(`plantillas/${archivo}`, "utf-8");
+    const f = YAML.parse(texto);
+    assert.deepEqual(f.permissions, { contents: "read" });
+    const { revisar, publicar } = f.jobs;
+    assert.deepEqual(revisar.permissions ?? f.permissions, { contents: "read" });
+    for (const s of revisar.steps.filter((x: any) => /actions\/checkout/.test(x.uses ?? ""))) assert.equal(s.with["persist-credentials"], false, "el token se quedaría en .git/config");
+    assert.doesNotMatch(JSON.stringify(revisar), /CORREO_CLAVE|GH_TOKEN|github\.token/);
+    assert.deepEqual(publicar.permissions, { contents: "write", actions: "write" });
+    assert.doesNotMatch(JSON.stringify(publicar), /npm |npx |pip install|\bnode\b/);
+    // las acciones de otros autores, fijadas por su commit: una etiqueta la puede mover su autor
+    for (const [, accion] of texto.matchAll(/uses: (\S+)/g)) if (!accion.startsWith("actions/")) assert.match(accion, /@[0-9a-f]{40}$/);
+  });
+
+test("redirecciones: el parche solo lleva el archivo de redirecciones, y al publicar no entra nada más", () => {
+  const r = repositorio();
+  const poner = (archivo: string, texto: string) => {
+    mkdirSync(join(r.dir, "despues", archivo, ".."), { recursive: true });
+    writeFileSync(join(r.dir, "despues", archivo), texto);
+  };
+  const probar = (redirecciones: string, nuevo: string) => {
+    r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+    r.guardar(".guardian.json", JSON.stringify({ redirecciones }), "Update a.json (via Pages CMS)");
+    r.guardar("a.json", redirecciones, "Update a.json (via Pages CMS)");
+    r.subir("contenido");
+    poner(nuevo, "/vieja /nueva 301\n"); // lo añade el Guardián
+    poner("basura.js", "x"); // lo deja npm o el generador
+    r.paso("revisar", (s) => /^Redirecciones/.test(s.name ?? ""));
+    const parche = readFileSync(join(r.dir, "redirecciones.patch"), "utf-8");
+    assert.doesNotMatch(parche, /basura/);
+    // aunque el parche viniera manipulado, publicar solo acepta ese archivo
+    writeFileSync(join(r.dir, "redirecciones.patch"), parche + "diff --git a/malo.yml b/malo.yml\nnew file mode 100644\n--- /dev/null\n+++ b/malo.yml\n@@ -0,0 +1 @@\n+x\n");
+    r.git("reset", "-q", "--hard");
+    r.git("clean", "-qfd");
+    r.paso("publicar", (s) => /^Publicar/.test(s.name ?? ""));
+    r.git("fetch", "-q");
+    for (const rama of ["main", "contenido"]) {
+      assert.equal(r.ver(rama, nuevo), "/vieja /nueva 301");
+      assert.doesNotMatch(r.git("ls-tree", "-r", "--name-only", `origin/${rama}`), /malo|basura/);
+    }
+  };
+  try {
+    probar("_redirects", "_redirects");
+    probar("public/", "public/obras/vieja/index.html");
+  } finally {
+    r.fin();
+  }
 });

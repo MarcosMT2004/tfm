@@ -26,9 +26,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# «revisar» ejecuta programas de la web, así que solo puede leer; publica «publicar», que no los ejecuta
+# (lo mismo que en guardian.yml).
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 env:
   FLUJO_PUBLICAR: "" # p. ej. publicar.yml (como en guardian.yml)
@@ -48,6 +49,7 @@ jobs:
         with:
           path: despues
           fetch-depth: 0
+          persist-credentials: false # si no, el token se queda escrito en .git/config
 
       - name: Código publicado (rama main)
         run: git -C despues worktree add ../antes origin/main
@@ -66,6 +68,7 @@ jobs:
         with:
           repository: MarcosMT2004/tfm
           path: tfm
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -106,8 +109,27 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
+      - name: Marcar como fallido si no se puede publicar
+        if: steps.revisar.outcome == 'failure'
+        run: exit 1
+
+  # Solo si «revisar» ha ido bien. No ejecuta nada de la web.
+  publicar:
+    needs: revisar
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write # para lanzar el flujo que publica la web
+    steps:
+      - name: Tu código, ya revisado
+        uses: actions/checkout@v4
+        with:
+          path: despues
+          fetch-depth: 0
+
       - name: Publicar (pasar tu cambio a main y a contenido)
-        if: steps.revisar.outcome == 'success' && github.event_name == 'push'
         run: |
           cd despues
           git config user.name "Guardián"
@@ -125,7 +147,3 @@ jobs:
           if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi
         env:
           GH_TOKEN: ${{ github.token }}
-
-      - name: Marcar como fallido si no se puede publicar
-        if: steps.revisar.outcome == 'failure'
-        run: exit 1
