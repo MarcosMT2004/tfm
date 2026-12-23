@@ -4,7 +4,7 @@ import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 
 test("una foto que sale muy recortada es un aviso leve que dice qué foto y cuánto se pierde", () => {
   const p = { tipo: "foto-recortada", firma: "foto-recortada: inicio en movil (/img/cartel.jpg)", detalle: "/img/cartel.jpg · se corta el 68 % de la foto · index.html" };
-  const a = avisosDelDetector([p], "", [{ etiqueta: "Foto de portada" } as any]);
+  const a = avisosDelDetector([p], "", [{ etiqueta: "Foto de portada", despues: "/img/cartel.jpg" } as any]);
   assert.equal(a.length, 1);
   assert.equal(a[0].grave, false);
   assert.match(a[0].que, /la foto cartel sale/);
@@ -17,7 +17,10 @@ test("la misma foto recortada en móvil y ordenador es un solo aviso, con el nom
     { tipo: "foto-recortada", firma: "foto-recortada: x en movil (/a/vertical-qH9erTsm-640w.jpeg)", detalle: "/a/vertical-qH9erTsm-640w.jpeg · se corta el 62 % de la foto · index.html" },
     { tipo: "foto-recortada", firma: "foto-recortada: x en ordenador (/a/vertical-qH9erTsm-960w.jpeg)", detalle: "/a/vertical-qH9erTsm-960w.jpeg · se corta el 63 % de la foto · index.html" },
   ];
-  const a = avisosDelDetector(ps, "", [{ etiqueta: "Portada" } as any]);
+  const a = avisosDelDetector(ps, "", [{ etiqueta: "Portada", despues: "/img/vertical.jpeg" } as any]);
+  // una portada que enseña una foto distinta cada vez: si el cambio no la nombra ni sube fotos, no es suya
+  assert.deepEqual(avisosDelDetector(ps, "", [{ etiqueta: "Título", despues: "Hola" } as any]), []);
+  assert.equal(avisosDelDetector(ps, "", [{ etiqueta: "Título", despues: "Hola" } as any], [], ["img/vertical.jpeg"]).length, 1);
   assert.equal(a.length, 1);
   assert.match(a[0].que, /la foto vertical sale/);
   assert.match(a[0].que, /63 %/);

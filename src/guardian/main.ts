@@ -204,7 +204,7 @@ async function main() {
   await banco.cerrar();
   // Si la versión publicada ya no se generaba, no hay con qué comparar: cuenta todo lo de la nueva.
   const problemas = sinRecorteDeAntes(r.problemas, banco.problemasBase, dif.cambios);
-  avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios, dif.archivos));
+  avisos.push(...avisosDelDetector(problemas, r.log, dif.cambios, dif.archivos, dif.fotosNuevas));
   // Ubicación GPS de una foto subida: si la web generada no tiene más fotos con ubicación que la publicada,
   // es que la web la quita al rehacer las fotos y el aviso sobra (Ampliación 4). En webs que publican las
   // fotos tal cual (sin generar, o desde la raíz), la foto llega con su ubicación y el aviso se queda.

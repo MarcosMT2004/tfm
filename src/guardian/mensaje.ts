@@ -95,11 +95,23 @@ function entradaDeAstro(log: string, archivos: ArchivoDeDatos[]): ArchivoDeDatos
 /** Nombre del panel de un campo de la entrada («summary» → «Resumen»), o el nombre tal cual si no está. */
 const etiquetaDe = (entrada: ArchivoDeDatos | undefined, campo: string) => entrada?.campos.find((d) => d.name === campo)?.label ?? campo;
 
-export function avisosDelDetector(problemas: Problema[], log: string, cambios: Cambio[], archivos: ArchivoDeDatos[] = []): Aviso[] {
+/** «/img/vertical-qH9erTsm-640w.jpeg» → «vertical», el nombre que subió el cliente (la web le añade la huella y el ancho). */
+const nombreDeFoto = (ruta: string) => ruta.split("/").pop()!.replace(/\.[a-z0-9]+$/i, "").replace(/-[A-Za-z0-9_-]{6,12}-\d+w$/, "").replace(/-\d+w$/, "");
+
+/**
+ * ¿Es de una foto que este cambio no toca? Hay portadas que enseñan una foto distinta cada vez que se abren: la que sale
+ * hoy recortada también salía ayer, solo que no en ese momento (webs nuevas, 23-12). Si se han subido fotos, cuentan todas.
+ */
+function deOtraFoto(p: Problema, cambios: Cambio[], fotosNuevas: string[]): boolean {
+  const ruta = p.tipo === "foto-recortada" ? p.detalle.split(" · ")[0] : p.tipo === "se-sale" ? p.detalle.match(/«foto (.*)»$/)?.[1] : undefined;
+  return !!ruta && !fotosNuevas.length && !JSON.stringify(cambios.map((c) => c.despues ?? "")).includes(nombreDeFoto(ruta));
+}
+
+export function avisosDelDetector(problemas: Problema[], log: string, cambios: Cambio[], archivos: ArchivoDeDatos[] = [], fotosNuevas: string[] = []): Aviso[] {
   const avisos: Aviso[] = [];
   const general = cambios.length === 1 ? cambios[0].etiqueta : "los cambios de esta vez";
   const suyos = cambios.flatMap((c) => [c.despues].flat()).filter((t) => typeof t === "string").map((t: string) => t.replace(/\s+/g, " ").trim().slice(0, 40));
-  for (const p of unaVezPorPantalla(problemas, suyos)) {
+  for (const p of unaVezPorPantalla(problemas.filter((p) => !deOtraFoto(p, cambios, fotosNuevas)), suyos)) {
     switch (p.tipo) {
       case "frenado": {
         const campos = camposDeAstro(log);
@@ -143,9 +155,8 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
         break;
       }
       case "foto-recortada": {
-        // el nombre que subió el cliente: la web lo guarda como «vertical-qH9erTsm-640w.jpeg» (huella y ancho)
         const [ruta, cuanto] = p.detalle.split(" · ");
-        const foto = ruta.split("/").pop()!.replace(/\.[a-z0-9]+$/i, "").replace(/-[A-Za-z0-9_-]{6,12}-\d+w$/, "").replace(/-\d+w$/, "");
+        const foto = nombreDeFoto(ruta);
         const pct = Number(cuanto.match(/\d+/)?.[0] ?? 0);
         const que = (n: number) => `la foto ${foto} sale muy recortada: no se ve el ${n} % de la foto`;
         // la misma foto en móvil, ordenador o en otros tamaños: un solo aviso, con el peor recorte
