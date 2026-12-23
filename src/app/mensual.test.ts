@@ -87,4 +87,7 @@ test("informeMensual: lo que se queda detrás de un cambio sin corregir no cuent
   assert.match(t, /3 veces que la web se habría roto/);
   assert.equal(t.match(/^- .*se corrigió el 04\/12/gm)?.length, 2); // deshacerlo también es arreglarlo
   assert.equal(t.match(/sin arreglar todavía/g)?.length, 1);
+  // un aviso que se va y vuelve sin que nada llegue a publicarse sigue siendo el mismo tropiezo
+  const vaiven = [paso("2026-12-01T10:00:00Z", "frenado", con(foto, nota)), paso("2026-12-02T10:00:00Z", "frenado", con(foto)), paso("2026-12-03T10:00:00Z", "frenado", con(foto, nota))];
+  assert.deepEqual(vaiven.map((p) => avisosNuevos(vaiven).get(p)!.length), [2, 0, 0]);
 });

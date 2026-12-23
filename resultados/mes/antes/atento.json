@@ -1,0 +1,864 @@
+[
+ {
+  "dia": "2026-11-02T11:00",
+  "accion": "guardar",
+  "sesion": "menu-1",
+  "que": "cambia el menú de la semana",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "menu-1"
+  ],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-03T10:20",
+  "accion": "guardar",
+  "sesion": "precio-croquetas",
+  "que": "sube el precio de las croquetas de 8,50 a 9",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "precio-croquetas"
+  ],
+  "pierde": [],
+  "segundos": 8
+ },
+ {
+  "dia": "2026-11-03T17:06",
+  "accion": "guardar",
+  "sesion": "cata",
+  "que": "anuncia una cata de vinos con su foto",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "cata"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-04T09:40",
+  "accion": "guardar",
+  "sesion": "magosto-2062",
+  "que": "anuncia el magosto y pone el año 2062",
+  "tipo": "despiste",
+  "veredicto": "publicado-con-avisos",
+  "avisos": [
+   {
+    "grave": false,
+    "donde": "Eventos «magosto» › Fecha",
+    "que": "pone el año 2062"
+   }
+  ],
+  "correo": true,
+  "pendientes": [],
+  "publica": [
+   "magosto-2062"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-04T10:30",
+  "accion": "guardar",
+  "sesion": "magosto-bien",
+  "que": "corrige el año del magosto",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "magosto-bien"
+  ],
+  "pierde": [],
+  "segundos": 8
+ },
+ {
+  "dia": "2026-11-05T12:00",
+  "accion": "guardar",
+  "sesion": "horario-puente",
+  "que": "añade al horario que abre el lunes de puente",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "horario-puente"
+  ],
+  "pierde": [],
+  "segundos": 11
+ },
+ {
+  "dia": "2026-11-06T18:30",
+  "accion": "guardar",
+  "sesion": "borra-foto-cata",
+  "que": "limpia la biblioteca y borra la foto de la cata, que se está usando",
+  "tipo": "rompe",
+  "veredicto": "frenado",
+  "avisos": [
+   {
+    "grave": true,
+    "donde": "Eventos «cata-de-vinos»",
+    "que": "se ha borrado la foto «cata.jpg», pero se sigue usando ahí"
+   }
+  ],
+  "correo": true,
+  "pendientes": [
+   "borra-foto-cata"
+  ],
+  "publica": [],
+  "pierde": [],
+  "segundos": 13
+ },
+ {
+  "dia": "2026-11-06T19:01",
+  "accion": "arreglo",
+  "sesion": "borra-foto-cata",
+  "que": "arregla lo que dice el correo",
+  "tipo": "rompe",
+  "veredicto": "sin-cambios",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "borra-foto-cata"
+  ],
+  "pierde": [],
+  "segundos": 0
+ },
+ {
+  "dia": "2026-11-07T10:15",
+  "accion": "guardar",
+  "sesion": "presentacion",
+  "que": "reescribe la presentación",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "presentacion"
+  ],
+  "pierde": [],
+  "segundos": 11
+ },
+ {
+  "dia": "2026-11-08T19:00",
+  "accion": "guardar",
+  "sesion": "lema",
+  "que": "cambia la frase de la portada",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "lema"
+  ],
+  "pierde": [],
+  "segundos": 11
+ },
+ {
+  "dia": "2026-11-09T11:00",
+  "accion": "guardar",
+  "sesion": "menu-2",
+  "que": "cambia el menú de la semana",
+  "tipo": "bueno",
+  "veredicto": "publicado-con-avisos",
+  "avisos": [
+   {
+    "grave": false,
+    "donde": "Menú de la semana › Segundos",
+    "que": "puede que haya una falta de ortografía: «ajillo» (¿querías poner «bajillo»?)"
+   }
+  ],
+  "correo": true,
+  "pendientes": [],
+  "publica": [
+   "menu-2"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-10T09:50",
+  "accion": "guardar",
+  "sesion": "precio-195",
+  "que": "quiere poner el bacalao a 20,50 y escribe 205",
+  "tipo": "despiste",
+  "veredicto": "publicado-con-avisos",
+  "avisos": [
+   {
+    "grave": false,
+    "donde": "Carta › Platos (nº 8) › Precio",
+    "que": "pasa de 19,50 a 205"
+   }
+  ],
+  "correo": true,
+  "pendientes": [],
+  "publica": [
+   "precio-195"
+  ],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-10T13:10",
+  "accion": "guardar",
+  "sesion": "precio-bien",
+  "que": "corrige el precio del bacalao",
+  "tipo": "bueno",
+  "veredicto": "publicado-con-avisos",
+  "avisos": [
+   {
+    "grave": false,
+    "donde": "Carta › Platos (nº 8) › Precio",
+    "que": "pasa de 205 a 20,50"
+   }
+  ],
+  "correo": true,
+  "pendientes": [],
+  "publica": [
+   "precio-bien"
+  ],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-11T17:32",
+  "accion": "guardar",
+  "sesion": "galeria",
+  "que": "añade dos fotos a la galería",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "galeria"
+  ],
+  "pierde": [],
+  "segundos": 10
+ },
+ {
+  "dia": "2026-11-12T09:11",
+  "accion": "guardar",
+  "sesion": "portada-cortada",
+  "que": "cambia la foto de portada y la subida se corta a medias",
+  "tipo": "rompe",
+  "veredicto": "frenado",
+  "avisos": [
+   {
+    "grave": true,
+    "donde": "Portada › Foto de portada",
+    "que": "«portada-nueva.jpg» se subió a medias (le falta el final y se verá cortada o no se verá)"
+   }
+  ],
+  "correo": true,
+  "pendientes": [
+   "portada-cortada"
+  ],
+  "publica": [],
+  "pierde": [],
+  "segundos": 9
+ },
+ {
+  "dia": "2026-11-12T09:42",
+  "accion": "arreglo",
+  "sesion": "portada-cortada",
+  "que": "arregla lo que dice el correo",
+  "tipo": "rompe",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "portada-cortada"
+  ],
+  "pierde": [],
+  "segundos": 11
+ },
+ {
+  "dia": "2026-11-13T10:00",
+  "accion": "guardar",
+  "sesion": "plato-nuevo",
+  "que": "añade un plato a la carta",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "plato-nuevo"
+  ],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-13T10:40",
+  "accion": "guardar",
+  "sesion": "borra-vendimia",
+  "que": "borra un evento que ya pasó",
+  "tipo": "bueno",
+  "veredicto": "esperando",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-14T09:00",
+  "accion": "visto-bueno",
+  "sesion": "",
+  "que": "Marcos da el visto bueno",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "borra-vendimia"
+  ],
+  "pierde": [],
+  "segundos": 8
+ },
+ {
+  "dia": "2026-11-14T12:00",
+  "accion": "guardar",
+  "sesion": "aviso-descanso",
+  "que": "pone el aviso de que cierra unos días",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "aviso-descanso"
+  ],
+  "pierde": [],
+  "segundos": 13
+ },
+ {
+  "dia": "2026-11-16T11:00",
+  "accion": "guardar",
+  "sesion": "menu-3",
+  "que": "cambia el menú de la semana",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "menu-3"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-16T11:30",
+  "accion": "guardar",
+  "sesion": "nota-postre",
+  "que": "deja una nota sin quitar en el postre del menú",
+  "tipo": "despiste",
+  "veredicto": "frenado",
+  "avisos": [
+   {
+    "grave": true,
+    "donde": "Menú de la semana › Postre",
+    "que": "parece que se ha quedado una nota sin quitar: «PONER AQUI»"
+   }
+  ],
+  "correo": true,
+  "pendientes": [
+   "nota-postre"
+  ],
+  "publica": [],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-16T12:01",
+  "accion": "arreglo",
+  "sesion": "nota-postre",
+  "que": "arregla lo que dice el correo",
+  "tipo": "despiste",
+  "veredicto": "sin-cambios",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "nota-postre"
+  ],
+  "pierde": [],
+  "segundos": 0
+ },
+ {
+  "dia": "2026-11-17T16:00",
+  "accion": "guardar",
+  "sesion": "telefono",
+  "que": "cambia de teléfono y se olvida del botón de llamar",
+  "tipo": "despiste",
+  "veredicto": "publicado-con-avisos",
+  "avisos": [
+   {
+    "grave": false,
+    "donde": "Portada › Teléfono",
+    "que": "has cambiado el teléfono, pero el teléfono viejo (600 100 200) sigue en «Portada › Enlace del botón de contacto (https://…, mailto:… o tel:…)»"
+   }
+  ],
+  "correo": true,
+  "pendientes": [],
+  "publica": [
+   "telefono"
+  ],
+  "pierde": [],
+  "segundos": 13
+ },
+ {
+  "dia": "2026-11-17T16:40",
+  "accion": "guardar",
+  "sesion": "telefono-boton",
+  "que": "corrige el teléfono del botón",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "telefono-boton"
+  ],
+  "pierde": [],
+  "segundos": 10
+ },
+ {
+  "dia": "2026-11-18T10:10",
+  "accion": "guardar",
+  "sesion": "whatsapp",
+  "que": "pega en el magosto un mensaje de WhatsApp con la hora y el nombre",
+  "tipo": "despiste",
+  "veredicto": "frenado",
+  "avisos": [
+   {
+    "grave": true,
+    "donde": "Eventos «magosto» › Texto",
+    "que": "está copiado de WhatsApp con la hora y el nombre de quien lo mandó: «[15/11/26, 20:41:07] Ana:»"
+   }
+  ],
+  "correo": true,
+  "pendientes": [
+   "whatsapp"
+  ],
+  "publica": [],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-18T10:41",
+  "accion": "arreglo",
+  "sesion": "whatsapp",
+  "que": "arregla lo que dice el correo",
+  "tipo": "despiste",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "whatsapp"
+  ],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-19T17:21",
+  "accion": "guardar",
+  "sesion": "setas-gps",
+  "que": "anuncia unas jornadas con una foto del móvil que lleva la ubicación",
+  "tipo": "despiste",
+  "veredicto": "publicado-con-avisos",
+  "avisos": [
+   {
+    "grave": false,
+    "donde": "Foto subida «setas.jpg»",
+    "que": "lleva dentro la ubicación GPS donde se hizo; si la web la publica tal cual, cualquiera puede ver dónde se sacó"
+   },
+   {
+    "grave": false,
+    "donde": "Eventos «jornadas-de-setas» › Texto",
+    "que": "puede que haya una falta de ortografía: «boletus» (¿querías poner «boletas»?)"
+   }
+  ],
+  "correo": true,
+  "pendientes": [],
+  "publica": [
+   "setas-gps"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-20T09:31",
+  "accion": "guardar",
+  "sesion": "foto-iphone",
+  "que": "cambia la foto de la cata por una de iPhone que solo se llama .jpg",
+  "tipo": "rompe",
+  "veredicto": "frenado",
+  "avisos": [
+   {
+    "grave": true,
+    "donde": "Foto subida «cata-2.jpg»",
+    "que": "es una foto de iPhone en formato HEIC, que Chrome y los móviles Android no enseñan"
+   }
+  ],
+  "correo": true,
+  "pendientes": [
+   "foto-iphone"
+  ],
+  "publica": [],
+  "pierde": [],
+  "segundos": 8
+ },
+ {
+  "dia": "2026-11-20T10:02",
+  "accion": "arreglo",
+  "sesion": "foto-iphone",
+  "que": "arregla lo que dice el correo",
+  "tipo": "rompe",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "foto-iphone"
+  ],
+  "pierde": [],
+  "segundos": 8
+ },
+ {
+  "dia": "2026-11-21T10:00",
+  "accion": "guardar",
+  "sesion": "tres-precios",
+  "que": "sube tres precios un poco",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "tres-precios"
+  ],
+  "pierde": [],
+  "segundos": 8
+ },
+ {
+  "dia": "2026-11-21T10:30",
+  "accion": "guardar",
+  "sesion": "alergenos",
+  "que": "añade a la nota de la carta lo de los alérgenos",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "alergenos"
+  ],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-22T18:00",
+  "accion": "guardar",
+  "sesion": "ordena-carta",
+  "que": "sube las carrilleras al principio de la carta",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "ordena-carta"
+  ],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-23T11:00",
+  "accion": "guardar",
+  "sesion": "menu-4",
+  "que": "cambia el menú de la semana, que tiene menos platos",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "menu-4"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-25T12:00",
+  "accion": "guardar",
+  "sesion": "directo-bueno",
+  "que": "guarda en la rama publicada: cambia el texto de contacto",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "directo-bueno"
+  ],
+  "pierde": [],
+  "segundos": 11
+ },
+ {
+  "dia": "2026-11-25T18:00",
+  "accion": "guardar",
+  "sesion": "directo-malo",
+  "que": "guarda en la rama publicada: borra una foto que sale en la galería",
+  "tipo": "rompe",
+  "veredicto": "frenado",
+  "avisos": [
+   {
+    "grave": true,
+    "donde": "Portada",
+    "que": "se ha borrado la foto «horno.jpg», pero se sigue usando ahí"
+   }
+  ],
+  "correo": true,
+  "pendientes": [
+   "directo-malo"
+  ],
+  "publica": [],
+  "pierde": [],
+  "segundos": 2
+ },
+ {
+  "dia": "2026-11-25T18:31",
+  "accion": "arreglo",
+  "sesion": "directo-malo",
+  "que": "arregla lo que dice el correo",
+  "tipo": "rompe",
+  "veredicto": "sin-cambios",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "directo-malo"
+  ],
+  "pierde": [],
+  "segundos": 0
+ },
+ {
+  "dia": "2026-11-26T10:00",
+  "accion": "guardar",
+  "sesion": "cenas-empresa",
+  "que": "anuncia las cenas de empresa",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "cenas-empresa"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-26T10:20",
+  "accion": "guardar",
+  "sesion": "duplicado",
+  "que": "guarda dos veces el mismo evento",
+  "tipo": "despiste",
+  "veredicto": "publicado-con-avisos",
+  "avisos": [
+   {
+    "grave": false,
+    "donde": "Eventos «cenas-de-empresa-1»",
+    "que": "es igual que «cenas-de-empresa»: saldrá dos veces en la web"
+   }
+  ],
+  "correo": true,
+  "pendientes": [],
+  "publica": [
+   "duplicado"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-27T09:30",
+  "accion": "guardar",
+  "sesion": "borra-duplicado",
+  "que": "borra el evento repetido",
+  "tipo": "bueno",
+  "veredicto": "esperando",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-27T12:30",
+  "accion": "guardar",
+  "sesion": "precio-flan",
+  "que": "sube el precio del flan de 4,50 a 5",
+  "tipo": "bueno",
+  "veredicto": "esperando",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-28T09:00",
+  "accion": "visto-bueno",
+  "sesion": "",
+  "que": "Marcos da el visto bueno",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "borra-duplicado",
+   "precio-flan"
+  ],
+  "pierde": [],
+  "segundos": 7
+ },
+ {
+  "dia": "2026-11-28T10:01",
+  "accion": "guardar",
+  "sesion": "foto-27mb",
+  "que": "cambia la foto de portada por una de 27 MB, tal como sale de la cámara",
+  "tipo": "rompe",
+  "veredicto": "frenado",
+  "avisos": [
+   {
+    "grave": true,
+    "donde": "los cambios de esta vez",
+    "que": "hay un archivo demasiado grande para el servidor (img/subidas/navidad.png (25.8 MB))"
+   },
+   {
+    "grave": false,
+    "donde": "Foto subida «navidad.png»",
+    "que": "es enorme (3000 × 3000 píxeles, 25.8 MB) y hará la web lenta"
+   },
+   {
+    "grave": false,
+    "donde": "Página /",
+    "que": "pasa de 228 KB a 25,8 MB: tardará más en abrir en el móvil y Google la valora peor"
+   }
+  ],
+  "correo": true,
+  "pendientes": [
+   "foto-27mb"
+  ],
+  "publica": [],
+  "pierde": [],
+  "segundos": 13
+ },
+ {
+  "dia": "2026-11-28T10:33",
+  "accion": "arreglo",
+  "sesion": "foto-27mb",
+  "que": "arregla lo que dice el correo",
+  "tipo": "rompe",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "foto-27mb"
+  ],
+  "pierde": [],
+  "segundos": 10
+ },
+ {
+  "dia": "2026-11-28T17:00",
+  "accion": "guardar",
+  "sesion": "horario-diciembre",
+  "que": "cambia el horario para diciembre",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "horario-diciembre"
+  ],
+  "pierde": [],
+  "segundos": 11
+ },
+ {
+  "dia": "2026-11-29T19:00",
+  "accion": "guardar",
+  "sesion": "lema-navidad",
+  "que": "pone una frase de Navidad en la portada",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "lema-navidad"
+  ],
+  "pierde": [],
+  "segundos": 11
+ },
+ {
+  "dia": "2026-11-30T11:00",
+  "accion": "guardar",
+  "sesion": "menu-5",
+  "que": "cambia el menú de la semana",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "menu-5"
+  ],
+  "pierde": [],
+  "segundos": 6
+ },
+ {
+  "dia": "2026-11-30T18:01",
+  "accion": "guardar",
+  "sesion": "limpia-fotos",
+  "que": "borra dos fotos viejas que ya no usa nadie",
+  "tipo": "bueno",
+  "veredicto": "publicado",
+  "avisos": [],
+  "correo": false,
+  "pendientes": [],
+  "publica": [
+   "limpia-fotos"
+  ],
+  "pierde": [],
+  "segundos": 13
+ }
+]

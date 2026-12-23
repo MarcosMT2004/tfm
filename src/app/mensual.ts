@@ -18,12 +18,13 @@ const revisadas = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" 
  * guarda detrás se frena también y con el mismo aviso: es un solo tropiezo (mes simulado del 23-12: 7 salían como 33).
  */
 export function avisosNuevos(pasos: Paso[]): Map<Paso, AvisoVisto[]> {
-  const orden = revisadas(pasos);
   const clave = (a: AvisoVisto) => `${a.donde}: ${a.que}`;
-  return new Map(orden.map((p, i) => {
-    const antes = orden[i - 1];
-    const yaEstaban = new Set(antes?.estado === "frenado" ? antes.resultado?.avisos.map(clave) : []);
-    return [p, (p.resultado?.avisos ?? []).filter((a) => !yaEstaban.has(clave(a)))];
+  let vistos = new Set<string>(); // desde la última vez que algo salió bien
+  return new Map(revisadas(pasos).map((p) => {
+    const avisos = p.resultado?.avisos ?? [];
+    const nuevos = avisos.filter((a) => !vistos.has(clave(a)));
+    vistos = new Set(p.estado === "frenado" ? [...vistos, ...avisos.map(clave)] : []);
+    return [p, nuevos];
   }));
 }
 
