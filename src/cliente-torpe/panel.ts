@@ -57,6 +57,7 @@ export function rutaTexto(c: { archivo: string; ruta: Ruta }): string {
  */
 function salidaDe(output: string): string {
   const sinFinal = String(output).replace(/\/+$/, "");
+  if (!sinFinal) return ""; // en la raíz: «/foto.jpg» (con «/» quedaría «//foto.jpg», que es otra web)
   return sinFinal.startsWith(".") ? sinFinal : "/" + sinFinal.replace(/^\/+/, "");
 }
 

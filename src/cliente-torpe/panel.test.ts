@@ -31,3 +31,10 @@ test("panel: una clave repetida en .pages.yml no tira la herramienta; vale la ú
   const p = textoDelPanel("media: public\ncontent:\n  - name: viejo\ncontent:\n  - name: blog\n    path: src/content/blog\n");
   assert.deepEqual(p.content.map((c: any) => c.name), ["blog"]);
 });
+
+test("fotos en la raíz de la web («output: /»): la dirección es «/foto.jpg», no «//foto.jpg» (webs nuevas del 22-12)", () => {
+  const d = mkdtempSync(join(tmpdir(), "panel-"));
+  writeFileSync(join(d, "a.json"), "{}");
+  writeFileSync(join(d, ".pages.yml"), "media:\n  input: public\n  output: /\ncontent:\n  - name: a\n    type: file\n    path: a.json\n    fields:\n      - { name: foto, type: image }\n");
+  assert.equal(leerPanel(d, ".pages.yml").medios[0].output, "");
+});

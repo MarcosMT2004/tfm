@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { construir, mirarEnNavegador, paginasQueMirar, servir } from "./detector.js";
+import { construir, mirarEnNavegador, paginasQueMirar, recursosRotos, servir, subcarpetaDe } from "./detector.js";
 
 test("construir: una web que no se genera (orden vacía) está lista al momento, sin ejecutar nada", async () => {
   const r = await construir("/carpeta-que-no-existe", "");
@@ -88,4 +88,24 @@ test("mirarEnNavegador: mira varias páginas a la vez y da los fallos en el orde
 test("paginasQueMirar: si se genera pero ningún HTML cambia, se miran las principales (los datos los lee el JavaScript)", () => {
   const h = new Map([["index.html", "a"], ["media.html", "b"]]);
   assert.deepEqual(paginasQueMirar({ construir: "node x.mjs", paginas: ["index.html"] }, h, h), ["index.html"]);
+});
+
+test("una web publicada en una subcarpeta (usuario.github.io/taller/): sus fotos y estilos se encuentran (webs nuevas del 22-12)", async () => {
+  const d = mkdtempSync(join(tmpdir(), "sub-"));
+  writeFileSync(join(d, "foto.jpg"), "x");
+  writeFileSync(join(d, "estilos.css"), "body{}");
+  writeFileSync(join(d, "index.html"), '<link href="/taller/estilos.css"><img src="/taller/foto.jpg"><img src="/taller/no-esta.jpg"><img src="/foto.jpg">');
+  assert.equal(subcarpetaDe(d), "taller");
+  // la que no está, y la que se sale de la subcarpeta: en internet tampoco se vería
+  assert.deepEqual(recursosRotos(d, ["index.html"]).map((p) => p.detalle), ["index.html → no-esta.jpg", "index.html → /foto.jpg"]);
+  const { server, url } = await servir(d);
+  assert.equal((await fetch(`${url}/taller/estilos.css`)).status, 200);
+  assert.equal((await fetch(`${url}/taller/no-esta.jpg`)).status, 404);
+  assert.equal((await fetch(`${url}/taller/`)).status, 200);
+  server.close();
+
+  // una web normal con una foto que falta no tiene subcarpeta: «img» sigue siendo una carpeta suya
+  writeFileSync(join(d, "index.html"), '<link href="/estilos.css"><img src="/img/foto.jpg">');
+  assert.equal(subcarpetaDe(d), "");
+  assert.equal(recursosRotos(d, ["index.html"]).length, 1);
 });

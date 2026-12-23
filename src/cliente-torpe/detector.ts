@@ -101,8 +101,26 @@ export function archivosDemasiadoGrandes(carpeta: string, cfg: ConfigWeb): Probl
 }
 
 // ---------- 3. Enlaces a archivos que no existen (se mira el HTML generado) ----------
+/**
+ * La subcarpeta en la que vive la web («taller» en usuario.github.io/taller/), o "" si está en la raíz. Sus
+ * páginas piden «/taller/estilos.css», pero al generarla el archivo queda en «estilos.css»: sin saberlo, se
+ * miraría la web sin estilos y toda foto nueva parecería rota.
+ */
+export function subcarpetaDe(carpeta: string): string {
+  if (!existsSync(join(carpeta, "index.html"))) return "";
+  const html = readFileSync(join(carpeta, "index.html"), "utf-8");
+  const pide = [...html.matchAll(/\s(?:src|href)=["']?\/([^/"'\s>?#][^"'\s>?#]*\.\w+)/g)].map((m) => m[1]); // archivos pedidos desde la raíz
+  const estan = (rutas: string[]) => rutas.filter((r) => existsSync(join(carpeta, r))).length;
+  for (const sub of new Set(pide.filter((r) => r.includes("/")).map((r) => r.split("/")[0]))) {
+    // vive ahí si, quitándola, aparecen más archivos de los que se encuentran tal cual
+    if (!existsSync(join(carpeta, sub)) && estan(pide.filter((r) => r.startsWith(`${sub}/`)).map((r) => r.slice(sub.length + 1))) > estan(pide)) return sub;
+  }
+  return "";
+}
+
 export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
   const problemas: Problema[] = [];
+  const sub = subcarpetaDe(carpeta);
   for (const pagina of paginas) {
     const ruta = join(carpeta, pagina);
     if (!existsSync(ruta)) {
@@ -122,9 +140,10 @@ export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
         /* se queda tal cual */
       }
       // «/img/x.jpg» va desde la raíz de la web; «img/x.jpg» o «../x.jpg», desde la carpeta de la página
-      const limpia = sinQuery.startsWith("/") ? sinQuery.slice(1) : posix.normalize(posix.join(posix.dirname(pagina), sinQuery));
+      const desdeLaRaiz = sub && sinQuery.startsWith(`/${sub}/`) ? sinQuery.slice(sub.length + 2) : sub ? sinQuery : sinQuery.slice(1); // con subcarpeta, «/foto.jpg» se sale de la web
+      const limpia = sinQuery.startsWith("/") ? desdeLaRaiz : posix.normalize(posix.join(posix.dirname(pagina), sinQuery));
       if (!limpia || !/\.(jpe?g|png|webp|avif|gif|svg|css|js|woff2?|pdf|mp4)$/i.test(limpia)) continue;
-      if (!existsSync(join(carpeta, limpia)))
+      if (limpia.startsWith("/") || !existsSync(join(carpeta, limpia)))
         problemas.push({ tipo: "recurso-roto", firma: `recurso-roto: ${tipoDePagina(pagina)} enlaza un archivo que no existe`, detalle: `${pagina} → ${limpia}` });
     }
   }
@@ -136,6 +155,7 @@ const TIPOS: Record<string, string> = { ".html": "text/html; charset=utf-8", ".c
 
 /** Servidor local que imita a Cloudflare: /pintura sirve pintura.html. */
 export function servir(carpeta: string): Promise<{ server: Server; url: string }> {
+  const sub = subcarpetaDe(carpeta);
   const server = createServer((req, res) => {
     let ruta = (req.url ?? "/").split("?")[0];
     try {
@@ -143,6 +163,7 @@ export function servir(carpeta: string): Promise<{ server: Server; url: string }
     } catch {
       /* «%» suelto: se busca tal cual (y no existirá) */
     }
+    if (sub && `${ruta}/`.startsWith(`/${sub}/`)) ruta = ruta.slice(sub.length + 1) || "/";
     let p = join(carpeta, ruta);
     if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
     if (!existsSync(p) && existsSync(p + ".html")) p += ".html";
