@@ -61,9 +61,12 @@ export async function avisosDeComido(e: {
  * cual en la página («<img src=x…») y el visitante lee un galimatías. No rompe nada: aviso leve.
  */
 export function avisosDeCodigoALaVista(cambios: { etiqueta: string; antes: any; despues: any }[], textoDeLaWeb: string): Aviso[] {
+  // algunas webs cambian «--» por un guion largo: «<!–»
+  const guiones = (t: string) => t.replace(/[–—]|-+/g, "-").toLowerCase();
+  const web = guiones(textoDeLaWeb);
   return cambios.flatMap((c) => {
     if (typeof c.despues !== "string") return [];
-    const trozo = [...c.despues.matchAll(/<(?:!--|\/?[a-z][a-z0-9]*\b)/gi)].map((m) => m[0]).find((t) => !String(c.antes ?? "").includes(t) && textoDeLaWeb.toLowerCase().includes(t.toLowerCase()));
+    const trozo = [...c.despues.matchAll(/<(?:!--|\/?[a-z][a-z0-9]*\b)/gi)].map((m) => m[0]).find((t) => !String(c.antes ?? "").includes(t) && web.includes(guiones(t)));
     return trozo ? [{ grave: false, donde: c.etiqueta, que: `lleva código pegado que se va a leer tal cual en la web («${c.despues.slice(c.despues.indexOf(trozo)).slice(0, 25)}…»)`, hacer: "borra los trozos que empiezan por «<», o pega el texto sin formato (Ctrl + Mayús + V)" }] : [];
   });
 }

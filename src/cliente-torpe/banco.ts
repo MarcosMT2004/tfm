@@ -8,7 +8,7 @@ import { chromium, Browser } from "playwright";
 import { ConfigWeb } from "./config.js";
 import { leerPanel, Panel } from "./panel.js";
 import { escribirDatos, leerDatos } from "./datos.js";
-import { archivosDemasiadoGrandes, construir, firmaDeError, huellas, mirarEnNavegador, paginasQueMirar, Problema, recursosRotos, servir, unicos } from "./detector.js";
+import { archivosDemasiadoGrandes, construir, firmaDeError, huellas, mirarEnNavegador, paginasQueMirar, Problema, recursosRotos, servir, tipoDePagina, unicos } from "./detector.js";
 
 export interface Revision {
   problemas: Problema[];
@@ -31,6 +31,8 @@ export class Banco {
   problemasBase: Problema[] = [];
   msBase = 0;
   logBase = "";
+  /** Genera la web con sus archivos tal como están, sin reescribirlos (el Guardián compara dos versiones de verdad). */
+  talCual = false;
   private originales = new Map<string, string>();
   private huellaBase = new Map<string, string>();
   private yaRotas = new Set<string>();
@@ -50,9 +52,10 @@ export class Banco {
     if (this.archivoPanel !== cfg.panel) cpSync(this.archivoPanel, join(this.base, cfg.panel));
     this.panel = leerPanel(this.base, cfg.panel);
     // Los archivos de datos se reescriben una vez con nuestro lector, para que el formato (comillas,
-    // sangrías) sea el mismo en la base y en las pruebas y no cuente como cambio.
+    // sangrías) sea el mismo en la base y en las pruebas y no cuente como cambio. El Guardián no lo hace
+    // (talCual): hay webs que dejan de generarse solo con perder unas comillas, y eso es culpa del cambio.
     for (const { archivo, formato } of this.panel.archivos) {
-      escribirDatos(join(this.base, archivo), formato, leerDatos(join(this.base, archivo), formato));
+      if (!this.talCual) escribirDatos(join(this.base, archivo), formato, leerDatos(join(this.base, archivo), formato));
       this.originales.set(archivo, readFileSync(join(this.base, archivo), "utf-8"));
     }
     this.browser = await chromium.launch();
@@ -60,8 +63,8 @@ export class Banco {
     this.msBase = r.ms;
     this.logBase = r.log;
     this.huellaBase = huellas(join(this.base, cfg.salida));
-    if (r.problemas.length) {
-      this.problemasBase = r.problemas;
+    if (r.problemas.length || this.talCual) {
+      this.problemasBase = r.problemas; // (tal cual: las páginas se miran después, y solo las que fallen con el cambio)
     } else {
       const s = await servir(join(this.base, cfg.salida));
       const todas = [...this.huellaBase.keys()];
@@ -69,7 +72,7 @@ export class Banco {
       this.problemasBase = unicos([...recursosRotos(join(this.base, cfg.salida), paginas), ...(await mirarEnNavegador(this.browser, s.url, paginas))]);
       s.server.close();
     }
-    this.yaRotas = new Set(this.problemasBase.map((p) => p.firma));
+    this.yaRotas = new Set(this.problemasBase.map((p) => this.clave(p)));
   }
 
   get paginasBase() {
@@ -121,10 +124,35 @@ export class Banco {
       aplicar(t.carpeta);
       const r = await this.revisar(t.carpeta, t.url);
       despues?.(t.carpeta); // para mirar la web generada antes de que la copia se use para otra cosa
-      return todos ? r : { ...r, problemas: r.problemas.filter((p) => !this.yaRotas.has(p.firma)) };
+      if (todos) return r;
+      if (this.talCual) await this.mirarBase(r);
+      return { ...r, problemas: r.problemas.filter((p) => !this.yaRotas.has(this.clave(p))) };
     } finally {
       this.soltar(t);
     }
+  }
+
+  /**
+   * Lo que identifica un fallo al compararlo con la versión publicada. Con una sola prueba (tal cual), un archivo
+   * que falta cuenta por su nombre: si otra noticia ya tenía una foto rota, la foto rota de hoy no se puede callar.
+   */
+  private clave(p: Problema): string {
+    return this.talCual && p.tipo === "recurso-roto" ? `${p.firma} ${p.detalle.split("/").pop()}` : p.firma;
+  }
+
+  /** Mira en la versión publicada las páginas del cambio (y, si alguna es nueva, otras de su tipo): lo que ya fallaba allí no es del cambio. */
+  private async mirarBase(r: Revision) {
+    if (!r.problemas.length || !r.paginas.length) return;
+    const dir = join(this.base, this.cfg.salida);
+    const suyas = r.paginas.filter((p) => existsSync(join(dir, p)));
+    const tipos = new Set(r.paginas.filter((p) => !suyas.includes(p)).map(tipoDePagina));
+    const parecidas = [...tipos].flatMap((t) => [...this.huellaBase.keys()].filter((p) => tipoDePagina(p) === t).slice(0, 3));
+    const paginas = [...new Set([...suyas, ...parecidas])];
+    const s = await servir(dir);
+    const vistos = [...recursosRotos(dir, paginas), ...(await mirarEnNavegador(this.browser, s.url, paginas))];
+    s.server.close();
+    this.problemasBase = unicos([...this.problemasBase, ...vistos]);
+    for (const p of vistos) this.yaRotas.add(this.clave(p));
   }
 
   private paginasCambiadas(carpeta: string): string[] {
@@ -145,7 +173,7 @@ export class Banco {
     const pags = paginas ?? this.paginasCambiadas(carpeta);
     const dirSalida = join(carpeta, cfg.salida);
     const problemas = [...archivosDemasiadoGrandes(carpeta, cfg), ...recursosRotos(dirSalida, pags), ...(await mirarEnNavegador(this.browser, url, pags))];
-    return { problemas: unicos(problemas), ms: b.ms, log: b.salida, paginas: pags };
+    return { problemas: this.talCual ? [...new Map(problemas.map((p) => [this.clave(p), p])).values()] : unicos(problemas), ms: b.ms, log: b.salida, paginas: pags };
   }
 
   private dejarComoEstaba(carpeta: string) {

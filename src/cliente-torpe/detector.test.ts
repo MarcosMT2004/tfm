@@ -66,3 +66,26 @@ test("mirarEnNavegador: una foto vertical metida en una caja apaisada con «cove
     server.close();
   }
 });
+
+test("mirarEnNavegador: mira varias páginas a la vez y da los fallos en el orden de las páginas", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "detector-"));
+  const paginas = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => `p${n}.html`);
+  for (const p of paginas) writeFileSync(join(dir, p), `<body><p>undefined</p><script>throw new Error("fallo en ${p}")</script>`);
+  const { server, url } = await servir(dir);
+  const browser = await chromium.launch();
+  try {
+    const t = Date.now();
+    const ps = await mirarEnNavegador(browser, url, paginas);
+    assert.deepEqual([...new Set(ps.filter((p) => p.tipo === "error-js").map((p) => p.detalle))], paginas.map((p) => `fallo en ${p}`));
+    // de una en una, solo las esperas ya son 8 páginas × 2 pantallas × 0,4 s = 6,4 s
+    assert.ok(Date.now() - t < 6000, `ha tardado ${Date.now() - t} ms`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+test("paginasQueMirar: si se genera pero ningún HTML cambia, se miran las principales (los datos los lee el JavaScript)", () => {
+  const h = new Map([["index.html", "a"], ["media.html", "b"]]);
+  assert.deepEqual(paginasQueMirar({ construir: "node x.mjs", paginas: ["index.html"] }, h, h), ["index.html"]);
+});

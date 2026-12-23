@@ -67,3 +67,11 @@ test("errores: si al generar sale un error conocido, el aviso dice qué pasa en 
   assert.equal(a[0].grave, true);
   assert.match(a[0].que, /img2017\.jpeg/);
 });
+
+test("errores: el panel guarda una fecha sin comillas y las demás las llevan (Jekyll, web nueva del 22-12)", () => {
+  // en YAML, 2022-09-18 es una fecha y "2022-09-18" un texto: al ordenar mezclados, Jekyll se para
+  const e = explicarError("Liquid Exception: Liquid error (line 14): comparison of Array with Array failed in pages/artigos/index.html")!;
+  assert.match(e.que, /ordenar/);
+  assert.match(e.hacer, /Marcos/);
+  assert.doesNotMatch(e.que, /código de la web/);
+});

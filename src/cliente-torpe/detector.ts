@@ -218,11 +218,17 @@ const MEDIR = String.raw`(() => {
           return { sale: !!culpable, culpable, raro, ancho: exceso, trozo, fotos };
         })()`;
 
+/** Páginas abiertas a la vez. Casi todo el tiempo es esperar a que terminen de cargar, así que se espera por varias. */
+const A_LA_VEZ = 4;
+
 export async function mirarEnNavegador(browser: Browser, url: string, paginas: string[]): Promise<Problema[]> {
-  const problemas: Problema[] = [];
+  const todos: Problema[] = [];
   for (const [nombrePantalla, viewport] of Object.entries(PANTALLAS)) {
     const ctx = await browser.newContext({ viewport, reducedMotion: "reduce" });
-    for (const pagina of paginas) {
+    const porPagina: Problema[][] = paginas.map(() => []); // cada página con los suyos, para que el orden no dependa de cuál acabe antes
+    let siguiente = 0;
+    const mirarUna = async (i: number) => {
+      const pagina = paginas[i], problemas = porPagina[i];
       const page = await ctx.newPage();
       page.on("pageerror", (e) => problemas.push({ tipo: "error-js", firma: `error-js: ${tipoDePagina(pagina)}: ${e.message.split("\n")[0].slice(0, 90)}`, detalle: e.message.slice(0, 300) }));
       // lo que la página pide al abrirse (fotos o datos que pone el JavaScript, como en Tierra Llana) y no existe:
@@ -255,10 +261,14 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
         problemas.push({ tipo: "no-carga", firma: `no-carga: ${tipoDePagina(pagina)}`, detalle: String(e.message).slice(0, 200) });
       }
       await page.close();
-    }
+    };
+    await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, paginas.length) }, async () => {
+      while (siguiente < paginas.length) await mirarUna(siguiente++);
+    }));
     await ctx.close();
+    todos.push(...porPagina.flat());
   }
-  return problemas;
+  return todos;
 }
 
 /** Quita repetidos (el mismo fallo en móvil y ordenador cuenta como dos firmas distintas a propósito). */
@@ -303,5 +313,7 @@ export function paginasQueMirar(cfg: { construir: string; paginas?: string[]; ma
   if (!cfg.construir.trim()) return (cfg.paginas ?? ["index.html"]).slice(0, max);
   const cambiadas = [...ahora].filter(([p, h]) => base.get(p) !== h).map(([p]) => p);
   const prioridad = (p: string) => (cfg.paginas?.includes(p) ? 0 : 1);
+  // se genera, pero ningún HTML cambia: los datos los lee la página al abrirse (o el cambio no se ve en ningún sitio)
+  if (!cambiadas.length) return (cfg.paginas ?? ["index.html"]).slice(0, max);
   return cambiadas.sort((a, b) => prioridad(a) - prioridad(b) || a.localeCompare(b)).slice(0, max);
 }

@@ -37,3 +37,8 @@ test("si la web no ejecuta el código sino que lo enseña, se avisa sin frenar",
   assert.deepEqual(avisosDeCodigoALaVista([{ etiqueta: "x", antes: "a <b>b</b>", despues: "a <b>c</b>" }], "a <b>c</b>"), [], "ya estaba así antes");
   assert.deepEqual(avisosDeCodigoALaVista(cambio("Menos de 3 < 5"), "Menos de 3 < 5"), []);
 });
+
+test("código a la vista: se reconoce aunque la web cambie los guiones por otros más largos (Jekyll, webs nuevas del 22-12)", () => {
+  const c = [{ etiqueta: "Obra › Texto", antes: "Hola", despues: "Hola <!--[if gte mso 9]> Normal 0 21" }];
+  assert.equal(avisosDeCodigoALaVista(c, "Hola <!–[if gte mso 9]> Normal 0 21").length, 1);
+});

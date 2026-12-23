@@ -1,0 +1,140 @@
+// Despistes al escribir: lo que no rompe nada y por eso nadie avisa (medida en webs nuevas, 22-12). npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { avisosDeDespistes, avisosDeEnlacesPerdidos, avisosDeEntradas, avisosDeMarcasALaVista } from "./despistes.js";
+
+const texto = (despues: any, antes: any = "Abrimos todos los días del año, también los festivos.", type = "text") => avisosDeDespistes([{ etiqueta: "Inicio › Texto", antes, despues, def: { name: "texto", type } as any }], "");
+const avisa = (re: RegExp, despues: any, antes?: any, type?: string) => {
+  const a = texto(despues, antes, type);
+  assert.equal(a.length, 1, `«${String(despues).slice(0, 60)}» tendría que dar un aviso y da ${a.length}`);
+  assert.match(a[0].que, re);
+  assert.equal(a[0].grave, false);
+};
+const calla = (despues: any, antes?: any, type?: string) => assert.deepEqual(texto(despues, antes, type), [], String(despues));
+
+test("texto de relleno o de prueba", () => {
+  avisa(/relleno/, "Lorem ipsum dolor sit amet, consectetur.");
+  avisa(/relleno/, "Texto de ejemplo. Escribe aquí tu texto.");
+  avisa(/prueba/, "prueba");
+  avisa(/prueba/, "asdf asdf");
+  calla("Por ejemplo, el texto de la placa sigue pendiente desde 1930.");
+  calla("La prueba del vino es los jueves");
+  // ya estaba publicado: no es de este cambio
+  assert.deepEqual(avisosDeDespistes([{ etiqueta: "x", antes: undefined, despues: "Lorem ipsum dolor sit amet" }], "titulo: Lorem ipsum dolor sit amet"), []);
+});
+
+test("notas para uno mismo", () => {
+  avisa(/nota/, "Abrimos. XXXX PONER AQUÍ EL HORARIO XXXX");
+  avisa(/nota/, "Abrimos todos los días (falta: preguntar a Ana)");
+  avisa(/nota/, "We open every day. TODO: opening hours");
+  avisa(/nota/, "Bienvenidos a [Nombre del bar], el mejor sitio.");
+  calla("XXX aniversario, con TODO incluido");
+  calla("Mira [nombre](https://x.es) y [carta](/carta/)");
+  calla("LO TENEMOS TODO: vino, queso y pan");
+  calla("Llama (pendiente de cita previa)");
+});
+
+test("la respuesta de una IA pegada entera", () => {
+  avisa(/inteligencia artificial/, "¡Claro! Aquí tienes una versión mejorada del texto:\n\nAbrimos todos los días.");
+  avisa(/inteligencia artificial/, "Here's a more polished version of your text:\n\nWe open every day.");
+  avisa(/inteligencia artificial/, "Abrimos todos los días.\n\n¿Quieres que lo adapte a un tono más cercano?");
+  calla("¡Claro que sí! Aquí tienes tu sitio para celebrar lo que quieras.");
+  calla("¿Quieres que te llamemos? Déjanos tu teléfono.");
+  calla("Let me know if you'd like a quote for your garden.");
+});
+
+test("letras rotas al pegar", () => {
+  avisa(/estropead/, "MÃ¡s informaciÃ³n en la pÃ¡gina.");
+  avisa(/estropead/, "Itâ€™s open today.");
+  avisa(/estropead/, "Informaci\uFFFDn");
+  calla("AÇÃO E TRADIÇÃO: «São João», IRMÃ» y MANHÃ”");
+});
+
+test("pegado dos veces", () => {
+  avisa(/dos veces/, "La tasca de siempreLa tasca de siempre", "La tasca de siempre", "string");
+  avisa(/dos veces/, "Aloha\nAloha", "Aloha", "string");
+  const p = "Abrimos todos los días del año, también los festivos por la tarde.";
+  avisa(/dos veces/, `${p}\n\n${p}`, p);
+  avisa(/dos veces/, `Hola a todos.\n\n${p}\n\n${p}\n\nAdiós.`, `Hola a todos.\n\n${p}\n\nAdiós.`);
+  calla("Bora Bora", "Tahití", "string");
+  calla("Bora Bora, paso a paso", "Tahití", "string");
+});
+
+test("texto cortado a medias", () => {
+  const largo = "Abrimos todos los días del año, también los festivos. Los domingos hay arroz con bogavante.";
+  avisa(/cortado/, "Abrimos todos los días del año, también los fest", largo);
+  avisa(/cortado/, `${largo} Este año habrá talleres para niños y`, largo);
+  calla("Abrimos todos los días del año, también los festivos.", largo);
+  calla(`${largo} Te esperamos, el equipo de siempre`, largo);
+});
+
+test("enlaces que solo funcionan en su ordenador", () => {
+  avisa(/ordenador/, "Mira la carta en C:\\Users\\Ana\\carta.pdf");
+  avisa(/ordenador/, "[carta](http://localhost:4321/carta/)");
+  avisa(/ordenador/, "file:///Users/ana/carta.pdf");
+  calla("Escríbenos a C: Mayor, 3");
+});
+
+test("un año imposible en una fecha", () => {
+  avisa(/2062/, "2062-05-03", "2026-05-03", "date");
+  avisa(/2062/, new Date("2062-05-03"), new Date("2026-05-03"), "date");
+  avisa(/0206/, "0206-05-03", "2026-05-03", "date");
+  calla("1998-05-03", "2026-05-03", "date");
+  calla("2028-05-03", "2026-05-03", "date");
+});
+
+test("marcas de Markdown que se leen tal cual: solo si salen en la página", () => {
+  const c = [{ etiqueta: "Inicio › Título", antes: "La tasca", despues: "**La tasca**" }];
+  assert.match(avisosDeMarcasALaVista(c, "Hola **La tasca** Contacto")[0].que, /\*\*La tasca\*\*/);
+  assert.deepEqual(avisosDeMarcasALaVista(c, "Hola La tasca Contacto"), []);
+  assert.equal(avisosDeMarcasALaVista([{ etiqueta: "x", antes: "", despues: "## La carta" }], "Hola ## La carta").length, 1);
+  assert.equal(avisosDeMarcasALaVista([{ etiqueta: "x", antes: "", despues: "Ver [la carta](/carta/)" }], "Ver [la carta](/carta/)").length, 1);
+  assert.deepEqual(avisosDeMarcasALaVista([{ etiqueta: "x", antes: "", despues: "Menú* (*laborables)" }], "Menú* (*laborables)"), []);
+});
+
+test("enlaces a páginas de la web que no existen", () => {
+  const cambio = (despues: string) => [{ etiqueta: "Inicio › Texto", antes: "Hola", despues }];
+  const html = (href: string) => new Map([["index.html", `<a href="/carta/">Carta</a> <a href="${href}">Mira</a>`], ["carta/index.html", ""]]);
+  const existe = (r: string) => ["", "carta"].includes(r);
+  const ver = (href: string, texto = `[Mira](${href})`) => avisosDeEnlacesPerdidos(cambio(texto), html(href), existe);
+  assert.match(ver("/no-existe/")[0].que, /no-existe/);
+  assert.match(ver("www.ejemplo.es/reservas")[0].hacer, /https:\/\//);
+  assert.deepEqual(ver("/carta/"), []);
+  assert.deepEqual(ver("/"), []);
+  assert.deepEqual(ver("https://otra.es/x"), []);
+  assert.deepEqual(ver("#contacto"), []);
+  assert.deepEqual(ver("mailto:a@b.es"), []);
+  // el enlace no lo ha puesto este cambio
+  assert.deepEqual(ver("/no-existe/", "Hola a todos"), []);
+  // si ningún enlace de la web se encuentra (vive en una subcarpeta), no se sabe: se calla
+  assert.deepEqual(avisosDeEnlacesPerdidos(cambio("[x](/blog/no/)"), new Map([["index.html", '<a href="/blog/a/">A</a><a href="/blog/no/">x</a>']]), () => false), []);
+});
+
+const campos = [{ name: "title", label: "Título", type: "string" }, { name: "date", type: "date" }, { name: "body", label: "Texto", type: "rich-text" }] as any[];
+const texto100 = (t: string) => `${t}. `.repeat(12);
+const hermanas = [1, 2, 3].map((n) => ({ nombre: `noticia-${n}`, datos: { title: `Noticia ${n}`, date: `2026-0${n}-01`, body: texto100(`Cosas del mes ${n}`) } }));
+const entrada = (datos: any, h: { nombre: string; datos: any }[] = hermanas) => avisosDeEntradas([{ etiqueta: "Noticias «nueva»", campos, datos, hermanas: h }]);
+
+test("entrada nueva repetida, con el texto de otra o a medias", () => {
+  assert.match(entrada({ ...hermanas[1].datos })[0].que, /igual que «noticia-2»/);
+  assert.match(entrada({ ...hermanas[1].datos, date: "2026-09-01" })[0].que, /igual que «noticia-2»/);
+  assert.match(entrada({ ...hermanas[1].datos, title: "Otra cosa" })[0].que, /mismo texto que «noticia-2»/);
+  assert.match(entrada({ title: "Otra cosa", date: "2026-09-01", body: "" })[0].que, /«Texto».*en blanco/);
+  assert.deepEqual(entrada({ title: "Otra cosa", date: "2026-09-01", body: texto100("Algo nuevo") }), []);
+  // si las demás ya repiten el mismo texto, es la costumbre de esa web
+  const iguales = hermanas.map((h) => ({ ...h, datos: { ...h.datos, body: texto100("Lo de siempre") } }));
+  assert.deepEqual(entrada({ title: "Otra cosa", date: "2026-09-01", body: texto100("Lo de siempre") }, iguales), []);
+  // si alguna otra también lo deja en blanco, es que se puede
+  assert.deepEqual(entrada({ title: "Otra cosa", date: "2026-09-01", body: "" }, [...hermanas, { nombre: "x", datos: { title: "x", body: "" } }]), []);
+});
+
+test("listas: vaciada entera o con un elemento en blanco", () => {
+  const def = [{ name: "platos", label: "Platos", type: "object", list: true, fields: [{ name: "nombre", type: "string" }, { name: "precio", type: "number" }] }] as any[];
+  const lista = (platos: any, antes: any = [{ nombre: "Arroz", precio: 12 }, { nombre: "Flan", precio: 4 }]) => avisosDeEntradas([{ etiqueta: "Carta", campos: def, datos: { platos }, antes: { platos: antes }, hermanas: [] }]);
+  assert.match(lista(undefined)[0].que, /vacía.*tenía 2/);
+  assert.match(lista([])[0].que, /vacía/);
+  assert.match(lista([{ nombre: "Arroz", precio: 12 }, { nombre: "Flan", precio: 4 }, { nombre: "", precio: 0 }])[0].que, /en blanco/);
+  assert.equal(lista([{ nombre: "Arroz", precio: 12 }, { nombre: "Flan", precio: 4 }, { nombre: "" }])[0].donde, "Carta › Platos (nº 3)");
+  assert.deepEqual(lista([{ nombre: "Arroz", precio: 12 }]), []);
+  assert.deepEqual(lista([{ nombre: "Arroz" }, { nombre: "" }], [{ nombre: "Arroz" }, { nombre: "" }]), []);
+});

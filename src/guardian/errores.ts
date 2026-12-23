@@ -13,8 +13,17 @@ const nombre = (ruta: string) => ruta.split(/[\\/]/).pop() ?? ruta;
 
 const REGLAS: { re: RegExp; explicar: (m: RegExpMatchArray) => Explicacion }[] = [
   {
+    // Jekyll: al guardar, el panel quita las comillas de una fecha; esa pasa a ser una fecha y las demás siguen
+    // siendo texto, y al ordenarlas juntas la web se para (web nueva del 22-12). El cliente no puede evitarlo.
+    re: /comparison of \w+ with \w+ failed/i,
+    explicar: () => ({
+      que: "la web no consigue ordenar sus entradas, porque el panel guarda las fechas de otra forma que las que ya había",
+      hacer: "no es culpa tuya: avisa a Marcos, que tiene que poner todas las fechas igual (sin comillas) antes de usar el panel",
+    }),
+  },
+  {
     // Jekyll/Liquid: un trozo de código de la web ({% … %}) que estaba dentro del texto y el editor ha cambiado
-    re: /Liquid (?:Exception|syntax error):[^\n]*?(?:invalid characters or sequences: (\S+))?(?: Valid syntax|\n|$)/i,
+    re: /(?:Liquid syntax error:|Liquid Exception:(?=[^\n]*(?:syntax|unknown tag|include|closed|terminated)))[^\n]*?(?:invalid characters or sequences: (\S+))?(?: Valid syntax|\n|$)/i,
     explicar: (m) => ({
       que: `el texto lleva un trozo de código de la web ({% … %}) y se ha estropeado al editarlo${m[1] ? ` (ahora pone ${m[1]})` : ""}`,
       hacer: "deja ese trozo exactamente como estaba; si el editor lo convierte en enlace, avisa a Marcos",

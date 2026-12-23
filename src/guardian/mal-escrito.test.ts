@@ -38,3 +38,11 @@ test("un precio diez veces mayor o menor: casi siempre falta la coma", () => {
   assert.deepEqual(de("0", "20"), []);
   assert.deepEqual(de("1", "12", "Obras › Orden"), [], "un número pequeño sin moneda puede ser un orden o una cantidad");
 });
+
+test("un teléfono de otro país al que le falta una cifra del que había (webs nuevas, 22-12)", () => {
+  const ver = (antes: string, despues: string) => avisosDeMalEscrito([{ etiqueta: "Contacto › Teléfono", antes, despues }]);
+  assert.match(ver("(312) 555-0142", "(312) 555-014")[0].que, /falta una cifra/);
+  assert.match(ver("+52 55 5555 0142", "+52 55 5555 01422")[0].que, /sobra una cifra/);
+  assert.deepEqual(ver("(312) 555-0142", "(312) 555-0199"), []);
+  assert.deepEqual(ver("+52 55 5555 0142", "+52 33 1234 567 89"), []); // otro número entero: no se sabe
+});

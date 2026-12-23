@@ -168,6 +168,11 @@ export function avisosDeForma(cambios: Cambio[], antes: string, despues: string)
     if (!a || !d) continue; // la que falta ya la avisa comprobaciones.ts
     const vieja = comoSeVe(leerFoto(a)), nueva = comoSeVe(leerFoto(d));
     if (!vieja.ancho || !nueva.ancho) continue;
+    // una miniatura (la que manda WhatsApp o sale al copiar de Google) en el hueco de una foto grande: estirada
+    if (nueva.ancho < 300 && nueva.ancho * 3 <= vieja.ancho) {
+      avisos.push({ grave: false, donde: c.etiqueta, que: `la foto nueva se verá borrosa: mide ${nueva.ancho} × ${nueva.alto} píxeles y la que había, ${vieja.ancho} × ${vieja.alto}`, hacer: "sube la foto original, no la miniatura (de 1200 píxeles de ancho o más)" });
+      continue;
+    }
     const oculto = parteOculta({ nw: nueva.ancho, nh: nueva.alto, w: vieja.ancho, h: vieja.alto, ajuste: "cover" });
     if (oculto <= LIMITE_RECORTE) continue;
     const forma = (f: DatosFoto) => (f.ancho > f.alto * 1.1 ? "apaisada" : f.alto > f.ancho * 1.1 ? "vertical" : "cuadrada");

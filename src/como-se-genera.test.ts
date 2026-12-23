@@ -47,3 +47,19 @@ test("comoSeGenera: una web de Jekyll con Gemfile usa las versiones de su Gemfil
   assert.equal(r.construir, "bundle exec jekyll build");
   assert.equal(r.salida, "_site");
 });
+
+const flujo = (run: string) => `on:\n  push:\n    branches: [main]\njobs:\n  d:\n    steps:\n      - uses: actions/checkout@v4\n${run}\n      - uses: actions/deploy-pages@v4\n`;
+
+test("comoSeGenera: si su flujo de publicar ejecuta un programa suyo, ese es el que la genera (webs nuevas, 22-12)", () => {
+  // dos webs de 15 parecían «HTML ya hecho», pero al publicarse pasan un programa que mete los datos en las páginas:
+  // sin él, el Guardián no veía ningún cambio y decía «no aparece en la web» en todos
+  const node = web({ "index.html": "", "scripts/construir.mjs": "", ".github/workflows/deploy.yml": flujo("      - run: sleep 25\n      - run: node scripts/construir.mjs") });
+  assert.equal(comoSeGenera(node).construir, "node scripts/construir.mjs");
+  assert.match(comoSeGenera(node).nota, /scripts\/construir\.mjs/);
+  // las órdenes de varias líneas también; las pruebas y revisiones no generan nada
+  const py = web({ "index.html": "", "scripts/base.py": "", "scripts/test_base.py": "", "scripts/validate.mjs": "", ".github/workflows/deploy.yml": flujo("      - run: |\n          python scripts/base.py\n          python scripts/test_base.py\n          node scripts/validate.mjs\n          node scripts/no-existe.mjs") });
+  assert.equal(comoSeGenera(py).construir, "{python} scripts/base.py");
+  // un flujo que no publica (una tarea suelta) no cuenta
+  const otro = web({ "index.html": "", "scripts/importar.mjs": "", ".github/workflows/importar.yml": "on: workflow_dispatch\njobs:\n  d:\n    steps:\n      - run: node scripts/importar.mjs\n" });
+  assert.equal(comoSeGenera(otro).construir, "");
+});

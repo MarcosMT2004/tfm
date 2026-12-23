@@ -3,6 +3,7 @@
 // comparar el Guardián con otras herramientas (src/estudio/comparativa.ts): él tampoco lo decía.
 // Se sabe qué es cada campo por lo que tenía antes (un correo, un enlace…). Es un aviso leve: no frena.
 import type { Aviso } from "./comprobaciones.js";
+import { DE_SU_ORDENADOR } from "./despistes.js";
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/;
 const TELEFONO = /^(?:\+|00)?[\d\s().-]{9,20}$/;
@@ -17,11 +18,18 @@ function precio(v: unknown): number | undefined {
   return m ? Number(`${m[1].replace(/\./g, "")}.${m[2] ?? 0}`) : undefined;
 }
 
+/** ¿Es el mismo número con una sola cifra de más o de menos? */
+function unaCifraDeDiferencia(a: string, d: string): boolean {
+  const [corto, largo] = a.length < d.length ? [a, d] : [d, a];
+  return largo.length - corto.length === 1 && [...largo].some((_, i) => largo.slice(0, i) + largo.slice(i + 1) === corto);
+}
+
 function queLePasa(etiqueta: string, antes: unknown, despues: unknown): { que: string; hacer: string } | undefined {
   const a = typeof antes === "string" ? antes.trim() : "", d = typeof despues === "string" ? despues.trim() : "";
   const campo = etiqueta.split("›").pop()!.trim();
   if (d && (CORREO.test(a) || (!a && /^(correo|e-?mail)$/i.test(campo))))
     return CORREO.test(d) ? undefined : { que: `«${d}» no es un correo: nadie podrá escribirte`, hacer: "revisa que tenga la arroba y el final, como «hola@tuweb.es»" };
+  if (DE_SU_ORDENADOR.test(d)) return undefined; // lo explica mejor despistes.ts
   if (d && /^https?:\/\/\S+$/i.test(a)) {
     const bien = /^(https?:\/\/[^\s/]+\.[^\s]+|[/#][^\s]*|mailto:\S+@\S+|tel:\S+|[\w-]+(\.[\w-]+)+(\/\S*)?)$/i.test(d);
     return bien ? undefined : { que: `«${d}» no es una dirección de internet: al pulsar no irá a ningún sitio`, hacer: "abre esa página en el navegador, copia la dirección de arriba y pégala entera" };
@@ -30,6 +38,9 @@ function queLePasa(etiqueta: string, antes: unknown, despues: unknown): { que: s
     const n = nacional(d);
     return n === undefined || n.length === 9 ? undefined : { que: `el teléfono «${d}» tiene ${n.length} cifras y en España son 9`, hacer: "cuenta las cifras y corrígelo" };
   }
+  // de otro país no se sabe cuántas lleva, pero sí que es el de antes con una cifra de menos o de más
+  if (d && cifras(a).length >= 9 && TELEFONO.test(a) && /^[+\d\s().-]+$/.test(d) && unaCifraDeDiferencia(cifras(a), cifras(d)))
+    return { que: `al teléfono «${d}» parece que le ${cifras(d).length < cifras(a).length ? "falta" : "sobra"} una cifra: antes era «${a}»`, hacer: "cuenta las cifras y corrígelo" };
   // sin moneda ni decimales, un número menor de 5 puede ser un orden o una cantidad: no se opina
   const [pa, pd] = [precio(antes), precio(despues)];
   const esPrecio = pa !== undefined && (pa >= 5 || /[€,]/.test(a));

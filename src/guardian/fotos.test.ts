@@ -174,3 +174,17 @@ test("cambiar el orden de una lista no avisa: esas fotos ya se veían en huecos 
   const suelta = { ...cambio(0, "a.png", "b.png"), ruta: ["portada"] };
   assert.equal(avisosDeForma([suelta, cambio(1, "b.png", "a.png")], antes, despues).length, 2, "si va a otro sitio de la web, sí");
 });
+
+test("una miniatura donde había una foto grande avisa de que se verá borrosa (webs nuevas, 22-12)", () => {
+  const ver = (ancho: number, alto: number, anchoAntes = 1200, altoAntes = 800) => {
+    const [antes, despues] = [mkdtempSync(join(tmpdir(), "fa-")), mkdtempSync(join(tmpdir(), "fd-"))];
+    writeFileSync(join(antes, "vieja.jpg"), jpg({ ancho: anchoAntes, alto: altoAntes }));
+    writeFileSync(join(despues, "nueva.jpg"), jpg({ ancho, alto }));
+    return avisosDeForma([{ archivo: "a.json", formato: "json", ruta: ["foto"], etiqueta: "Inicio › Foto", antes: "vieja.jpg", despues: "nueva.jpg" }], antes, despues);
+  };
+  const [a] = ver(60, 40);
+  assert.equal(a.grave, false);
+  assert.match(a.que, /borrosa.*60 × 40/);
+  assert.equal(ver(800, 533).length, 0);
+  assert.equal(ver(60, 40, 120, 80).length, 0); // la que había también era pequeña: es un icono
+});

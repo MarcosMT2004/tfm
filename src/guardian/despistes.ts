@@ -1,0 +1,236 @@
+// Despistes al escribir (22-12, medida en webs que el Guardián no conocía). No rompen nada: la web se publica igual
+// de bien con «XXXX PONER AQUÍ EL HORARIO», con el saludo de la IA o con el mismo párrafo dos veces, y por eso nadie
+// avisa. Se miran con reglas sencillas, sin IA, y solo en lo que el cliente acaba de escribir. Siempre es un aviso
+// leve (no frena), y ante la duda, se calla: un aviso falso hace que deje de leer los buenos.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import type { CampoPanel } from "../cliente-torpe/panel.js";
+import type { Aviso } from "./comprobaciones.js";
+
+interface CambioTexto {
+  etiqueta: string;
+  antes: any;
+  despues: any;
+  def?: CampoPanel;
+}
+
+const liso = (t: string) => t.replace(/\s+/g, " ").trim();
+
+const RELLENO = /lorem ipsum|dolor sit amet|\btexto de (?:ejemplo|relleno|muestra)\b|\b(?:sustituye|reemplaza|cambia) este texto\b|\b(?:escribe|pon) aqu[ií] (?:tu|el|un) texto\b|\bplaceholder text\b|\breplace this (?:text|with)\b|\b(?:your|add your) (?:text|content) here\b/i;
+/** Todo el campo es esto: lo que se teclea para ver si funciona. */
+const TECLADO = /^(?:(?:asdf\w*|qwer\w*|prueba|probando|test|testing|x{2,}|a{3,})[\s\d.!]*)+$/i;
+// «XXX aniversario» es un treinta: por eso son cuatro equis o más. Entre corchetes, los huecos de una plantilla
+const NOTA = /x{4,}|\((?:pendiente|faltan?|revisar|preguntar|todo|tbd|tbc|check|missing)\s*:[^)]*\)|\[(?:tu|your|nombre|name|insert\w*|empresa|company|direcci[oó]n|address|tel[eé]fono|phone|fecha|date)\b[^\]\n]{0,40}\](?!\()/i;
+// estas, solo en mayúsculas («poner aquí» es una frase normal) y TODO, solo al empezar («lo tenemos TODO: …»)
+const NOTA_EN_MAYUSCULAS = /(?:^|[.\n]\s*)TODO:|\b(?:FIXME|TBD|TBC|PDTE)\b|\b(?:PONER|AÑADIR|ESCRIBIR|METER|ADD|INSERT|PUT)\b[^.\n]{0,30}\b(?:AQU[IÍ]|HERE)\b/;
+const IA_SALUDO = /^\W*(?:claro|por supuesto|desde luego|perfecto|sure|certainly|of course|absolutely|here(?:['’]s| is| are)|aqu[ií] (?:tienes|va))\b[^\n:]{0,90}\b(?:versi[oó]n|texto|borrador|propuesta|descripci[oó]n|p[aá]rrafo|version|draft|text|rewrite|description|paragraph)\b[^\n:]{0,60}:/i;
+const IA_DESPEDIDA = /¿(?:quieres|te gustar[ií]a) que (?:lo|la|los|las) (?:haga|escriba|adapte|acorte|alargue|cambie|traduzca|ajuste|reescriba|convierta)|let me know if you(?:['’]d| would) like (?:me to|any (?:changes|adjustments))|would you like me to (?:make|adjust|rewrite|shorten|change|translate)|como (?:modelo de lenguaje|inteligencia artificial),|as an ai (?:language )?model|contentReference\[oaicite|\bturn\d+search\d+\b/i;
+// una tilde leída con otro alfabeto: «Ã³» era «ó», «â€™» era «’»; el rombo es una letra perdida
+const LETRAS_ROTAS = /Ã[\u0080-\u00AA\u00AC-\u00BA\u00BC-\u00BF]|Â[\u00A0-\u00AA\u00AC-\u00BA]|â€|\uFFFD/;
+export const DE_SU_ORDENADOR = /\b[A-Z]:\\[\w.]|\bfile:\/\/|\bhttps?:\/\/(?:localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)\b/i;
+/** Un texto no acaba así: detrás tenía que venir algo. */
+const ACABA_A_MEDIAS = /(?:\s(?:y|e|de|del|el|los|las|un|una|con|para|and|or|the|an|of)|,)$/i;
+
+/** El trozo que se repite si el texto está pegado dos veces, entero o un párrafo dentro de él. */
+function repetido(texto: string, antes: string): string | undefined {
+  const t = texto.trim();
+  // entero: la mitad de delante es igual que la de detrás (con un espacio o un salto en medio, o pegadas)
+  const mitad = Math.floor(t.length / 2);
+  for (let n = mitad; n >= Math.max(3, mitad - 2); n--) {
+    const uno = t.slice(0, n).trim();
+    // «Bora Bora» está bien: si es corto, solo se dice cuando es justo lo que ponía antes
+    if (uno && uno === t.slice(t.length - n).trim() && !t.slice(n, t.length - n).trim() && (uno.length >= 12 || uno === antes.trim())) return uno;
+  }
+  const parrafos = (x: string) => x.split(/\n\s*\n|\r\n\s*\r\n/).map(liso).filter((p) => p.length >= 60);
+  const veces = (l: string[], p: string) => l.filter((q) => q === p).length;
+  const ahora = parrafos(texto), viejos = parrafos(antes);
+  return ahora.find((p) => veces(ahora, p) > 1 && veces(viejos, p) < veces(ahora, p));
+}
+
+/** ¿Se ha quedado cortado? O es el texto de antes parado en mitad de una palabra, o acaba en «y», «de»… */
+function cortado(texto: string, antes: string): boolean {
+  const t = texto.trimEnd(), a = antes.trimEnd();
+  const enMedio = t.length >= 20 && a.startsWith(t) && /\p{L}$/u.test(t) && /^\p{L}/u.test(a.slice(t.length));
+  return enMedio || (t.split(/\s+/).length >= 8 && ACABA_A_MEDIAS.test(t) && !ACABA_A_MEDIAS.test(a));
+}
+
+function queLePasa(texto: string, antes: string, ya: (trozo: string) => boolean): { que: string; hacer: string } | undefined {
+  const hay = (re: RegExp) => {
+    const m = texto.match(re)?.[0];
+    return m && !ya(m) ? liso(m).slice(0, 60) : undefined;
+  };
+  const corta = "bórralo o escribe el texto de verdad, y guarda otra vez";
+  let m: string | undefined;
+  if ((m = hay(RELLENO))) return { que: `lleva un texto de relleno («${m}…») que se va a leer en la web`, hacer: corta };
+  if (TECLADO.test(texto.trim()) && !ya(texto.trim())) return { que: `parece una prueba («${liso(texto).slice(0, 30)}») y se va a leer en la web`, hacer: corta };
+  if ((m = hay(NOTA) ?? hay(NOTA_EN_MAYUSCULAS))) return { que: `parece que se ha quedado una nota sin quitar: «${m}»`, hacer: "complétala o bórrala, y guarda otra vez" };
+  if ((m = hay(IA_SALUDO) ?? hay(IA_DESPEDIDA))) return { que: `parece copiado de una inteligencia artificial con su frase y todo: «${m}…»`, hacer: "borra esa frase y deja solo tu texto" };
+  if ((m = hay(LETRAS_ROTAS))) {
+    const i = texto.search(LETRAS_ROTAS);
+    return { que: `tiene letras estropeadas al pegar: «${liso(texto.slice(Math.max(0, i - 12), i + 14))}»`, hacer: "vuelve a escribir esas palabras a mano" };
+  }
+  if ((m = hay(DE_SU_ORDENADOR))) return { que: "lleva una dirección que solo funciona en tu ordenador: a los demás no les abrirá nada", hacer: "sube el archivo desde el panel, o copia la dirección de la página ya publicada" };
+  if ((m = repetido(texto, antes)) && !ya(texto.trim())) return { que: `está pegado dos veces: «${m.slice(0, 50)}${m.length > 50 ? "…" : ""}»`, hacer: "borra una de las dos" };
+  if (cortado(texto, antes)) return { que: `parece cortado: acaba en «…${liso(texto).slice(-30)}»`, hacer: "termina la frase; si has borrado algo sin querer, recupéralo desde el historial" };
+  return undefined;
+}
+
+/** «publicado»: los datos de la web tal como están publicados; lo que ya salía ahí no es de este cambio. */
+export function avisosDeDespistes(cambios: CambioTexto[], publicado: string): Aviso[] {
+  const yaPublicado = liso(publicado);
+  return cambios.flatMap((c) => {
+    const fecha = anoRaro(c);
+    if (fecha) return [{ grave: false, donde: c.etiqueta, ...fecha }];
+    // una lista de textos (los párrafos, el horario) llega entera: se mira cada uno
+    const suyo = [c.antes].flat().filter((t) => typeof t === "string").join("\n");
+    for (const t of [c.despues].flat()) {
+      if (typeof t !== "string" || !t.trim()) continue;
+      const p = queLePasa(t, typeof c.antes === "string" ? c.antes : "", (trozo) => suyo.includes(trozo) || yaPublicado.includes(liso(trozo)));
+      if (p) return [{ grave: false, donde: c.etiqueta, ...p }];
+    }
+    return [];
+  });
+}
+
+/** Una fecha con el año bailado: 2062 en vez de 2026. */
+function anoRaro(c: CambioTexto): { que: string; hacer: string } | undefined {
+  const iso = (v: any) => (v instanceof Date && !isNaN(v.getTime()) ? v.toISOString() : typeof v === "string" ? v : "");
+  const ano = (v: any) => Number(iso(v).match(/^(\d{4})-\d{2}-\d{2}/)?.[1] ?? NaN);
+  const [a, d, hoy] = [ano(c.antes), ano(c.despues), new Date().getFullYear()];
+  if (isNaN(d) || a === d || (d <= hoy + 10 && d >= 1800)) return undefined;
+  return { que: `pone el año ${String(d).padStart(4, "0")}`, hacer: "mira si has bailado dos cifras; si es a propósito, no hace falta nada" };
+}
+
+// Lo que se escribe en Markdown para dar formato. Si el campo no lo admite, el visitante lee los asteriscos.
+const MARCAS = /\*\*[^*\n]+\*\*|^#{1,6} +\S.*|\[[^\]\n]+\]\([^)\s]+\)/gm;
+
+/** Marcas de formato que se ven tal cual en la página («**Oferta**», «## Carta»). */
+export function avisosDeMarcasALaVista(cambios: CambioTexto[], textoDeLaWeb: string): Aviso[] {
+  const web = liso(textoDeLaWeb);
+  return cambios.flatMap((c) => {
+    if (typeof c.despues !== "string") return [];
+    const m = [...c.despues.matchAll(MARCAS)].map((x) => liso(x[0])).find((x) => !String(c.antes ?? "").includes(x) && web.includes(x));
+    return m ? [{ grave: false, donde: c.etiqueta, que: `los signos de formato se van a leer tal cual en la web: «${m.slice(0, 40)}»`, hacer: "en este campo no se puede poner negrita, títulos ni enlaces: quita los asteriscos, almohadillas o corchetes" }] : [];
+  });
+}
+
+/** Todas las direcciones que abren algo en la web generada: «», «carta», «carta/index.html», «docs/menu.pdf»… */
+export function rutasDeLaWeb(dir: string): Set<string> {
+  const rutas = new Set<string>();
+  const recorrer = (d: string) => {
+    if (!existsSync(d)) return;
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name === ".git") continue;
+      const r = join(d, e.name);
+      if (e.isDirectory()) {
+        recorrer(r);
+        continue;
+      }
+      const rel = relative(dir, r).replaceAll("\\", "/");
+      rutas.add(rel);
+      // /carta/ abre carta/index.html, y /carta también puede abrir carta.html
+      if (rel.endsWith(".html")) rutas.add(rel.replace(/(^|\/)index\.html$|\.html$/, "").replace(/\/$/, ""));
+    }
+  };
+  recorrer(dir);
+  // direcciones que el alojamiento manda a otra («/menu /carta 301»): también abren algo
+  if (rutas.has("_redirects")) for (const l of readFileSync(join(dir, "_redirects"), "utf-8").split("\n")) if (l.startsWith("/")) rutas.add(l.split(/\s/)[0].replace(/^\/+|\/+$/g, ""));
+  return rutas;
+}
+
+/**
+ * Enlaces a páginas de la propia web que no existen. Se miran en la web ya generada, que es donde se sabe a dónde van,
+ * y solo los que ha puesto este cambio. «existe» recibe la ruta sin barras a los lados («carta/vinos»; «» es la portada).
+ */
+export function avisosDeEnlacesPerdidos(cambios: CambioTexto[], paginas: Map<string, string>, existe: (ruta: string) => boolean): Aviso[] {
+  const avisos: Aviso[] = [];
+  const suyos = new Map<string, boolean>(); // enlace → si se encuentra
+  let alguno = false; // ¿se encuentra algún enlace de la web? Si no, vive en una subcarpeta y no se puede saber
+  for (const [pagina, html] of paginas)
+    for (const m of html.matchAll(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+      const href = (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&").trim();
+      if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(href)) continue;
+      let ruta = href.split(/[?#]/)[0];
+      try {
+        ruta = decodeURIComponent(ruta);
+      } catch {
+        continue; // un «%» suelto: no se puede leer
+      }
+      const carpeta = pagina.replace(/[^/]*$/, "");
+      const entera = new URL(ruta.startsWith("/") ? `http://x${ruta}` : `http://x/${carpeta}${ruta}`).pathname;
+      const esta = existe(decodeURIComponent(entera).replace(/^\/+|\/+$/g, ""));
+      if (esta && entera !== "/") alguno = true;
+      suyos.set(href, (suyos.get(href) ?? false) || esta);
+    }
+  if (!alguno) return [];
+  for (const [href, esta] of suyos) {
+    if (esta) continue;
+    const c = cambios.find((x) => typeof x.despues === "string" && x.despues.includes(href) && !String(x.antes ?? "").includes(href));
+    if (!c) continue;
+    const deFuera = /^[\w-]+(?:\.[\w-]+)+(?:\/|$)/.test(href) && !/\.(?:html?|pdf|jpe?g|png)$/i.test(href);
+    avisos.push({
+      grave: false,
+      donde: c.etiqueta,
+      que: `el enlace «${href}» no lleva a ninguna página de la web`,
+      hacer: deFuera ? `si es de otra web, ponle delante https:// («https://${href.slice(0, 40)}»)` : "abre esa página en la web, copia su dirección y pégala en el enlace",
+    });
+  }
+  return avisos;
+}
+
+export interface EntradaMirada {
+  etiqueta: string; // «Noticias «feria»»
+  campos: CampoPanel[];
+  datos: any;
+  antes?: any; // sin esto, es una entrada nueva
+  hermanas: { nombre: string; datos: any }[]; // las demás de su colección, publicadas
+}
+
+const TEXTOS = ["string", "text", "rich-text", "markdown", "code"];
+const vacio = (v: any) => v === undefined || v === null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
+
+/** Entradas y listas a medias: repetidas, con el texto de otra, sin texto, vaciadas o con un elemento en blanco. */
+export function avisosDeEntradas(entradas: EntradaMirada[]): Aviso[] {
+  return entradas.flatMap((e) => (e.antes === undefined ? nueva(e) : listas(e.campos, e.antes, e.datos, e.etiqueta)));
+}
+
+function nueva(e: EntradaMirada): Aviso[] {
+  const nombre = (c: CampoPanel) => c.label || c.name;
+  const cuentan = e.campos.filter((c) => TEXTOS.includes(c.type) && !(c as any).hidden && !c.list);
+  // igual en todo menos en la fecha: se ha guardado dos veces, o se ha duplicado y no se ha cambiado nada
+  const gemela = e.hermanas.find((h) => cuentan.length && cuentan.every((c) => String(h.datos?.[c.name] ?? "").trim() === String(e.datos?.[c.name] ?? "").trim()));
+  if (gemela) return [{ grave: false, donde: e.etiqueta, que: `es igual que «${gemela.nombre}»: saldrá dos veces en la web`, hacer: "si la has duplicado para cambiarla, cámbiala; si no, borra una de las dos" }];
+  const avisos: Aviso[] = [];
+  for (const c of cuentan) {
+    const v = e.datos?.[c.name];
+    const suyos = e.hermanas.map((h) => h.datos?.[c.name]);
+    if (vacio(v)) {
+      if (e.hermanas.length >= 2 && suyos.every((x) => !vacio(x))) avisos.push({ grave: false, donde: e.etiqueta, que: `«${nombre(c)}» está en blanco, y las demás lo tienen todas relleno`, hacer: "rellénalo antes de publicarla" });
+      continue;
+    }
+    if (typeof v !== "string" || liso(v).length < 80) continue;
+    const iguales = e.hermanas.filter((h) => typeof h.datos?.[c.name] === "string" && liso(h.datos[c.name]) === liso(v));
+    if (iguales.length === 1) avisos.push({ grave: false, donde: `${e.etiqueta} › ${nombre(c)}`, que: `tiene el mismo texto que «${iguales[0].nombre}»`, hacer: "si la has duplicado, cambia también este texto; si es a propósito, no hace falta nada" });
+  }
+  return avisos;
+}
+
+function listas(campos: CampoPanel[], antes: any, datos: any, etiqueta: string): Aviso[] {
+  const avisos: Aviso[] = [];
+  for (const c of campos) {
+    const [a, d] = [antes?.[c.name], datos?.[c.name]];
+    const donde = `${etiqueta} › ${c.label || c.name}`;
+    if (Array.isArray(a) && a.length >= 2 && vacio(d)) {
+      avisos.push({ grave: false, donde, que: `la lista se ha quedado vacía (tenía ${a.length})`, hacer: "si no lo querías borrar todo, recupera la versión anterior desde el historial; si es a propósito, no hace falta nada" });
+      continue;
+    }
+    if (c.type !== "object" || !c.fields) continue;
+    if (Array.isArray(d)) {
+      const textos = c.fields.filter((f) => TEXTOS.includes(f.type)).map((f) => f.name);
+      const enBlanco = (x: any) => !!x && typeof x === "object" && textos.length > 0 && textos.every((n) => vacio(x[n]));
+      if (Array.isArray(a) && d.length > a.length && !a.some(enBlanco)) d.forEach((x, i) => enBlanco(x) && avisos.push({ grave: false, donde: `${donde} (nº ${i + 1})`, que: "lo has añadido y está en blanco: en la web saldrá un hueco", hacer: "rellénalo o bórralo" }));
+      d.forEach((x, i) => a?.[i] && avisos.push(...listas(c.fields!, a[i], x, `${donde} (nº ${i + 1})`)));
+    } else avisos.push(...listas(c.fields, a, d, donde));
+  }
+  return avisos;
+}

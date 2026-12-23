@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join, resolve } from "node:path";
 import { leerConfig } from "../cliente-torpe/config.js";
 import { Banco } from "../cliente-torpe/banco.js";
-import { corto, diferencias, textosDelPanel } from "./cambios.js";
+import { corto, diferencias, textosDelPanel, type Diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
 import { avisosDeFotos, avisosDeForma, fotosConUbicacion } from "./fotos.js";
@@ -32,6 +32,8 @@ import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
 import { avisosDeCodigoALaVista, avisosDeComido } from "./comido.js";
 import { avisosDeMalEscrito } from "./mal-escrito.js";
+import { huellas } from "../cliente-torpe/detector.js";
+import { avisosDeDespistes, avisosDeEnlacesPerdidos, avisosDeEntradas, avisosDeMarcasALaVista, rutasDeLaWeb, type EntradaMirada } from "./despistes.js";
 import { sinRecorteDeAntes } from "./recorte-heredado.js";
 import { avisosDeIdiomas, gemelosDelPanel } from "./idiomas.js";
 import { capturasAntesDespues, elegirPagina } from "./capturas.js";
@@ -51,6 +53,24 @@ import { avisosDeAccesibilidad, revisarAccesibilidad } from "./accesibilidad.js"
 function arg(nombre: string, defecto?: string): string | undefined {
   const i = process.argv.indexOf(`--${nombre}`);
   return i > 0 ? process.argv[i + 1] : defecto;
+}
+
+/** Cada archivo del panel que ha cambiado, con lo que tenía antes y, si es nuevo, con las demás entradas de su colección. */
+function entradasMiradas(dif: Diferencias, antes: string, despues: string): EntradaMirada[] {
+  const tocados = new Set(dif.cambios.map((c) => c.archivo));
+  const nombre = (f: string) => f.split("/").pop()!.replace(/\.\w+$/, "");
+  const renombrada = (f: string) => dif.renombradas.find((r) => r.a === f)?.de;
+  return dif.archivos.filter((f) => tocados.has(f.archivo)).map((f) => {
+    const viejo = renombrada(f.archivo) ?? f.archivo;
+    const hermanas = dif.archivos.filter((h) => h !== f && h.campos === f.campos && dirname(h.archivo) === dirname(f.archivo) && existsSync(join(antes, h.archivo)));
+    return {
+      etiqueta: f.etiqueta,
+      campos: f.campos,
+      datos: leerDatos(join(despues, f.archivo), f.formato),
+      antes: existsSync(join(antes, viejo)) ? leerDatos(join(antes, viejo), f.formato) : undefined,
+      hermanas: hermanas.map((h) => ({ nombre: nombre(h.archivo), datos: leerDatos(join(antes, h.archivo), h.formato) })),
+    };
+  });
 }
 
 async function main() {
@@ -96,6 +116,10 @@ async function main() {
   avisos.push(...avisosDeBorrados(dif.cambios));
   // correos, enlaces, teléfonos y precios mal escritos (ronda 12)
   avisos.push(...avisosDeMalEscrito(dif.cambios));
+  // despistes que no rompen nada: relleno, notas sin quitar, el saludo de la IA, texto cortado o pegado dos veces
+  avisos.push(...avisosDeDespistes(dif.cambios, publicado));
+  // entradas repetidas o con algo en blanco, y listas vaciadas
+  avisos.push(...avisosDeEntradas(entradasMiradas(dif, antes, despues)));
   // un dato (hora, precio, teléfono) cambiado en un idioma que sigue viejo en las otras versiones
   const formatoDe = new Map(dif.archivos.map((a) => [a.archivo, a.formato]));
   // (también si cada idioma es un archivo distinto del panel con los mismos campos: gemelosDelPanel)
@@ -105,6 +129,7 @@ async function main() {
 
   // La versión publicada se genera tal cual: lo que ya fallaba ahí no es culpa de este cambio.
   const banco = new Banco(cfg, antes, resolve("resultados/tmp/guardian"));
+  banco.talCual = true;
   await banco.preparar();
   const baseRota = banco.problemasBase.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo));
   avisos.push(...comprobacionesRapidas({ ...dif, cambios: dif.cambios, fotosBorradas: [] }, despues, banco.base).filter((a) => /entero/.test(a.que)));
@@ -112,6 +137,8 @@ async function main() {
   let pares: Par[] = [];
   let textoDespues = ""; // texto visible de la web con el cambio (para «¿se ve el cambio?»)
   let htmlDespues = new Map<string, string>(); // página → HTML de la web con el cambio
+  let huellasDespues = new Map<string, string>(); // página → huella de su HTML, para saber cuáles cambian
+  let rutasDespues = new Set<string>(); // direcciones que existen en la web con el cambio («carta», «img/foto.jpg»)
   let gpsDespues = -1; // fotos de la web generada que llevan la ubicación (-1: no se ha podido mirar)
   const copiaDespues = resolve("resultados/tmp/guardian-capturas-web"); // HTML de la web con el cambio (para los terceros que entran)
   // se pone el contenido nuevo: archivos de datos y fotos, tal como los dejó el panel
@@ -130,6 +157,8 @@ async function main() {
     textoDespues = [...paginasHtml(join(carpeta, cfg.salida)).values()].join(" ");
     gpsDespues = fotosConUbicacion(join(carpeta, cfg.salida));
     htmlDespues = htmlDeLaWeb(join(carpeta, cfg.salida));
+    rutasDespues = rutasDeLaWeb(join(carpeta, cfg.salida));
+    huellasDespues = huellas(join(carpeta, cfg.salida));
     // copia de la web generada con el cambio, para las capturas (la carpeta de trabajo se repone después)
     if (capturas) {
       rmSync(copiaDespues, { recursive: true, force: true });
@@ -186,7 +215,9 @@ async function main() {
   // «¿se ve el cambio?»: solo si la web se ha generado bien (si no, ya hay un aviso más grave)
   if (textoDespues && !problemas.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo))) {
     // En una web sin paso de generar, el texto lo pone el JavaScript al abrirse: hay que mirarlo en el navegador
-    const sinGenerar = !cfg.construir.trim();
+    // (lo mismo si se genera algo, pero el HTML sale idéntico: los datos van en un JSON aparte que lee la página)
+    const base = huellas(join(banco.base, cfg.salida));
+    const sinGenerar = !cfg.construir.trim() || [...htmlDespues.keys()].every((p) => base.get(p) === huellasDespues.get(p));
     const paginas = cfg.paginas ?? ["index.html"];
     const textoAntes = sinGenerar ? await textoPintado(join(antes, cfg.salida), paginas) : [...paginasHtml(join(banco.base, cfg.salida)).values()].join(" ");
     if (sinGenerar) textoDespues = await textoPintado(join(despues, cfg.salida), paginas);
@@ -212,6 +243,9 @@ async function main() {
     for (const a of comido) for (let i = avisos.length - 1; i >= 0; i--) if (avisos[i].donde === a.donde && !avisos[i].grave) avisos.splice(i, 1);
     avisos.push(...comido);
     if (!comido.length) avisos.push(...avisosDeCodigoALaVista(dif.cambios, textoDespues));
+    avisos.push(...avisosDeMarcasALaVista(dif.cambios, textoDespues));
+    // enlaces a páginas de la propia web que no existen (solo si la web se genera: si no, no se sabe qué hay)
+    if (!sinGenerar) avisos.push(...avisosDeEnlacesPerdidos(dif.cambios, htmlDespues, (ruta) => rutasDespues.has(ruta)));
     // ronda 6, mejora 7: frases que Marcos no quiere que desaparezcan (no frena: puede ser a propósito)
     for (const f of frasesPerdidas(textoAntes, textoDespues, cfg.frases ?? []))
       avisos.push({ grave: false, donde: "La web", que: `con este cambio ya no sale «${f}» en ninguna página`, hacer: "Si lo has quitado a propósito, no pasa nada; si no, vuelve a ponerlo en el panel", general: true });
