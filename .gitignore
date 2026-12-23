@@ -58,3 +58,7 @@ datos/clientes.json
 
 # Maquetas para enseñar a negocios: llevan sus nombres y fotos
 datos/maquetas/
+
+# restos de git y patch
+*.orig
+*.rej
