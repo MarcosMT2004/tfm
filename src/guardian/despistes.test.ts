@@ -214,3 +214,34 @@ test("frases normales que se parecen a un despiste: no se frenan (revisión del 
   avisa(/inteligencia artificial/, "Mesa de roble macizo. ¿Quieres que la adapte a tu casa?"); // dudosa: se avisa, pero se publica
   frena(/borrador/, "NO PUBLICAR TODAVÍA. Abrimos en mayo.");
 });
+
+test("lo que se queda al copiar de un correo o sin terminar (vistos en la medida del 23-12)", () => {
+  frena(/precio sin poner/, "La entrada cuesta XX €.");
+  frena(/precio sin poner/, "Tickets cost $XX.");
+  calla("El siglo XX en 30 fotos: entrada, 5 €");
+  avisa(/foto/, "Un local con encanto. Aquí va una foto del local.");
+  avisa(/foto/, "Photo of the team goes here.");
+  frena(/móvil/, "Abrimos en julio.\n\nEnviado desde mi iPhone");
+  frena(/móvil/, "We open in July.\n\nSent from my iPhone");
+  calla("Un encargo enviado desde mi iPhone llega a la tienda en un minuto");
+  frena(/correo/, "El mar, 1 dic 2026 a las 10:12, Ana escribió:\n\nAbrimos en julio.");
+  frena(/correo/, "On Tue, Dec 1, 2026 at 10:12 AM Anna wrote:\n\nWe open in July.");
+  calla("El 1 de diciembre de 1936 Miguel escribió:\n\n«Volveré al pueblo».");
+  avisa(/saltos de línea/, "Lunes: cerrado\\nMartes: de 10 a 14");
+  calla("Usa `a\\nB` para saltar de línea");
+  frena(/tecla/, "aaaaaaaa", "Vinos");
+  calla("Mmmmm", "Vinos");
+  avisa(/Word/, "Hola <!--[if gte mso 9]> Normal 0 21");
+  avisa(/documento de Google/, "https://docs.google.com/document/d/1AbC/edit?usp=drivesdk", "https://ejemplo.es/");
+  calla("https://docs.google.com/document/d/e/2PACX/pub", "https://ejemplo.es/");
+  calla("https://docs.google.com/document/d/1AbC/edit?usp=sharing", "https://ejemplo.es/");
+  avisa(/nota/, "Fecha de apertura: TBD");
+  calla("Pon tu clave así:\n\n```\nclave = xxxxxx\n```");
+  frena(/contraseña/, "El wifi es gratis.\n\nUsuario: admin Contraseña: Verano2026!");
+});
+
+test("letras escritas en código que se leen en la web", () => {
+  const c = [{ etiqueta: "Inicio › Título", antes: "Café", despues: "Ma&ntilde;ana, caf&eacute; gratis" }];
+  assert.match(avisosDeMarcasALaVista(c, "Hola Ma&ntilde;ana, caf&eacute; gratis")[0].que, /&ntilde;/);
+  assert.deepEqual(avisosDeMarcasALaVista(c, "Hola Mañana, café gratis"), [], "la web las convierte: se lee bien");
+});

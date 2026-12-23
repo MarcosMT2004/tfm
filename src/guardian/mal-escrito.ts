@@ -33,6 +33,7 @@ function queLePasa(etiqueta: string, antes: unknown, despues: unknown): { que: s
     return d.split(/\s*[,;]\s*/).every((x) => CORREO.test(x.replace(/^.*<(.*)>$/, "$1"))) ? undefined : { grave: true, que: `«${d}» no es un correo: nadie podrá escribirte`, hacer: "revisa que tenga la arroba y el final, como «hola@tuweb.es»" };
   if (DE_SU_ORDENADOR.test(d)) return undefined; // lo explica mejor despistes.ts
   if (d && /^https?:\/\/\S+$/i.test(a)) {
+    if (/^https?:\/\/\S*(?:…|\.{3})$/i.test(d)) return { grave: true, que: `«${d}» es una dirección recortada, con puntos suspensivos: al pulsar no irá a ningún sitio`, hacer: "abre esa página en el navegador, copia la dirección de arriba y pégala entera" };
     // lo que abre el navegador: una web (con espacios detrás también), una página de esta, un correo, un teléfono o WhatsApp
     const bien = /^(https?:\/\/[^\s/]+\.[^\s/]{2,}([/?#].*)?|\.{0,2}[/#?].*|mailto:\S+@\S+.*|(tel|sms|whatsapp|geo|maps|skype):.*\S|[\w-]+(\.[\w-]+)+([/?#].*)?)$/i.test(d);
     return bien ? undefined : { grave: /\s|^https?:/i.test(d), que: `«${d}» no es una dirección de internet: al pulsar no irá a ningún sitio`, hacer: "abre esa página en el navegador, copia la dirección de arriba y pégala entera" };
@@ -52,7 +53,10 @@ function queLePasa(etiqueta: string, antes: unknown, despues: unknown): { que: s
 }
 
 export function avisosDeMalEscrito(cambios: { etiqueta: string; antes: any; despues: any }[]): Aviso[] {
+  // al cambiar el orden de una lista cada dato pasa a otro sitio: si ya estaba en la web, no está mal escrito
+  const movido = (v: any) => cambios.some((o) => o.antes === v);
   return cambios.flatMap((c) => {
+    if (movido(c.despues)) return [];
     const p = queLePasa(c.etiqueta, c.antes, c.despues);
     return p ? [{ grave: false, donde: c.etiqueta, ...p }] : [];
   });

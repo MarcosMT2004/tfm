@@ -66,3 +66,16 @@ test("un teléfono con el prefijo entre paréntesis tiene nueve cifras", () => {
   assert.deepEqual(avisosDeMalEscrito([{ etiqueta: "Teléfono", antes: "600 100 200", despues: "(+34) 600100200" }]), []);
   assert.equal(avisosDeMalEscrito([{ etiqueta: "Teléfono", antes: "600 100 200", despues: "(+34) 60010020" }]).length, 1);
 });
+
+test("un enlace copiado recortado, con puntos suspensivos", () => {
+  assert.match(de("https://www.facebook.com/tasca", "https://www.facebook.com/asociaci…")[0], /recortad/);
+  assert.match(de("https://www.facebook.com/tasca", "https://www.facebook.com/asociaci...")[0], /recortad/);
+});
+
+test("dar la vuelta a una lista de contactos no es escribir mal un correo", () => {
+  const r = avisosDeMalEscrito([
+    { etiqueta: "Contacto (nº 1) › Enlace", antes: "hola@bar.es", despues: "https://github.com/bar" },
+    { etiqueta: "Contacto (nº 3) › Enlace", antes: "https://github.com/bar", despues: "hola@bar.es" },
+  ]);
+  assert.deepEqual(r, []);
+});

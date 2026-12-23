@@ -32,7 +32,7 @@ const NOTA = /(?<!\p{L})x{4,}(?!\p{L})|\((?:pendiente|faltan?|revisar|preguntar|
 // estas, solo en mayúsculas («poner aquí» es una frase normal) y TODO, solo al empezar («lo tenemos TODO: …»)
 const NOTA_EN_MAYUSCULAS = /(?:^|[.\n]\s*)TODO:|\b(?:FIXME|TBD|TBC|PDTE)\b|\b(?:PONER|AÑADIR|ESCRIBIR|METER|ADD|INSERT|PUT)\b[^.\n]{0,30}\b(?:AQU[IÍ]|HERE)(?!\p{L})/u;
 // «[Name]» también lo escribe un periodista en una cita, y «TODO: calamares y pulpo» es una carta: avisan, pero no frenan
-const PLANTILLA = /^(?:\[|[.\s]*TODO:)/;
+const PLANTILLA = /^(?:\[|[.\s]*TODO:|TB[DC]$)/; // y TBD también son siglas («trunk-based development»)
 const BORRADOR = /(?:^|[\n(\[])\s*(?:BORRADOR|DRAFT)\s*(?:[.,:;)\]–-]|$)/;
 // como orden suelta: «La familia nos pidió no publicar su nombre» es una frase normal
 const NO_PUBLICAR = /(?:^|[.,:;\n(\[])\s*(?:no publicar|do not publish)(?=\s*(?:[.,:;!)\]\n]|$|todav|a[uú]n\b|hasta|yet))/i;
@@ -53,6 +53,20 @@ export const DE_SU_ORDENADOR = /\b[A-Z]:\\[\w.]|\bfile:\/\/|\bhttps?:\/\/(?:loca
 const ENLACE_DE_SU_ORDENADOR = /(?:^\s*|\]\()(?:[A-Z]:\\|file:\/\/|https?:\/\/(?:localhost|127\.0\.0\.1|192\.168\.))\S*\s*(?:$|\))/i;
 /** Un texto no acaba así: detrás tenía que venir algo. */
 const ACABA_A_MEDIAS = /(?:\s(?:y|e|de|del|el|los|las|un|una|con|para|and|or|the|an|of)|,)$/i;
+
+// Restos de copiar de un correo o de dejarlo sin terminar (medida del 23-12)
+const PRECIO_SIN_PONER = /(?<![\p{L}\d])x{2,3}(?:[.,]x{2})?\s*(?:€|euros?(?!\p{L}))|[$£€]\s*x{2,3}(?!\p{L})/iu;
+// «Aquí va una foto del local:» puede ir encima de la foto: avisa, pero no frena
+const HUECO_DE_FOTO = /\b(?:aqu[ií] (?:va|ir[ií]a|ir[aá]) (?:una |la )(?:foto|imagen)|(?:photo|picture|image)\b[^.\n]{0,30} goes here|insert (?:a |the )?(?:photo|picture|image) here)(?!\p{L})/iu;
+const FIRMA_DEL_MOVIL = /(?:^|\n)\s*(?:enviado desde (?:mi (?:iphone|ipad|m[oó]vil|samsung|xiaomi|huawei|tel[eé]fono)|outlook)|sent from (?:my (?:iphone|ipad|phone|samsung|mobile|android)|outlook))[^\n]{0,30}(?=\n|$)/i;
+// «El mar, 1 dic 2026 a las 10:12, Ana escribió:»: con hora, para no tomar por un correo la carta de un escritor
+const CABECERA_DE_CORREO = /(?:^|\n)\s*(?:el|on)\b[^\n]{0,60}\d{1,2}:\d{2}[^\n]{0,80}\b(?:escribi[oó]|wrote):/i;
+/** Un salto de línea escrito con sus letras («cerrado\\nMartes»); fuera, las rutas de Windows («D:\\nuevo»). */
+const SALTO_ESCRITO = /(?<![A-Za-z]:[^\s]*)\\n(?=[\p{Lu}¿¡\d•-]|\\n)/u;
+const TECLA_PULSADA = /^(\p{L})\1{6,}$/u;
+const DE_WORD = /<!--\[if [^\]]*mso[^\]]*\]>|<o:p>|\bmso-[a-z-]+:/i;
+/** La dirección de editar un documento de Google: a quien no tiene permiso le pide que lo solicite. La del botón Compartir acaba en «usp=sharing». */
+const GOOGLE_EDITAR = /https?:\/\/docs\.google\.com\/(?:document|spreadsheets|presentation|forms)\/d\/(?!e\/)[\w-]+\/edit(?!\S*usp=sharing)\S*/i;
 
 /** El trozo que se repite si el texto está pegado dos veces, entero o un párrafo dentro de él. */
 function repetido(texto: string, antes: string): string | undefined {
@@ -85,7 +99,7 @@ function queLePasa(texto: string, antes: string, ya: (trozo: string) => boolean)
   const corta = "bórralo o escribe el texto de verdad, y guarda otra vez";
   let m: string | undefined;
   if ((m = hay(RELLENO))) return { grave: true, que: `lleva un texto de relleno («${m}…») que se va a leer en la web`, hacer: corta };
-  if (TECLADO.test(texto.trim()) && !ya(texto.trim())) return { grave: TECLAS_AL_AZAR.test(texto), que: `parece una prueba («${liso(texto).slice(0, 30)}») y se va a leer en la web`, hacer: corta };
+  if (TECLADO.test(texto.trim()) && !TECLA_PULSADA.test(texto.trim()) && !ya(texto.trim())) return { grave: TECLAS_AL_AZAR.test(texto), que: `parece una prueba («${liso(texto).slice(0, 30)}») y se va a leer en la web`, hacer: corta };
   if ((m = hay(NOTA) ?? hay(NOTA_EN_MAYUSCULAS))) return { grave: !PLANTILLA.test(m), que: `parece que se ha quedado una nota sin quitar: «${m}»`, hacer: "complétala o bórrala, y guarda otra vez" };
   if ((m = hay(IA_SALUDO) ?? hay(IA_DESPEDIDA))) return { grave: IA_SEGURO.test(texto), que: `parece copiado de una inteligencia artificial con su frase y todo: «${m}…»`, hacer: "borra esa frase y deja solo tu texto" };
   if ((m = hay(LETRAS_ROTAS))) {
@@ -94,7 +108,16 @@ function queLePasa(texto: string, antes: string, ya: (trozo: string) => boolean)
   }
   if ((m = hay(BORRADOR) ?? hay(NO_PUBLICAR))) return { grave: true, que: `lleva escrito que es un borrador («${m}»)`, hacer: "si ya está listo, borra esa frase; si no, espera a terminarlo para guardarlo" };
   if ((m = hay(WHATSAPP))) return { grave: true, que: `está copiado de WhatsApp con la hora y el nombre de quien lo mandó: «${m}»`, hacer: "borra ese trozo y deja solo el texto" };
-  if (hay(USUARIO_Y_CLAVE) && !/wi-?fi/i.test(texto)) return { grave: true, que: "lleva un usuario y su contraseña: los va a poder leer cualquiera", hacer: "bórralos de la web y, si han llegado a publicarse, cambia la contraseña" };
+  // el wifi de los clientes sí se dice, pero solo cuenta si está en el mismo párrafo
+  if (hay(USUARIO_Y_CLAVE) && texto.split(/\n\s*\n/).some((p) => USUARIO_Y_CLAVE.test(p) && !/wi-?fi/i.test(p))) return { grave: true, que: "lleva un usuario y su contraseña: los va a poder leer cualquiera", hacer: "bórralos de la web y, si han llegado a publicarse, cambia la contraseña" };
+  if ((m = hay(PRECIO_SIN_PONER))) return { grave: true, que: `se ha quedado un precio sin poner: «${m}»`, hacer: "escribe el precio de verdad, y guarda otra vez" };
+  if ((m = hay(FIRMA_DEL_MOVIL))) return { grave: true, que: `lleva la firma del móvil de un correo: «${m}»`, hacer: "borra esa línea y guarda otra vez" };
+  if ((m = hay(CABECERA_DE_CORREO))) return { grave: true, que: `está copiado de un correo con el nombre y la hora de quien lo mandó: «${m}»`, hacer: "borra esa línea y deja solo el texto" };
+  if (TECLA_PULSADA.test(texto.trim()) && !ya(texto.trim())) return { grave: true, que: `parece una tecla que se ha quedado pulsada («${texto.trim().slice(0, 12)}»)`, hacer: corta };
+  if ((m = hay(HUECO_DE_FOTO))) return { que: `dice dónde iba una foto: «${m}»`, hacer: "pon la foto y borra esa frase; si la foto ya está justo debajo, no hace falta nada" };
+  if ((m = hay(DE_WORD))) return { que: `lleva código escondido de Word («${m.slice(0, 30)}»), que puede tapar lo que viene detrás`, hacer: "copia otra vez el texto y pégalo sin formato (Ctrl + Mayúsculas + V)" };
+  if ((m = hay(GOOGLE_EDITAR))) return { que: "lleva el enlace de editar un documento de Google: quien no tenga permiso no podrá abrirlo", hacer: "en Google, pulsa Compartir, elige «Cualquier persona con el enlace» y copia ese enlace" };
+  if ((m = texto.replace(/`[^`]*`/g, " ").match(SALTO_ESCRITO)?.[0]) && !ya(m)) return { que: "tiene los saltos de línea escritos con letras («\\n»), y así se van a leer", hacer: "borra cada «\\n» y pulsa Intro en su lugar" };
   if ((m = sinDirecciones(texto).match(TILDE_PERDIDA)?.[0]) && !ya(m)) return { que: `parece que ha perdido una tilde o un apóstrofo al pegar: «${m}»`, hacer: "vuelve a escribir esas palabras a mano" };
   if ((m = hay(DE_SU_ORDENADOR))) return { grave: ENLACE_DE_SU_ORDENADOR.test(texto), que: "lleva una dirección que solo funciona en tu ordenador: a los demás no les abrirá nada", hacer: "sube el archivo desde el panel, o copia la dirección de la página ya publicada" };
   if ((m = repetido(texto, antes)) && !ya(texto.trim())) return { que: `está pegado dos veces: «${m.slice(0, 50)}${m.length > 50 ? "…" : ""}»`, hacer: "borra una de las dos" };
@@ -110,8 +133,10 @@ export function avisosDeDespistes(cambios: CambioTexto[], publicado: string): Av
     if (fecha) return [{ grave: false, donde: c.etiqueta, ...fecha }];
     // una lista de textos (los párrafos, el horario) llega entera: se mira cada uno
     const suyo = [c.antes].flat().filter((t) => typeof t === "string").join("\n");
-    for (const t of [c.despues].flat()) {
-      if (typeof t !== "string" || !t.trim()) continue;
+    for (const escrito of [c.despues].flat()) {
+      if (typeof escrito !== "string") continue;
+      const t = escrito.replace(/```[\s\S]*?```/g, " "); // un ejemplo de programación entero no es un despiste
+      if (!t.trim()) continue;
       const p = queLePasa(t, typeof c.antes === "string" ? c.antes : "", (trozo) => suyo.includes(trozo) || yaPublicado.includes(liso(trozo)));
       if (p) return [{ grave: false, donde: c.etiqueta, ...p }];
     }
@@ -143,7 +168,8 @@ function tituloRaro(c: CambioTexto): { que: string; hacer: string } | undefined 
 }
 
 // Lo que se escribe en Markdown para dar formato. Si el campo no lo admite, el visitante lee los asteriscos.
-const MARCAS = /\*\*[^*\n]+\*\*|^#{1,6} +\S.*|\[[^\]\n]+\]\([^)\s]+\)/gm;
+// Y las letras escritas en código («Ma&ntilde;ana»), que solo se convierten si el campo admite HTML.
+const MARCAS = /\*\*[^*\n]+\*\*|^#{1,6} +\S.*|\[[^\]\n]+\]\([^)\s]+\)|\S*&(?:[a-z]{2,8}|#\d{2,5});/gim;
 
 /** Marcas de formato que se ven tal cual en la página («**Oferta**», «## Carta»). */
 export function avisosDeMarcasALaVista(cambios: CambioTexto[], textoDeLaWeb: string): Aviso[] {
@@ -151,6 +177,7 @@ export function avisosDeMarcasALaVista(cambios: CambioTexto[], textoDeLaWeb: str
   return cambios.flatMap((c) => {
     if (typeof c.despues !== "string") return [];
     const m = [...c.despues.matchAll(MARCAS)].map((x) => liso(x[0])).find((x) => !String(c.antes ?? "").includes(x) && web.includes(x));
+    if (m && /&[a-z\d#]+;$/i.test(m)) return [{ grave: false, donde: c.etiqueta, que: `tiene letras escritas en código, y así se van a leer: «${m.slice(0, 40)}»`, hacer: "vuelve a escribir esa palabra a mano, con su tilde o su signo" }];
     return m ? [{ grave: false, donde: c.etiqueta, que: `los signos de formato se van a leer tal cual en la web: «${m.slice(0, 40)}»`, hacer: "en este campo no se puede poner negrita, títulos ni enlaces: quita los asteriscos, almohadillas o corchetes" }] : [];
   });
 }

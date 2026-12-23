@@ -51,14 +51,12 @@ export function rutaTexto(c: { archivo: string; ruta: Ruta }): string {
 }
 
 /**
- * Cómo se escribe la ruta de una foto en los datos. Lo normal es desde la raíz («/img»), pero en Astro se
- * usa una relativa a la entrada («../../assets/images»): esa se deja tal cual (con «/» delante, Astro no
- * encuentra la foto y la web no se publica).
+ * Cómo se escribe la ruta de una foto en los datos: tal cual está en «output», igual que Pages CMS (solo se
+ * quita la barra del final). Puede ir desde la raíz («/img»), relativa («../../assets/images», en Astro) o sin
+ * barra («assets/images», en Jekyll): ponerle una a esa daba fotos rotas que con el panel de verdad no salen.
  */
 function salidaDe(output: string): string {
-  const sinFinal = String(output).replace(/\/+$/, "");
-  if (!sinFinal) return ""; // en la raíz: «/foto.jpg» (con «/» quedaría «//foto.jpg», que es otra web)
-  return sinFinal.startsWith(".") ? sinFinal : "/" + sinFinal.replace(/^\/+/, "");
+  return String(output).replace(/\/+$/, ""); // «/» se queda en «»: «/foto.jpg» (con «/» quedaría «//foto.jpg», que es otra web)
 }
 
 /** Lee el texto de .pages.yml igual que Pages CMS: con js-yaml en modo «json», donde una clave repetida
@@ -83,7 +81,7 @@ export function leerPanel(carpeta: string, archivoPanel: string): Panel {
   const panel = archivoDelPanel(join(carpeta, archivoPanel));
   const limpia = (p: string) => p.replace(/^\/+|\/+$/g, "");
   const listaMedios = (Array.isArray(panel.media) ? panel.media : panel.media ? [panel.media] : []).map((m: any) =>
-    typeof m === "string" ? { name: "", input: limpia(m), output: "/" + limpia(m) } : { name: m.name ?? "", input: limpia(m.input), output: salidaDe(m.output ?? m.input) },
+    typeof m === "string" ? { name: "", input: limpia(m), output: "/" + limpia(m) } : { name: m.name ?? "", input: limpia(m.input), output: salidaDe(m.output ?? "/" + limpia(m.input)) },
   );
   const medioPorDefecto: Medio = listaMedios[0] ?? { input: "img", output: "/img" };
   const medios = new Map<string, Medio>(listaMedios.map((m: any) => [m.name, m]));

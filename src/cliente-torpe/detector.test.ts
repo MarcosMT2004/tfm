@@ -212,3 +212,12 @@ test("mirarEnNavegador: una sección que corta lo que sobra no esconde un títul
   server.close();
   assert.deepEqual(ps.filter((p) => p.tipo === "se-sale" && /movil/.test(p.firma)).map((p) => p.firma.match(/: (\S+)/)![1]), ["ancha.html", "fija.html"]);
 });
+
+test("recursosRotos: un archivo con «&» en el nombre existe aunque el HTML lo escriba en código, y «//fotos/x.jpg» es una barra de más (webs nuevas, 23-12)", () => {
+  const d = mkdtempSync(join(tmpdir(), "signos-"));
+  writeFileSync(join(d, "Pan_&_vino.pdf"), "x");
+  writeFileSync(join(d, "index.html"), '<a href="Pan_&amp;_vino.pdf">Carta</a><img src="//cdn.ejemplo.net/a.jpg">');
+  assert.deepEqual(recursosRotos(d, ["index.html"]), []);
+  writeFileSync(join(d, "index.html"), '<img src="//fotos/x.jpg">');
+  assert.equal(recursosRotos(d, ["index.html"]).length, 1);
+});

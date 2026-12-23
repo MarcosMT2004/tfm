@@ -45,3 +45,7 @@ test("sitiosDeFuera: también con el HTML comprimido, sin comillas en las direcc
 test("sitiosDeFuera: una hoja de estilos de fuera sin comillas (<link rel=stylesheet href=…>) también cuenta", () => {
   assert.deepEqual(sitiosDeFuera("<link rel=stylesheet href=https://fonts.googleapis.com/css2?family=Inter><link rel=canonical href=https://ejemplo.org/>"), ["fonts.googleapis.com"]);
 });
+
+test("sitiosDeFuera: «//assets/foto.jpg» es una barra de más, no otra web (webs nuevas del 23-12)", () => {
+  assert.deepEqual(sitiosDeFuera('<img src="//assets/foto.jpg"><img src="//cdn.ejemplo.net/a.jpg">'), ["cdn.ejemplo.net"]);
+});

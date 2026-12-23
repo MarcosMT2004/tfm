@@ -42,3 +42,9 @@ test("fotos en la raíz de la web («output: /»): la dirección es «/foto.jpg�
 test("un panel mal escrito dice en qué línea, sin inglés (3 de 72 webs buscadas el 23-12)", () => {
   assert.throws(() => textoDelPanel("content:\n  - name: a: b\n"), /El archivo del panel \(\.pages\.yml\) está mal escrito en la línea 2: «- name: a: b»/);
 });
+
+test("fotos con la ruta sin barra delante («output: assets/images», Jekyll): se dejan como las escribe Pages CMS (webs nuevas del 23-12)", () => {
+  const d = mkdtempSync(join(tmpdir(), "panel-"));
+  writeFileSync(join(d, ".pages.yml"), "media:\n  input: assets/images\n  output: assets/images/\ncontent: []\n");
+  assert.equal(leerPanel(d, ".pages.yml").medios[0].output, "assets/images");
+});

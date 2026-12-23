@@ -127,6 +127,9 @@ export function subcarpetaDe(carpeta: string): string {
   return "";
 }
 
+/** Una dirección del HTML con sus signos de verdad: «Pan_&amp;_vino.pdf» es «Pan_&_vino.pdf». */
+const sinCodigos = (u: string) => u.replace(/&quot;|&#34;/g, '"').replace(/&#39;|&#x27;|&apos;/gi, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#38;|&amp;/g, "&");
+
 export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
   const problemas: Problema[] = [];
   const sub = subcarpetaDe(carpeta);
@@ -139,8 +142,8 @@ export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
     const urls = new Set<string>();
     for (const m of html.matchAll(/\s(?:src|href|data-src|poster)="([^"]+)"/g)) urls.add(m[1]);
     for (const m of html.matchAll(/\ssrcset="([^"]+)"/g)) m[1].split(",").forEach((s) => urls.add(s.trim().split(/\s+/)[0]));
-    for (const u of urls) {
-      if (/^(https?:|mailto:|tel:|data:|#|\/\/|javascript:)/.test(u) || !u) continue;
+    for (const u of [...urls].map(sinCodigos)) {
+      if (/^(https?:|mailto:|tel:|data:|#|\/\/[^/]+\.|javascript:)/.test(u) || !u) continue;
       const sinQuery = legible(u.split(/[?#]/)[0]);
       // «/img/x.jpg» va desde la raíz de la web; «img/x.jpg» o «../x.jpg», desde la carpeta de la página
       const desdeLaRaiz = sub && sinQuery.startsWith(`/${sub}/`) ? sinQuery.slice(sub.length + 2) : sub ? sinQuery : sinQuery.slice(1); // con subcarpeta, «/foto.jpg» se sale de la web

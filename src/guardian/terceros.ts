@@ -24,7 +24,8 @@ export function sitiosDeFuera(html: string): string[] {
     const url = conComillas ?? sinComillas;
     if (tipo.toLowerCase() === "link" && !/rel\s*=\s*["']?[^"'>]*?(stylesheet|preload|icon)/i.test(etiqueta)) continue;
     const r = /^(?:https?:)?\/\/([^/?#:]+)/i.exec(url.trim());
-    if (r) sitios.add(r[1].toLowerCase());
+    // «//assets/foto.jpg» no es otra web: es una barra de más
+    if (r?.[1].includes(".")) sitios.add(r[1].toLowerCase());
   }
   return [...sitios].sort();
 }
