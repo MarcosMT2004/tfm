@@ -30,9 +30,9 @@ export function configDependabot(archivos: string[]): string {
 }
 
 /** Los flujos de la ronda 6 que se ponen en cada web: informe del mes, actualizaciones y dependabot.yml. */
-export function flujosExtra(archivosRaiz: string[], flujoGuardian: string, raiz = "."): Map<string, Buffer> {
+export function flujosExtra(archivosRaiz: string[], flujoGuardian: string, raiz = ".", informeActual = ""): Map<string, Buffer> {
   const salida = new Map<string, Buffer>();
-  salida.set(".github/workflows/informe-mes.yml", readFileSync(join(raiz, "plantillas/informe-mes.yml")));
+  salida.set(".github/workflows/informe-mes.yml", Buffer.from(ajustarFlujo(readFileSync(join(raiz, "plantillas/informe-mes.yml"), "utf-8"), informeActual)));
   salida.set(".github/workflows/actualizaciones.yml", Buffer.from(ajustarFlujo(readFileSync(join(raiz, "plantillas/actualizaciones.yml"), "utf-8"), flujoGuardian)));
   salida.set(".github/dependabot.yml", Buffer.from(configDependabot(archivosRaiz)));
   return salida;

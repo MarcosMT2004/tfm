@@ -21,6 +21,7 @@ import { repasar } from "./repasar.js";
 import { tarea, type Tarea } from "./tareas.js";
 import { marcar } from "./uso-real.js";
 import { fallo, pagina } from "./vista.js";
+import { guardarAjustes } from "./paginas/ajustes.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { empezarDeNuevo, hojaAntes, paginaAntes, pdfAntes } from "./paginas/antes-despues.js";
 import { paginaAviso, proponerAviso } from "./paginas/aviso.js";
@@ -136,6 +137,7 @@ export const RUTAS: Ruta[] = [
   get("/web/:web/reglas-rapidas", ({ p }) => ({ redirigir: `/web/${p.web}/reglas` })), // su dirección de antes
   getWeb("/historial", ({ w, v }) => historialWeb(w, v.ver, v.cambio)),
   getWeb("/instalar", ({ w }) => (w.resultados ? instalarWeb(w) : undefined)),
+  postWeb("/ajustes", ({ w, v }) => guardarAjustes(w, v)),
   postWeb("/guardian", ({ w }) => proponerGuardian(w)),
   postWeb("/arreglo-css", ({ w }) => (w.resultados ? proponerArregloCss(w) : undefined)),
   postWeb("/repasar", ({ w }) => aLaTarea(repasar(w), (error) => noSePuede("Repasar", "No se puede repasar", error, [`/web/${w.id}`, "Volver"]).html)),

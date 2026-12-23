@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { enClaro, estadoWeb, EstadoWeb } from "../estado.js";
-import { historial } from "../github.js";
+import { historial, leerArchivo } from "../github.js";
 import { htmlDelInforme, pdfDelInforme } from "../informe-pdf.js";
 import { cifrasDelMes, diaAqui, informeMensual, nombreDelMes } from "../mensual.js";
 import { configDe, Web } from "../registro.js";
@@ -26,7 +26,7 @@ function saludReciente(web?: string): Promise<string> {
 }
 
 /**
- * La hoja del mes, con la marca de .guardian.json si la web tiene copia local. Es la misma en pantalla y en el PDF.
+ * La hoja del mes, con la marca de .guardian.json. Es la misma en pantalla y en el PDF.
  * La ficha solo trae los últimos 25 cambios: aquí se leen 100, como en el informe que se manda solo, para que un mes
  * con mucho movimiento (o uno anterior) salga entero.
  */
@@ -37,7 +37,9 @@ async function hojaDelMes(w: Web, e: EstadoWeb, mes: string): Promise<string> {
   if (e.errorGitHub && !e.repo) throw new Error(e.errorGitHub);
   const pasos = w.repo && e.repo?.guardianInstalado ? await historial(w.repo, 100) : e.pasos;
   const md = informeMensual(w.nombre, mes, pasos) + (await saludReciente(w.url ?? e.repo?.web));
-  return htmlDelInforme(md, cfg.marca ?? {}, carpeta, cifrasDelMes(mes, pasos));
+  // la marca de verdad es la que tiene la web en GitHub (se cambia en «Guardián»); la copia local puede ser vieja
+  const enLaWeb = w.repo ? await leerArchivo(w.repo, ".guardian.json", "main").then((t) => JSON.parse(t ?? "{}").marca, () => undefined) : undefined;
+  return htmlDelInforme(md, enLaWeb ?? cfg.marca ?? {}, carpeta, cifrasDelMes(mes, pasos));
 }
 
 /** Ronda 6, mejora 4: el informe del mes en PDF. */

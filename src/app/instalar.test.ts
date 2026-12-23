@@ -49,6 +49,9 @@ test("ajustarFlujo: al actualizar se conserva lo propio de la web (su flujo de p
   const plantilla = 'env:\n  FLUJO_PUBLICAR: ""\n  PIP_PAQUETES: ""\n  NUEVO: si\n';
   const actual = 'env:\n  FLUJO_PUBLICAR: "publicar.yml"\n  PIP_PAQUETES: "pillow pyyaml"\n';
   assert.equal(ajustarFlujo(plantilla, actual), 'env:\n  FLUJO_PUBLICAR: "publicar.yml"\n  PIP_PAQUETES: "pillow pyyaml"\n  NUEVO: si\n');
+  // 24-12: actualizar volvía a encender los correos que se habían apagado
+  assert.equal(ajustarFlujo('  AVISOS_AL_CLIENTE: "si"\n', '  AVISOS_AL_CLIENTE: "no"\n'), '  AVISOS_AL_CLIENTE: "no"\n');
+  assert.equal(ajustarFlujo('  INFORME_AL_CLIENTE: "no" # nota\n', '  INFORME_AL_CLIENTE: "si" # nota\n'), '  INFORME_AL_CLIENTE: "si" # nota\n');
 });
 
 test("entradasDelArbol: manda los archivos nuevos y borra los de la herramienta vieja que ya no existen", () => {

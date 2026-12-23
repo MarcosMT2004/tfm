@@ -88,14 +88,14 @@ export function versionAlDia(enLaWeb: VersionGuardian | undefined, huellaLocal: 
 }
 
 /**
- * La plantilla nueva del Guardián, con lo que ya tenía puesto la web (su flujo de publicar y los paquetes
- * de Python que «preparar» averiguó). Así actualizar no estropea lo que se ajustó al instalar.
+ * La plantilla nueva de un flujo, con lo que ya tenía puesto la web (su flujo de publicar, los paquetes de Python
+ * que «preparar» averiguó y a quién se escribe). Así actualizar no estropea lo que se ajustó al instalar.
  */
 export function ajustarFlujo(plantilla: string, actual: string): string {
   let salida = plantilla;
-  for (const clave of ["FLUJO_PUBLICAR", "PIP_PAQUETES"]) {
+  for (const clave of ["FLUJO_PUBLICAR", "PIP_PAQUETES", "ESPERA_MINUTOS", "AVISOS_AL_CLIENTE", "INFORME_AL_CLIENTE"]) {
     const valor = actual.match(new RegExp(`^\\s*${clave}:\\s*"([^"]*)"`, "m"))?.[1];
-    if (valor) salida = salida.replace(new RegExp(`(^\\s*${clave}:\\s*)""`, "m"), `$1"${valor}"`);
+    if (valor) salida = salida.replace(new RegExp(`(^\\s*${clave}:\\s*)"[^"]*"`, "m"), `$1"${valor}"`);
   }
   return salida;
 }

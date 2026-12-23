@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { conBotones } from "../../guardian/botones.js";
+import { INFORME } from "../ajustes.js";
 import { flujosExtra } from "../actualizaciones.js";
 import { enClaro, estadoWeb, EstadoWeb, guardadosEnElPanel } from "../estado.js";
 import { abrirPullRequest, archivosDeLaRaiz, ErrorGitHub, leerArchivo, propuestaAbierta, releer } from "../github.js";
@@ -10,6 +11,7 @@ import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, 
 import { DATOS_CORREO, type PasoPuesta, pasosPuesta } from "../puesta-en-marcha.js";
 import { leerWebs, Web } from "../registro.js";
 import { aVerla, bloque, crudo, enlacePropuesta, fallo, fecha, html, Html, markdown, pagina, punto } from "../vista.js";
+import { formularioAjustes } from "./ajustes.js";
 import { ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 /** La pestaña «Guardián» de una web que ya lo tiene: qué versión lleva, qué hace por ella y el botón de actualizar. */
@@ -65,8 +67,9 @@ export async function instalarWeb(w: Web): Promise<string> {
     e,
     "instalar",
     html`
-      ${falta ? listaPuesta(pasos) : ""}
+      ${falta ? listaPuesta(pasos, puesto) : ""}
       ${puesto && (!falta || e.alDia === false) ? guardianPuesto(w, e) : ""}
+      ${puesto ? await formularioAjustes(w) : ""}
       <details class="plegado"${falta || puesto ? "" : crudo(" open")}><summary>${puesto ? "Cómo se genera la web y archivos preparados" : falta ? "Ponerlo a mano, sin los botones" : "Archivos preparados"}</summary>${piezas}</details>`,
     `${puesto ? "Guardián" : "Instalar"} · ${w.nombre}`,
   );
@@ -96,8 +99,8 @@ async function propuestasDePuesta(repo: string) {
   return { propuestaReglas, propuestaGuardian };
 }
 
-/** La lista de pasos: el que toca, abierto y en lima; los hechos, con su marca; los demás se pueden abrir igual. */
-export function listaPuesta(pasos: PasoPuesta[]): Html {
+/** La lista de pasos: el que toca, abierto y en lima; los hechos, con su marca (con el Guardián ya puesto, no salen: solo estorban); los demás se pueden abrir igual. */
+export function listaPuesta(pasos: PasoPuesta[], soloLoQueFalta = false): Html {
   const hechos = pasos.filter((p) => p.estado === "hecho").length;
   const boton = (p: PasoPuesta) => {
     const clase = p.estado === "ahora" ? "boton boton-principal" : "boton";
@@ -108,7 +111,7 @@ export function listaPuesta(pasos: PasoPuesta[]): Html {
     <p class="nota">La contraseña de aplicación se crea en <a href="https://myaccount.google.com/apppasswords">tu cuenta de Google</a>. Hace falta tener puesta la verificación en dos pasos.</p>`;
   return html`<h2 class="titulo-puesta">Paso a paso <span>${hechos} de ${pasos.length} hechos</span></h2>
     <ol class="puesta">${pasos.map(
-      (p, i) => html`<li class="puesta-${p.estado}"><details id="${p.id}"${p.estado === "ahora" ? crudo(" open") : ""}>
+      (p, i) => soloLoQueFalta && p.estado === "hecho" ? "" : html`<li class="puesta-${p.estado}"><details id="${p.id}"${p.estado === "ahora" ? crudo(" open") : ""}>
         <summary><span class="puesta-numero" aria-hidden="true">${p.estado === "hecho" ? crudo(MARCA_HECHO) : i + 1}</span><strong>${p.titulo}</strong><span class="puesta-estado">${{ hecho: "Hecho", ahora: "Ahora", luego: "", opcional: "Cuando quieras" }[p.estado]}</span></summary>
         <div><p>${p.texto}</p>${p.id === "correo" ? datosCorreo : ""}${boton(p)}</div>
       </details></li>`,
@@ -125,7 +128,7 @@ async function prepararPropuesta(w: Web, e: EstadoWeb): Promise<string> {
   const flujoActual = (await leerArchivo(w.repo, ".github/workflows/guardian.yml", "main", true)) ?? "";
   const archivos = instalado ? archivosParaActualizar(flujoActual) : archivosParaInstalar(join(w.resultados!, "instalar"), ".", !(await leerArchivo(w.repo, ".pages.yml", "main", true)));
   // ronda 6: informe del mes, actualizaciones probadas solas y dependabot.yml (según lo que usa la web)
-  for (const [ruta, datos] of flujosExtra(await archivosDeLaRaiz(w.repo).catch(() => []), flujoActual || archivos.get(".github/workflows/guardian.yml")?.toString() || "")) archivos.set(ruta, datos);
+  for (const [ruta, datos] of flujosExtra(await archivosDeLaRaiz(w.repo).catch(() => []), flujoActual || archivos.get(".github/workflows/guardian.yml")?.toString() || "", ".", instalado ? await leerArchivo(w.repo, INFORME, "main", true) : "")) archivos.set(ruta, datos);
   // si la web tiene lista de lo que no se publica (se publica desde la raíz), que no publique lo del Guardián
   const ignorar = await leerArchivo(w.repo, ".assetsignore", "main", true);
   const ignorarNuevo = ignorar === undefined ? undefined : assetsIgnoreConGuardian(ignorar);
