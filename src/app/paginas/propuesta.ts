@@ -95,11 +95,11 @@ export function cabezaPropuesta(w: Web, p: Propuesta): Html {
       comprobando: ["marca", p.titulo, "GitHub la está probando con la web de verdad. Suele tardar unos 5 minutos; esta pantalla se pone al día sola.", html`${aceptar("Aceptar sin esperar", false)}${descartar}${enGitHub}`],
       falla: ["mal", "No pasa la prueba de GitHub", "Si la aceptaras, algo de la web podría romperse. Mira en GitHub qué ha fallado.", html`<a class="boton boton-principal" href="${p.url}">Ver qué falla</a>${descartar}`],
       choca: ["aviso", "La web ha cambiado y esta propuesta ya no encaja", "Descártala y vuelve a prepararla: saldrá con lo que hay ahora.", html`${descartar}${enGitHub}`],
-      aceptada: ["bien", "Aceptada", despues(p), html`<a class="boton boton-principal" href="/web/${w.id}">Volver a la web</a><a class="boton" href="/propuestas">Más propuestas</a>`],
+      aceptada: ["bien", "Aceptada", despues(p), html`${p.destino === "contenido" ? html`<a class="boton boton-principal" href="/web/${w.id}/historial?ver=todo">Ver cómo lo revisa</a>` : ""}<a class="boton${p.destino === "contenido" ? "" : " boton-principal"}" href="/web/${w.id}">Volver a la web</a><a class="boton" href="/propuestas">Más propuestas</a>`],
       descartada: ["bien", "Descartada", "La web no ha cambiado.", html`<a class="boton boton-principal" href="/web/${w.id}">Volver a la web</a>`],
     } satisfies Record<Propuesta["como"], [string, string, string, Html]>
   )[p.como] as ["marca" | "mal" | "aviso" | "bien", string, string, Html];
-  return html`${bloque(tono, tono === "bien" ? ICONO_ORDEN : ICONOS_MENU.pendiente, titulo, texto)}<div class="acciones acciones-propuesta"${crudo(p.como === "comprobando" ? ' data-al-dia="15"' : "")}>${botones}</div>`;
+  return html`<div class="${p.como === "aceptada" ? "recien-aceptada" : ""}">${bloque(tono, tono === "bien" ? ICONO_ORDEN : ICONOS_MENU.pendiente, titulo, texto)}</div><div class="acciones acciones-propuesta"${crudo(p.como === "comprobando" ? ' data-al-dia="15"' : "")}>${botones}</div>`;
 }
 
 const pintarCambios = (c: Cambios): Html => html`
@@ -142,7 +142,7 @@ export async function paginaPropuestas(resultado: { bien: string[]; mal: string[
     titulo: "Propuestas",
     seccion: "pendiente",
     cuerpo: html`<div class="banda"><div class="migas"><a href="/pendiente">Pendiente</a> / Propuestas</div><div class="encabezado"><div><h1>Propuestas</h1><p class="subtitulo">Lo que ha preparado la app y espera a que lo aceptes. Hasta entonces, tus webs no cambian.</p></div></div></div>
-      ${resultado.bien.length ? bloque("bien", ICONO_ORDEN, cuantos(resultado.bien.length, "propuesta aceptada", "propuestas aceptadas"), `${resultado.bien.join(", ")}. Las webs se ponen al día solas en unos minutos.`) : ""}
+      ${resultado.bien.length ? html`<div class="recien-aceptada">${bloque("bien", ICONO_ORDEN, cuantos(resultado.bien.length, "propuesta aceptada", "propuestas aceptadas"), `${resultado.bien.join(", ")}. Las webs se ponen al día solas en unos minutos.`)}</div>` : ""}
       ${resultado.mal.length ? fallo("Alguna no se ha podido aceptar", resultado.mal.join(" ")) : ""}
       ${!ps.length ? (resultado.bien.length ? "" : vacio("No hay ninguna propuesta esperando", "Cuando prepares algo con la app (reglas, una versión nueva, un cambio en varias webs), saldrá aquí para aceptarlo.", ["/pendiente", "Volver a Pendiente"], "nada-pendiente")) : html`${resultado.bien.length ? "" : cabeza}
       <form method="post" action="/propuestas/aceptar" data-espera="Aceptando las propuestas"${crudo(ps.some(({ p }) => p.como === "comprobando") ? ' data-al-dia="20"' : "")}>

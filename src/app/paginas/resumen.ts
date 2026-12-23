@@ -71,7 +71,7 @@ export function porHacer(e: EstadoWeb, salud: { que: string; valor: string; tono
   const ps = todo.filter((p) => !p.puesta); // poner el Guardián no es un aviso: es el paso que toca
   const paso = todo.length > ps.length ? pasosPuesta(datosPuesta(e)).find((p) => p.estado === "ahora") : undefined;
   const urgentes = ps.filter((p) => p.urgencia < 3 && p.tono !== "acento").length;
-  const visto = ps.filter((p) => p.tono === "acento").length; // esperan tu visto bueno: no hay nada roto
+  const visto = ps.filter((p) => p.tono === "acento" && p.urgencia < 3).length; // esperan tu visto bueno: no hay nada roto
   const mejoras = ps.length - urgentes - visto;
   const cabeza = sinHistorial(e)
     ? fallo("No se puede leer el historial", `${mayuscula(e.errorGitHub!)}. La web sigue protegida: solo falla esta pantalla.`, ["/token", "Revisar la conexión"], e.errorGitHubTecnico)

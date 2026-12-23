@@ -22,7 +22,7 @@ import { tarea, type Tarea } from "./tareas.js";
 import { marcar } from "./uso-real.js";
 import { fallo, pagina } from "./vista.js";
 import { guardarAjustes } from "./paginas/ajustes.js";
-import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
+import { anadir, anadirVarias, formularioAnadir, listaDeRepositorios, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { empezarDeNuevo, hojaAntes, paginaAntes, pdfAntes } from "./paginas/antes-despues.js";
 import { paginaAviso, proponerAviso } from "./paginas/aviso.js";
 import { bandeja } from "./paginas/bandeja.js";
@@ -205,6 +205,8 @@ export const RUTAS: Ruta[] = [
   // ── Añadir una web y probar un cambio ──
   get("/anadir", ({ v }) => formularioAnadir(undefined, v)),
   post("/anadir", ({ v }) => aLaTarea(anadir(v), (error) => formularioAnadir(error, v))),
+  get("/anadir/repositorios", () => listaDeRepositorios()), // un trozo de pantalla: app.js lo pone en su sitio
+  post("/anadir/varias", ({ v }) => aLaTarea(anadirVarias(v), (error) => formularioAnadir(error))),
   get("/probar", ({ v }) => formularioProbar(v.web, undefined, {}, v.aprendido)),
   post("/probar", ({ v }) => aLaTarea(probar(v), (error) => formularioProbar(v.web, error, v))),
   get("/tarea/:id", ({ p }) => paginaTarea(p.id)),

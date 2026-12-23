@@ -98,9 +98,12 @@ export const enlacePropuesta = (web: string, url: string) => url.replace(/^https
 /** Propuesta hecha: lo siguiente es verla y aceptarla. */
 export const aVerla = (w: { id: string }, url: string) => ({ redirigir: enlacePropuesta(w.id, url) });
 
+/** Las ayudas que lleva el nombre de un campo en el panel («Título (por ejemplo «Il muro»)», «Series (Aer, Retratos…)») sobran al decir dónde está. */
+export const sinAyudas = (campo: string) => campo.replace(/\s*\((?:(?:opcional|por ejemplo|p\. ?ej|ej\.|deja )[^()]*|[^()]*…)\)/gi, "");
+
 /** «Proyectos › Casa del lago › Título»: lo de delante, suave; el campo, que es lo que se busca, destacado. */
 export function ruta(campo: string): Html {
-  campo = campo.replace(/\s*\((opcional|por ejemplo|p\. ?ej|ej\.|deja )[^()]*\)/gi, ""); // las ayudas del panel sobran al decir dónde está
+  campo = sinAyudas(campo);
   const corte = campo.lastIndexOf(" › ") + 3;
   return corte > 2 ? html`<span class="ruta"><span>${campo.slice(0, corte)}</span>${campo.slice(corte)}</span>` : html`<span class="ruta">${campo}</span>`;
 }

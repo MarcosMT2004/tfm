@@ -6,13 +6,52 @@ import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import type { Resultado } from "../../guardian/resultado.js";
 import { basename, resolve, sep } from "node:path";
 import { token } from "../github.js";
+import { enClaro } from "../estado.js";
+import { repositoriosPorAnadir } from "../repositorios.js";
 import { guardarWeb, idDesde, leerWebs, leerOrigen, TipoWeb } from "../registro.js";
-import { enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
-import { chip, duracion, fecha, html, Html, markdown, mayuscula, pagina, punto, type Tono } from "../vista.js";
+import { avisos, enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
+import { chip, crudo, duracion, fecha, html, Html, markdown, mayuscula, pagina, punto, type Tono } from "../vista.js";
 import { bloqueAviso, puerta } from "../puerta.js";
 import { htmlDelCorreo } from "../../guardian/correo.js";
 import { agruparAvisos } from "../aviso.js";
 import { leerAviso } from "./probar.js";
+
+/** La lista de webs que se pueden añadir. Llega después que la pantalla: hay que preguntar a GitHub por cada repositorio. */
+export async function listaDeRepositorios(): Promise<string> {
+  try {
+    const { conPanel, sinPanel } = await repositoriosPorAnadir(leerWebs().flatMap((w) => (w.repo ? [w.repo] : [])));
+    const resto = sinPanel ? html` ${sinPanel === 1 ? "Otro repositorio no tiene" : `Otros ${sinPanel} repositorios no tienen`} panel: ahí no hay nada que vigilar.` : "";
+    if (!conPanel.length) return html`<p class="nota">No hay más webs con panel en tu GitHub.${resto}</p>`.toString();
+    return html`<form method="post" action="/anadir/varias" class="repositorios">
+      <ul>${conPanel.map((r) => html`<li><label><input type="checkbox" name="r|${r.repo}" value="si"><span class="solo-lector">Añadir ${r.repo}</span></label><input type="text" name="n|${r.repo}" value="${r.nombre}" aria-label="Nombre para ${r.repo}" maxlength="60" autocomplete="off"><small>${r.repo}</small></li>`)}</ul>
+      <p class="acciones"><button class="boton boton-principal" type="submit">Añadir las marcadas</button><span class="nota">Se revisan de una en una; puedes seguir usando la app.${resto}</span></p>
+    </form>`.toString();
+  } catch (e) {
+    return html`<p class="nota">No se han podido leer tus repositorios: ${enClaro(e).replace(/\.$/, "")}. Escribe el de la web aquí debajo.</p>`.toString();
+  }
+}
+
+// Varias de una vez, en fila: cada revisión abre navegadores y dos a la vez se estorbarían
+const enFila: Record<string, string>[] = [];
+let trabajando = false;
+
+function siguiente(): Tarea | undefined {
+  const v = enFila.shift();
+  trabajando = !!v;
+  if (!v) return undefined;
+  const { tarea: t } = anadir(v);
+  if (!t) return siguiente(); // esa ya se estaba revisando
+  avisos.once(`fin:${t.id}`, () => void siguiente());
+  return t;
+}
+
+export function anadirVarias(v: Record<string, string>): { tarea?: Tarea; error?: string } {
+  const repos = Object.keys(v).filter((k) => k.startsWith("r|")).map((k) => k.slice(2));
+  if (!repos.length) return { error: "Marca al menos una web de la lista." };
+  enFila.push(...repos.map((origen) => ({ origen, nombre: v[`n|${origen}`] ?? "", tipo: "cliente", modo: "completo" })));
+  const t = trabajando ? todas().find((x) => x.estado === "en-curso") : siguiente();
+  return t ? { tarea: t } : { error: "Esas webs ya se están revisando." };
+}
 
 export function formularioAnadir(error?: string, valores: Record<string, string> = {}): string {
   const recientes = todas().filter((t) => t.webId !== "probar-demo").slice(0, 6); // la de «Enséñalo» se repite mucho y no es de ninguna web
@@ -24,6 +63,9 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
         <h1>Añadir web</h1>
         <p class="subtitulo">Se prueba en una copia, en este ordenador. La web publicada no se toca.</p>
       </div></div></div>
+      ${enFila.length ? html`<p class="aviso-caja">Después: ${enFila.map((x) => x.nombre || x.origen).join(", ")}.</p>` : ""}
+      ${token() ? html`<h2>Tus webs en GitHub</h2><div data-cargar="/anadir/repositorios"><p class="nota">Buscando las que tienen panel…</p></div>` : ""}
+      <details class="plegado escribir-cual"${crudo(token() && !error && !valores.origen ? "" : " open")}><summary>${token() ? "O escribe cuál" : "Escribe cuál"}</summary>
       <form class="formulario" method="post" action="/anadir" data-espera="Empezando…">
         ${error ? html`<p class="error">${error}</p>` : ""}
         <div class="campo">
@@ -59,7 +101,7 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
           </div>
         </details>
         <div><button class="boton boton-principal" type="submit">Copiar y revisar</button></div>
-      </form>
+      </form></details>
       ${
         recientes.length
           ? html`<h2>Últimas revisiones y pruebas</h2>

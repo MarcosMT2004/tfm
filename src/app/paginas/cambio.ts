@@ -73,8 +73,8 @@ export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
     <article class="detalle">
       <header class="detalle-cabeza detalle-${ESTADO_PASO[p.estado][1]}">${etiqueta(p)}
       <h2>${p.estado === "sincronizado" && !p.directo ? "La rama del cliente se puso al día" : ruta(dondeCambio(p))}</h2>
-      <p class="nota">${p.directo ? "El cliente guardó en la web publicada. " : p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos && p.estado !== "sin-revisar" ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p></header>
-      ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos 4 minutos, porque espera 3 por si el cliente guarda algo más. Pulsa «Actualizar» para ver el resultado.</p>` : ""}
+      <p class="nota">${p.directo ? "El cliente guardó en la web publicada. " : p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos && p.estado !== "sin-revisar" && p.estado !== "en-curso" ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p></header>
+      ${p.estado === "en-curso" ? html`<div class="en-camino" data-al-dia="20"><span class="camino" aria-hidden="true"><i></i></span><p>El Guardián lo está revisando. Suele tardar unos 4 minutos, porque espera 3 por si el cliente guarda algo más. Esta pantalla se pone al día sola.</p></div>` : ""}
       ${puerta(p)}
       ${r?.vistaPrevia && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio, con lo que cambia recuadrado en rojo" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}
       ${siguen.map((a) => bloqueAviso(a, a.grave ? "" : botonAceptar(w, a, volver)))}

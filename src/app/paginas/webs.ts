@@ -14,6 +14,31 @@ import { dondeCambio, filaCambio, motivo } from "./cambio.js";
 import { pendientesDeClientes } from "./clientes.js";
 import { botonAceptar, dadoPorBueno, DONDE_VIGILANCIA, estado } from "./ficha.js";
 
+/**
+ * Lo que el Guardián se ha encargado de hacer solo en los últimos 30 días (24-12). Solo cuenta cosas que han pasado: ni
+ * horas ni dinero «ahorrados», que serían inventados. Un cambio que esperó el visto bueno no se publicó solo.
+ */
+export function loQueHaHecho(webs: EstadoWeb[], ahora = Date.now()): { solos: number; frenados: number; todos: number } {
+  const cambios = webs.flatMap((e) => {
+    const suyos = cambiosDelCliente(e.pasos);
+    return suyos.filter((p) => ahora - Date.parse(p.fecha) < 30 * 864e5).map((p) => ({ p, conPermiso: suyos[suyos.indexOf(p) + 1]?.estado === "esperando" }));
+  });
+  return {
+    solos: cambios.filter(({ p, conPermiso }) => p.estado.startsWith("publicado") && !conPermiso).length,
+    frenados: cambios.filter(({ p }) => p.estado === "frenado").length,
+    todos: cambios.length,
+  };
+}
+
+function bloqueHaHecho(webs: EstadoWeb[]): Html {
+  const h = loQueHaHecho(webs);
+  if (!h.todos) return html``;
+  return html`<section class="ha-hecho" aria-label="Lo que ha hecho el Guardián por ti"><h2>En los últimos 30 días</h2><div class="cifras">
+    <div class="cifra"><b>${h.solos}</b><span>${h.solos === 1 ? "cambio de un cliente revisado y publicado" : "cambios de tus clientes revisados y publicados"} sin que hicieras nada</span></div>
+    <div class="cifra"><b>${h.frenados}</b><span>${h.frenados === 1 ? "error que no llegó" : "errores que no llegaron"} a verse en la web</span></div>
+  </div></section>`;
+}
+
 export async function misWebs(): Promise<string> {
   const webs = leerWebs();
   const estados = await Promise.all(webs.map((w) => estadoWeb(w)));
@@ -44,6 +69,7 @@ export async function misWebs(): Promise<string> {
       ${vigilante.length ? html`<ul class="tareas">${vigilante.map((p) => filaPendiente({ tono: "mal", de: "El Guardián", ...p }))}</ul>` : ""}
       ${mias.length ? html`<section class="tarjetas" aria-label="Tus webs">${mias.map((e) => tarjetaWeb(e, vigilancia?.webs ?? [], pedirMiniatura(e.web.id, e.web.url ?? e.publicacion?.web) !== undefined))}</section>
       <p class="nota tras-lista">${vigilancia ? html`Las webs publicadas se vigilan cada mañana; la última vez, ${cuando(vigilancia.fecha)}. <a href="${vigilancia.url}">Ver en GitHub</a>` : "La vigilancia diaria de las webs publicadas todavía no ha dejado ningún resultado."}</p>` : ""}
+      ${bloqueHaHecho(mias)}
       ${recientes.length ? html`<h2>Últimos cambios</h2><ul class="lista-cambios">${recientes.map(({ e, p }) => filaCambio(e.web, p, e.web.nombre))}</ul>` : ""}
       ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"], "sin-webs")}
       ${ajenas ? html`<p class="nota tras-lista">Las ${ajenas} webs del experimento del TFM están en <a href="/cifras#experimento">Resultados</a>. ¿Primera vez? <a href="/como-funciona">Cómo funciona</a>.</p>` : html`<p class="nota tras-lista"><a href="/como-funciona">Cómo funciona</a></p>`}`,

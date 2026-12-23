@@ -8,7 +8,7 @@ import { estadoPublicacion, mirarWebPublicada, ultimaFallida, type TipoPublicaci
 import { avisoDirectos } from "./directos.js";
 import { leerResumen } from "./explicar.js";
 import { configDe, type Web } from "./registro.js";
-import { apuntarTono, haceCuanto, type Tono } from "./vista.js";
+import { apuntarTono, haceCuanto, sinAyudas, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
 import { ARCHIVO_VERSION, huellaHerramienta, versionAlDia } from "./instalar.js";
@@ -220,14 +220,14 @@ function frase(e: EstadoWeb): Frase {
   const ultimo = cambios[0];
   const enCurso = e.pasos.find((p) => p.rama === "contenido" && p.estado === "en-curso");
   const panelEnMain = e.repo.ramaPrincipal !== "contenido";
-  if (enCurso) return { frase: "Revisando un cambio ahora", detalle: enCurso.titulo, tono: "acento" };
+  if (enCurso) return { frase: "Revisando un cambio ahora", detalle: "Suele tardar unos 4 minutos", tono: "acento" };
   if (ultimo?.estado === "frenado") {
     const motivo = ultimo.resultado?.avisos.find((a) => a.grave);
-    return { frase: "Último cambio frenado", detalle: motivo ? `${motivo.donde}: ${motivo.que}` : ultimo.titulo, tono: "mal" };
+    return { frase: "Último cambio frenado", detalle: motivo ? `${sinAyudas(motivo.donde)}: ${motivo.que}` : ultimo.titulo, tono: "mal" };
   }
   if (ultimo?.estado === "error") return { frase: "El Guardián falló al revisar", detalle: "El último cambio no se ha revisado ni publicado", tono: "mal" };
   // ronda 6, mejora 5: un cambio delicado que espera el visto bueno de Marcos
-  if (ultimo?.estado === "esperando") return { frase: "Un cambio espera tu visto bueno", detalle: ultimo.resultado?.delicados?.[0] ?? ultimo.titulo, tono: "acento" };
+  if (ultimo?.estado === "esperando") return { frase: "Un cambio espera tu visto bueno", detalle: sinAyudas(ultimo.resultado?.delicados?.[0] ?? ultimo.titulo), tono: "acento" };
   if (e.sinRevisar && e.web.tipo !== "prueba") return { frase: "Se publicaron cambios sin revisar", detalle: `${e.sinRevisar}. Actualiza el Guardián para que también los mire`, tono: "mal" };
   // en una web de pruebas no hay cliente que proteger
   if (panelEnMain && e.web.tipo === "prueba") return { frase: "Web de pruebas", detalle: "Su panel guarda sin pasar por el Guardián. No hay ningún cliente detrás", tono: "neutro" };

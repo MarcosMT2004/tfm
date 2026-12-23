@@ -3,6 +3,7 @@
 import { estaAceptado } from "../aceptados.js";
 import { enClaro, EstadoWeb, sinHistorial } from "../estado.js";
 import { ErrorGitHub } from "../github.js";
+import { panelDe } from "../puesta-en-marcha.js";
 import { Web } from "../registro.js";
 import { crudo, fallo, html, Html, inicial, pagina, punto, type Tono } from "../vista.js";
 
@@ -42,7 +43,7 @@ export function ficha(e: EstadoWeb, actual: Pestana | undefined, cuerpo: Html, t
           <p class="subtitulo estado-web">${estado(e.tono, e.frase)}${w.repo ? html`<a class="repo" href="https://github.com/${w.repo}">${w.repo}</a>` : ""}</p>
           ${e.tono === "mal" || !e.detalle || (actual === "resumen" && (e.sinRevisar || sinHistorial(e))) ? "" : html`<p class="nota">${e.detalle.replace(/\.$/, "")}.</p>`}
         </div>
-        <div class="acciones">${w.url ?? e.publicacion?.web ? html`<a class="boton" href="${w.url ?? e.publicacion?.web}">Abrir la web</a>` : ""}${w.copia || w.config ? html`<a class="boton" href="/probar?web=${w.id}">Probar un cambio</a>` : ""}</div>
+        <div class="acciones">${w.url ?? e.publicacion?.web ? html`<a class="boton" href="${w.url ?? e.publicacion?.web}">Abrir la web</a>` : ""}${w.repo && e.repo?.guardianInstalado ? html`<a class="boton" href="${panelDe(w.repo)}">Abrir su panel</a>` : ""}${w.copia || w.config ? html`<a class="boton" href="/probar?web=${w.id}">Probar un cambio</a>` : ""}</div>
       </div>
       <nav class="pestanas">${pestanas.filter(([, , si]) => si).map(([p, t]) => html`<a href="/web/${w.id}${p === "resumen" ? "" : "/" + p}"${crudo(p === actual ? ' aria-current="page"' : "")}>${t}</a>`)}</nav></div>
       ${cuerpo}`,

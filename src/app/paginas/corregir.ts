@@ -6,7 +6,7 @@ import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { abrirPullRequest, type Paso } from "../github.js";
 import { panelDe } from "../puesta-en-marcha.js";
 import type { Web } from "../registro.js";
-import { aVerla, crudo, fallo, html, type Html, mayuscula, punto, ruta, vacio } from "../vista.js";
+import { aVerla, crudo, fallo, html, type Html, mayuscula, punto, ruta, sinAyudas, vacio } from "../vista.js";
 import { noSePudo, ramaNueva } from "./comun.js";
 import { ficha } from "./ficha.js";
 
@@ -29,7 +29,7 @@ function casilla(c: CampoACorregir, escrito: string | undefined, error: string |
         : html`<textarea id="${id}" name="${id}" rows="${Math.min(8, Math.max(1, Math.ceil(valor.length / 80), valor.split("\n").length))}"${crudo(error ? ' aria-invalid="true"' : "")}>${valor}</textarea>`
     }
     ${error ? html`<p class="error">No se puede guardar así: ${error}.</p>` : ""}
-    <div class="corregir-pie">${c.publicado !== undefined && c.publicado !== valor ? html`<button type="button" class="boton boton-chico" data-poner="${c.publicado}">Dejarlo como estaba</button>` : ""}${ayuda ? html`<span class="nota">${ayuda}</span>` : ""}</div>
+    <div class="corregir-pie">${c.publicado !== undefined && c.publicado !== valor ? html`<button type="button" class="boton boton-chico" data-como-estaba="${c.publicado}">Dejarlo como estaba</button>` : ""}${ayuda ? html`<span class="nota">${ayuda}</span>` : ""}</div>
   </section>`;
 }
 
@@ -52,7 +52,7 @@ export async function corregirCambio(w: Web, id: number, v?: Record<string, stri
       return aVerla(w, await abrirPullRequest(w.repo, {
         rama: ramaNueva("corregir"),
         base: "contenido",
-        titulo: r.cambiados.length === 1 ? `Corregir «${r.cambiados[0].def?.label ?? r.cambiados[0].etiqueta}»` : `Corregir ${r.cambiados.length} campos del último cambio`,
+        titulo: r.cambiados.length === 1 ? `Corregir «${sinAyudas(r.cambiados[0].def?.label ?? r.cambiados[0].etiqueta)}»` : `Corregir ${r.cambiados.length} campos del último cambio`,
         cuerpo: [...r.cambiados.map((c) => `- ${c.etiqueta}`), "", "Al aceptarla, el Guardián revisa la web y, si está bien, la publica."].join("\n"),
         archivos: r.archivos,
       }));

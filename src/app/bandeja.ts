@@ -7,7 +7,7 @@ import { cambiarRama } from "./puesta-en-marcha.js";
 import { cambiosDelCliente, revisandoOtro, type EstadoWeb } from "./estado.js";
 import { avisosNuevos } from "./mensual.js";
 import type { Web } from "./registro.js";
-import { enlacePropuesta } from "./vista.js";
+import { enlacePropuesta, sinAyudas } from "./vista.js";
 import { estaAceptado } from "./aceptados.js";
 
 export interface Pendiente {
@@ -55,10 +55,10 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
     const ultimo = cambios[0];
     if (ultimo?.estado === "frenado") {
       const a = ultimo.resultado?.avisos.find((x) => x.grave);
-      ps.push({ web: w, urgencia: 1, que: `Cambio frenado${a ? `: ${a.donde}, ${a.que}` : ""}`, hacer: a ? a.hacer : "Mira el aviso", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
+      ps.push({ web: w, urgencia: 1, que: `Cambio frenado${a ? `: ${sinAyudas(a.donde)}, ${a.que}` : ""}`, hacer: a ? a.hacer : "Mira el aviso", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     }
     // ronda 6, mejora 5: un cambio delicado (precio, teléfono, página borrada…) espera el visto bueno
-    if (ultimo?.estado === "esperando" && !revisandoOtro(e.pasos)) ps.push({ web: w, urgencia: 1, tono: "acento", que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${ultimo.resultado.delicados[0]}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
+    if (ultimo?.estado === "esperando" && !revisandoOtro(e.pasos)) ps.push({ web: w, urgencia: 1, tono: "acento", que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${sinAyudas(ultimo.resultado.delicados[0])}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (ultimo?.estado === "error") ps.push({ web: w, urgencia: 1, que: "El Guardián falló al revisar el último cambio", hacer: "Mira el registro en GitHub", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: proteger, que: "Falta un paso para que el Guardián revise lo que guarda el cliente", hacer: "La rama «contenido» se crea sola en un minuto. Si no aparece, aquí te dice qué mirar", enlace: `${base}/instalar#rama` });
     else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: proteger, que: "Lo que guarda el cliente se publica sin pasar por el Guardián", hacer: cambiarRama(e.repo.ramaPrincipal), enlace: `${e.repo.url}/settings` });

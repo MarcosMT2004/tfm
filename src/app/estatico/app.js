@@ -288,10 +288,10 @@ document.addEventListener("click", (e) => {
 
 // «Corregir el cambio»: devuelve a la casilla lo que hay publicado
 document.addEventListener("click", (e) => {
-  const b = e.target.closest?.("[data-poner]");
+  const b = e.target.closest?.("[data-como-estaba]");
   const casilla = b?.closest(".corregir-campo").querySelector("textarea, select");
   if (!casilla) return;
-  casilla.value = b.dataset.poner;
+  casilla.value = b.dataset.comoEstaba;
   casilla.focus();
 });
 
@@ -366,7 +366,7 @@ setInterval(() => {
     const viejo = document.querySelector("[data-al-dia]");
     if (!viejo) return;
     if (!document.hidden && !document.querySelector("[aria-busy=true]")) {
-      const r = await fetch(location.pathname).then((x) => x.text()).catch(() => "");
+      const r = await fetch(location.pathname + location.search).then((x) => x.text()).catch(() => "");
       const main = document.querySelector("main"), nuevo = new DOMParser().parseFromString(r, "text/html").querySelector("main");
       const sinHora = (m) => m.textContent.replace(/hace \d+ \w+|ahora mismo/g, "").replace(/\s+/g, " ");
       if (nuevo && sinHora(nuevo) !== sinHora(main)) {
@@ -379,6 +379,12 @@ setInterval(() => {
   };
   addEventListener("DOMContentLoaded", () => setTimeout(alDia, (document.querySelector("[data-al-dia]")?.dataset.alDia ?? 0) * 1000));
 }
+
+// Un trozo de pantalla que tarda (preguntar a GitHub por cada repositorio): la pantalla sale ya y esto llega después.
+addEventListener("DOMContentLoaded", async () => {
+  const sitio = document.querySelector("[data-cargar]");
+  if (sitio) sitio.innerHTML = await fetch(sitio.dataset.cargar).then((r) => r.text()).catch(() => "");
+});
 
 // Cronómetro de la prueba con usuarios: cuenta desde la hora que guardó la app, así aguanta una recarga.
 setInterval(() => {
