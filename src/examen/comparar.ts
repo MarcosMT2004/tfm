@@ -1,6 +1,7 @@
 // Ronda 9, función 4: varias webs examinadas, una al lado de otra (la de un posible cliente y las de su
 // competencia), y la misma web antes y después de arreglarla. Solo junta exámenes ya hechos (puntuar.ts).
 import { fuente, type Marca } from "../app/informe-pdf.js";
+import { diaAqui } from "../app/mensual.js";
 import { esc } from "../app/vista.js";
 import { conTope, veredicto, type Examen, type Visita } from "./puntuar.js";
 
@@ -53,7 +54,7 @@ export function compararWebs(es: ExamenGuardado[]): Comparacion {
 export function conHistorial(anterior: ExamenGuardado | undefined, nuevo: Examen): NotaAnterior[] {
   if (!anterior) return [];
   const antes = anterior.historial ?? [];
-  if (anterior.fecha.slice(0, 10) === nuevo.fecha.slice(0, 10)) return antes;
+  if (diaAqui(anterior.fecha) === diaAqui(nuevo.fecha)) return antes;
   return [...antes, { fecha: anterior.fecha, nota: conTope(anterior.nota, anterior.hallazgos), areas: anterior.areas.map(({ nombre, nota }) => ({ nombre, nota })) }].slice(-20);
 }
 

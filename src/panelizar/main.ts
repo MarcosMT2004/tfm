@@ -21,7 +21,8 @@ export interface InformePanel {
   sinTocar: string[];
 }
 
-const FUERA = /(^|\/)(node_modules|\.git|\.guardian|\.github|\.vscode|dist|_site)\//;
+/** Lo que no pasa a la web nueva: copias, programas y las claves («.env»), que acabarían publicadas. */
+const FUERA = /(^|\/)(node_modules|\.git|\.guardian|\.github|\.vscode|dist|_site)\/|\/\.env[^/]*$/;
 
 /** Por qué no se puede con esta web, o undefined si se puede. */
 export function noVale(origen: string): string | undefined {

@@ -15,6 +15,7 @@ const web = () => {
   writeFileSync(join(d, "index.html"), '<html><head><title>Bar</title></head><body><main><h1>Bar Pepe</h1><img src="img/a.jpg" alt="La barra"></main></body></html>');
   writeFileSync(join(d, "blog/uno.html"), '<html><head><title>Uno</title></head><body><main><p>Hola</p><img src="../img/a.jpg" alt="La barra"></main></body></html>');
   writeFileSync(join(d, "img/a.jpg"), "foto");
+  writeFileSync(join(d, ".env"), "CLAVE=1");
   writeFileSync(join(d, "_headers"), "/*\n  X-Frame-Options: DENY\n");
   return d;
 };
@@ -30,6 +31,7 @@ test("ponerPanel: la web nueva se genera sola, sale igual y lleva panel y Guardi
   assert.deepEqual([panel.media.input, panel.media.output], ["publico/img", "img"]);
   assert.deepEqual(panel.content.map((c: any) => c.path), ["datos/index.json", "datos/blog-uno.json", "publico/aviso.json"].sort((x, y) => panel.content.findIndex((c: any) => c.path === x) - panel.content.findIndex((c: any) => c.path === y)));
   assert.equal(r.paginas.length, 2);
+  assert.ok(!existsSync(join(a, "publico/.env")), "las claves de la web vieja no se publican");
   assert.ok(!existsSync(join(de, ".pages.yml")));
   assert.throws(() => ponerPanel(de, a, "Bar Pepe"), /no se pisa nada/);
 });

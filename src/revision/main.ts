@@ -4,9 +4,10 @@
 //
 // La app la lanza sola cada siete días a partir de la primera; el resultado se ve en Herramientas, Revisión semanal.
 import { existsSync, readFileSync } from "node:fs";
+import { diaAqui } from "../app/mensual.js";
 import { leerWebs } from "../app/registro.js";
 import { evaluar } from "./evaluar.js";
-import { anterior, diaEnMadrid, guardarRevision, revisables } from "./guardar.js";
+import { anterior, guardarRevision, revisables } from "./guardar.js";
 import { mirar } from "./mirar.js";
 
 async function main() {
@@ -18,7 +19,7 @@ async function main() {
   for (const w of webs) {
     console.log(`── ${w.nombre}`);
     const m = await mirar({ nombre: w.nombre, url: w.url, frases: vigiladas.find((v) => v.url === w.url)?.frases }, console.log);
-    const r = evaluar(m, anterior(w.id, diaEnMadrid(m.fecha)));
+    const r = evaluar(m, anterior(w.id, diaAqui(m.fecha)));
     guardarRevision(w.id, r);
     console.log(r.hallazgos.length ? r.hallazgos.map((h) => `   ${h.grave ? "✗" : "·"} ${h.que}`).join("\n") : "   Todo bien");
   }

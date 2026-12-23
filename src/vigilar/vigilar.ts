@@ -8,7 +8,7 @@
 //
 //   npx tsx src/vigilar/vigilar.ts --webs vigilar.json [--informe informe.md] [--json vigilancia.json]
 import { readFileSync, writeFileSync } from "node:fs";
-import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera } from "../app/salud.js";
+import { caducidadCertificado, caducidadDominio, comprobarEnlaces, cuandoCaduca, enlacesDeFuera, mismoSitio } from "../app/salud.js";
 import { contenidoCaducado, textoVisible } from "./caducado.js";
 import { frasesQueFaltan, paginaDelAlojamiento } from "./frases.js";
 
@@ -38,18 +38,25 @@ const SEGUNDOS = 15;
 // códigos con los que las redes sociales contestan a un programa aunque el enlace esté bien
 const NO_CUENTAN = /da error (401|403|429|999)\b/;
 
-const mismaWeb = (u: URL, base: string) => u.hostname === new URL(base).hostname;
+const mismaWeb = (u: URL, base: string) => mismoSitio(u.hostname, new URL(base).hostname);
+/** Una dirección de la propia web, escrita siempre igual («www» o no, como en `base`): así no se mira dos veces. */
+function deLaWeb(direccion: string, base: string): URL | undefined {
+  try {
+    const u = new URL(direccion, base);
+    if (!/^https?:$/.test(u.protocol) || !mismaWeb(u, base)) return undefined;
+    u.hostname = new URL(base).hostname;
+    return u;
+  } catch {
+    return undefined; // dirección mal escrita: se salta
+  }
+}
 
 /** Las páginas que dice el sitemap.xml, solo de la propia web, sin repetir. */
 export function paginasDelSitemap(xml: string, base: string, max = MAX_PAGINAS): string[] {
   const salida = new Set<string>();
   for (const m of xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)) {
-    try {
-      const u = new URL(m[1], base);
-      if (mismaWeb(u, base)) salida.add(u.href);
-    } catch {
-      // dirección mal escrita en el sitemap: se salta
-    }
+    const u = deLaWeb(m[1], base);
+    if (u) salida.add(u.href);
   }
   return [...salida].slice(0, max);
 }
@@ -58,13 +65,10 @@ export function paginasDelSitemap(xml: string, base: string, max = MAX_PAGINAS):
 export function enlacesInternos(html: string, base: string): string[] {
   const salida = new Set<string>();
   for (const m of html.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']/gi)) {
-    try {
-      const u = new URL(m[1].replace(/&amp;/g, "&"), base);
-      u.hash = "";
-      if (/^https?:$/.test(u.protocol) && mismaWeb(u, base)) salida.add(u.href);
-    } catch {
-      // enlace mal escrito: lo verá el Guardián
-    }
+    const u = deLaWeb(m[1].replace(/&amp;/g, "&"), base);
+    if (!u) continue;
+    u.hash = "";
+    salida.add(u.href);
   }
   return [...salida].filter((u) => u !== new URL(base).href);
 }
@@ -74,7 +78,7 @@ export function formularios(html: string, base: string): { accion?: string; meto
   return [...html.matchAll(/<form\b([^>]*)>/gi)].map((m) => {
     const accion = m[1].match(/\baction\s*=\s*["']([^"']*)["']/i)?.[1];
     const metodo = (m[1].match(/\bmethod\s*=\s*["']?(\w+)/i)?.[1] ?? "get").toLowerCase();
-    return { accion: accion ? new URL(accion, base).href : undefined, metodo };
+    return { accion: accion && URL.canParse(accion, base) ? new URL(accion, base).href : accion || undefined, metodo };
   });
 }
 
@@ -87,7 +91,7 @@ async function pedirPagina(url: string): Promise<{ estado: number; html: string 
   }
 }
 
-const corta = (url: string, base: string) => (mismaWeb(new URL(url), base) ? new URL(url).pathname : url);
+const corta = (url: string, base: string) => (URL.canParse(url) && mismaWeb(new URL(url), base) ? new URL(url).pathname : url);
 
 /** Vigila una web publicada. Solo lee (como un visitante). */
 export async function vigilarWeb(w: WebVigilada, o: { sinCertificado?: boolean; hoy?: Date } = {}): Promise<Vigilancia> {
@@ -152,8 +156,8 @@ export async function vigilarWeb(w: WebVigilada, o: { sinCertificado?: boolean; 
     const dias = (d: Date) => Math.round((d.getTime() - hoy.getTime()) / DIA);
     if (cert) mirado.candado = dias(cert);
     if (dominio) mirado.dominio = dias(dominio);
-    if (cert && dias(cert) < 14) avisos.push({ grave: true, que: `el candado (certificado de seguridad) caduca en ${dias(cert)} días` });
-    if (dominio && dias(dominio) < 30) avisos.push({ grave: dias(dominio) < 7, que: `el dominio caduca en ${dias(dominio)} días: hay que renovarlo` });
+    if (cert && dias(cert) < 14) avisos.push({ grave: true, que: `el candado (certificado de seguridad) ${cuandoCaduca(dias(cert))}` });
+    if (dominio && dias(dominio) < 30) avisos.push({ grave: dias(dominio) < 7, que: `el dominio ${cuandoCaduca(dias(dominio))}: hay que renovarlo` });
   }
   return fin(paginas.size);
 }

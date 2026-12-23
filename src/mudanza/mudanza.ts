@@ -6,6 +6,7 @@
 //
 // Solo lee: pide las páginas como un visitante, de cuatro en cuatro y 200 como mucho.
 import { writeFileSync } from "node:fs";
+import { descifrar } from "../panelizar/html.js";
 import { enlacesInternos, paginasDelSitemap } from "../vigilar/vigilar.js";
 
 const MAXIMO = 200;
@@ -26,8 +27,7 @@ export interface Casada {
 type Pedir = (url: string) => Promise<Response | undefined>;
 const pedirWeb: Pedir = (url) => fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20_000), headers: { "User-Agent": "Mozilla/5.0 (mudanza de la web)" } }).catch(() => undefined);
 
-const entidades = (t: string) => t.replace(/&(amp|lt|gt|quot|#0?39|nbsp|#(\d+));/g, (_x, e, n) => (n && e !== "#39" && e !== "#039" ? String.fromCodePoint(Number(n)) : ({ amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " } as Record<string, string>)[e] ?? "'"));
-const limpio = (t: string) => entidades(t.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+const limpio = (t: string) => descifrar(t.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 
 export function leerPagina(ruta: string, html: string): PaginaWeb {
   const sin = html.replace(/<(script|style|noscript|svg)\b[^]*?<\/\1>/gi, " ");
@@ -93,7 +93,7 @@ const parecido = (a: Set<string>, b: Set<string>) => {
   for (const p of a) if (b.has(p)) comunes++;
   return comunes / (a.size + b.size - comunes || 1);
 };
-const conTildes = (ruta: string) => {
+export const conTildes = (ruta: string) => {
   try {
     return decodeURIComponent(ruta);
   } catch {

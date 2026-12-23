@@ -2,6 +2,7 @@
 // cliente: ni a GitHub ni a ningún sitio público). Con ellas se sabe qué es nuevo y cuándo toca la siguiente.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { diaAqui } from "../app/mensual.js";
 import type { Web } from "../app/registro.js";
 import type { Revision } from "./evaluar.js";
 import type { RevisionDeWeb } from "./informe.js";
@@ -11,8 +12,6 @@ const CALLADOS = join("datos", "revision-callados.json");
 
 /** Solo las de Marcos o de un cliente y con dirección: probar rutas privadas en webs de otros no se hace. */
 export const revisables = (webs: Web[]) => webs.filter((w): w is Web & { url: string } => w.tipo === "cliente" && !!w.url);
-
-export const diaEnMadrid = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Madrid" });
 
 /** Las revisiones de una web, de la más nueva a la más vieja. */
 export function revisionesDe(id: string, carpeta = REVISIONES): Revision[] {
@@ -28,11 +27,11 @@ export function revisionesDe(id: string, carpeta = REVISIONES): Revision[] {
 }
 
 /** La última de otro día: si se repite el mismo día, se compara con la de la semana anterior y no consigo misma. */
-export const anterior = (id: string, dia: string, carpeta = REVISIONES) => revisionesDe(id, carpeta).find((r) => diaEnMadrid(r.fecha) < dia);
+export const anterior = (id: string, dia: string, carpeta = REVISIONES) => revisionesDe(id, carpeta).find((r) => diaAqui(r.fecha) < dia);
 
 export function guardarRevision(id: string, r: Revision, carpeta = REVISIONES) {
   mkdirSync(join(carpeta, id), { recursive: true });
-  writeFileSync(join(carpeta, id, `${diaEnMadrid(r.fecha)}.json`), JSON.stringify(r, null, 2));
+  writeFileSync(join(carpeta, id, `${diaAqui(r.fecha)}.json`), JSON.stringify(r, null, 2));
 }
 
 export const leerCallados = (archivo = CALLADOS): Record<string, string[]> => (existsSync(archivo) ? JSON.parse(readFileSync(archivo, "utf-8")) : {});
@@ -50,6 +49,6 @@ export function ultimas(webs: Web[], carpeta = REVISIONES, archivo = CALLADOS): 
   const callados = leerCallados(archivo);
   return revisables(webs).flatMap((w) => {
     const ahora = revisionesDe(w.id, carpeta)[0];
-    return ahora ? [{ id: w.id, nombre: w.nombre, ahora, antes: anterior(w.id, diaEnMadrid(ahora.fecha), carpeta), callados: callados[w.id] ?? [] }] : [];
+    return ahora ? [{ id: w.id, nombre: w.nombre, ahora, antes: anterior(w.id, diaAqui(ahora.fecha), carpeta), callados: callados[w.id] ?? [] }] : [];
   });
 }

@@ -50,7 +50,7 @@ test("reglasDeLaWeb y su pantalla: una web sin Cliente Torpe tiene ya reglas rá
   crearWeb("Taller Ñandú", copia, ".");
   // la plantilla ya trae sus límites; se quitan del panel para ver qué propone
   const { writeFileSync, readFileSync } = await import("node:fs");
-  writeFileSync(join(copia, ".pages.yml"), readFileSync(join(copia, ".pages.yml"), "utf-8").replace(/\n\s+(required: true|options: \{ maxlength: \d+ \}|pattern: \{.*\}|list: \{ min: 1, max: 6 \})/g, (m, x) => (x.startsWith("list") ? "\n        list: true" : "")));
+  writeFileSync(join(copia, ".pages.yml"), readFileSync(join(copia, ".pages.yml"), "utf-8").replace(/\n\s+(required: true|options: \{ maxlength: \d+ \}|pattern: \{.*\}|list: \{ min: 1, max: 6 \})/g, (_, x) => (x.startsWith("list") ? "\n        list: true" : "")));
   const web = { id: "taller", nombre: "Taller Ñandú", tipo: "prueba" as const, copia };
   const reglas = reglasDeLaWeb(web);
   assert.ok(reglas.length >= 10, `debería proponer reglas (${reglas.length})`);

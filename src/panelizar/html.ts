@@ -65,9 +65,11 @@ export function arbol(html: string): Nodo {
 }
 
 const NOMBRES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", copy: "©", reg: "®", trade: "™", euro: "€", hellip: "…", mdash: "—", ndash: "–", laquo: "«", raquo: "»", ldquo: "“", rdquo: "”", lsquo: "‘", rsquo: "’", middot: "·", bull: "•", iexcl: "¡", iquest: "¿", ordm: "º", ordf: "ª", deg: "°", times: "×", rarr: "→", larr: "←", aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", uuml: "ü", ccedil: "ç", Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ" };
+/** La letra de un código («243» → «ó»), o undefined si no existe ninguna con ese número. */
+const letra = (n: number) => (n <= 0x10ffff ? String.fromCodePoint(n) : undefined);
 /** «&amp;» → «&». Lo que no conoce lo deja igual. */
 export const descifrar = (t: string) =>
-  t.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (todo, d, h, n) => (d ? String.fromCodePoint(+d) : h ? String.fromCodePoint(parseInt(h, 16)) : (NOMBRES[n] ?? todo)));
+  t.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (todo, d, h, n) => (d ? letra(+d) : h ? letra(parseInt(h, 16)) : NOMBRES[n]) ?? todo);
 
 /** ¿Verá lo mismo el navegador? Da igual «&eacute;» que «é», o un salto de línea que un espacio. */
 export function igualesParaElNavegador(a: string, b: string): boolean {

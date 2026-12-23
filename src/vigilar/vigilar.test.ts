@@ -91,3 +91,13 @@ test("vigilarWeb (ronda 6): página de cuenta suspendida, frases que faltan y an
     server.close();
   }
 });
+
+test("con y sin «www» es la misma web: los enlaces completos a la otra forma también son páginas suyas", () => {
+  const html = '<a href="https://www.panaderia.example/carta">Carta</a><a href="https://otra.example/">Otra</a>';
+  assert.deepEqual(enlacesInternos(html, BASE), ["https://panaderia.example/carta"]);
+  assert.deepEqual(paginasDelSitemap("<loc>https://www.panaderia.example/</loc><loc>https://panaderia.example/</loc>", BASE), ["https://panaderia.example/"]);
+});
+
+test("formularios: una dirección mal escrita no para la vigilancia de las demás webs", () => {
+  assert.deepEqual(formularios('<form action="https://"></form><form action="/enviar"></form>', BASE).map((f) => f.accion), ["https://", "https://panaderia.example/enviar"]);
+});

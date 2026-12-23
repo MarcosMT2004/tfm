@@ -65,10 +65,10 @@ jobs:
         id: informe
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          MES: ${{ inputs.mes }} # así llega como texto y no se puede ejecutar
         run: |
           cd tfm
           URL=$(gh api "repos/${{ github.repository }}" --jq '.homepage // ""' 2>/dev/null || true)
-          MES="${{ inputs.mes }}"
           npx tsx src/app/informe-mes.ts --repo "${{ github.repository }}" --web ../web/.guardian.json ${MES:+--mes "$MES"} ${URL:+--url "$URL"} --md ../informe.md --pdf ../informe.pdf
           echo "titulo=$(head -1 ../informe.md | sed 's/^# //')" >> "$GITHUB_OUTPUT"
 

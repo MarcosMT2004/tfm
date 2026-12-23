@@ -8,6 +8,11 @@ const fechaLarga = (d: Date) => `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} 
 const DIA = 86_400_000;
 const cuantosDias = (n: number) => `${n} ${n === 1 ? "día" : "días"}`;
 
+/** «caduca en 5 días», «caduca hoy» o «caducó hace 1 día». */
+export const cuandoCaduca = (dias: number) => (dias < 0 ? `caducó hace ${cuantosDias(-dias)}` : dias === 0 ? "caduca hoy" : `caduca en ${cuantosDias(dias)}`);
+/** «bar.es» y «www.bar.es» son la misma web. */
+export const mismoSitio = (a: string, b: string) => a.replace(/^www\./, "") === b.replace(/^www\./, "");
+
 /** Los enlaces de una página que van a otras webs (http/https y otro dominio), sin repetir. */
 export function enlacesDeFuera(html: string, base: string): string[] {
   const propio = new URL(base).hostname;
@@ -15,7 +20,7 @@ export function enlacesDeFuera(html: string, base: string): string[] {
   for (const m of html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)) {
     try {
       const u = new URL(m[1].replace(/&amp;/g, "&"), base);
-      if (/^https?:$/.test(u.protocol) && u.hostname !== propio) salida.add(u.href);
+      if (/^https?:$/.test(u.protocol) && !mismoSitio(u.hostname, propio)) salida.add(u.href);
     } catch {
       // dirección mal escrita: no se puede comprobar
     }
@@ -82,8 +87,7 @@ export function seccionSalud(o: { hoy: Date; certificado?: Date; dominio?: Date;
   const caduca = (que: string, d: Date | undefined, siNo: string) => {
     if (!d) return;
     const dias = Math.round((d.getTime() - o.hoy.getTime()) / DIA);
-    const cuando = dias < 0 ? `caducó hace ${cuantosDias(-dias)}` : dias === 0 ? "caduca hoy" : `caduca en ${cuantosDias(dias)}`;
-    if (dias < 30) l.push(`- ⚠️ El ${que} ${cuando} (${fechaLarga(d)}). Marcos lo renueva; si no, ${siNo}.`);
+    if (dias < 30) l.push(`- ⚠️ El ${que} ${cuandoCaduca(dias)} (${fechaLarga(d)}). Marcos lo renueva; si no, ${siNo}.`);
     else l.push(`- El ${que} está al día (caduca el ${fechaLarga(d)}).`);
   };
   caduca("candado (certificado de seguridad)", o.certificado, "el navegador dirá que la web no es segura");

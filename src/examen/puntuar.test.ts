@@ -47,6 +47,7 @@ test("puntuar: encuentra lo que más importa a un negocio", () => {
   assert.match(que(visita([pagina({ enlacesTel: 0 })])), /no se puede pulsar para llamar/);
   assert.match(que(visita([pagina({ anio: 2021 })])), /© 2021/);
   assert.match(que(visita([pagina()], { dominioDias: 10 })), /dominio caduca en 10 días/);
+  assert.match(que(visita([pagina()], { dominioDias: -5 })), /dominio caducó hace 5 días/);
   assert.match(que(visita([pagina(), pagina({ ruta: "/b" })])), /2 páginas tienen el mismo título/);
   assert.match(que(visita([pagina({ bytes: 8 * 1048576 })])), /8,0 MB/);
   assert.match(que(visita([pagina({ accesibilidad: { "color-contrast": 1, "image-alt": 3, region: 1 } })])), /textos que se leen mal.*\(1 sitio\)[\s\S]*1 cosa más/);

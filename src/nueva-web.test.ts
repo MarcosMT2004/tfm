@@ -49,6 +49,9 @@ test("crearWeb: la web se genera, escapa lo que pega el cliente y para con un me
   writeFileSync(join(d, "datos/inicio.json"), JSON.stringify({ ...datos, lema: "<script>alert(1)</script>" }));
   execFileSync(process.execPath, ["build.mjs"], { cwd: d });
   assert.match(readFileSync(join(d, "dist/index.html"), "utf-8"), /&lt;script&gt;/);
+  writeFileSync(join(d, "datos/inicio.json"), JSON.stringify({ ...datos, enlace_contacto: "javascript:alert(1)" }));
+  execFileSync(process.execPath, ["build.mjs"], { cwd: d });
+  assert.ok(!readFileSync(join(d, "dist/index.html"), "utf-8").includes("javascript:"));
   writeFileSync(join(d, "datos/inicio.json"), JSON.stringify({ ...datos, presentacion: "" }));
   assert.throws(() => execFileSync(process.execPath, ["build.mjs"], { cwd: d, stdio: "pipe" }), /Falta «presentacion»/);
 });

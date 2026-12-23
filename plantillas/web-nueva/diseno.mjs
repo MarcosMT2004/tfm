@@ -38,6 +38,8 @@ const DIBUJOS = {
 const dibujo = (tipo, clase, n) =>
   `<svg class="${clase} dibujo" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><pattern id="d${n}" width="80" height="80" patternUnits="userSpaceOnUse">${DIBUJOS[tipo] ?? DIBUJOS.toldo}</pattern></defs><rect width="100%" height="100%" fill="url(#d${n})"/></svg>`;
 
+/** Solo enlaces normales: nada de «javascript:» (como en plantillas/con-panel/build.mjs). */
+const seguro = (u) => (/^\s*(https?:|tel:|mailto:|sms:|[^:]*$|[/#.?])/i.test(u) ? u : "#contacto");
 const soloNumero = (t) => String(t ?? "").replace(/[^\d+]/g, "");
 
 /**
@@ -52,7 +54,7 @@ export function pagina(datos, opciones = {}) {
   // la palabra más larga del nombre decide el tamaño del título: «Peluquería» cabe entera también en un móvil
   const letras = Math.max(6, ...String(datos.titulo ?? "").split(/\s+/).map((p) => p.length));
   const tel = soloNumero(datos.telefono);
-  const enlace = datos.enlace_contacto || (tel ? `tel:${tel}` : "#contacto");
+  const enlace = seguro(datos.enlace_contacto || (tel ? `tel:${tel}` : "#contacto"));
   const boton = datos.boton || (enlace.startsWith("tel:") ? "Llamar" : "Contactar");
   const apartado = datos.servicios_titulo || "Servicios";
   const foto = (f, alt, clase, n) => (f ? `<img class="${clase}" src="${esc(f)}" alt="${esc(alt)}">` : dibujo(opciones.dibujo, clase, n));

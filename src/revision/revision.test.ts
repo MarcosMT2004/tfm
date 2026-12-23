@@ -65,7 +65,7 @@ test("evaluar: si la portada no se abre, solo dice eso", () => {
 
 test("comparar: qué es nuevo, qué sigue y qué se ha arreglado, aunque cambien los días", () => {
   const antes = evaluar(mirado({ tlsViejo: true, vigilancia: { paginas: 1, avisos: [{ grave: true, que: "el candado (certificado de seguridad) caduca en 13 días" }] } }));
-  const ahora = evaluar(mirado({ paginas: [pagina({ animaciones: 2 })], vigilancia: { paginas: 1, avisos: [{ grave: true, que: "el candado (certificado de seguridad) caduca en 6 días" }] } }), antes);
+  const ahora = evaluar(mirado({ paginas: [pagina({ animaciones: 2 })], vigilancia: { paginas: 1, avisos: [{ grave: true, que: "el candado (certificado de seguridad) caducó hace 1 día" }] } }), antes);
   const c = comparar(antes, ahora);
   assert.deepEqual(c.nuevos.map((h) => h.clave), ["animacion:/"]);
   assert.equal(c.siguen.length, 1);

@@ -67,3 +67,7 @@ test("recorrerArchivo: si la web vieja ya no está, se leen las copias de archiv
   const r = await recorrerArchivo("https://x.es", () => {}, pedir);
   assert.deepEqual(r.map((x) => [x.ruta, x.titulo]), [["/", "Inicio"], ["/carta/", "Carta"]]);
 });
+
+test("leerPagina: las tildes escritas como «&oacute;» o «&#xF3;» se leen bien, y un código imposible no la para", () => {
+  assert.equal(leerPagina("/a", "<title>Habitaci&oacute;n &#xF3;ptima &#99999999;</title>").titulo, "Habitación óptima &#99999999;");
+});

@@ -7,6 +7,8 @@
 // sale en Google o sin candado sacaba un 94: es lo que hace también SSL Labs con sus notas. Es una regla sencilla, para poder explicarla;
 // no es la nota de Google ni una auditoría legal, y el informe lo dice.
 
+import { cuandoCaduca } from "../app/salud.js";
+
 export interface PaginaVisitada {
   ruta: string; // «/contacto»
   estado: number;
@@ -125,8 +127,8 @@ export function puntuar(v: Visita, hoy = new Date(v.fecha)): Examen {
     bien.push("Tiene candado (https)");
     if (v.redirigeAHttps === false) mal("sin-redirigir", "funciona", "medio", "si se escribe la dirección sin https, se abre sin candado", "parte de las visitas ve «No es seguro»", "redirigir siempre a https");
   }
-  if (v.candadoDias !== undefined && v.candadoDias < 14) mal("candado-caduca", "funciona", "importante", `el candado caduca en ${veces(v.candadoDias, "día", "días")}`, "después, el navegador no deja entrar", "renovarlo ya");
-  if (v.dominioDias !== undefined && v.dominioDias < 45) mal("dominio-caduca", "funciona", v.dominioDias < 15 ? "importante" : "medio", `el dominio caduca en ${veces(v.dominioDias, "día", "días")}`, "si no se renueva, se pierde la dirección y el correo", "renovarlo y activar la renovación automática");
+  if (v.candadoDias !== undefined && v.candadoDias < 14) mal("candado-caduca", "funciona", "importante", `el candado ${cuandoCaduca(v.candadoDias)}`, "después, el navegador no deja entrar", "renovarlo ya");
+  if (v.dominioDias !== undefined && v.dominioDias < 45) mal("dominio-caduca", "funciona", v.dominioDias < 15 ? "importante" : "medio", `el dominio ${cuandoCaduca(v.dominioDias)}`, "si no se renueva, se pierde la dirección y el correo", "renovarlo y activar la renovación automática");
   const anio = Math.max(0, ...ps.map((p) => p.anio ?? 0));
   if (anio && anio < hoy.getFullYear() - 1) mal("anio", "funciona", "detalle", `el pie de página dice © ${anio}`, "parece que nadie se ocupa de la web", "poner el año solo, sin escribirlo a mano");
 

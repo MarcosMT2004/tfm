@@ -62,3 +62,7 @@ test("dominioDe: lo que se registra, también con terminaciones de dos partes", 
   assert.equal(dominioDe("www.bar.com.es"), "bar.com.es");
   assert.equal(dominioDe("shop.pub.co.uk"), "pub.co.uk");
 });
+
+test("enlacesDeFuera: la propia web con «www» no es otra web", () => {
+  assert.deepEqual(enlacesDeFuera('<a href="https://www.mi-web.es/obras">propia</a>', "https://mi-web.es/"), []);
+});

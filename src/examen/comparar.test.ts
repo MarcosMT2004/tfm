@@ -28,6 +28,8 @@ test("historial: cada examen nuevo guarda la nota del anterior, y el mismo día 
   assert.deepEqual(h2.map((x) => x.nota), [50]);
   // el examen repetido el mismo día no borra el «antes» bueno ni añade otro
   assert.deepEqual(conHistorial({ ...dos, historial: h2 }, web("https://bar.es/", [90, 90], {}, "2026-12-20T18:00:00Z")).map((x) => x.nota), [50]);
+  // las 23:30 del 20 en España y las 0:30 del 21 son días distintos, aunque para el reloj mundial sean el mismo
+  assert.equal(conHistorial(web("https://bar.es/", [80, 80], {}, "2026-12-20T22:30:00Z"), web("https://bar.es/", [90, 90], {}, "2026-12-20T23:30:00Z")).length, 1);
 });
 
 test("PDF: escapa lo que viene de fuera y dice quién va primero", () => {

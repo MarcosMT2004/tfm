@@ -102,7 +102,7 @@ function deLaVigilancia(avisos: AvisoVigilancia[]): { hallazgos: Hallazgo[]; sin
   const hallazgos = new Map<string, Hallazgo>();
   for (const a of avisos.filter((x) => !sinRed || !fuera.includes(x))) {
     const que = a.que.replace(DE_FUERA, (_, url, porque) => `un enlace a otra web ya no funciona: ${direccion(url)} (${porque})`);
-    const clave = `vigilar:${que.replace(/en -?\d+ días/, "en unos días")}`;
+    const clave = `vigilar:${que.replace(/caduca en \d+ días?|caduca hoy|caducó hace \d+ días?/, "caduca en unos días")}`;
     hallazgos.set(clave, { clave, grave: a.grave, que, arreglo: ARREGLOS.find(([re]) => re.test(que))?.[1] ?? "" });
   }
   return { hallazgos: [...hallazgos.values()], sinRed };

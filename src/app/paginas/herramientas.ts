@@ -12,7 +12,7 @@ import { compararWebs, htmlDeLaComparacion, type ExamenGuardado } from "../../ex
 import { pdfDelInforme } from "../informe-pdf.js";
 import { fotosSinUsar, type SinUsar } from "../sin-usar.js";
 import { sitio } from "../../examen/informe.js";
-import { lineasDeRedireccion, type Mudanza } from "../../mudanza/mudanza.js";
+import { conTildes, lineasDeRedireccion, type Mudanza } from "../../mudanza/mudanza.js";
 import { dondeSePublica } from "../../guardian/aviso-web.js";
 import { qrSvg } from "../../carta/qr.js";
 import { A_MANO, listaDeEntrega } from "../../entrega/lista.js";
@@ -678,7 +678,7 @@ export function paginaMudanzaDe(host: string): string | undefined {
     cambian.length
       ? html`${bloque("marca", ICONOS_MENU.herramientas, `${cuantos(cambian.length, "dirección se perdería", "direcciones se perderían")}`, mirar ? `${mayuscula(cuantos(cambian.length - mirar, "ya tiene", "ya tienen"))} su página nueva. ${mayuscula(cuantos(mirar, "necesita", "necesitan"))} que la mires tú.` : "Todas tienen ya su página nueva.", [[iguales.length, "siguen igual"]])}
       <form method="post" action="/herramientas/mudanza/${host}/archivo">
-        <ul class="direcciones">${cambian.sort((a, b) => orden[a.seguridad] - orden[b.seguridad]).map((c, i) => html`<li><div><code>${decodificada(c.de)}</code><small>${c.titulo}</small></div><input type="hidden" name="de${i}" value="${c.de}"><select name="a${i}" aria-label="A dónde lleva ${decodificada(c.de)}"><option value="">No redirigir</option>${m.paginasNuevas.map((p) => html`<option value="${p}"${crudo(p === c.a ? " selected" : "")}>${p === "/" ? "La portada" : decodificada(p)}</option>`)}</select>${chipDe(etiqueta[c.seguridad])}</li>`)}</ul>
+        <ul class="direcciones">${cambian.sort((a, b) => orden[a.seguridad] - orden[b.seguridad]).map((c, i) => html`<li><div><code>${conTildes(c.de)}</code><small>${c.titulo}</small></div><input type="hidden" name="de${i}" value="${c.de}"><select name="a${i}" aria-label="A dónde lleva ${conTildes(c.de)}"><option value="">No redirigir</option>${m.paginasNuevas.map((p) => html`<option value="${p}"${crudo(p === c.a ? " selected" : "")}>${p === "/" ? "La portada" : conTildes(p)}</option>`)}</select>${chipDe(etiqueta[c.seguridad])}</li>`)}</ul>
         <p class="nota">Las que se quedan sin redirigir darán «página no encontrada». Es lo correcto si ya no existe nada parecido.</p>
         <div class="formulario"><div class="campo"><label for="web">Ponerlo en</label><select id="web" name="web" required><option value="">Elige la web</option>${webs().map((w) => html`<option value="${w.id}"${crudo(hostDe(w.url ?? "") === hostDe(m.nueva) ? " selected" : "")}>${w.nombre}</option>`)}</select><div class="ayuda">Se escribe en el archivo «_redirects», que entienden Cloudflare y Netlify.</div></div>
         <p class="acciones-herramienta"><button class="boton boton-principal" type="submit" formaction="/herramientas/mudanza/${host}/proponer">Proponer en la web</button><button class="boton" type="submit" formnovalidate data-descarga="si">Descargar el archivo</button></p></div>
@@ -686,13 +686,6 @@ export function paginaMudanzaDe(host: string): string | undefined {
       : bloque("bien", DIBUJO_BIEN, "No se pierde nada", `Las ${iguales.length} direcciones de la web vieja existen también en la nueva.`),
   );
 }
-const decodificada = (r: string) => {
-  try {
-    return decodeURI(r);
-  } catch {
-    return r;
-  }
-};
 const chipDe = ([texto, tono]: readonly [string, "neutro" | "acento" | "bien"]) => chip(texto, tono);
 const paresDe = (v: Record<string, string>) => Object.keys(v).filter((k) => /^de\d+$/.test(k)).map((k) => ({ de: v[k], a: v[`a${k.slice(2)}`] ?? "" })).filter((p) => p.a);
 

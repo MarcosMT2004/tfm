@@ -4,6 +4,8 @@ import { promises as dns } from "node:dns";
 import { connect } from "node:tls";
 import { chromium, type Browser } from "playwright";
 import { AXE, AXE_CORRER } from "../examen/visitar.js";
+import { dominioDe } from "../app/salud.js";
+import { conTildes } from "../mudanza/mudanza.js";
 import { enlacesInternos, paginasDelSitemap, vigilarWeb } from "../vigilar/vigilar.js";
 import type { Mirado, PaginaMirada } from "./evaluar.js";
 
@@ -110,7 +112,7 @@ async function mirarPagina(navegador: Browser, url: string): Promise<PaginaMirad
     await page.waitForTimeout(200);
     if (await page.evaluate(SE_SALE)) desborda.push("móvil");
     // sin números: para las faltas no hacen falta y así no se guardan teléfonos ni NIF
-    return { ...datos, accesibilidad, ruta: decodeURI(pathname), conNif: NIF.test(datos.texto), desborda, rotos: [...rotos], consola: [...new Set([...consola].map((e) => limpiarError(e, html)))], texto: datos.texto.replace(/\S*\d\S*/g, " ").trim() };
+    return { ...datos, accesibilidad, ruta: conTildes(pathname), conNif: NIF.test(datos.texto), desborda, rotos: [...rotos], consola: [...new Set([...consola].map((e) => limpiarError(e, html)))], texto: datos.texto.replace(/\S*\d\S*/g, " ").trim() };
   } finally {
     await contexto.close();
   }
@@ -143,13 +145,14 @@ export async function mirar(w: { nombre: string; url: string; frases?: string[] 
   const caduca = security?.ok ? (await security.text()).match(/^expires:\s*(\S+)/im)?.[1] : undefined;
   if (caduca && !Number.isNaN(Date.parse(caduca))) m.securityCaduca = new Date(caduca).toISOString();
   if (conCandado) {
+    const esElDominio = hostname === dominioDe(hostname);
     m.tlsViejo = await aceptaTlsViejo(hostname);
-    const [sinCandado, conWww] = await Promise.all([pedir(`http://${host}/`), hostname.startsWith("www.") ? undefined : pedir(`https://www.${host}/`)]);
+    const [sinCandado, conWww] = await Promise.all([pedir(`http://${host}/`), esElDominio ? pedir(`https://www.${host}/`) : undefined]);
     // el correo cuelga del dominio, no de un subdominio
-    if (hostname.replace(/^www\./, "").split(".").length === 2) m.correo = await mirarCorreo(hostname.replace(/^www\./, ""));
+    if (hostname.replace(/^www\./, "") === dominioDe(hostname)) m.correo = await mirarCorreo(dominioDe(hostname));
     if (sinCandado) m.aHttps = sinCandado.url.startsWith("https:");
     // un subdominio («tienda.bar.es») no tiene por qué tener su «www»
-    if (!hostname.startsWith("www.") && hostname.split(".").length === 2) m.www = !!conWww?.ok;
+    if (esElDominio) m.www = !!conWww?.ok;
   }
 
   const navegador = await chromium.launch();

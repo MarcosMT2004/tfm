@@ -1,7 +1,8 @@
 // Pantalla «Revisión semanal» (ronda 13): qué hay nuevo en las webs publicadas desde la última vez, qué sigue
 // abierto y qué se ha arreglado. Lo que se mira y se decide está en src/revision/.
+import { diaAqui } from "../mensual.js";
 import { tocaRevisar, type Hallazgo } from "../../revision/evaluar.js";
-import { diaEnMadrid, revisables, revisionesDe, ultimas } from "../../revision/guardar.js";
+import { revisables, revisionesDe, ultimas } from "../../revision/guardar.js";
 import { informeRevision, repartir } from "../../revision/informe.js";
 import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
 import { leerWebs } from "../registro.js";
@@ -31,7 +32,7 @@ function semanas(id: string): Html | string {
   const rs = revisionesDe(id).slice(0, 8).reverse();
   if (rs.length < 2) return "";
   const alto = Math.max(1, ...rs.map((r) => r.hallazgos.length));
-  return html`<ol class="semanas" aria-label="Cosas abiertas en cada revisión">${rs.map((r) => html`<li><b>${r.hallazgos.length}</b><i style="--v:${Math.round((r.hallazgos.length / alto) * 100)}%"></i><small>${diaEnMadrid(r.fecha).slice(8)}/${diaEnMadrid(r.fecha).slice(5, 7)}</small></li>`)}</ol>`;
+  return html`<ol class="semanas" aria-label="Cosas abiertas en cada revisión">${rs.map((r) => html`<li><b>${r.hallazgos.length}</b><i style="--v:${Math.round((r.hallazgos.length / alto) * 100)}%"></i><small>${diaAqui(r.fecha).slice(8)}/${diaAqui(r.fecha).slice(5, 7)}</small></li>`)}</ol>`;
 }
 
 export function paginaRevision(): string {
@@ -71,6 +72,6 @@ export function paginaRevision(): string {
 export function informeParaObsidian(): { datos: Buffer; nombre: string } | undefined {
   const hechas = ultimas(leerWebs());
   if (!hechas.length) return undefined;
-  const dia = diaEnMadrid(hechas.map((w) => w.ahora.fecha).sort().at(-1)!);
+  const dia = diaAqui(hechas.map((w) => w.ahora.fecha).sort().at(-1)!);
   return { datos: Buffer.from(informeRevision(dia, hechas)), nombre: `Revisión ${dia}.md` };
 }

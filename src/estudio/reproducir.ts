@@ -26,10 +26,11 @@ export interface Receta {
   nota?: string;
 }
 
-/** Ejecuta una orden en la copia con un tiempo máximo y devuelve si salió bien y el final de lo que escribió. */
+/** Ejecuta una orden en la copia con un tiempo máximo y devuelve si salió bien y el final de lo que escribió.
+ * Es código de otras personas: no recibe el token de GitHub. */
 function ejecutar(orden: string, cwd: string, minutos = 15): Generacion {
   const inicio = Date.now();
-  const r = spawnSync("bash", ["-lc", orden], { cwd, encoding: "utf-8", timeout: minutos * 60_000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, CI: "true", FORCE_COLOR: "0" } });
+  const r = spawnSync("bash", ["-lc", orden], { cwd, encoding: "utf-8", timeout: minutos * 60_000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, GITHUB_TOKEN: undefined, GH_TOKEN: undefined, CI: "true", FORCE_COLOR: "0" } });
   const salida = ((r.stdout ?? "") + "\n" + (r.stderr ?? "")).replace(/\x1b\[[0-9;]*m/g, "");
   return { ok: r.status === 0, segundos: Math.round((Date.now() - inicio) / 1000), final: salida.split("\n").slice(-80).join("\n"), agotado: r.error?.message.includes("ETIMEDOUT") ?? false };
 }
