@@ -53,3 +53,11 @@ test("un correo o un enlace que no lo son no se publican; un teléfono raro, sol
   assert.equal(ver("https://bar.es/carta", "https://https://bar.es/carta"), true);
   assert.equal(ver("612 345 678", "612 345 67"), false);
 });
+
+test("varios correos y enlaces menos corrientes también valen (revisión del 23-12)", () => {
+  const ver = (antes: string, despues: string) => avisosDeMalEscrito([{ etiqueta: "Contacto › Dato", antes, despues }]);
+  assert.deepEqual(ver("hola@bar.es", "hola@bar.es, reservas@bar.es"), []);
+  for (const e of ["tel:+34 600 100 200", "mailto:a@b.es?subject=Quiero una mesa", "https://bar.es/carta de vinos.pdf", "whatsapp://send?phone=600100200", "./carta.pdf", "?reservar"]) assert.deepEqual(ver("https://bar.es", e), [], e);
+  assert.equal(ver("https://bar.es", "pregunta en la barra")[0].grave, true);
+  assert.equal(ver("https://bar.es", "https://bar")[0].grave, true);
+});

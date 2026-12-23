@@ -202,3 +202,15 @@ test("enlazaA: la página de una etiqueta enlaza a la entrada que se ha borrado"
   assert.equal(enlazaA('<a href="/taller/posts/tarta">Tarta</a>', "tags/dulce/index.html", ["/posts/tarta/"]), true, "web en subcarpeta");
   assert.equal(enlazaA('<a href="/posts/otra-tarta/">x</a>', "tags/dulce/index.html", ["/posts/tarta/", "/"]), false);
 });
+
+test("frases normales que se parecen a un despiste: no se frenan (revisión del 23-12)", () => {
+  calla("Aquí tienes nuestra propuesta de menú para grupos: tres platos y postre.");
+  calla("Aquí va una propuesta para el fin de semana: ruta por la sierra.");
+  calla("Perfecto para una propuesta de matrimonio: cena, velas y música.");
+  calla("Here's our version of the classic: tomato and basil.");
+  calla("La familia nos pidió no publicar su nombre");
+  calla("Tallas de la XXXS a la XXXXS");
+  calla("Usuario: invitado / Clave: wifi2026. Wifi gratis para clientes.");
+  avisa(/inteligencia artificial/, "Mesa de roble macizo. ¿Quieres que la adapte a tu casa?"); // dudosa: se avisa, pero se publica
+  frena(/borrador/, "NO PUBLICAR TODAVÍA. Abrimos en mayo.");
+});

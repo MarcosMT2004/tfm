@@ -28,19 +28,23 @@ const RELLENO = /lorem ipsum|dolor sit amet|\btexto de (?:ejemplo|relleno|muestr
 const TECLADO = /^(?:(?:asdf\w*|qwer\w*|prueba|probando|test|testing|x{2,}|a{3,})[\s\d.!]*)+$/i;
 const TECLAS_AL_AZAR = /asdf|qwer/i; // «Test» puede ser un título; esto, no
 // «XXX aniversario» es un treinta: por eso son cuatro equis o más. Entre corchetes, los huecos de una plantilla
-const NOTA = /x{4,}(?!l)|\((?:pendiente|faltan?|revisar|preguntar|todo|tbd|tbc|check|missing)\s*:[^)]*\)|\[(?:tu|your|nombre|name|insert\w*|empresa|company|direcci[oó]n|address|tel[eé]fono|phone|fecha|date)\b[^\]\n]{0,40}\](?!\()/i;
+const NOTA = /(?<!\p{L})x{4,}(?!\p{L})|\((?:pendiente|faltan?|revisar|preguntar|todo|tbd|tbc|check|missing)\s*:[^)]*\)|\[(?:tu|your|nombre|name|insert\w*|empresa|company|direcci[oó]n|address|tel[eé]fono|phone|fecha|date)\b[^\]\n]{0,40}\](?!\()/iu;
 // estas, solo en mayúsculas («poner aquí» es una frase normal) y TODO, solo al empezar («lo tenemos TODO: …»)
 const NOTA_EN_MAYUSCULAS = /(?:^|[.\n]\s*)TODO:|\b(?:FIXME|TBD|TBC|PDTE)\b|\b(?:PONER|AÑADIR|ESCRIBIR|METER|ADD|INSERT|PUT)\b[^.\n]{0,30}\b(?:AQU[IÍ]|HERE)(?!\p{L})/u;
 const PLANTILLA = /^\[/; // «[Name]» también lo escribe un periodista en una cita: avisa, pero no frena
-const BORRADOR = /(?:^|[\n(\[])\s*(?:BORRADOR|DRAFT)\s*(?:[.,:;)\]–-]|$)|\bno publicar\b(?! (?:nada|fotos))|\bNO PUBLICAR\b|\bdo not publish\b/;
+const BORRADOR = /(?:^|[\n(\[])\s*(?:BORRADOR|DRAFT)\s*(?:[.,:;)\]–-]|$)/;
+// como orden suelta: «La familia nos pidió no publicar su nombre» es una frase normal
+const NO_PUBLICAR = /(?:^|[.,:;\n(\[])\s*(?:no publicar|do not publish)(?=\s*(?:[.,:;!)\]\n]|$|todav|a[uú]n\b|hasta|yet))/i;
 // «[12/12/26, 18:45:02] Ana: …» (iPhone) y «12/12/26, 18:45 - Ana: …» (Android)
 const WHATSAPP = /(?:^|\n)\s*(?:\[\d{1,2}[/.]\d{1,2}[/.]\d{2,4},? \d{1,2}:\d{2}[^\]\n]{0,8}\]|\d{1,2}\/\d{1,2}\/\d{2,4},? \d{1,2}:\d{2}[^\n-]{0,6} -) [^:\n]{1,40}:/;
 const USUARIO_Y_CLAVE = /\b(?:usuario|user(?:name)?|login)\s*[:=]\s*\S+[\s,;/|-]*(?:(?:y|and)\s+)?(?:contrase[ñn]a|clave|password|pass)\s*[:=]\s*\S+/i;
 /** «ma?ana», «it?s»: una interrogación en mitad de una palabra es una tilde o un apóstrofo perdido. Fuera, las direcciones («?id=3»). */
 const TILDE_PERDIDA = /\p{L}+\?\p{Ll}+/u;
 const sinDirecciones = (t: string) => t.replace(/\]\([^)]*\)|\S*[/=@]\S*|`[^`]*`/g, " ");
-const IA_SALUDO = /^\W*(?:claro|por supuesto|desde luego|perfecto|sure|certainly|of course|absolutely|here(?:['’]s| is| are)|aqu[ií] (?:tienes|va))\b[^\n:]{0,90}\b(?:versi[oó]n|texto|borrador|propuesta|descripci[oó]n|p[aá]rrafo|version|draft|text|rewrite|description|paragraph)\b[^\n:]{0,60}:/i;
+const IA_SALUDO = /^\W*(?:(?:claro|por supuesto|desde luego|perfecto|sure|certainly|of course|absolutely)\s*[!.,:]|here(?:['’]s| is| are)\b|aqu[ií] (?:tienes|va)\b)(?![^\n:]*\b(?:nuestr[ao]s?|our|my)\b)[^\n:]{0,90}\b(?:versi[oó]n|texto|borrador|descripci[oó]n|p[aá]rrafo|version|draft|text|rewrite|description|paragraph)\b[^\n:]{0,60}:/i;
 const IA_DESPEDIDA = /¿(?:quieres|te gustar[ií]a) que (?:lo|la|los|las) (?:haga|escriba|adapte|acorte|alargue|cambie|traduzca|ajuste|reescriba|convierta)|let me know if you(?:['’]d| would) like (?:me to|any (?:changes|adjustments))|would you like me to (?:make|adjust|rewrite|shorten|change|translate)|como (?:modelo de lenguaje|inteligencia artificial),|as an ai (?:language )?model|contentReference\[oaicite|\bturn\d+search\d+\b/i;
+// Solo frena si habla del texto en sí («tu texto», «más corto») o lleva las marcas de la IA: «¿Quieres que la adapte a tu casa?» lo dice un carpintero
+const IA_SEGURO = /\b(?:tu|del|your|the|este|this) (?:texto|text|p[aá]rrafo|paragraph)\b|\b(?:tono|tone|shorter|more formal)\b|m[aá]s (?:corto|formal|cercano|breve)|oaicite|turn\d+search|modelo de lenguaje|language model/i;
 // una tilde leída con otro alfabeto: «Ã³» era «ó», «â€™» era «’»; el rombo es una letra perdida
 const LETRAS_ROTAS = /Ã[\u0080-\u00AA\u00AC-\u00BA\u00BC-\u00BF]|Â[\u00A0-\u00AA\u00AC-\u00BA]|â€|\uFFFD/;
 export const DE_SU_ORDENADOR = /\b[A-Z]:\\[\w.]|\bfile:\/\/|\bhttps?:\/\/(?:localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)\b/i;
@@ -82,14 +86,14 @@ function queLePasa(texto: string, antes: string, ya: (trozo: string) => boolean)
   if ((m = hay(RELLENO))) return { grave: true, que: `lleva un texto de relleno («${m}…») que se va a leer en la web`, hacer: corta };
   if (TECLADO.test(texto.trim()) && !ya(texto.trim())) return { grave: TECLAS_AL_AZAR.test(texto), que: `parece una prueba («${liso(texto).slice(0, 30)}») y se va a leer en la web`, hacer: corta };
   if ((m = hay(NOTA) ?? hay(NOTA_EN_MAYUSCULAS))) return { grave: !PLANTILLA.test(m), que: `parece que se ha quedado una nota sin quitar: «${m}»`, hacer: "complétala o bórrala, y guarda otra vez" };
-  if ((m = hay(IA_SALUDO) ?? hay(IA_DESPEDIDA))) return { grave: true, que: `parece copiado de una inteligencia artificial con su frase y todo: «${m}…»`, hacer: "borra esa frase y deja solo tu texto" };
+  if ((m = hay(IA_SALUDO) ?? hay(IA_DESPEDIDA))) return { grave: IA_SEGURO.test(texto), que: `parece copiado de una inteligencia artificial con su frase y todo: «${m}…»`, hacer: "borra esa frase y deja solo tu texto" };
   if ((m = hay(LETRAS_ROTAS))) {
     const i = texto.search(LETRAS_ROTAS);
     return { grave: true, que: `tiene letras estropeadas al pegar: «${liso(texto.slice(Math.max(0, i - 12), i + 14))}»`, hacer: "vuelve a escribir esas palabras a mano" };
   }
-  if ((m = hay(BORRADOR))) return { grave: true, que: `lleva escrito que es un borrador («${m}»)`, hacer: "si ya está listo, borra esa frase; si no, espera a terminarlo para guardarlo" };
+  if ((m = hay(BORRADOR) ?? hay(NO_PUBLICAR))) return { grave: true, que: `lleva escrito que es un borrador («${m}»)`, hacer: "si ya está listo, borra esa frase; si no, espera a terminarlo para guardarlo" };
   if ((m = hay(WHATSAPP))) return { grave: true, que: `está copiado de WhatsApp con la hora y el nombre de quien lo mandó: «${m}»`, hacer: "borra ese trozo y deja solo el texto" };
-  if (hay(USUARIO_Y_CLAVE)) return { grave: true, que: "lleva un usuario y su contraseña: los va a poder leer cualquiera", hacer: "bórralos de la web y, si han llegado a publicarse, cambia la contraseña" };
+  if (hay(USUARIO_Y_CLAVE) && !/wi-?fi/i.test(texto)) return { grave: true, que: "lleva un usuario y su contraseña: los va a poder leer cualquiera", hacer: "bórralos de la web y, si han llegado a publicarse, cambia la contraseña" };
   if ((m = sinDirecciones(texto).match(TILDE_PERDIDA)?.[0]) && !ya(m)) return { que: `parece que ha perdido una tilde o un apóstrofo al pegar: «${m}»`, hacer: "vuelve a escribir esas palabras a mano" };
   if ((m = hay(DE_SU_ORDENADOR))) return { grave: ENLACE_DE_SU_ORDENADOR.test(texto), que: "lleva una dirección que solo funciona en tu ordenador: a los demás no les abrirá nada", hacer: "sube el archivo desde el panel, o copia la dirección de la página ya publicada" };
   if ((m = repetido(texto, antes)) && !ya(texto.trim())) return { que: `está pegado dos veces: «${m.slice(0, 50)}${m.length > 50 ? "…" : ""}»`, hacer: "borra una de las dos" };

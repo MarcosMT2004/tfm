@@ -29,11 +29,13 @@ function queLePasa(etiqueta: string, antes: unknown, despues: unknown): { que: s
   const a = typeof antes === "string" ? antes.trim() : "", d = typeof despues === "string" ? despues.trim() : "";
   const campo = etiqueta.split("›").pop()!.trim();
   if (d && (CORREO.test(a) || (!a && /^(correo|e-?mail)$/i.test(campo))))
-    return CORREO.test(d) ? undefined : { grave: true, que: `«${d}» no es un correo: nadie podrá escribirte`, hacer: "revisa que tenga la arroba y el final, como «hola@tuweb.es»" };
+    // varios correos seguidos («a@bar.es, b@bar.es») o con el nombre delante también valen
+    return d.split(/\s*[,;]\s*/).every((x) => CORREO.test(x.replace(/^.*<(.*)>$/, "$1"))) ? undefined : { grave: true, que: `«${d}» no es un correo: nadie podrá escribirte`, hacer: "revisa que tenga la arroba y el final, como «hola@tuweb.es»" };
   if (DE_SU_ORDENADOR.test(d)) return undefined; // lo explica mejor despistes.ts
   if (d && /^https?:\/\/\S+$/i.test(a)) {
-    const bien = /^(https?:\/\/[^\s/]+\.[^\s]+|[/#][^\s]*|mailto:\S+@\S+|tel:\S+|[\w-]+(\.[\w-]+)+(\/\S*)?)$/i.test(d);
-    return bien ? undefined : { grave: true, que: `«${d}» no es una dirección de internet: al pulsar no irá a ningún sitio`, hacer: "abre esa página en el navegador, copia la dirección de arriba y pégala entera" };
+    // lo que abre el navegador: una web (con espacios detrás también), una página de esta, un correo, un teléfono o WhatsApp
+    const bien = /^(https?:\/\/[^\s/]+\.[^\s/]{2,}([/?#].*)?|\.{0,2}[/#?].*|mailto:\S+@\S+.*|(tel|sms|whatsapp|geo|maps|skype):.*\S|[\w-]+(\.[\w-]+)+([/?#].*)?)$/i.test(d);
+    return bien ? undefined : { grave: /\s|^https?:/i.test(d), que: `«${d}» no es una dirección de internet: al pulsar no irá a ningún sitio`, hacer: "abre esa página en el navegador, copia la dirección de arriba y pégala entera" };
   }
   if (d && TELEFONO.test(a) && nacional(a)?.length === 9 && /^[+\d\s().-]+$/.test(d)) {
     const n = nacional(d);
