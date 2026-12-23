@@ -45,6 +45,7 @@ export function archivosDelPanel(carpeta: string, archivoPanel: string): Archivo
     const nombre = entrada.label ?? entrada.name;
     if (entrada.type === "file") {
       const archivo = limpia(entrada.path);
+      if (!existsSync(join(carpeta, archivo))) continue; // el panel nombra un archivo que aún no existe: se crea al guardar
       salida.push({ archivo, formato: formatoDe(archivo, entrada.format), campos: entrada.fields ?? [], etiqueta: nombre });
     } else if (entrada.type === "collection") {
       const dir = join(carpeta, limpia(entrada.path));

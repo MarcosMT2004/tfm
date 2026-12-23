@@ -276,7 +276,7 @@ async function reglasDeLasPruebas(banco: Banco, campos: Campo[], resultados: Res
 
 // ---------- 3. Escribir el panel propuesto ----------
 export function aplicarReglas(textoPanel: string, reglas: Regla[]): string {
-  const doc = YAML.parseDocument(textoPanel);
+  const doc = YAML.parseDocument(textoPanel, { uniqueKeys: false }); // Pages CMS admite una clave repetida
   for (const r of reglas) {
     // no es de un campo: que Pages CMS conserve al guardar lo que el panel no describe (ver ocultos.ts)
     if (r.clave === "merge") {

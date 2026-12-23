@@ -139,12 +139,13 @@ export function rutasDeLaWeb(dir: string): Set<string> {
 }
 
 /**
- * Enlaces a páginas de la propia web que no existen. Se miran en la web ya generada, que es donde se sabe a dónde van,
- * y solo los que ha puesto este cambio. «existe» recibe la ruta sin barras a los lados («carta/vinos»; «» es la portada).
+ * Enlaces a páginas de la propia web que no existen. Se miran en la web ya generada, que es donde se sabe a dónde van:
+ * los que ha puesto este cambio y los que iban a una página que ha desaparecido con él. «existe» recibe la ruta sin barras a los lados («carta/vinos»; «» es la portada).
  */
-export function avisosDeEnlacesPerdidos(cambios: CambioTexto[], paginas: Map<string, string>, existe: (ruta: string) => boolean): Aviso[] {
+export function avisosDeEnlacesPerdidos(cambios: CambioTexto[], paginas: Map<string, string>, existe: (ruta: string) => boolean, antes = new Set<string>()): Aviso[] {
   const avisos: Aviso[] = [];
   const suyos = new Map<string, boolean>(); // enlace → si se encuentra
+  const huerfanas = new Map<string, string>(); // página que ha desaparecido → una que todavía la enlaza
   let alguno = false; // ¿se encuentra algún enlace de la web? Si no, vive en una subcarpeta y no se puede saber
   for (const [pagina, html] of paginas)
     for (const m of html.matchAll(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
@@ -158,11 +159,15 @@ export function avisosDeEnlacesPerdidos(cambios: CambioTexto[], paginas: Map<str
       }
       const carpeta = pagina.replace(/[^/]*$/, "");
       const entera = new URL(ruta.startsWith("/") ? `http://x${ruta}` : `http://x/${carpeta}${ruta}`).pathname;
-      const esta = existe(decodeURIComponent(entera).replace(/^\/+|\/+$/g, ""));
+      const limpia = decodeURIComponent(entera).replace(/^\/+|\/+$/g, "");
+      const esta = existe(limpia);
+      if (!esta && antes.has(limpia)) huerfanas.set(limpia, pagina);
       if (esta && entera !== "/") alguno = true;
       suyos.set(href, (suyos.get(href) ?? false) || esta);
     }
   if (!alguno) return [];
+  for (const [ruta, pagina] of huerfanas)
+    avisos.push({ grave: false, donde: `Página «/${ruta}»`, general: true, que: `ya no existe, pero «/${pagina.replace(/index\.html$/, "")}» todavía la enlaza: quien pulse verá un error`, hacer: "quita también ese enlace, o avisa a Marcos si está en el menú" });
   for (const [href, esta] of suyos) {
     if (esta) continue;
     const c = cambios.find((x) => typeof x.despues === "string" && x.despues.includes(href) && !String(x.antes ?? "").includes(href));

@@ -90,3 +90,12 @@ test("diferencias: borrar una entrada y crear otra distinta no es cambiar el nom
   assert.deepEqual(dif.renombradas, []);
   assert.ok(dif.cambios.length >= 2);
 });
+
+test("diferencias: el panel nombra un archivo que no existe (webs nuevas, 22-12): no se cae, y si el cliente lo crea se ve", () => {
+  const [antes, despues] = [mkdtempSync(join(tmpdir(), "ca-")), mkdtempSync(join(tmpdir(), "cd-"))];
+  const panel = "content:\n  - { name: a, label: Carta, type: file, path: carta.json, fields: [{ name: t, label: Texto, type: string }] }\n";
+  for (const d of [antes, despues]) writeFileSync(join(d, ".pages.yml"), panel);
+  assert.deepEqual(diferencias(antes, despues, ".pages.yml").cambios, []);
+  writeFileSync(join(despues, "carta.json"), '{"t":"Hola"}');
+  assert.equal(diferencias(antes, despues, ".pages.yml").cambios[0].etiqueta, "Carta › Texto");
+});

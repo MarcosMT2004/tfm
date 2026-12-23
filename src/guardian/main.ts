@@ -19,7 +19,7 @@ import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
 import { avisosDeFotos, avisosDeForma, fotosConUbicacion } from "./fotos.js";
 import { avisosDePersonales } from "./personales.js";
-import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par } from "./redirecciones.js";
+import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par, sinLasQueBorro } from "./redirecciones.js";
 import { paginasHtml } from "../cliente-torpe/metamorficas.js";
 import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenido.js";
 import { avisosDelComprobador } from "./comprobador.js";
@@ -246,14 +246,14 @@ async function main() {
     if (!comido.length) avisos.push(...avisosDeCodigoALaVista(dif.cambios, textoDespues));
     avisos.push(...avisosDeMarcasALaVista(dif.cambios, textoDespues));
     // enlaces a páginas de la propia web que no existen (solo si la web se genera: si no, no se sabe qué hay)
-    if (!sinGenerar) avisos.push(...avisosDeEnlacesPerdidos(dif.cambios, htmlDespues, (ruta) => rutasDespues.has(ruta)));
+    if (!sinGenerar) avisos.push(...avisosDeEnlacesPerdidos(dif.cambios, htmlDespues, (ruta) => rutasDespues.has(ruta), rutasDeLaWeb(join(banco.base, cfg.salida))));
     // ronda 6, mejora 7: frases que Marcos no quiere que desaparezcan (no frena: puede ser a propósito)
     for (const f of frasesPerdidas(textoAntes, textoDespues, cfg.frases ?? []))
       avisos.push({ grave: false, donde: "La web", que: `con este cambio ya no sale «${f}» en ninguna página`, hacer: "Si lo has quitado a propósito, no pasa nada; si no, vuelve a ponerlo en el panel", general: true });
   }
   // si la web tiene archivo de redirecciones, se añaden en la versión nueva (el flujo de GitHub lo sube)
   if (cfg.redirecciones) anadirRedirecciones(despues, cfg.redirecciones, pares);
-  avisos.push(...avisosDeRedirecciones(pares, !!cfg.redirecciones, dif.entradasBorradas.length > 0));
+  avisos.push(...avisosDeRedirecciones(sinLasQueBorro(pares, dif.entradasBorradas.filter((e) => !dif.renombradas.some((r) => r.de === e)).length), !!cfg.redirecciones, dif.entradasBorradas.length > 0));
 
   // la página que se enseña en la vista previa: donde se ve el cambio
   const paginaVista = capturas && existsSync(copiaDespues) ? elegirPagina(paginasHtml(join(banco.base, cfg.salida)), paginasHtml(copiaDespues), dif.cambios) : undefined;

@@ -88,6 +88,13 @@ export function anadirRedirecciones(carpeta: string, archivo: string, pares: Par
   return nuevas;
 }
 
+/** Si el cliente ha borrado una entrada (el panel ya le pide confirmarlo) y desaparece su página, es lo que quería: no se
+ * le avisa de lo que acaba de hacer. Si desaparecen más páginas que entradas ha borrado, sí. */
+export function sinLasQueBorro(pares: Par[], borradas: number): Par[] {
+  const sinPagina = pares.filter((p) => !p.a).length;
+  return sinPagina <= borradas ? pares.filter((p) => p.a) : pares;
+}
+
 /** Avisos leves: no se frena, porque cambiar el nombre o borrar una página puede ser a propósito. */
 /** «seBorroAlgo»: el cliente ha borrado alguna entrada. Si no, que desaparezca una página es raro (en Ajat,
  * guardar la página legal le quitaba el dato oculto «draft: false» y la página dejaba de salir). */

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { anadirRedirecciones, avisosDeRedirecciones, emparejar, urlDePagina } from "./redirecciones.js";
+import { anadirRedirecciones, avisosDeRedirecciones, emparejar, urlDePagina, sinLasQueBorro } from "./redirecciones.js";
 
 test("urlDePagina: la dirección que se comparte de cada archivo generado", () => {
   assert.equal(urlDePagina("decouvrir/environs/index.html"), "/decouvrir/environs/");
@@ -85,4 +85,11 @@ test("emparejar: el menú y el pie (lo que sale en todas las páginas) no cuenta
     ["noticias/feria/index.html", `${menu} Estaremos en la feria de arte de mayo`],
   ]);
   assert.deepEqual(emparejar(antes, despues), [{ de: "/obras/rojo/", a: undefined }]);
+});
+
+test("borrar una entrada a propósito no avisa de que su página ya no existe; si desaparecen más, sí (webs nuevas, 22-12)", () => {
+  const pares = [{ de: "/obras/roja/", a: undefined }, { de: "/obras/azul/", a: "/obras/azul-2/" }];
+  assert.deepEqual(sinLasQueBorro(pares, 1), [pares[1]]);
+  assert.deepEqual(sinLasQueBorro([...pares, { de: "/contacto/", a: undefined }], 1).length, 3);
+  assert.deepEqual(sinLasQueBorro(pares, 0), pares);
 });

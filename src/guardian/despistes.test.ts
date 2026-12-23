@@ -110,6 +110,13 @@ test("enlaces a páginas de la web que no existen", () => {
   assert.deepEqual(avisosDeEnlacesPerdidos(cambio("[x](/blog/no/)"), new Map([["index.html", '<a href="/blog/a/">A</a><a href="/blog/no/">x</a>']]), () => false), []);
 });
 
+test("una página borrada que otra sigue enlazando", () => {
+  const html = new Map([["index.html", '<a href="/carta/">Carta</a><a href="/taller/">Taller</a><a href="/nunca/">x</a>']]);
+  const a = avisosDeEnlacesPerdidos([], html, (r) => r === "carta", new Set(["carta", "taller"]));
+  assert.equal(a.length, 1); // «/nunca/» ya estaba rota antes
+  assert.match(a[0].donde + a[0].que, /taller.*todavía la enlaza/);
+});
+
 const campos = [{ name: "title", label: "Título", type: "string" }, { name: "date", type: "date" }, { name: "body", label: "Texto", type: "rich-text" }] as any[];
 const texto100 = (t: string) => `${t}. `.repeat(12);
 const hermanas = [1, 2, 3].map((n) => ({ nombre: `noticia-${n}`, datos: { title: `Noticia ${n}`, date: `2026-0${n}-01`, body: texto100(`Cosas del mes ${n}`) } }));

@@ -51,7 +51,8 @@ test("Contenido: avisa si un valor es mucho más largo que lo aprendido (margen 
   assert.equal(incumple(largo, "Retrato", 0.5), undefined);
   assert.equal(incumple(largo, "Un título bastante más largo de lo normal", 0.5), "mide 41 letras y los demás, entre 8 y 12");
   assert.equal(incumple(largo, "Un título algo más largo", 0), undefined); // 24 letras: menos de 12 + 15 de holgura
-  assert.equal(incumple(largo, "Un título bastante más largo", 0), "mide 28 letras y los demás, entre 8 y 12");
+  assert.equal(incumple(largo, "Un título bastante más largo", 0), undefined); // 28 letras caben en cualquier sitio
+  assert.equal(incumple(largo, "Un título bastante más largo ya", 0), "mide 31 letras y los demás, entre 8 y 12");
   assert.equal(incumple(largo, "Sol", 0.5), undefined); // por corto no se avisa
   assert.equal(incumple(palabra, "Superextraordinario", 0.5), "tiene una palabra de 19 letras y en los demás la más larga tiene 8");
   const [rango, entero] = aprender({ tipo: "number", valores: [2019, 2021, 2024] });

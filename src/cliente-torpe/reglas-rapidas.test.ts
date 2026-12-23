@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { reglasRapidas } from "./reglas-rapidas.js";
+import { aplicarReglas } from "./reglas.js";
 
 function web(panel: string, archivos: Record<string, unknown>): string {
   const d = mkdtempSync(join(tmpdir(), "rapidas-"));
@@ -110,4 +111,10 @@ test("juntarReglas: las del Cliente Torpe mandan; de las rápidas solo entra lo 
     { ...base, campo: "a.t", clave: "required" as const, valor: true },
   ];
   assert.deepEqual(juntarReglas(medidas, rapidas).map((r) => String(r.valor)), [medidas[0].valor, "^[^<>]*$", "true"]);
+});
+
+test("aplicarReglas: un panel con una clave repetida, que Pages CMS admite, también se puede mejorar (webs nuevas, 22-12)", () => {
+  const panel = "content:\n  - name: a\n    type: file\n    path: a.json\n    fields:\n      - name: t\n        type: string\n        required: true\n        required: true\n";
+  const regla = { campo: "a.t", defRuta: { entrada: 0, nombres: ["t"] }, clave: "maxlength", valor: 40, porque: "", origen: "prueba" } as any;
+  assert.match(aplicarReglas(panel, [regla]), /maxlength: 40/);
 });
