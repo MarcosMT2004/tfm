@@ -138,6 +138,19 @@ export function rutasDeLaWeb(dir: string): Set<string> {
   return rutas;
 }
 
+const enlacesDe = (html: string) => [...html.matchAll(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map((m) => (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&").trim());
+
+/** A dónde va un enlace, desde la raíz y sin barras a los lados; undefined si sale de la web o no se puede leer. */
+function rutaDe(href: string, pagina: string): string | undefined {
+  if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(href)) return undefined;
+  try {
+    const ruta = decodeURIComponent(new URL(href, `http://x/${pagina}`).pathname);
+    return ruta.replace(/^\/+|\/+$/g, "");
+  } catch {
+    return undefined; // un «%» suelto: no se puede leer
+  }
+}
+
 /**
  * Enlaces a páginas de la propia web que no existen. Se miran en la web ya generada, que es donde se sabe a dónde van:
  * los que ha puesto este cambio y los que iban a una página que ha desaparecido con él. «existe» recibe la ruta sin barras a los lados («carta/vinos»; «» es la portada).
@@ -146,26 +159,17 @@ export function avisosDeEnlacesPerdidos(cambios: CambioTexto[], paginas: Map<str
   const avisos: Aviso[] = [];
   const suyos = new Map<string, boolean>(); // enlace → si se encuentra
   const huerfanas = new Map<string, string>(); // página que ha desaparecido → una que todavía la enlaza
-  let alguno = false; // ¿se encuentra algún enlace de la web? Si no, vive en una subcarpeta y no se puede saber
-  for (const [pagina, html] of paginas)
-    for (const m of html.matchAll(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
-      const href = (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&").trim();
-      if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(href)) continue;
-      let ruta = href.split(/[?#]/)[0];
-      try {
-        ruta = decodeURIComponent(ruta);
-      } catch {
-        continue; // un «%» suelto: no se puede leer
-      }
-      const carpeta = pagina.replace(/[^/]*$/, "");
-      const entera = new URL(ruta.startsWith("/") ? `http://x${ruta}` : `http://x/${carpeta}${ruta}`).pathname;
-      const limpia = decodeURIComponent(entera).replace(/^\/+|\/+$/g, "");
-      const esta = existe(limpia);
-      if (!esta && antes.has(limpia)) huerfanas.set(limpia, pagina);
-      if (esta && entera !== "/") alguno = true;
-      suyos.set(href, (suyos.get(href) ?? false) || esta);
-    }
-  if (!alguno) return [];
+  const deDentro = [...paginas].flatMap(([pagina, html]) => enlacesDe(html).map((href) => ({ pagina, href, ruta: rutaDe(href, pagina) }))).filter((e): e is { pagina: string; href: string; ruta: string } => e.ruta !== undefined);
+  // si la web vive en una subcarpeta («usuario.github.io/taller/»), sus enlaces empiezan por ella: hay que quitarla
+  const abren = (sub: string) => deDentro.filter((e) => e.ruta.startsWith(sub) && e.ruta !== "" && existe(e.ruta.slice(sub.length))).length;
+  const subcarpeta = ["", ...new Set(deDentro.map((e) => e.ruta.split("/")[0]).filter(Boolean).map((x) => `${x}/`))].sort((x, y) => abren(y) - abren(x))[0];
+  if (!abren(subcarpeta)) return []; // no se encuentra ningún enlace de la web: no se sabe cómo van, y se calla
+  for (const { pagina, href, ruta } of deDentro) {
+    const limpia = `${ruta}/`.startsWith(subcarpeta) ? ruta.slice(subcarpeta.length) : ruta;
+    const esta = ruta === "" || ((subcarpeta === "" || limpia !== ruta) && existe(limpia)); // en una subcarpeta, «/carta» a secas se sale de la web
+    if (!esta && antes.has(limpia)) huerfanas.set(limpia, pagina);
+    suyos.set(href, (suyos.get(href) ?? false) || esta);
+  }
   for (const [ruta, pagina] of huerfanas)
     avisos.push({ grave: false, donde: `Página «/${ruta}»`, general: true, que: `ya no existe, pero «/${pagina.replace(/index\.html$/, "")}» todavía la enlaza: quien pulse verá un error`, hacer: "quita también ese enlace, o avisa a Marcos si está en el menú" });
   for (const [href, esta] of suyos) {

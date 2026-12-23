@@ -11,3 +11,10 @@ test("si la foto que había en ese hueco ya se recortaba igual, la nueva no se a
   assert.equal(sinRecorteDeAntes([p("nueva.jpg", 60)], [], cambios).length, 1, "la de antes se veía entera");
   assert.equal(sinRecorteDeAntes([p("otra.jpg", 60)], [p("vieja.jpg", 60)], cambios).length, 1, "es otra foto");
 });
+
+test("recorte de antes: también si la web cambia el nombre de las fotos al generarse (Astro, webs nuevas del 22-12)", () => {
+  const recorte = (foto: string, pct: number) => ({ tipo: "foto-recortada", detalle: `/_astro/${foto} · se corta el ${pct} % de la foto · index.html` });
+  const cambios = [{ antes: "/src/assets/portada.jpg", despues: "/src/assets/nueva-foto.jpg" }];
+  assert.deepEqual(sinRecorteDeAntes([recorte("nueva-foto.BFWs7td8_1SDPW8.webp", 55)], [recorte("portada.C3xA91_Z2k.webp", 55)], cambios), []);
+  assert.equal(sinRecorteDeAntes([recorte("nueva-foto.BFWs7td8_1SDPW8.webp", 80)], [recorte("portada.C3xA91_Z2k.webp", 55)], cambios).length, 1);
+});

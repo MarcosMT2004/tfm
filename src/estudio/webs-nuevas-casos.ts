@@ -42,6 +42,12 @@ const RELLENO = {
   es: "Este año hay cosas nuevas y también las de siempre. Ven a verlas con calma, sin prisa y con quien quieras. ",
   en: "This year there is something new, and also the usual. Come and see it slowly, with whoever you want. ",
 };
+// El texto de la entrada nueva. Al principio era la frase de arriba repetida cuatro veces; se cambió al ver que el
+// Guardián nuevo avisaba, con razón, de que estaba repetida.
+const ENTRADA = {
+  es: "El sábado montamos un taller para hacer adornos con piñas, cuerda y papel. No hace falta saber nada: traed ropa que se pueda manchar y ganas. Empezamos a las once y a la una lo dejamos todo recogido. Quien quiera se queda después a merendar chocolate con bizcocho en el patio, si no llueve.",
+  en: "On Saturday we are running a workshop to make ornaments with pine cones, string and paper. You don't need any experience: just bring old clothes and a good mood. We start at eleven and everything is tidied up by one. Anyone who likes can stay for hot chocolate and cake in the yard, unless it rains.",
+};
 
 export function ponerValor(x: Contexto, e: Elegido, nuevo: (v: any) => any) {
   cambiarDatos(x.carpeta, e.campo.archivo, e.campo.formato, e.campo.ruta, nuevo);
@@ -120,7 +126,7 @@ export const CASOS: Caso[] = [
   nueva(false, { id: "fecha-nueva", que: "cambia una fecha por la de hace unos días", campo: "fecha", valor: (v) => esFecha(v).replace(/^\d{4}-\d{2}-\d{2}/, "2026-12-18") }),
   nueva(false, { id: "elemento-de-mas", que: "añade un elemento a una lista", campo: "lista", valor: (l, x) => { const k = Object.keys(l[0]).find((n) => typeof l[0][n] === "string" && !/[/.@]/.test(l[0][n]) && l[0][n].length > 3 && !/^(id|slug|type|tipo|icon)/i.test(n)); return [...l, { ...l.at(-1), ...(k ? { [k]: t(x, "Hecho este invierno", "Made this winter") } : {}) }]; } }),
   nueva(false, { id: "elemento-de-menos", que: "quita el último elemento de una lista", campo: "lista", valor: (l) => l.slice(0, -1) }),
-  nueva(false, { id: "entrada-nueva", que: "publica una entrada nueva y completa", campo: "coleccion", hacer: (x) => nuevaEntrada(x, (d, c) => ({ ...d, [c.titulo]: t(x, "Taller de Navidad para familias", "Christmas workshop for families"), ...(c.fecha ? { [c.fecha]: typeof d[c.fecha] === "string" ? d[c.fecha].replace(/^\d{4}-\d{2}-\d{2}/, "2026-12-20") : "2026-12-20" } : {}), ...(c.texto ? { [c.texto]: RELLENO[x.idioma].repeat(4).trim() } : {}) })) }),
+  nueva(false, { id: "entrada-nueva", que: "publica una entrada nueva y completa", campo: "coleccion", hacer: (x) => nuevaEntrada(x, (d, c) => ({ ...d, [c.titulo]: t(x, "Taller de Navidad para familias", "Christmas workshop for families"), ...(c.fecha ? { [c.fecha]: typeof d[c.fecha] === "string" ? d[c.fecha].replace(/^\d{4}-\d{2}-\d{2}/, "2026-12-20") : "2026-12-20" } : {}), ...(c.texto ? { [c.texto]: ENTRADA[x.idioma] } : {}) })) }),
   nueva(false, { id: "entrada-borrada", que: "borra una entrada vieja", campo: "coleccion", vale: (c) => (c.coleccion?.entradas.length ?? 0) >= 3, hacer: (x) => rmSync(entrada(x, x.campos.coleccion!, 1).ruta) }),
 
   // ---------- los despistes con otras palabras (malos) ----------

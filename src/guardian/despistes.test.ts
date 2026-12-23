@@ -106,6 +106,12 @@ test("enlaces a páginas de la web que no existen", () => {
   assert.deepEqual(ver("mailto:a@b.es"), []);
   // el enlace no lo ha puesto este cambio
   assert.deepEqual(ver("/no-existe/", "Hola a todos"), []);
+  // una web en una subcarpeta (usuario.github.io/taller/): sus enlaces la llevan delante
+  const sub = (href: string) => avisosDeEnlacesPerdidos(cambio(`[x](${href})`), new Map([["index.html", `<a href="/taller/carta/">C</a><a href="/taller/carta/#vinos">V</a><a href="/taller/">I</a><a href="${href}">x</a>`]]), existe);
+  assert.equal(sub("/no-existe/").length, 1);
+  assert.equal(sub("/taller/no-existe/").length, 1);
+  assert.equal(sub("/carta/").length, 1); // sin la subcarpeta tampoco abre
+  assert.deepEqual([...sub("/taller/carta/"), ...sub("/taller/"), ...sub("/")], []);
   // si ningún enlace de la web se encuentra (vive en una subcarpeta), no se sabe: se calla
   assert.deepEqual(avisosDeEnlacesPerdidos(cambio("[x](/blog/no/)"), new Map([["index.html", '<a href="/blog/a/">A</a><a href="/blog/no/">x</a>']]), () => false), []);
 });
