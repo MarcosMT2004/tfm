@@ -24,6 +24,12 @@ interface Trabajo {
   ocupado: boolean;
 }
 
+/** Un texto largo puede sacar de la pantalla varias cosas de la misma página: se cuenta una vez, la primera. */
+function unaVezPorPantalla(ps: Problema[]): Problema[] {
+  const sitio = (p: Problema) => p.firma.replace(/ \([^()]*\)$/, ""); // «se-sale: index.html en movil (p.gris)», sin el elemento
+  return ps.filter((p, i) => p.tipo !== "se-sale" || ps.findIndex((q) => q.tipo === "se-sale" && sitio(q) === sitio(p)) === i);
+}
+
 export class Banco {
   panel!: Panel;
   base!: string;
@@ -128,7 +134,7 @@ export class Banco {
       despues?.(t.carpeta); // para mirar la web generada antes de que la copia se use para otra cosa
       if (todos) return r;
       await this.mirarBase(r);
-      return { ...r, problemas: r.problemas.filter((p) => !this.yaRotas.has(this.clave(p))) };
+      return { ...r, problemas: unaVezPorPantalla(r.problemas.filter((p) => !this.yaRotas.has(this.clave(p)))) };
     } finally {
       this.soltar(t);
     }

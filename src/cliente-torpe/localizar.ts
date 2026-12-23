@@ -9,10 +9,10 @@
  * Es «localizar el fallo probando», como hace LocaliCSS (2026) con los cambios de tamaño de pantalla,
  * pero con los fallos que provoca el contenido.
  *
- * MEDIR (detector.ts) marca el elemento con data-torpe-culpable. Se manda al navegador como texto.
+ * MEDIR (detector.ts) marca cada elemento que se sale con data-torpe-culpable="0", "1"… Se manda al navegador como texto.
  */
-export const LOCALIZAR = String.raw`(() => {
-  const el = document.querySelector("[data-torpe-culpable]");
+export const localizar = (n: number) => String.raw`(() => {
+  const el = document.querySelector('[data-torpe-culpable="${n}"]');
   if (!el) return "";
   const ancho = document.documentElement.clientWidth;
   // lo mismo que mide MEDIR: el borde derecho del texto (o de la caja, si es una foto)

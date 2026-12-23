@@ -162,3 +162,15 @@ test("mirarEnNavegador: el mismo error de JavaScript es el mismo aunque cambie e
   assert.match(firmas[0], /no carga \/a\.js/);
   assert.equal(firmas[0], firmas[1]);
 });
+
+test("mirarEnNavegador: un adorno que ya se sale no tapa al texto que se sale (Tierra Llana, 23-12)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "torpe-adorno-"));
+  const punto = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  writeFileSync(join(dir, "index.html"), `<body style="overflow-x:clip"><p class="gris">${"m".repeat(90)}</p><img class="deco" src="${punto}" style="position:absolute;left:350px;width:200px;height:20px"></body>`);
+  const { server, url } = await servir(dir);
+  const browser = await chromium.launch();
+  const movil = (await mirarEnNavegador(browser, url, ["index.html"])).filter((p) => p.tipo === "se-sale" && /movil/.test(p.firma));
+  await browser.close();
+  server.close();
+  assert.deepEqual(movil.map((p) => p.firma.match(/\((.*)\)/)![1]).sort(), ["img.deco", "p.gris"]);
+});

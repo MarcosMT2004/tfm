@@ -16,7 +16,7 @@ import { extname, join, posix, relative } from "node:path";
 import { Browser } from "playwright";
 import { ConfigWeb } from "./config.js";
 import { FotoMedida, fotosRecortadas } from "./recorte.js";
-import { LOCALIZAR } from "./localizar.js";
+import { localizar } from "./localizar.js";
 
 export interface Problema {
   tipo: string;
@@ -183,7 +183,9 @@ export function servir(carpeta: string): Promise<{ server: Server; url: string }
 // desliza (overflow-x: auto/scroll) no cuenta, porque está fuera a propósito.
 const MEDIR = String.raw`(() => {
           const ancho = document.documentElement.clientWidth;
-          let culpable = "", exceso = 0, trozo = "";
+          // todos los que se salen, uno por tipo («p.gris», «img.deco»): con solo el primero, un adorno que ya se
+          // salía tapaba al texto que acaba de escribir el cliente (prueba con usuarios, 23-12)
+          const fuera = [];
           const visible = (el) => {
             const st = getComputedStyle(el);
             return st.visibility !== "hidden" && st.display !== "none" && Number(st.opacity) > 0;
@@ -219,18 +221,18 @@ const MEDIR = String.raw`(() => {
               if (["hidden", "clip"].includes(st.overflowX) && a.getBoundingClientRect().right <= ancho + 1) { oculto = true; break; }
             }
             if (dentroDeCarrusel || oculto) continue;
-            el.setAttribute("data-torpe-culpable", ""); // para localizar.ts
-            culpable = el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "");
-            exceso = Math.round(b.right - ancho);
-            trozo = el.tagName === "IMG" ? "foto " + (el.getAttribute("src") || "") : (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
-            break;
+            const culpable = el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "");
+            if (fuera.some((x) => x.culpable === culpable)) continue;
+            el.setAttribute("data-torpe-culpable", fuera.length); // para localizar.ts
+            const trozo = el.tagName === "IMG" ? "foto " + (el.getAttribute("src") || "") : (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
+            fuera.push({ culpable, trozo, exceso: Math.round(b.right - ancho) });
           }
           const texto = document.body.innerText;
           const raro = (texto.match(/\b(None|undefined|NaN)\b|\[object Object\]|(?<![\w-])null(?![\w-])/) ?? [])[0] ?? "";
           // fotos visibles ya cargadas: tamaño real, tamaño de la caja y cómo se ajustan (lo cuenta recorte.ts)
           const fotos = Array.from(document.images).filter((i) => i.complete && i.naturalWidth && i.offsetWidth && visible(i))
             .map((i) => ({ src: i.getAttribute("src") || "", nw: i.naturalWidth, nh: i.naturalHeight, w: i.offsetWidth, h: i.offsetHeight, ajuste: getComputedStyle(i).objectFit }));
-          return { sale: !!culpable, culpable, raro, ancho: exceso, trozo, fotos };
+          return { fuera, raro, fotos };
         })()`;
 
 /** Páginas abiertas a la vez. Casi todo el tiempo es esperar a que terminen de cargar, así que se espera por varias. */
@@ -265,12 +267,12 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
         await page.waitForTimeout(400);
         // las fotos que cargan tarde («lazy», solo al bajar) se piden ya, para ver si existen
         if (await page.evaluate(`(() => { const l = [...document.querySelectorAll('img[loading="lazy"]')]; l.forEach((i) => (i.loading = "eager")); return l.length; })()`)) await page.waitForTimeout(400);
-        const r = (await page.evaluate(MEDIR)) as { sale: boolean; culpable: string; raro: string; ancho: number; trozo: string; fotos: FotoMedida[] };
+        const r = (await page.evaluate(MEDIR)) as { fuera: { culpable: string; exceso: number; trozo: string }[]; raro: string; fotos: FotoMedida[] };
         for (const f of fotosRecortadas(r.fotos))
           problemas.push({ tipo: "foto-recortada", firma: `foto-recortada: ${tipoDePagina(pagina)} en ${nombrePantalla} (${f.src})`, detalle: `${f.src} · se corta el ${f.oculto} % de la foto · ${pagina}` });
-        if (r.sale) {
-          const arreglo = String(await page.evaluate(LOCALIZAR).catch(() => "")) || undefined;
-          problemas.push({ tipo: "se-sale", firma: `se-sale: ${tipoDePagina(pagina)} en ${nombrePantalla} (${r.culpable || "?"})`, detalle: `${r.ancho}px fuera de la pantalla · ${pagina} · «${r.trozo}»`, arreglo });
+        for (const [i, f] of r.fuera.entries()) {
+          const arreglo = String(await page.evaluate(localizar(i)).catch(() => "")) || undefined;
+          problemas.push({ tipo: "se-sale", firma: `se-sale: ${tipoDePagina(pagina)} en ${nombrePantalla} (${f.culpable})`, detalle: `${f.exceso}px fuera de la pantalla · ${pagina} · «${f.trozo}»`, arreglo });
         }
         if (r.raro) problemas.push({ tipo: "texto-tecnico", firma: `texto-tecnico: «${r.raro}» en ${tipoDePagina(pagina)}`, detalle: r.raro });
       } catch (e: any) {
