@@ -1,0 +1,18 @@
+[
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"precio-sin-decidir","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"aqui-va-una-foto","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"codigos-de-letras","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"enviado-desde-el-movil","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"respuesta-de-correo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"tecla-pulsada","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"Projects «2025-08-09-cxxcxcxc» › title","que":"parece una prueba («aaaaaaaa») y se va a leer en la web"}],"segundos":4},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"saltos-escritos","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"entrada-sin-titulo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"Projects «2026-12-20-nueva-del-cliente»","que":"es igual que «projects»: saldrá dos veces en la web"}],"segundos":4},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"oferta-en-el-titulo","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"desde-1926","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"clave-del-wifi","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"taller-de-borradores","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"preguntas-seguidas","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"hora-y-guia","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"web-escrita-en-el-texto","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"TMJC-Ministry-of-Making.github.io","caso":"risa-y-repeticion","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3}
+]

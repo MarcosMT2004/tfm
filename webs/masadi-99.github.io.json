@@ -1,0 +1,10 @@
+{
+  "nombre": "masadi-99.github.io",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html"
+  ],
+  "limiteArchivoMB": 100
+}

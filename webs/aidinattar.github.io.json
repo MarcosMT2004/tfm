@@ -1,0 +1,10 @@
+{
+  "nombre": "aidinattar.github.io",
+  "construir": "{python} scripts/build_content.py",
+  "panel": ".pages.yml",
+  "salida": ".",
+  "paginas": [
+    "google4083dfcedcc5d554.html"
+  ],
+  "limiteArchivoMB": 100
+}

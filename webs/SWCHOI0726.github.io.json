@@ -1,0 +1,17 @@
+{
+  "nombre": "SWCHOI0726.github.io",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html",
+    "about.html",
+    "google8db72deac9e48087.html",
+    "markdown.html",
+    "navera438f54266af73b5727ecd621930b57d.html",
+    "nmp.html",
+    "resume.html",
+    "talkmap.html"
+  ],
+  "limiteArchivoMB": 100
+}

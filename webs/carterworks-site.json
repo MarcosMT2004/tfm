@@ -1,0 +1,10 @@
+{
+  "nombre": "carterworks-site",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": [
+    "index.html"
+  ],
+  "limiteArchivoMB": 100
+}

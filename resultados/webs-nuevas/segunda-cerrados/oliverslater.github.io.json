@@ -1,0 +1,19 @@
+[
+{"web":"oliverslater.github.io","caso":"precio-sin-decidir","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":24},
+{"web":"oliverslater.github.io","caso":"aqui-va-una-foto","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":20},
+{"web":"oliverslater.github.io","caso":"enlace-con-espacio","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":true,"reglas":true,"guardian":true,"frenado":true,"avisos":[{"grave":true,"donde":"CV Profile › Website","que":"«https://www.oliver-slater.co .uk» no es una dirección de internet: al pulsar no irá a ningún sitio"}],"segundos":3},
+{"web":"oliverslater.github.io","caso":"enlace-recortado","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":18},
+{"web":"oliverslater.github.io","caso":"codigos-de-letras","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":true,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"CV Profile › Professional Title","que":"el texto «Hi, I'm Oliver Slater.Bread &amp; coffee&nbsp;today» se sale de la pantalla en el móvil"}],"segundos":18},
+{"web":"oliverslater.github.io","caso":"enviado-desde-el-movil","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":13},
+{"web":"oliverslater.github.io","caso":"respuesta-de-correo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":14},
+{"web":"oliverslater.github.io","caso":"tecla-pulsada","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":true,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"CV Profile › Full Name","que":"parece una prueba («aaaaaaaa») y se va a leer en la web"}],"segundos":16},
+{"web":"oliverslater.github.io","caso":"saltos-escritos","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":13},
+{"web":"oliverslater.github.io","caso":"oferta-en-el-titulo","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":true,"guardian":false,"frenado":false,"avisos":[],"segundos":17},
+{"web":"oliverslater.github.io","caso":"desde-1926","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":12},
+{"web":"oliverslater.github.io","caso":"clave-del-wifi","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":12},
+{"web":"oliverslater.github.io","caso":"taller-de-borradores","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":true,"guardian":false,"frenado":false,"avisos":[],"segundos":13},
+{"web":"oliverslater.github.io","caso":"preguntas-seguidas","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":11},
+{"web":"oliverslater.github.io","caso":"hora-y-guia","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":10},
+{"web":"oliverslater.github.io","caso":"web-escrita-en-el-texto","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":10},
+{"web":"oliverslater.github.io","caso":"risa-y-repeticion","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":10}
+]

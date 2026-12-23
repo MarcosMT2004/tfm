@@ -1,5 +1,5 @@
 // Lo primero de Resultados (ronda 19): qué hace el Guardián con los errores en webs que no había visto nunca.
-// Detectar no es evitar: la mayoría de los errores se publican con un aviso, así que frenar y avisar van por separado.
+// Detectar no es evitar: la mitad de los errores se publican con un aviso, así que frenar y avisar van por separado.
 // Qué medida se enseña lo dice resultados/webs-nuevas/reservadas.json.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -52,6 +52,6 @@ export function bloqueWebsNuevas(r: Reservadas | undefined): Html {
     ${barra(malos, "los frena", "se publican y avisa", "se le escapan")}</div>
     <div><h2>Con un cambio que estaba bien</h2>
     ${barra(normales, normales.frenados === 1 ? "lo frena" : "los frena", "se publican, pero avisa sin motivo", "pasan sin decir nada")}</div></div>
-    <p class="resultado-nota">Frena lo que deja la web rota. Lo demás se publica y lo dice, para no parar al cliente por algo dudoso.</p>
+    <p class="resultado-nota">Frena lo que deja la web rota y lo que nadie publicaría queriendo, como «lorem ipsum» o una nota sin quitar. Lo demás se publica y lo dice, para no parar al cliente por algo dudoso.</p>
   </section>`;
 }

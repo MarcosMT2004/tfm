@@ -1,0 +1,11 @@
+{
+  "nombre": "rudysaputra-website",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist/client",
+  "paginas": [
+    "index.html",
+    "FooterConfig.html"
+  ],
+  "limiteArchivoMB": 100
+}

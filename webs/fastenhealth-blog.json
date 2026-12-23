@@ -1,0 +1,17 @@
+{
+  "nombre": "fastenhealth-blog",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html",
+    "a-conversation-about-consent-part-1.html",
+    "april-2023-update.html",
+    "aug-2023-update.html",
+    "author-jason.html",
+    "authors-list.html",
+    "bring-your-own-identity.html",
+    "categories.html"
+  ],
+  "limiteArchivoMB": 100
+}

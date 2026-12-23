@@ -1,0 +1,10 @@
+{
+  "nombre": "TMJC-Ministry-of-Making.github.io",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "public",
+  "paginas": [
+    "index.html"
+  ],
+  "limiteArchivoMB": 100
+}

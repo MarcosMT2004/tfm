@@ -1,0 +1,18 @@
+[
+{"web":"microblog","caso":"precio-sin-decidir","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":11},
+{"web":"microblog","caso":"aqui-va-una-foto","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":11},
+{"web":"microblog","caso":"codigos-de-letras","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"Projects «1» › Project name","que":"es raro: tiene una palabra de 17 letras y en los demás la más larga tiene 9 (en 5 sitios de la web)"}],"segundos":9},
+{"web":"microblog","caso":"enviado-desde-el-movil","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":9},
+{"web":"microblog","caso":"respuesta-de-correo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":7},
+{"web":"microblog","caso":"tecla-pulsada","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"Thoughts «1» › Title","que":"parece una prueba («aaaaaaaa») y se va a leer en la web"}],"segundos":6},
+{"web":"microblog","caso":"saltos-escritos","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":9},
+{"web":"microblog","caso":"entrada-sin-titulo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":true,"reglas":false,"guardian":true,"frenado":true,"avisos":[{"grave":true,"donde":"Projects «2026-12-20-nueva-del-cliente» › Project name","que":"es obligatorio y está vacío"},{"grave":false,"donde":"Projects «2026-12-20-nueva-del-cliente»","que":"«Project name» está en blanco, y las demás lo tienen todas relleno"},{"grave":false,"donde":"Projects «2026-12-20-nueva-del-cliente» › Project details","que":"tiene el mismo texto que «5»"}],"segundos":3},
+{"web":"microblog","caso":"oferta-en-el-titulo","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":10},
+{"web":"microblog","caso":"desde-1926","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":10},
+{"web":"microblog","caso":"clave-del-wifi","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":12},
+{"web":"microblog","caso":"taller-de-borradores","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":13},
+{"web":"microblog","caso":"preguntas-seguidas","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":12},
+{"web":"microblog","caso":"hora-y-guia","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":12},
+{"web":"microblog","caso":"web-escrita-en-el-texto","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":12},
+{"web":"microblog","caso":"risa-y-repeticion","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":12}
+]

@@ -1,0 +1,16 @@
+[
+{"web":"SWCHOI0726.github.io","caso":"precio-sin-decidir","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":6},
+{"web":"SWCHOI0726.github.io","caso":"aqui-va-una-foto","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"enviado-desde-el-movil","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"respuesta-de-correo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"tecla-pulsada","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"News & Activities «2026-10-31-barrier-free-campus-tour» › Title","que":"parece una prueba («aaaaaaaa») y se va a leer en la web"}],"segundos":8},
+{"web":"SWCHOI0726.github.io","caso":"saltos-escritos","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"oferta-en-el-titulo","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":8},
+{"web":"SWCHOI0726.github.io","caso":"desde-1926","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"clave-del-wifi","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"taller-de-borradores","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":9},
+{"web":"SWCHOI0726.github.io","caso":"preguntas-seguidas","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"hora-y-guia","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"web-escrita-en-el-texto","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4},
+{"web":"SWCHOI0726.github.io","caso":"risa-y-repeticion","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":4}
+]

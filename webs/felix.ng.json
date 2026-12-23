@@ -1,0 +1,16 @@
+{
+  "nombre": "felix.ng",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "docs",
+  "paginas": [
+    "index.html",
+    "blog-index.html",
+    "private-sites.html",
+    "the-editor.html",
+    "themes.html",
+    "using-tags.html",
+    "welcome.html"
+  ],
+  "limiteArchivoMB": 100
+}

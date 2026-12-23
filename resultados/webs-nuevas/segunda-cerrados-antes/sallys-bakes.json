@@ -1,0 +1,17 @@
+[
+{"web":"sallys-bakes","caso":"precio-sin-decidir","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"sallys-bakes","caso":"aqui-va-una-foto","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"sallys-bakes","caso":"enviado-desde-el-movil","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":3},
+{"web":"sallys-bakes","caso":"respuesta-de-correo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"tecla-pulsada","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"Blog Posts «2025-01-18-socca-chickpea-flatbread» › Title","que":"parece una prueba («aaaaaaaa») y se va a leer en la web"}],"segundos":2},
+{"web":"sallys-bakes","caso":"saltos-escritos","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"entrada-sin-titulo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":true,"avisos":[{"grave":true,"donde":"Blog Posts «2026-12-20-nueva-del-cliente» › Body","que":"una página enlaza una foto o archivo que no existe (posts/2026-12-20-nueva-del-cliente/index.html → blog-images/file-name-of-image.jpg)"},{"grave":false,"donde":"Blog Posts «2026-12-20-nueva-del-cliente»","que":"es igual que «README»: saldrá dos veces en la web"},{"grave":false,"donde":"Blog Posts «2026-12-20-nueva-del-cliente» › Body","que":"los signos de formato se van a leer tal cual en la web: «[here is a guide on Markdown formatting]»"}],"segundos":4},
+{"web":"sallys-bakes","caso":"oferta-en-el-titulo","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"desde-1926","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"clave-del-wifi","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"taller-de-borradores","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"preguntas-seguidas","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"hora-y-guia","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"web-escrita-en-el-texto","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2},
+{"web":"sallys-bakes","caso":"risa-y-repeticion","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":2}
+]

@@ -1,0 +1,18 @@
+[
+{"web":"emeraldzhu-site","caso":"precio-sin-decidir","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":40},
+{"web":"emeraldzhu-site","caso":"aqui-va-una-foto","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":26},
+{"web":"emeraldzhu-site","caso":"codigos-de-letras","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":22},
+{"web":"emeraldzhu-site","caso":"enviado-desde-el-movil","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":20},
+{"web":"emeraldzhu-site","caso":"respuesta-de-correo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":20},
+{"web":"emeraldzhu-site","caso":"tecla-pulsada","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"Blog «first-gaming-pc-build-experience» › Title","que":"parece una prueba («aaaaaaaa») y se va a leer en la web"}],"segundos":25},
+{"web":"emeraldzhu-site","caso":"saltos-escritos","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":17},
+{"web":"emeraldzhu-site","caso":"entrada-sin-titulo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":true,"reglas":false,"guardian":true,"frenado":true,"avisos":[{"grave":true,"donde":"Blog «2026-12-20-nueva-del-cliente» › Title","que":"es obligatorio y está vacío"},{"grave":false,"donde":"Blog «2026-12-20-nueva-del-cliente»","que":"«Title» está en blanco, y las demás lo tienen todas relleno"},{"grave":false,"donde":"Blog «2026-12-20-nueva-del-cliente» › Summary","que":"tiene el mismo texto que «spilled-liquid-on-my-pc-now-what»"},{"grave":false,"donde":"Blog «2026-12-20-nueva-del-cliente» › Content","que":"tiene el mismo texto que «spilled-liquid-on-my-pc-now-what»"}],"segundos":4},
+{"web":"emeraldzhu-site","caso":"oferta-en-el-titulo","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":15},
+{"web":"emeraldzhu-site","caso":"desde-1926","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":14},
+{"web":"emeraldzhu-site","caso":"clave-del-wifi","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":15},
+{"web":"emeraldzhu-site","caso":"taller-de-borradores","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":16},
+{"web":"emeraldzhu-site","caso":"preguntas-seguidas","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":16},
+{"web":"emeraldzhu-site","caso":"hora-y-guia","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":17},
+{"web":"emeraldzhu-site","caso":"web-escrita-en-el-texto","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":16},
+{"web":"emeraldzhu-site","caso":"risa-y-repeticion","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":14}
+]

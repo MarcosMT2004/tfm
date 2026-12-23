@@ -1,0 +1,17 @@
+{
+  "nombre": "97kuek-portfolio",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": [
+    "index.html",
+    "blog.html",
+    "en.html",
+    "experience.html",
+    "palette.html",
+    "privacy.html",
+    "projects.html",
+    "search.html"
+  ],
+  "limiteArchivoMB": 25
+}

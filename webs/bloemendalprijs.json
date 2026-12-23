@@ -1,0 +1,16 @@
+{
+  "nombre": "bloemendalprijs",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html",
+    "bedankt.html",
+    "de-prijs.html",
+    "de-stichting.html",
+    "nieuwsoverzicht.html",
+    "philip-bloemendal.html",
+    "winnaars.html"
+  ],
+  "limiteArchivoMB": 100
+}

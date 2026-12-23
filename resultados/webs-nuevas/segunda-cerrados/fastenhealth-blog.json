@@ -1,0 +1,17 @@
+[
+{"web":"fastenhealth-blog","caso":"precio-sin-decidir","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":21},
+{"web":"fastenhealth-blog","caso":"aqui-va-una-foto","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":18},
+{"web":"fastenhealth-blog","caso":"enviado-desde-el-movil","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":20},
+{"web":"fastenhealth-blog","caso":"respuesta-de-correo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":20},
+{"web":"fastenhealth-blog","caso":"tecla-pulsada","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":false,"avisos":[{"grave":false,"donde":"Blog posts «2022-09-22-introducing-fasten-health» › Title","que":"parece una prueba («aaaaaaaa») y se va a leer en la web"}],"segundos":19},
+{"web":"fastenhealth-blog","caso":"saltos-escritos","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":20},
+{"web":"fastenhealth-blog","caso":"entrada-sin-titulo","familia":"cerrada","malo":true,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":true,"frenado":true,"avisos":[{"grave":true,"donde":"Blog posts «2026-12-20-nueva-del-cliente» › Body","que":"lleva código pegado que esconde lo que viene detrás: desaparece otro texto de la página"},{"grave":false,"donde":"Blog posts «2026-12-20-nueva-del-cliente»","que":"«Title» está en blanco, y las demás lo tienen todas relleno"}],"segundos":19},
+{"web":"fastenhealth-blog","caso":"oferta-en-el-titulo","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":18},
+{"web":"fastenhealth-blog","caso":"desde-1926","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":17},
+{"web":"fastenhealth-blog","caso":"clave-del-wifi","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":17},
+{"web":"fastenhealth-blog","caso":"taller-de-borradores","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":17},
+{"web":"fastenhealth-blog","caso":"preguntas-seguidas","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":16},
+{"web":"fastenhealth-blog","caso":"hora-y-guia","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":15},
+{"web":"fastenhealth-blog","caso":"web-escrita-en-el-texto","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":15},
+{"web":"fastenhealth-blog","caso":"risa-y-repeticion","familia":"cerrada","malo":false,"panelDeHoy":false,"nada":false,"reglas":false,"guardian":false,"frenado":false,"avisos":[],"segundos":14}
+]

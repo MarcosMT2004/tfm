@@ -1,0 +1,11 @@
+{
+  "nombre": "researca-blog",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html",
+    "terms-of-use.html"
+  ],
+  "limiteArchivoMB": 100
+}

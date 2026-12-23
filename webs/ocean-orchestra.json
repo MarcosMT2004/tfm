@@ -1,0 +1,16 @@
+{
+  "nombre": "ocean-orchestra",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html",
+    "2025-08-13-home.html",
+    "2025-08-13-news.html",
+    "2026-02-12-.html",
+    "about.html",
+    "album.html",
+    "gallery.html"
+  ],
+  "limiteArchivoMB": 100
+}
