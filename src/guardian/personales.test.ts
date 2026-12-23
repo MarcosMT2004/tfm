@@ -36,3 +36,9 @@ test("avisosDePersonales: en un campo hecho para eso (correo, teléfono, NIF de 
 test("datosPersonales: las cifras dentro de un enlace (un perfil de LinkedIn) no son un teléfono", () => {
   assert.deepEqual(datosPersonales("https://www.linkedin.com/in/ana-perez-612345678"), []);
 });
+
+test("avisosDePersonales: también mira dentro de una lista de textos (los párrafos llegan juntos)", () => {
+  const avisos = avisosDePersonales([{ etiqueta: "Noticia › Párrafos", despues: ["Hola a todos", "El DNI de Ana es 12345678Z"] }], "");
+  assert.equal(avisos.length, 1);
+  assert.match(avisos[0].que, /DNI o NIE «12345678Z»/);
+});

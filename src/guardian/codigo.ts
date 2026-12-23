@@ -96,8 +96,6 @@ export function frase(l: Limite, r: Revision): string {
   return `${r.antes} ${que}: **ya no hace falta** (ni con ${l.tope} se rompe)`;
 }
 
-/** Vuelve a medir cada límite en el banco (ya preparado y con copias de trabajo abiertas). También lo usa
- * el Guardián al revés automático (mi-cambio.ts). */
 /** ¿Se rompe la web de `banco` si el campo del límite lleva un valor de tamaño n? (undefined si el panel no tiene ese campo) */
 export function rompeCon(banco: Banco, l: Limite, alProbar = () => {}): ((n: number) => Promise<boolean>) | undefined {
   const c = banco.panel.campos.find((x) => rutaTexto(x) === l.regla.campo);
@@ -109,6 +107,8 @@ export function rompeCon(banco: Banco, l: Limite, alProbar = () => {}): ((n: num
   };
 }
 
+/** Vuelve a medir cada límite en el banco (ya preparado y con copias de trabajo abiertas). También lo usa
+ * el Guardián al revés automático (mi-cambio.ts). */
 export async function revisarLimites(banco: Banco, limites: Limite[]): Promise<{ hechas: { l: Limite; r: Revision }[]; pruebas: number }> {
   let pruebas = 0;
   const revisiones = await Promise.all(

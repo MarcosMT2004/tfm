@@ -2,7 +2,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
 import YAML from "yaml";
 import { chromium } from "playwright";
 import { avisosDelAvisoWeb, conAvisoEnElPanel, conEtiqueta, dondeSePublica, guionDelAviso } from "./aviso-web.js";
@@ -85,4 +84,9 @@ test("el aviso en un navegador: sale solo entre sus fechas, no ejecuta código y
     await navegador.close();
     s.close();
   }
+});
+
+test("avisosDelAvisoWeb: a las 00:30 en España ya es el día siguiente (en hora universal, todavía no)", () => {
+  const avisos = avisosDelAvisoWeb([{ archivo: "aviso.json", datos: { texto: "Cerrado", desde: "2026-07-01", hasta: "2026-07-14" } }], new Date("2026-07-14T22:30:00Z"));
+  assert.match(avisos[0]?.que ?? "", /ya ha pasado/);
 });

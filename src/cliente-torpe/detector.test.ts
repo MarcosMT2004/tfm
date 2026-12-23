@@ -1,7 +1,7 @@
 // Pruebas del detector (generar la web).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -108,4 +108,35 @@ test("una web publicada en una subcarpeta (usuario.github.io/taller/): sus fotos
   writeFileSync(join(d, "index.html"), '<link href="/estilos.css"><img src="/img/foto.jpg">');
   assert.equal(subcarpetaDe(d), "");
   assert.equal(recursosRotos(d, ["index.html"]).length, 1);
+});
+
+test("mirarEnNavegador: una foto que no existe con un «%» suelto en el nombre se cuenta y no cierra el Guardián", async () => {
+  const d = mkdtempSync(join(tmpdir(), "tanto-"));
+  writeFileSync(join(d, "index.html"), `<img alt="" src="/rebaja-100%.jpg">`);
+  const { server, url } = await servir(d);
+  const browser = await chromium.launch();
+  try {
+    const ps = await mirarEnNavegador(browser, url, ["index.html"]);
+    assert.ok(ps.some((p) => p.tipo === "recurso-roto" && p.detalle.includes("rebaja-100%.jpg")), JSON.stringify(ps));
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+test("servir: no entrega nada de fuera de la carpeta de la web", async () => {
+  const d = mkdtempSync(join(tmpdir(), "fuera-"));
+  mkdirSync(join(d, "web"));
+  mkdirSync(join(d, "web-otra"));
+  writeFileSync(join(d, "web/index.html"), "hola");
+  writeFileSync(join(d, "secreto.txt"), "secreto");
+  writeFileSync(join(d, "web-otra/secreto.txt"), "secreto");
+  const { server, url } = await servir(join(d, "web"));
+  try {
+    assert.equal((await fetch(`${url}/`)).status, 200);
+    assert.equal((await fetch(`${url}/..%2fsecreto.txt`)).status, 404);
+    assert.equal((await fetch(`${url}/..%2fweb-otra%2fsecreto.txt`)).status, 404);
+  } finally {
+    server.close();
+  }
 });

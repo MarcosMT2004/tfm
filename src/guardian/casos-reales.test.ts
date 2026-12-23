@@ -13,7 +13,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
-import { guardian, montar, type Archivos, type WebMinima } from "./casos-reales/montar.js";
+import { guardian, montar, type WebMinima } from "./casos-reales/montar.js";
 
 interface Caso extends WebMinima {
   real: string; // qué pasó en la web real, en palabras (sin nombres)

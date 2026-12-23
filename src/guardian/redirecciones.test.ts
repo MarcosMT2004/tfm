@@ -93,3 +93,12 @@ test("borrar una entrada a propósito no avisa de que su página ya no existe; s
   assert.deepEqual(sinLasQueBorro([...pares, { de: "/contacto/", a: undefined }], 1).length, 3);
   assert.deepEqual(sinLasQueBorro(pares, 0), pares);
 });
+
+test("anadirRedirecciones: un nombre con espacios o tildes va escrito como en la barra del navegador (con espacios, la línea no vale)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "redir-tildes-"));
+  const pares = [{ de: "/mi página/", a: "/otra cosa/" }];
+  assert.deepEqual(anadirRedirecciones(dir, "_redirects", pares), ["/mi%20p%C3%A1gina/ /otra%20cosa/ 301"]);
+  assert.deepEqual(anadirRedirecciones(dir, "_redirects", pares), [], "no se repite");
+  anadirRedirecciones(dir, "public/", pares);
+  assert.match(readFileSync(join(dir, "public/mi página/index.html"), "utf-8"), /url=\.\.\/otra%20cosa\/"/);
+});

@@ -17,7 +17,7 @@ import { Banco } from "../cliente-torpe/banco.js";
 import { corto, diferencias, textosDelPanel, type Diferencias } from "./cambios.js";
 import { Resultado } from "./resultado.js";
 import { comprobacionesRapidas, datosOcultosBorrados } from "./comprobaciones.js";
-import { avisosDeFotos, avisosDeForma, fotosConUbicacion } from "./fotos.js";
+import { avisosDeFotos, avisosDeForma, fotosConUbicacion, leerFoto } from "./fotos.js";
 import { avisosDePersonales } from "./personales.js";
 import { anadirRedirecciones, avisosDeRedirecciones, emparejar, Par, sinLasQueBorro } from "./redirecciones.js";
 import { paginasHtml } from "../cliente-torpe/metamorficas.js";
@@ -45,7 +45,6 @@ import { htmlDelCorreo } from "./correo.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 import { dibujarPanel } from "./foto-panel.js";
 import { type Arreglo, buscarCorte, fotoAArreglar, frasesDelArreglo, huellaGit, rehacerFoto, textoRecortado } from "./arreglos.js";
-import { leerFoto } from "./fotos.js";
 import { cambiarDatos } from "../cliente-torpe/mutaciones.js";
 import { frasesPerdidas } from "../vigilar/frases.js";
 import { cambiosDelicados } from "./delicados.js";
@@ -99,7 +98,7 @@ async function main() {
   // si la web trae un comprobador propio y frena el cambio, se explica qué regla suya no se cumple
   avisos.push(...avisosDelComprobador(antes, despues, cfg.construir, dif));
   // datos que el panel no muestra y que Pages CMS ha borrado al guardar (aviso para Marcos, no frena)
-  avisos.push(...datosOcultosBorrados(antes, despues, dif, cfg.panel));
+  avisos.push(...datosOcultosBorrados(antes, despues, dif));
   // fotos subidas: ubicación GPS, HEIC del iPhone, fotos de lado y enormes
   avisos.push(...avisosDeFotos(dif.fotosNuevas, despues));
   // una foto con otra forma que la que sustituye: se recortará o se deformará (ronda 3, idea 5)
@@ -107,10 +106,10 @@ async function main() {
   // datos personales nuevos en los textos (DNI, cuenta, teléfono, correo que no estaban ya en la web)
   const publicado = dif.archivos.map((f) => (existsSync(join(antes, f.archivo)) ? readFileSync(join(antes, f.archivo), "utf-8") : "")).join("\n");
   avisos.push(...avisosDePersonales(dif.cambios, publicado));
-  // faltas de ortografía en las palabras nuevas (ronda 7, idea 2): leve, con la palabra corregida
   // despistes que no rompen nada: relleno, notas sin quitar, el saludo de la IA, texto cortado o pegado dos veces
   const despistes = avisosDeDespistes(dif.cambios, publicado);
   avisos.push(...despistes);
+  // faltas de ortografía en las palabras nuevas (ronda 7, idea 2): leve, con la palabra corregida
   avisos.push(...avisosDeOrtografia(dif.cambios.filter((c) => !despistes.some((d) => d.donde === c.etiqueta)), publicado)); // un «Lorem ipsum» no tiene faltas: sobra entero
   // el aviso con fechas (ronda 8): días al revés, ya pasados o sin fin
   avisos.push(...avisosDelAvisoWeb([...new Set(dif.cambios.map((c) => c.archivo))].filter((a) => a.endsWith("aviso.json")).map((archivo) => ({ archivo, datos: leerDatos(join(despues, archivo), "json") })), new Date()));

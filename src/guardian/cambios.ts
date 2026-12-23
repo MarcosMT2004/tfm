@@ -1,11 +1,9 @@
 // Qué ha cambiado el cliente entre dos versiones de la web (la publicada y la nueva), campo a campo,
 // con los nombres que ve en el panel. Ejemplo: «Pintura › Series (nº 2) › Título: "Mar" → "Marina"».
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import YAML from "yaml";
 import { Formato, formatoDe, leerDatos } from "../cliente-torpe/datos.js";
-import { CampoPanel, leerPanel, Medio, Ruta } from "../cliente-torpe/panel.js";
-import { archivoDelPanel } from "../cliente-torpe/panel.js";
+import { archivoDelPanel, CampoPanel, leerPanel, Medio, Ruta } from "../cliente-torpe/panel.js";
 
 export interface ArchivoDeDatos {
   archivo: string;

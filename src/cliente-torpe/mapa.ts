@@ -7,14 +7,12 @@
 //   npx tsx src/cliente-torpe/mapa.ts --web webs/victorcorts.json --copia webs-de-prueba/victorcorts-actual-d2e78eb
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
-import YAML from "yaml";
 import { chromium } from "playwright";
 import { leerConfig } from "./config.js";
 import { construir, servir } from "./detector.js";
 import { cambiarDatos } from "./mutaciones.js";
-import { Campo, CampoPanel, leerPanel, rutaTexto } from "./panel.js";
+import { archivoDelPanel, Campo, CampoPanel, leerPanel, rutaTexto } from "./panel.js";
 import type { Estilo } from "./css.js";
-import { archivoDelPanel } from "./panel.js";
 
 // ---------- Partes sin navegador (con pruebas) ----------
 

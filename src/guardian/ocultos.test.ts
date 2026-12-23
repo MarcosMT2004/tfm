@@ -22,7 +22,7 @@ test("Guardián: avisa (sin frenar) si al guardar se ha borrado un dato que el p
   cpSync(antes, despues, { recursive: true });
   // lo que deja Pages CMS al guardar la página legal con otro título: solo los campos del panel
   writeFileSync(join(despues, "src/pages/legal.md"), "---\ntitle: Aviso legal y privacidad\n---\nTexto\n");
-  const avisos = datosOcultosBorrados(antes, despues, diferencias(antes, despues, ".pages.yml"), ".pages.yml");
+  const avisos = datosOcultosBorrados(antes, despues, diferencias(antes, despues, ".pages.yml"));
   assert.equal(avisos.length, 1);
   assert.equal(avisos[0].grave, false);
   assert.equal(avisos[0].donde, "Páginas «legal»");
@@ -34,5 +34,5 @@ test("Guardián: si el dato oculto sigue ahí, no dice nada", () => {
   const despues = mkdtempSync(join(tmpdir(), "guardian-ocultos-despues-"));
   cpSync(antes, despues, { recursive: true });
   writeFileSync(join(despues, "src/pages/legal.md"), "---\ntitle: Aviso legal y privacidad\nkind: legal\n---\nTexto\n");
-  assert.deepEqual(datosOcultosBorrados(antes, despues, diferencias(antes, despues, ".pages.yml"), ".pages.yml"), []);
+  assert.deepEqual(datosOcultosBorrados(antes, despues, diferencias(antes, despues, ".pages.yml")), []);
 });

@@ -20,7 +20,7 @@ import { basename, join, resolve } from "node:path";
 import YAML from "yaml";
 import { leerConfig } from "./config.js";
 import { Banco } from "./banco.js";
-import { Campo, CampoPanel, rutaTexto } from "./panel.js";
+import { Campo, rutaTexto } from "./panel.js";
 import { cambiarDatos } from "./mutaciones.js";
 import { leerDatos } from "./datos.js";
 import { bajar, esquemaDeEntrada, esquemasAstro } from "./esquema.js";

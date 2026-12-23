@@ -45,11 +45,13 @@ export function avisosDePersonales(cambios: { etiqueta: string; despues: any }[]
   const ya = soloCifras(webPublicada);
   const avisos: Aviso[] = [];
   for (const c of cambios) {
-    if (typeof c.despues !== "string") continue;
+    // una lista de textos (los párrafos) llega entera
+    const texto = [c.despues].flat().filter((t) => typeof t === "string").join("\n");
+    if (!texto) continue;
     // campos hechos para publicar un contacto: ahí el dato es a propósito (medido: eran las 11 falsas
     // alarmas en el contenido de las 4 webs de prueba)
     if (CAMPO_DE_CONTACTO.test(c.etiqueta)) continue;
-    const nuevos = datosPersonales(c.despues).filter((d) => !ya.includes(soloCifras(d.valor)));
+    const nuevos = datosPersonales(texto).filter((d) => !ya.includes(soloCifras(d.valor)));
     if (!nuevos.length) continue;
     avisos.push({
       grave: false,

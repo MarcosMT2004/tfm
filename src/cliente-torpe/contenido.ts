@@ -2,12 +2,10 @@
 // Si todos los títulos de las obras miden entre 8 y 40 letras, un título de 300 es raro: no se frena
 // (la web puede aguantarlo), pero se avisa. Es la idea de Daikon (reglas que «siempre se cumplen» vistas
 // en los datos), aplicada al contenido de una web. Solo textos y números: es lo que se puede medir bien.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import YAML from "yaml";
 import { formatoDe, leerDatos } from "./datos.js";
-import type { CampoPanel, Ruta } from "./panel.js";
-import { archivoDelPanel } from "./panel.js";
+import { archivoDelPanel, type CampoPanel, type Ruta } from "./panel.js";
 
 export const MIN_EJEMPLOS = 3; // con menos, cualquier «regla» es casualidad
 // Holgura fija, además del margen: con 3 títulos de 17 a 20 letras, uno de 32 es normal (caso ajat-titulo)

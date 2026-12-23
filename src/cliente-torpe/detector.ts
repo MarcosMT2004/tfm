@@ -28,6 +28,15 @@ export interface Problema {
 
 export const PANTALLAS = { movil: { width: 390, height: 844 }, ordenador: { width: 1366, height: 900 } };
 
+/** Una dirección como se lee («mi%20foto.jpg» → «mi foto.jpg»). Con un «%» suelto (un texto pegado) no se puede: se deja tal cual. */
+function legible(direccion: string): string {
+  try {
+    return decodeURIComponent(direccion);
+  } catch {
+    return direccion;
+  }
+}
+
 // ---------- 1. Generar la web ----------
 export function construir(carpeta: string, orden: string): Promise<{ ok: boolean; salida: string; ms: number }> {
   const t = Date.now();
@@ -132,13 +141,7 @@ export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
     for (const m of html.matchAll(/\ssrcset="([^"]+)"/g)) m[1].split(",").forEach((s) => urls.add(s.trim().split(/\s+/)[0]));
     for (const u of urls) {
       if (/^(https?:|mailto:|tel:|data:|#|\/\/|javascript:)/.test(u) || !u) continue;
-      // un enlace con «%» suelto (p. ej. un texto pegado) no se puede decodificar: se mira tal cual
-      let sinQuery = u.split(/[?#]/)[0];
-      try {
-        sinQuery = decodeURIComponent(sinQuery);
-      } catch {
-        /* se queda tal cual */
-      }
+      const sinQuery = legible(u.split(/[?#]/)[0]);
       // «/img/x.jpg» va desde la raíz de la web; «img/x.jpg» o «../x.jpg», desde la carpeta de la página
       const desdeLaRaiz = sub && sinQuery.startsWith(`/${sub}/`) ? sinQuery.slice(sub.length + 2) : sub ? sinQuery : sinQuery.slice(1); // con subcarpeta, «/foto.jpg» se sale de la web
       const limpia = sinQuery.startsWith("/") ? desdeLaRaiz : posix.normalize(posix.join(posix.dirname(pagina), sinQuery));
@@ -157,17 +160,13 @@ const TIPOS: Record<string, string> = { ".html": "text/html; charset=utf-8", ".c
 export function servir(carpeta: string): Promise<{ server: Server; url: string }> {
   const sub = subcarpetaDe(carpeta);
   const server = createServer((req, res) => {
-    let ruta = (req.url ?? "/").split("?")[0];
-    try {
-      ruta = decodeURIComponent(ruta);
-    } catch {
-      /* «%» suelto: se busca tal cual (y no existirá) */
-    }
+    let ruta = legible((req.url ?? "/").split("?")[0]);
     if (sub && `${ruta}/`.startsWith(`/${sub}/`)) ruta = ruta.slice(sub.length + 1) || "/";
     let p = join(carpeta, ruta);
     if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
     if (!existsSync(p) && existsSync(p + ".html")) p += ".html";
-    if (!existsSync(p)) {
+    // «/../secreto.txt»: lo que queda fuera de la carpeta de la web no se entrega
+    if (!existsSync(p) || relative(carpeta, p).startsWith("..")) {
       res.writeHead(404).end();
       return;
     }
@@ -177,17 +176,12 @@ export function servir(carpeta: string): Promise<{ server: Server; url: string }
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ server, url: `http://127.0.0.1:${(server.address() as any).port}` })));
 }
 
-
 // Se manda al navegador como texto (tsx añade ayudas al compilar funciones que el navegador no tiene).
 // Muchas webs ponen «overflow-x: clip» en html/body: la barra horizontal no sale, pero lo que se pasa
 // del borde se corta y no se ve. Por eso no basta con mirar el ancho de la página: se busca cualquier
 // texto o foto visible que acabe fuera de la pantalla. Lo que está dentro de un carrusel que se
 // desliza (overflow-x: auto/scroll) no cuenta, porque está fuera a propósito.
 const MEDIR = String.raw`(() => {
-          // Muchas webs ponen «overflow-x: clip» en html/body: la barra horizontal no sale, pero lo que se pasa
-          // del borde se corta y no se ve. Por eso no basta con mirar el ancho de la página: se busca cualquier
-          // texto o foto visible que acabe fuera de la pantalla. Lo que está dentro de un carrusel que se
-          // desliza (overflow-x: auto/scroll) no cuenta, porque está fuera a propósito.
           const ancho = document.documentElement.clientWidth;
           let culpable = "", exceso = 0, trozo = "";
           const visible = (el) => {
@@ -257,7 +251,7 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
       page.on("response", (res) => {
         const tipo = res.request().resourceType();
         if (res.status() === 404 && res.url().startsWith(url) && ["image", "media", "script", "stylesheet", "font", "fetch", "xhr"].includes(tipo)) {
-          const ruta = decodeURIComponent(res.url().slice(url.length + 1).split("?")[0]);
+          const ruta = legible(res.url().slice(url.length + 1).split("?")[0]);
           problemas.push({ tipo: "recurso-roto", firma: `recurso-roto: ${tipoDePagina(pagina)} enlaza un archivo que no existe`, detalle: `${pagina} → ${ruta}` });
         }
       });

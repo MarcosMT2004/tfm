@@ -50,3 +50,9 @@ test("invisibles: la unión de los emojis compuestos (👨‍👩‍👧, ❤️
 test("limpiarInvisibles: deja los emojis compuestos enteros", () => {
   assert.equal(limpiarInvisibles("Hola\u200B 👨‍👩‍👧"), "Hola 👨‍👩‍👧");
 });
+
+test("avisosDeInvisibles: en una lista de textos mira los que ha escrito ahora, no los que ya estaban", () => {
+  const viejo = "ho\u200Bla";
+  assert.deepEqual(avisosDeInvisibles([{ etiqueta: "Horario", antes: [viejo], despues: [viejo, "lunes"] }]), []);
+  assert.equal(avisosDeInvisibles([{ etiqueta: "Horario", antes: [viejo], despues: [viejo, "mar\u200Btes", "jue\u200Bves"] }]).length, 1);
+});

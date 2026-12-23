@@ -48,11 +48,13 @@ export function limpiarInvisibles(texto: string): string {
   return partes.map((p) => TIPOS.reduce((t, x) => t.replace(x.patron, ""), p)).join("\u200D");
 }
 
-export function avisosDeInvisibles(cambios: { etiqueta: string; despues: any }[]): Aviso[] {
+export function avisosDeInvisibles(cambios: { etiqueta: string; antes?: any; despues: any }[]): Aviso[] {
   const avisos: Aviso[] = [];
   for (const c of cambios) {
-    if (typeof c.despues !== "string" || !c.despues) continue;
-    if (!limpiarInvisibles(c.despues).trim()) {
+    // una lista de textos llega entera: de ella, solo los que ha escrito ahora
+    const texto = Array.isArray(c.despues) ? c.despues.filter((t) => typeof t === "string" && ![c.antes].flat().includes(t)).join("\n") : c.despues;
+    if (typeof texto !== "string" || !texto) continue;
+    if (!limpiarInvisibles(texto).trim()) {
       avisos.push({
         grave: false,
         donde: c.etiqueta,
@@ -61,7 +63,7 @@ export function avisosDeInvisibles(cambios: { etiqueta: string; despues: any }[]
       });
       continue;
     }
-    const hay = invisibles(c.despues);
+    const hay = invisibles(texto);
     if (!hay.length) continue;
     avisos.push({
       grave: false,

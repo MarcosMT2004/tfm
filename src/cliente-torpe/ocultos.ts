@@ -5,12 +5,10 @@
 //
 // Ejemplo real: las páginas de Ajat llevan «kind: legal», que no está en el panel. Si el cliente edita el
 // aviso legal, «kind» desaparece, la página pasa a «libre» y pierde el bloque de contacto, sin ningún error.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import YAML from "yaml";
 import { formatoDe, leerDatos } from "./datos.js";
-import { CampoPanel } from "./panel.js";
-import { archivoDelPanel } from "./panel.js";
+import { archivoDelPanel, CampoPanel } from "./panel.js";
 
 export interface DatoSinCampo {
   seccion: string; // la sección del panel («Páginas»)

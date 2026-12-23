@@ -74,3 +74,17 @@ test("comprobacionesRapidas: si la carpeta de la colección a la que apunta no e
   };
   assert.deepEqual(comprobacionesRapidas(dif, carpeta), []);
 });
+
+test("comprobacionesRapidas: si en el campo de la foto queda una carpeta o un «#», se avisa y el Guardián no se cae", () => {
+  for (const despues of ["#", "/img/", "img"]) {
+    const { carpeta, dif } = web({ foto: despues });
+    mkdirSync(join(carpeta, "img"));
+    mkdirSync(join(carpeta, "public"));
+    dif.fotosBorradas = [];
+    dif.cambios = [{ archivo: "datos/obras.json", formato: "json", ruta: ["foto"], etiqueta: "Obras › Foto", def: { name: "foto", type: "image" }, antes: "/img/a.jpg", despues }];
+    const avisos = comprobacionesRapidas(dif, carpeta);
+    assert.equal(avisos.length, 1, despues);
+    assert.ok(avisos[0].grave);
+    assert.match(avisos[0].que, new RegExp(`«${despues}» no existe`));
+  }
+});

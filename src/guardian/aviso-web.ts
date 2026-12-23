@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import YAML from "yaml";
 import type { Aviso } from "./comprobaciones.js";
+import { diaAqui } from "../app/mensual.js";
 
 export const guionDelAviso = (color: string, raiz = ".") => readFileSync(`${raiz}/plantillas/aviso/aviso.js`, "utf-8").replace(/var COLOR = "#\w+"/, `var COLOR = "${color}"`);
 
@@ -77,7 +78,7 @@ const enCristiano = (d: string) => d.split("-").reverse().map(Number).join("/");
 
 /** Lo que el Guardián le dice al cliente del aviso que acaba de guardar. Nunca frena: la web no se rompe. */
 export function avisosDelAvisoWeb(archivos: { archivo: string; datos: any }[], hoy: Date): Aviso[] {
-  const ahora = hoy.toISOString().slice(0, 10);
+  const ahora = diaAqui(hoy);
   return archivos.flatMap(({ archivo, datos }): Aviso[] => {
     if (!/(^|\/)aviso\.json$/.test(archivo) || !String(datos?.texto ?? "").trim()) return [];
     const [desde, hasta] = [dia(datos.desde), dia(datos.hasta)];

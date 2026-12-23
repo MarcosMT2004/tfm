@@ -13,9 +13,7 @@ import { join, resolve } from "node:path";
 import { leerConfig } from "./config.js";
 import { construir } from "./detector.js";
 import { escribirDatos, formatoDe, leerDatos } from "./datos.js";
-import YAML from "yaml";
-import { CampoPanel, leerPanel, rutaTexto } from "./panel.js";
-import { archivoDelPanel } from "./panel.js";
+import { archivoDelPanel, CampoPanel, leerPanel, rutaTexto } from "./panel.js";
 
 /** La letra de un número de Unicode; si el número no existe, se deja el texto como estaba. */
 const letra = (n: number, original: string) => (n <= 0x10ffff ? String.fromCodePoint(n) : original);

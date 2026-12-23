@@ -71,7 +71,7 @@ export function anadirRedirecciones(carpeta: string, archivo: string, pares: Par
       mkdirSync(dirname(join(carpeta, rel)), { recursive: true });
       // enlace relativo a la página nueva: así funciona aunque la web viva en una subcarpeta
       const desde = p.de.endsWith("/") ? p.de.slice(0, -1) || "/" : posix.dirname(p.de);
-      const url = (posix.relative(desde, p.a!) || ".") + (p.a!.endsWith("/") ? "/" : "");
+      const url = encodeURI((posix.relative(desde, p.a!) || ".") + (p.a!.endsWith("/") ? "/" : ""));
       writeFileSync(join(carpeta, rel), `<!doctype html>\n<meta charset="utf-8">\n<title>Esta página ha cambiado de dirección</title>\n<meta http-equiv="refresh" content="0; url=${url}">\n<link rel="canonical" href="${url}">\n<p>Esta página está ahora en <a href="${url}">${p.a}</a>.</p>\n`);
       hechas.push(rel);
     }
@@ -80,7 +80,8 @@ export function anadirRedirecciones(carpeta: string, archivo: string, pares: Par
   const ruta = join(carpeta, archivo);
   const hay = existsSync(ruta) ? readFileSync(ruta, "utf-8") : "";
   const yaEstan = new Set(hay.split("\n").map((l) => l.trim().split(/\s+/)[0]));
-  const nuevas = pares.filter((p) => p.a && !yaEstan.has(p.de)).map((p) => `${p.de} ${p.a} 301`);
+  // en «_redirects» el espacio separa las dos direcciones: las de un nombre con espacios van como «mi%20página»
+  const nuevas = pares.filter((p) => p.a && !yaEstan.has(encodeURI(p.de))).map((p) => `${encodeURI(p.de)} ${encodeURI(p.a!)} 301`);
   if (nuevas.length) {
     mkdirSync(dirname(ruta), { recursive: true });
     appendFileSync(ruta, (hay && !hay.endsWith("\n") ? "\n" : "") + nuevas.join("\n") + "\n");
@@ -95,8 +96,8 @@ export function sinLasQueBorro(pares: Par[], borradas: number): Par[] {
   return sinPagina <= borradas ? pares.filter((p) => p.a) : pares;
 }
 
-/** Avisos leves: no se frena, porque cambiar el nombre o borrar una página puede ser a propósito. */
-/** «seBorroAlgo»: el cliente ha borrado alguna entrada. Si no, que desaparezca una página es raro (en Ajat,
+/** Avisos leves: no se frena, porque cambiar el nombre o borrar una página puede ser a propósito.
+ * «seBorroAlgo»: el cliente ha borrado alguna entrada. Si no, que desaparezca una página es raro (en Ajat,
  * guardar la página legal le quitaba el dato oculto «draft: false» y la página dejaba de salir). */
 export function avisosDeRedirecciones(pares: Par[], puestas: boolean, seBorroAlgo = true): Aviso[] {
   return pares.map((p) =>

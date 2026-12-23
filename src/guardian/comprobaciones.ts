@@ -6,14 +6,11 @@
 // Cada aviso dice qué campo es y qué hacer, en palabras normales.
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
-import YAML from "yaml";
 import { leerDatos } from "../cliente-torpe/datos.js";
-import { CampoPanel } from "../cliente-torpe/panel.js";
+import { archivoDelPanel, type CampoPanel, type Medio } from "../cliente-torpe/panel.js";
 import { bajar, esquemaDeEntrada, esquemasAstro } from "../cliente-torpe/esquema.js";
-import { Medio } from "../cliente-torpe/panel.js";
 import { Cambio, corto, Diferencias } from "./cambios.js";
 import { clavesSinCampo } from "../cliente-torpe/ocultos.js";
-import { archivoDelPanel } from "../cliente-torpe/panel.js";
 
 export interface Aviso {
   grave: boolean; // grave = la web no se puede publicar así
@@ -97,8 +94,10 @@ function comprobarFoto(c: Cambio, valor: string, carpeta: string, medios: Medio[
   const rel = archivoDeRuta(valor, carpeta, medios, c.def?.options?.media);
   if (!rel) return;
   const ruta = join(carpeta, rel);
-  const nombre = rel.split("/").pop();
-  if (!existsSync(ruta)) {
+  // en una foto que falta, o si solo queda la carpeta («/img/») o un «#», se dice lo que hay escrito
+  const esArchivo = existsSync(ruta) && statSync(ruta).isFile();
+  const nombre = existsSync(ruta) && !esArchivo ? valor : rel.split("/").pop();
+  if (!esArchivo) {
     avisos.push({ grave: true, donde: c.etiqueta, que: `la foto o archivo «${nombre}» no existe (puede que se haya borrado de la biblioteca de fotos)`, hacer: "vuelve a elegir o subir la foto en ese campo" });
     return;
   }
@@ -201,7 +200,7 @@ export function comprobacionesRapidas(dif: Diferencias, despues: string, conEsqu
  * (en Ajat, la página legal pierde el bloque de contacto). No se frena: el cliente no puede arreglarlo
  * desde el panel. Se avisa para que Marcos ajuste el panel (ver cliente-torpe/ocultos.ts).
  */
-export function datosOcultosBorrados(antes: string, despues: string, dif: Diferencias, archivoPanel = ".pages.yml"): Aviso[] {
+export function datosOcultosBorrados(antes: string, despues: string, dif: Diferencias): Aviso[] {
   const avisos: Aviso[] = [];
   for (const f of dif.archivos) {
     if (!existsSync(join(antes, f.archivo))) continue; // entrada nueva: no había nada que perder
