@@ -8,7 +8,7 @@ import { chromium, Browser } from "playwright";
 import { ConfigWeb } from "./config.js";
 import { leerPanel, Panel } from "./panel.js";
 import { escribirDatos, leerDatos } from "./datos.js";
-import { archivosDemasiadoGrandes, construir, firmaDeError, huellas, mirarEnNavegador, paginasQueMirar, Problema, recursosRotos, servir, tipoDePagina, unicos } from "./detector.js";
+import { archivosDemasiadoGrandes, construir, firmaDeError, huellas, mirarEnNavegador, paginasQueMirar, Problema, recursosRotos, servir, tipoDePagina, unaVezPorPantalla, unicos } from "./detector.js";
 
 export interface Revision {
   problemas: Problema[];
@@ -22,12 +22,6 @@ interface Trabajo {
   server: Server;
   url: string;
   ocupado: boolean;
-}
-
-/** Un texto largo puede sacar de la pantalla varias cosas de la misma página: se cuenta una vez, la primera. */
-function unaVezPorPantalla(ps: Problema[]): Problema[] {
-  const sitio = (p: Problema) => p.firma.replace(/ \([^()]*\)$/, ""); // «se-sale: index.html en movil (p.gris)», sin el elemento
-  return ps.filter((p, i) => p.tipo !== "se-sale" || ps.findIndex((q) => q.tipo === "se-sale" && sitio(q) === sitio(p)) === i);
 }
 
 export class Banco {
@@ -134,7 +128,7 @@ export class Banco {
       despues?.(t.carpeta); // para mirar la web generada antes de que la copia se use para otra cosa
       if (todos) return r;
       await this.mirarBase(r);
-      return { ...r, problemas: unaVezPorPantalla(r.problemas.filter((p) => !this.yaRotas.has(this.clave(p)))) };
+      return { ...r, problemas: this.unaVez(r.problemas.filter((p) => !this.yaRotas.has(this.clave(p)))) };
     } finally {
       this.soltar(t);
     }
@@ -146,6 +140,11 @@ export class Banco {
    */
   private clave(p: Problema): string {
     return this.talCual && p.tipo === "recurso-roto" ? `${p.firma} ${p.detalle.split("/").pop()}` : p.firma;
+  }
+
+  /** El Guardián elige luego cuál nombrar (sabe qué ha escrito el cliente); el Cliente Torpe se queda con la primera. */
+  private unaVez(ps: Problema[]): Problema[] {
+    return this.talCual ? ps : unaVezPorPantalla(ps);
   }
 
   /** Mira en la versión publicada las páginas del cambio (y, si alguna es nueva, otras de su tipo): lo que ya fallaba allí no es del cambio. */

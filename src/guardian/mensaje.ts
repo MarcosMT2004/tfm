@@ -1,5 +1,5 @@
 // Traduce lo que encuentra el detector a avisos para el cliente, y escribe el mensaje final.
-import { Problema } from "../cliente-torpe/detector.js";
+import { type Problema, unaVezPorPantalla } from "../cliente-torpe/detector.js";
 import { Aviso } from "./comprobaciones.js";
 import { ArchivoDeDatos, Cambio, cambioCorto } from "./cambios.js";
 import { explicarError } from "./errores.js";
@@ -98,7 +98,8 @@ const etiquetaDe = (entrada: ArchivoDeDatos | undefined, campo: string) => entra
 export function avisosDelDetector(problemas: Problema[], log: string, cambios: Cambio[], archivos: ArchivoDeDatos[] = []): Aviso[] {
   const avisos: Aviso[] = [];
   const general = cambios.length === 1 ? cambios[0].etiqueta : "los cambios de esta vez";
-  for (const p of problemas) {
+  const suyos = cambios.flatMap((c) => [c.despues].flat()).filter((t) => typeof t === "string").map((t: string) => t.replace(/\s+/g, " ").trim().slice(0, 40));
+  for (const p of unaVezPorPantalla(problemas, suyos)) {
     switch (p.tipo) {
       case "frenado": {
         const campos = camposDeAstro(log);

@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { construir, mirarEnNavegador, paginasQueMirar, recursosRotos, servir, subcarpetaDe, tipoDePagina } from "./detector.js";
+import { construir, mirarEnNavegador, paginasQueMirar, recursosRotos, servir, subcarpetaDe, tipoDePagina, unaVezPorPantalla } from "./detector.js";
 
 test("construir: una web que no se genera (orden vacía) está lista al momento, sin ejecutar nada", async () => {
   const r = await construir("/carpeta-que-no-existe", "");
@@ -173,4 +173,13 @@ test("mirarEnNavegador: un adorno que ya se sale no tapa al texto que se sale (T
   await browser.close();
   server.close();
   assert.deepEqual(movil.map((p) => p.firma.match(/\((.*)\)/)![1]).sort(), ["img.deco", "p.gris"]);
+});
+
+test("unaVezPorPantalla: de lo que se sale en una página se nombra lo que ha escrito el cliente, no el texto de otro", () => {
+  const p = (que: string, texto: string) => ({ tipo: "se-sale", firma: `se-sale: index.html en movil (${que})`, detalle: `9px fuera de la pantalla · index.html · «${texto}»` });
+  const [otro, suyo] = [p("p.cita", "Nadie te preguntó"), p("h3.titulo", "Supercalifragilístico")];
+  assert.deepEqual(unaVezPorPantalla([otro, suyo], ["Supercalifragilístico"]), [suyo]);
+  assert.deepEqual(unaVezPorPantalla([otro, suyo]), [otro]);
+  const escritorio = { ...suyo, firma: "se-sale: index.html en ordenador (h3.titulo)" };
+  assert.deepEqual(unaVezPorPantalla([otro, suyo, escritorio], ["Supercalifragilístico"]), [suyo, escritorio]);
 });

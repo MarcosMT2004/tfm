@@ -222,10 +222,13 @@ const MEDIR = String.raw`(() => {
             }
             if (dentroDeCarrusel || oculto) continue;
             const culpable = el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "");
-            if (fuera.some((x) => x.culpable === culpable)) continue;
-            el.setAttribute("data-torpe-culpable", fuera.length); // para localizar.ts
+            const exceso = Math.round(b.right - ancho);
+            const ya = fuera.findIndex((x) => x.culpable === culpable), n = ya < 0 ? fuera.length : ya;
+            if (ya >= 0 && fuera[ya].exceso >= exceso) continue; // de cada tipo, el que más se sale
+            document.querySelector('[data-torpe-culpable="' + n + '"]')?.removeAttribute("data-torpe-culpable");
+            el.setAttribute("data-torpe-culpable", n); // para localizar.ts
             const trozo = el.tagName === "IMG" ? "foto " + (el.getAttribute("src") || "") : (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
-            fuera.push({ culpable, trozo, exceso: Math.round(b.right - ancho) });
+            fuera[n] = { culpable, trozo, exceso };
           }
           const texto = document.body.innerText;
           const raro = (texto.match(/\b(None|undefined|NaN)\b|\[object Object\]|(?<![\w-])null(?![\w-])/) ?? [])[0] ?? "";
@@ -287,6 +290,20 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
     todos.push(...porPagina.flat());
   }
   return todos;
+}
+
+/**
+ * Un texto largo puede sacar de la pantalla varias cosas de la misma página: se cuenta una vez. Se nombra la que lleva
+ * lo que ha escrito el cliente («suyos»), si está: con el texto de otro no sabría qué tiene que acortar.
+ */
+export function unaVezPorPantalla(ps: Problema[], suyos: string[] = []): Problema[] {
+  const sitio = (p: Problema) => p.firma.replace(/ \([^()]*\)$/, ""); // «se-sale: index.html en movil (p.gris)», sin el elemento
+  const esSuyo = (p: Problema) => suyos.some((t) => t.length >= 6 && p.detalle.includes(t));
+  return ps.filter((p) => {
+    if (p.tipo !== "se-sale") return true;
+    const delSitio = ps.filter((q) => q.tipo === "se-sale" && sitio(q) === sitio(p));
+    return p === (delSitio.find(esSuyo) ?? delSitio[0]);
+  });
 }
 
 /** Quita repetidos (el mismo fallo en móvil y ordenador cuenta como dos firmas distintas a propósito). */
