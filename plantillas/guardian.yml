@@ -284,6 +284,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Correo al cliente
+        id: correo
+        continue-on-error: true # el cambio ya está publicado o frenado: que falle el correo no lo cambia
         if: env.CORREO_SERVIDOR != '' && ((github.ref_name == 'contenido' && steps.guardian.outcome == 'failure') || (env.AVISOS_AL_CLIENTE == 'si' && steps.veredicto.outputs.veredicto == 'publicado-con-avisos'))
         uses: dawidd6/action-send-mail@v24
         with:
@@ -296,9 +298,14 @@ jobs:
           bcc: ${{ secrets.CORREO_COPIA }}
           from: Tu web <${{ secrets.CORREO_USUARIO }}>
           subject: ${{ steps.guardian.outcome == 'failure' && 'Tu último cambio en la web no se ha publicado' || 'Tu cambio ya está en la web, pero mira esto' }}
+          body: file://correo.txt # lo mismo, solo texto
           html_body: file://correo.html
           reply_to: ${{ secrets.CORREO_COPIA }} # si el cliente contesta, le llega a Marcos
-          attachments: capturas/*.png # antes y después, en el móvil
+          attachments: capturas/comparacion.png, capturas/panel.png # se ven dentro del correo
+
+      - name: Avisar si el correo no ha salido
+        if: steps.correo.outcome == 'failure'
+        run: echo "::warning title=El correo al cliente no ha salido::Revisa los datos CORREO_ de la web en GitHub. El cambio está bien revisado."
 
       - name: Marcar como fallido si no se publica
         if: steps.guardian.outcome == 'failure' && (github.ref_name == 'contenido' || steps.veredicto.outputs.veredicto != 'frenado')

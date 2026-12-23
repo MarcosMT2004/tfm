@@ -1,7 +1,7 @@
 // El correo que recibe el cliente cuando un cambio se frena (ronda 18): lo que hay que hacer, sin nada técnico.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { htmlDelCorreo } from "./correo.js";
+import { correoDelInforme, htmlDelCorreo, textoDelCorreo } from "./correo.js";
 
 const base = {
   web: "Bar <Olmo>",
@@ -41,9 +41,11 @@ test("una foto que falta se dice una vez, sin nombres de archivos de la web", ()
   assert.doesNotMatch(htmlDelCorreo({ ...base, avisos: [general] }), /index\.html/);
 });
 
-test("solo nombra las imágenes que de verdad van adjuntas", () => {
-  assert.doesNotMatch(htmlDelCorreo(base), /adjunt/);
-  assert.match(htmlDelCorreo({ ...base, adjuntos: ["panel.png", "comparacion.png"] }), /adjunt[^]*el campo marcado en rojo[^]*en el móvil/);
+test("las imágenes que hay se ven dentro del correo, con su explicación por si no cargan", () => {
+  assert.doesNotMatch(htmlDelCorreo(base), /<img/);
+  const h = htmlDelCorreo({ ...base, adjuntos: ["panel.png", "comparacion.png"] });
+  assert.match(h, /El campo, en tu panel[^]*<img src="cid:panel\.png" alt="[^"]+"[^]*cómo quedaría[^]*<img src="cid:comparacion\.png" alt="[^"]+"/);
+  assert.doesNotMatch(htmlDelCorreo({ ...base, adjuntos: ["comparacion.png"] }), /cid:panel/);
 });
 
 test("el color y la firma son los de quien hace la web; un color raro no se cuela", () => {
@@ -56,4 +58,18 @@ test("si el cambio se publicó con un aviso, lo primero es que ya está en la we
   assert.match(h, /Tu cambio ya está en la web[^]*Si está bien así, no tienes que hacer nada[^]*Se recorta un poco[^]*Ahora: /);
   assert.equal(h.match(/Se recorta un poco/g)?.length, 1);
   assert.doesNotMatch(h, /no se ha publicado|Corrige|quedaría/);
+});
+
+test("versión solo texto: dice lo mismo, sin etiquetas y con la dirección del panel", () => {
+  const t = textoDelCorreo(htmlDelCorreo({ ...base, panel: "https://app.pagescms.org/github/yo/bar/contenido", adjuntos: ["panel.png"] }));
+  assert.match(t, /^Bar <Olmo>\n+Tu cambio no se ha publicado\n/);
+  assert.match(t, /Qué hacer: Escribe solo la cifra\. Abre Carta, Platos \(nº 2\) y busca Precio\./);
+  assert.match(t, /Abrir mi panel: https:\/\/app\.pagescms\.org\/github\/yo\/bar\/contenido/);
+  assert.match(t, /Tu cambio: «ocho <b>»/); // lo que escribió el cliente, tal cual
+  assert.doesNotMatch(t, /style=|&lt;|cid:|\n\n\n/);
+});
+
+test("el correo del informe del mes: las cifras delante y el resto, en el PDF", () => {
+  const h = correoDelInforme({ web: "Bar <Olmo>", mes: "diciembre de 2026", cifras: [{ n: 4, que: "cambios publicados" }, { n: 0, que: "frenados" }], marca: { nombre: "Estudio Sol", color: "#123456" } });
+  assert.match(h, /#123456[^]*Bar &lt;Olmo&gt;[^]*Tu web en diciembre de 2026[^]*>4<[^]*cambios publicados[^]*>0<[^]*PDF adjunto[^]*Estudio Sol/);
 });

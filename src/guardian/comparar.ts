@@ -87,7 +87,7 @@ const MEDIR = `async ([a, b, celda, umbral]) => {
 const dataUrl = (archivo: string) => `data:image/png;base64,${readFileSync(archivo).toString("base64")}`;
 
 /** Compara dos capturas y deja `salida` (comparacion.png). Devuelve las zonas que cambian, en píxeles de la imagen. */
-export async function compararCapturas(antes: string, despues: string, salida: string): Promise<{ zonas: Zona[] }> {
+export async function compararCapturas(antes: string, despues: string, salida: string, primera = "Ahora"): Promise<{ zonas: Zona[] }> {
   const [a, b] = [dataUrl(antes), dataUrl(despues)];
   const navegador = await chromium.launch();
   try {
@@ -114,7 +114,7 @@ export async function compararCapturas(antes: string, despues: string, salida: s
       .foto img { display: block; width: 360px; }
       .zona { position: absolute; border: 3px solid #d0021b; border-radius: 6px; box-sizing: border-box; }
       p { margin: 10px 0 0; color: #555; }
-    </style><div class="marco"><div class="fila">${columna("Ahora", a)}${columna("Con el cambio", b)}</div><p>${pie}</p></div>`);
+    </style><div class="marco"><div class="fila">${columna(primera, a)}${columna("Con el cambio", b)}</div><p>${pie}</p></div>`);
     await page.locator(".marco").screenshot({ path: salida });
     return { zonas };
   } finally {

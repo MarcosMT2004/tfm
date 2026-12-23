@@ -209,6 +209,12 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Frenar, avisar y callar van separados:** detectar no es evitar. La barra va a escala, aunque un tramo casi no se vea, y se distingue por la trama: relleno, rayas y hueco.
 - **El 83 % sigue, pero explicado:** al lado, lo que bajan los fallos en webs que no se usaron.
 
+## Correos y Safari (23-12-2026, ronda 20)
+
+- **Las capturas se ven dentro del correo,** cada una bajo su título, y no como archivos sueltos. Siempre con texto alternativo, y el correo va también en versión de solo texto.
+- **Todos los correos comparten hoja:** franja de color con lo que ha pasado, qué hacer, un botón y el pie. El del informe del mes enseña las cifras; el detalle va en el PDF.
+- **Las barras fijas casi no transparentan (96 %):** el desenfoque no se ve en todos los navegadores, y sin él se leía el texto de debajo.
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

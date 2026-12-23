@@ -69,7 +69,7 @@ jobs:
         run: |
           cd tfm
           URL=$(gh api "repos/${{ github.repository }}" --jq '.homepage // ""' 2>/dev/null || true)
-          npx tsx src/app/informe-mes.ts --repo "${{ github.repository }}" --web ../web/.guardian.json ${MES:+--mes "$MES"} ${URL:+--url "$URL"} --md ../informe.md --pdf ../informe.pdf
+          npx tsx src/app/informe-mes.ts --repo "${{ github.repository }}" --web ../web/.guardian.json ${MES:+--mes "$MES"} ${URL:+--url "$URL"} --md ../informe.md --correo ../correo.html --pdf ../informe.pdf
           echo "titulo=$(head -1 ../informe.md | sed 's/^# //')" >> "$GITHUB_OUTPUT"
 
       - name: Informe en el resumen
@@ -97,6 +97,7 @@ jobs:
           bcc: ${{ env.INFORME_AL_CLIENTE == 'si' && secrets.CORREO_COPIA || '' }}
           from: Tu web <${{ secrets.CORREO_USUARIO }}>
           subject: ${{ steps.informe.outputs.titulo }}
-          html_body: file://informe.md
-          convert_markdown: true
+          body: file://correo.txt # lo mismo, solo texto
+          html_body: file://correo.html
+          reply_to: ${{ secrets.CORREO_COPIA }} # si el cliente contesta, le llega a Marcos
           attachments: informe.pdf

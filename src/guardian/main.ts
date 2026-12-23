@@ -41,7 +41,7 @@ import { compararCapturas } from "./comparar.js";
 import { avisosDeRendimiento, medirPagina } from "./rendimiento.js";
 import { avisosDeTerceros, htmlDeLaWeb } from "./terceros.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
-import { htmlDelCorreo } from "./correo.js";
+import { htmlDelCorreo, textoDelCorreo } from "./correo.js";
 import { avisosDelDetector, escribirMensaje } from "./mensaje.js";
 import { dibujarPanel } from "./foto-panel.js";
 import { type Arreglo, buscarCorte, fotoAArreglar, frasesDelArreglo, huellaGit, rehacerFoto, textoRecortado } from "./arreglos.js";
@@ -283,7 +283,7 @@ async function main() {
       const [pngAntes, pngDespues] = await capturasAntesDespues(join(banco.base, cfg.salida), copiaDespues, pagina, capturas, deTexto);
       m.texto += `\n📱 Van adjuntas dos capturas del móvil de la página «/${pagina.replace(/index\.html$/, "")}»: **antes.png** (como está ahora la web) y **despues.png** (con tu cambio).\n`;
       // vista previa (segunda tanda, mejora 1): las dos juntas, con lo que cambia recuadrado en rojo
-      const { zonas } = await compararCapturas(pngAntes, pngDespues, join(capturas, "comparacion.png"));
+      const { zonas } = await compararCapturas(pngAntes, pngDespues, join(capturas, "comparacion.png"), m.bloquea ? "Ahora" : "Antes"); // publicado, lo de «ahora» ya es el cambio
       vistaPrevia = zonas.length;
       m.texto += `\n🔍 Y **comparacion.png**: las dos juntas, ${zonas.length ? "con lo que cambia recuadrado en rojo" : "aunque en esa pantalla no se ve ninguna diferencia"}.\n`;
     } catch (e) {
@@ -336,8 +336,10 @@ async function main() {
   const correo = arg("correo");
   if (correo && m.avisos.length && !delicados.length) {
     const repo = process.env.GITHUB_REPOSITORY;
-    const adjuntos = ["panel.png", "comparacion.png"].filter((f) => capturas && existsSync(join(capturas, f)));
-    writeFileSync(correo, htmlDelCorreo({ web: cfg.nombre, avisos: m.avisos, cambios: dif.cambios.map((c) => ({ campo: c.etiqueta, antes: corto(c.antes), despues: corto(c.despues) })), panel: repo && `https://app.pagescms.org/github/${repo}/contenido`, marca: cfg.marca, adjuntos }));
+    const adjuntos = ["panel.png", "comparacion.png"].filter((f) => capturas && existsSync(join(capturas, f)) && (f !== "comparacion.png" || vistaPrevia)); // dos fotos iguales no dicen nada
+    const html = htmlDelCorreo({ web: cfg.nombre, avisos: m.avisos, cambios: dif.cambios.map((c) => ({ campo: c.etiqueta, antes: corto(c.antes), despues: corto(c.despues) })), panel: repo && `https://app.pagescms.org/github/${repo}/contenido`, marca: cfg.marca, adjuntos });
+    writeFileSync(correo, html);
+    writeFileSync(correo.replace(/\.html$/, "") + ".txt", textoDelCorreo(html));
   }
   guardarJson({
     version: 1,

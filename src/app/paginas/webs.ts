@@ -551,7 +551,7 @@ export async function correoWeb(w: Web, id: number): Promise<string | undefined>
     e,
     "historial",
     html`
-      <p class="subtitulo" style="margin-bottom:20px">Así le llega al cliente el aviso de este cambio${frenado ? " frenado" : ", que se publicó con algo raro"} (${fecha(p.fecha)}). Con copia oculta a Marcos. Solo se envía si la web tiene puestos los datos del correo en GitHub.</p>
+      <p class="subtitulo" style="margin-bottom:20px">Así le llega al cliente el aviso de este cambio${frenado ? " frenado" : ", que se publicó con algo raro"} (${fecha(p.fecha)}). El de verdad lleva además las capturas. Con copia oculta a Marcos. Solo se envía si la web tiene puestos los datos del correo en GitHub.</p>
       <div class="correo">
         <dl class="correo-cabeza"><dt>De</dt><dd>Tu web</dd><dt>Para</dt><dd>el cliente</dd><dt>Asunto</dt><dd><strong>${frenado ? "Tu último cambio en la web no se ha publicado" : "Tu cambio ya está en la web, pero mira esto"}</strong></dd></dl>
         <iframe class="correo-hoja" title="El correo" srcdoc="${correo}" sandbox></iframe>

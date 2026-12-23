@@ -24,7 +24,8 @@ test("plantilla (ronda 3, idea 4): espera a que el cliente acabe y solo revisa e
 test("plantilla (ronda 3, idea 9): el Guardián hace capturas y el correo las adjunta", () => {
   const pasos = flujo.jobs.revisar.steps;
   assert.match(pasos.find((s: any) => s.id === "guardian").run, /--capturas \.\.\/capturas/);
-  assert.match(pasos.find((s: any) => s.name === "Correo al cliente").with.attachments, /capturas\/\*\.png/);
+  // solo las dos que se ven dentro del correo: «antes» y «después» sueltas repetían la comparación
+  assert.equal(pasos.find((s: any) => s.name === "Correo al cliente").with.attachments, "capturas/comparacion.png, capturas/panel.png");
 });
 
 // Ronda 8: el panel guarda en «main» sin pasar por «contenido». Se ejecutan los mismos pasos del flujo (los
@@ -148,4 +149,19 @@ test("plantilla (ronda 19): el cliente recibe correo si se frena su cambio y tam
   assert.match(paso, /html_body: file:\/\/correo\.html/);
   // se escribe después de publicar: si la publicación falla, no se le dice que ya está en la web
   assert.ok(p.indexOf("- name: Publicar (pasar") < p.indexOf("- name: Correo al cliente"));
+});
+
+test("plantilla (ronda 20): el correo lleva versión de texto, y si el servidor de correo falla no se da por fallido un cambio publicado", () => {
+  for (const [archivo, nombre] of [["guardian", "Correo al cliente"], ["informe-mes", "Mandar el informe por correo"]]) {
+    const pasos: any[] = Object.values(YAML.parse(readFileSync(`plantillas/${archivo}.yml`, "utf-8")).jobs).flatMap((j: any) => j.steps);
+    const i = pasos.findIndex((s) => s.name === nombre);
+    assert.equal(pasos[i].with.body, "file://correo.txt");
+    assert.equal(pasos[i].with.html_body, "file://correo.html");
+    assert.equal(pasos[i].with.convert_markdown, undefined); // lo que escribe el cliente no pasa como HTML
+  }
+  const pasos: any[] = flujo.jobs.revisar.steps;
+  const i = pasos.findIndex((s) => s.name === "Correo al cliente");
+  assert.equal(pasos[i]["continue-on-error"], true);
+  assert.match(pasos[i + 1].if, /steps\.correo\.outcome == 'failure'/);
+  assert.match(pasos[i + 1].run, /::warning/);
 });

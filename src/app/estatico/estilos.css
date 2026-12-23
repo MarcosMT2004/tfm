@@ -484,7 +484,7 @@ details summary:hover { color: var(--texto); }
    al ratón: eso es lo que hace que una app «parezca hecha con IA». */
 body { background: var(--suelo); }
 main { background: var(--fondo); border: 1px solid var(--linea); border-radius: 12px; box-shadow: none; }
-.banda { background: color-mix(in srgb, var(--fondo) 85%, transparent); backdrop-filter: blur(12px); }
+.banda { background: color-mix(in srgb, var(--fondo) 96%, transparent); backdrop-filter: blur(12px); }
 
 /* Tipografía: escala corta y titulares equilibrados; números de ancho fijo para que no bailen */
 h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
@@ -746,7 +746,7 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
 .tabla-reglas td:last-child { color: var(--suave); }
 
 /* «Proponer las elegidas»: se queda abajo mientras bajas por una lista larga de reglas */
-.barra-envio { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 -32px; padding: 14px 32px; border-top: 1px solid var(--linea); background: color-mix(in srgb, var(--fondo) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.barra-envio { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 -32px; padding: 14px 32px; border-top: 1px solid var(--linea); background: color-mix(in srgb, var(--fondo) 96%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .barra-envio .nota { margin: 0; }
 
 /* Pestañas que no caben (móvil): se difuminan en el borde para que se note que hay más */
@@ -755,8 +755,8 @@ main > .estado-vacio:first-child, main > .estado-error:first-child, .edad-datos 
 
 @media (max-width: 860px) {
   /* Arriba y abajo, barras fijas y translúcidas: el contenido pasa por debajo */
-  .marca { position: sticky; top: 0; z-index: 14; background: color-mix(in srgb, var(--fondo) 85%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  .menu { background: color-mix(in srgb, var(--fondo) 85%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .marca { position: sticky; top: 0; z-index: 14; background: color-mix(in srgb, var(--fondo) 96%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .menu { background: color-mix(in srgb, var(--fondo) 96%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   /* El apartado elegido lleva una raya arriba, además del color */
   .menu a::before { content: ""; position: absolute; top: -1px; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: var(--texto); transform: scaleX(0); transition: transform .25s var(--suavidad); }
   .menu a[aria-current]::before { transform: none; }

@@ -2,11 +2,12 @@
 // plantillas/informe-mes.yml el día 1 de cada mes dentro de la web del cliente, con el token propio de la
 // ejecución (solo lee el historial del Guardián de esa misma web: no hace falta ninguna clave nueva).
 //
-//   npx tsx src/app/informe-mes.ts --repo dueño/web --web ../web/.guardian.json [--mes 2026-12] [--url https://…] --pdf informe.pdf [--md informe.md]
+//   npx tsx src/app/informe-mes.ts --repo dueño/web --web ../web/.guardian.json [--mes 2026-12] [--url https://…] --pdf informe.pdf [--md informe.md] [--correo correo.html]
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { historial } from "./github.js";
-import { cifrasDelMes, informeMensual } from "./mensual.js";
+import { cifrasDelMes, informeMensual, nombreDelMes } from "./mensual.js";
+import { correoDelInforme, textoDelCorreo } from "../guardian/correo.js";
 import { saludDeLaWeb } from "./salud.js";
 import { htmlDelInforme, mesAnterior, pdfDelInforme } from "./informe-pdf.js";
 
@@ -22,6 +23,11 @@ async function main() {
   const pasos = await historial(repo, 100);
   const md = informeMensual(cfg.nombre, mes, pasos) + (await saludDeLaWeb(arg("url")));
   if (arg("md")) writeFileSync(arg("md")!, md);
+  if (arg("correo")) {
+    const html = correoDelInforme({ web: cfg.nombre, mes: nombreDelMes(mes), cifras: cifrasDelMes(mes, pasos), marca: cfg.marca });
+    writeFileSync(arg("correo")!, html);
+    writeFileSync(arg("correo")!.replace(/\.html$/, "") + ".txt", textoDelCorreo(html));
+  }
   const pdf = arg("pdf");
   if (pdf) await pdfDelInforme(htmlDelInforme(md, cfg.marca ?? {}, dirname(resolve(web)), cifrasDelMes(mes, pasos)), pdf);
   console.log(md);

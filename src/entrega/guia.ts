@@ -69,7 +69,7 @@ article img { display: block; width: 100%; border: 1px solid #dde1e6; border-rad
     <li><b>3</b><strong>Espera 5 minutos</strong>Tu cambio se revisa solo y, si todo está bien, sale en la web.</li>
   </ol>
   <div class="apuro"><h2>Puedes probar sin miedo</h2>
-  <p>Antes de publicar, un programa comprueba tu cambio. Si algo se vería mal, no se publica: tu web sigue como estaba y te decimos qué hay que corregir.</p>
+  <p>Antes de publicar, un programa comprueba tu cambio. Si algo rompe la web, no se publica: sigue como estaba y te decimos qué corregir. Si solo se ve raro, se publica y te avisamos.</p>
   ${d.botones ? "<p>En el menú de tu panel tienes dos botones. <b>Deshacer mi último cambio</b> deja las cosas como estaban antes de guardar. <b>Volver a revisar mi web</b> lo comprueba otra vez.</p>" : ""}</div>
   <h2>Consejos</h2>
   <ul><li>Las fotos del móvil valen tal cual. Mejor horizontales que verticales.</li><li>Los textos, cortos. Si pegas desde Word, repásalo antes de guardar.</li><li>Si cambias un teléfono o un horario, mira que no salga también en otro apartado.</li></ul>
