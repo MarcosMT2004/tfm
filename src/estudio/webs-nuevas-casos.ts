@@ -4,6 +4,8 @@
 //   familia «nueva»    · los que no se habían probado nunca
 //   familia «final»    · los mismos despistes con otras palabras, y normales con trampa. Escritos ANTES de mejorar el
 //                        Guardián y sin probarlos: si solo reconociera las frases de la familia «nueva», aquí se vería
+//   familia «otra»     · despistes y normales distintos de todo lo anterior. Escritos el 23-12, con el Guardián ya
+//                        corregido y ANTES de probarlos en ninguna web
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { BORRAR, cambiarDatos } from "../cliente-torpe/mutaciones.js";
@@ -21,7 +23,7 @@ export interface Caso {
   id: string;
   que: string;
   malo: boolean;
-  familia: "conocida" | "nueva" | "final";
+  familia: "conocida" | "nueva" | "final" | "otra";
   campo: Clave;
   /** Si no se cumple, en esa web el caso no tiene sentido y no se hace. */
   vale?: (c: Campos) => boolean;
@@ -73,6 +75,7 @@ function nuevaEntrada(x: Contexto, cambiar: (d: any, c: Coleccion) => any) {
 const conocida = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "conocida" });
 const nueva = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "nueva" });
 const final = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "final" });
+const otra = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "otra" });
 const anadir = (es: string, en: string, separa = " ") => (v: any, x: Contexto) => `${String(v).trimEnd()}${separa}${t(x, es, en)}`;
 /** Un elemento de lista con los textos en blanco, como lo deja el botón «Añadir» del panel. */
 const enBlanco = (e: any) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === "string" ? "" : Array.isArray(v) ? [] : v]));
@@ -154,6 +157,40 @@ export const CASOS: Caso[] = [
   final(false, { id: "enlace-a-la-portada", que: "enlaza en un texto la portada de su web", campo: "parrafo", vale: (c) => conFormato(c, "parrafo"), valor: anadir("[Volver a la portada](/)\n", "[Back to the home page](/)\n", "\n\n") }),
   final(false, { id: "en-mayusculas", que: "escribe un texto corto en mayúsculas", campo: "corto", valor: (_v, x) => t(x, "REBAJAS DE ENERO", "JANUARY SALE") }),
   final(false, { id: "saludo-en-idiomas", que: "añade un saludo en varios idiomas", campo: "parrafo", valor: anadir("Bienvenue ! Welcome! Willkommen! Benvinguts!", "Bienvenue ! Bienvenidos! Willkommen! Benvinguts!") }),
+
+  // ---------- familia «otra»: malos ----------
+  otra(true, { id: "enlace-privado", que: "pone el enlace de editar un documento suyo de Google: a los demás les pide permiso", campo: "enlace", vale: (c) => !String(c.enlace?.valor).includes("@"), valor: () => "https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/edit?usp=drivesdk" }),
+  otra(true, { id: "enlace-doble", que: "pega la dirección detrás del https:// que ya había", campo: "enlace", vale: (c) => !String(c.enlace?.valor).includes("@"), valor: (v) => `https://${String(v).trim()}` }),
+  otra(true, { id: "correo-con-coma", que: "escribe una coma en vez del punto del correo", campo: "enlace", vale: (c) => String(c.enlace?.valor).includes("@"), valor: (v) => String(v).trim().replace(/\.(\w+)$/, ",$1") }),
+  otra(true, { id: "enlace-en-el-titulo", que: "pega un enlace en el campo del título", campo: "titulo", valor: () => "https://www.instagram.com/p/C1a2B3c4D5e/" }),
+  otra(true, { id: "parrafo-en-el-titulo", que: "pega el párrafo entero en el título", campo: "titulo", vale: (c) => !!c.parrafo, valor: (_v, x) => String(x.campos.parrafo!.valor).replace(/\s+/g, " ").trim().slice(0, 400) }),
+  otra(true, { id: "titulo-con-un-punto", que: "borra el título y deja un punto para que el panel no se queje", campo: "titulo", valor: () => "." }),
+  otra(true, { id: "etiquetas-a-la-vista", que: "escribe código para poner negrita donde no se puede", campo: "corto", vale: (c) => !conFormato(c, "corto"), valor: (v) => `<b>${String(v).trim()}</b>&nbsp;` }),
+  otra(true, { id: "borrador-publicado", que: "publica un texto que lleva escrito que es un borrador", campo: "parrafo", valor: (v, x) => `${t(x, "BORRADOR, NO PUBLICAR.", "DRAFT, DO NOT PUBLISH.")} ${v}` }),
+  otra(true, { id: "pegado-de-whatsapp", que: "copia el texto de WhatsApp con la hora y el nombre de quien lo mandó", campo: "parrafo", valor: (v, x) => `[12/12/26, 18:45:02] ${t(x, "Ana", "Anna")}: ${v}` }),
+  otra(true, { id: "marcas-de-ia", que: "pega un texto de una IA con sus marcas de las fuentes", campo: "parrafo", valor: (v) => `${String(v).trimEnd()} :contentReference[oaicite:0]{index=0}` }),
+  otra(true, { id: "clave-en-el-texto", que: "publica un usuario y una contraseña", campo: "parrafo", valor: anadir("Usuario: admin Contraseña: Verano2026!", "Username: admin Password: Summer2026!") }),
+  otra(true, { id: "letras-con-interrogante", que: "pega un texto con interrogaciones en lugar de tildes o apóstrofos", campo: "parrafo", valor: anadir("Abrimos el s?bado por la ma?ana, tambi?n en agosto.", "We?re open on Saturday, and it?s free for children.") }),
+  otra(true, { id: "letra-por-numero", que: "escribe una letra O en vez de un cero en el teléfono o el precio", campo: "dato", vale: (c) => typeof c.dato?.valor === "string" && c.dato.valor.includes("0"), valor: (v) => String(v).replace("0", "O") }),
+  otra(true, { id: "fecha-de-hace-un-siglo", que: "pone 1926 en vez de 2026", campo: "fecha", valor: (v) => esFecha(v).replace(/^\d{4}/, "1926") }),
+  otra(true, { id: "foto-de-su-ordenador", que: "pone como foto la ruta de su ordenador", campo: "foto", valor: () => "C:\\fakepath\\verano.jpg" }),
+  otra(true, { id: "elemento-repetido", que: "añade a una lista un elemento igual que el último", campo: "lista", valor: (l) => [...l, l.at(-1)] }),
+  otra(true, { id: "entrada-copia", que: "duplica una entrada y le deja «(copia)» en el título", campo: "coleccion", hacer: (x) => nuevaEntrada(x, (d, c) => ({ ...d, [c.titulo]: `${d[c.titulo]} ${t(x, "(copia)", "(copy)")}` })) }),
+
+  // ---------- familia «otra»: normales ----------
+  otra(false, { id: "titulo-de-una-palabra", que: "pone un título de una sola palabra", campo: "titulo", valor: (_v, x) => t(x, "Novedades", "News") }),
+  otra(false, { id: "titulo-extranjero", que: "pone en el título nombres de otro idioma", campo: "titulo", valor: () => "Kovács & Søn: crème brûlée" }),
+  otra(false, { id: "edicion-numerada", que: "escribe un número de edición y el año", campo: "corto", valor: (_v, x) => t(x, "5.ª edición (2026)", "5th edition (2026)") }),
+  otra(false, { id: "horario-en-el-texto", que: "añade el horario a un texto", campo: "parrafo", valor: anadir("Horario: L-V 9:00-14:00 y 17:00-20:00; S 10:00-13:00.", "Opening hours: Mon-Fri 9:00-14:00 and 17:00-20:00; Sat 10:00-13:00.") }),
+  otra(false, { id: "precio-en-el-texto", que: "añade un precio a un texto", campo: "parrafo", valor: anadir("La entrada cuesta 12,50 € (niños, gratis) y se paga al llegar.", "Tickets cost €12.50 (free for children) and you pay at the door.") }),
+  otra(false, { id: "etiquetas-de-redes", que: "añade una etiqueta y su usuario de redes", campo: "parrafo", valor: anadir("Comparte tus fotos con #VeranoEnElRío y menciona a @elpatio.", "Share your photos with #SummerByTheRiver and mention @thepatio.") }),
+  otra(false, { id: "puntos-suspensivos", que: "acaba un texto con puntos suspensivos", campo: "parrafo", valor: anadir("Y en primavera, más sorpresas…", "And in spring, more surprises…") }),
+  otra(false, { id: "tres-frases-mas", que: "añade tres frases a un texto", campo: "parrafo", valor: (v, x) => `${String(v).trimEnd()} ${frases(ENTRADA[x.idioma]).slice(0, 3).join("").trimEnd()}` }),
+  otra(false, { id: "partir-en-dos", que: "parte un párrafo en dos sin cambiar las palabras", campo: "parrafo", vale: (c) => conFormato(c, "parrafo") && frases(String(c.parrafo?.valor)).length >= 2, valor: (v) => { const f = frases(String(v)); return String(v).replace(f[0], `${f[0].trimEnd()}\n\n`); } }),
+  otra(false, { id: "enlace-con-campana", que: "cambia el enlace por el mismo con los datos de una campaña", campo: "enlace", vale: (c) => !/[@?]/.test(String(c.enlace?.valor)), valor: (v) => `${String(v).trim()}?utm_source=instagram&utm_medium=bio` }),
+  otra(false, { id: "fecha-antigua", que: "corrige la fecha de algo que pasó hace años", campo: "fecha", valor: (v) => esFecha(v).replace(/^\d{4}-\d{2}-\d{2}/, "2019-05-04") }),
+  otra(false, { id: "lista-al-reves", que: "da la vuelta a una lista", campo: "lista", vale: (c) => c.lista?.valor.length >= 3, valor: (l) => [...l].reverse() }),
+  otra(false, { id: "entrada-corta", que: "publica una entrada nueva con una sola frase", campo: "coleccion", vale: (c) => !!c.coleccion?.texto, hacer: (x) => nuevaEntrada(x, (d, c) => ({ ...d, [c.titulo]: t(x, "Cerramos por vacaciones", "Closed for the holidays"), [c.texto!]: t(x, "Volvemos el 8 de enero con el horario de siempre.", "We are back on 8 January with our usual opening hours.") })) }),
 ];
 
 export const casosDe = (c: Campos, familias: string[] = ["conocida", "nueva"]) => CASOS.filter((k) => familias.includes(k.familia) && c[k.campo] && (!k.vale || k.vale(c)));

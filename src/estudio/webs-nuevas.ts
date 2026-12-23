@@ -9,7 +9,7 @@
 //
 //   npx tsx src/estudio/webs-nuevas.ts --web <carpeta de webs-de-prueba> [--idioma en] [--ver] [--solo texto] [--salida resultados/webs-nuevas]
 //
-// --familias final: los de esa familia (sin esto, «conocida» y «nueva»).
+// --familias conocida,nueva,final,otra: qué familias (sin esto, «conocida» y «nueva»).
 // --ver: enseña los campos elegidos y no prueba nada.
 // --solo-reglas: vuelve a mirar qué impiden las reglas (tras pasar el Cliente Torpe) y deja lo demás como estaba.
 import { spawnSync } from "node:child_process";
