@@ -8,6 +8,7 @@ import { MINUTOS_GRATIS, minutosDelMes } from "../minutos.js";
 import { chip, cuantos, html, num, pagina, vacio } from "../vista.js";
 import { barraDoble, filaWeb } from "./webs.js";
 import { bloqueComparativa, leerComparativa } from "./comparativa.js";
+import { bloqueWebsNuevas, leerReservadas } from "./en-webs-nuevas.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { leerMarcas, usoReal } from "../uso-real.js";
 
@@ -21,6 +22,7 @@ export async function cifras(): Promise<string> {
   const conGuardian = estados.filter((e) => e.repo?.guardianInstalado);
   const pasos = conGuardian.flatMap((e) => cambiosDelCliente(e.pasos).map((p) => ({ e, p })));
   const publicados = pasos.filter(({ p }) => p.estado.startsWith("publicado")).length;
+  const conAviso = pasos.filter(({ p }) => p.estado === "publicado-con-avisos").length;
   const frenados = pasos.filter(({ p }) => p.estado === "frenado").length;
   const tiempos = pasos.map(({ p }) => p.segundos ?? 0).filter(Boolean).sort((a, b) => a - b);
   const mediana = tiempos.length ? tiempos[Math.floor(tiempos.length / 2)] : 0;
@@ -37,28 +39,26 @@ export async function cifras(): Promise<string> {
   const tope = Math.ceil(Math.max(1, ...medidas.map((e) => e.resumen!.rompenRealistas)) / 10) * 10;
   const corto = (n: string) => n.replace(/^Mairie d'/, "").replace(/ \(.*\)$/, "");
   const topeAzar = Math.max(1, ...comparacionesDe(conInforme).map((c) => c.torpe.pares));
+  const medida = leerReservadas();
+  const nuevas = bloqueWebsNuevas(medida);
+  const otras = medida?.reglas;
   return pagina({
     titulo: "Resultados",
     seccion: "cifras",
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
         <h1>Resultados</h1>
-        <p class="subtitulo">Fallos que un cliente puede provocar desde su panel: hoy y con las reglas propuestas.</p>
+        <p class="subtitulo">Lo que hace el Guardián con los errores de un cliente, medido.</p>
       </div></div></div>
+      ${nuevas}
       ${
         medidas.length
-          ? html`<section class="resumen-estado resumen-marca resultado">
-          <p class="resultado-cifra"><b>${evita} %</b> de los fallos se evitan con las ${medidas.reduce((n, e) => n + e.reglas, 0)} reglas propuestas</p>
-          <dl class="resultado-barras">
-            <div><dt>Hoy</dt><dd><i style="width:100%"></i><b>${hoy}</b></dd></div>
-            <div><dt>Con reglas</dt><dd><i style="width:${hoy ? (luego / hoy) * 100 : 0}%"></i><b>${luego}</b></dd></div>
-          </dl>
-          <p class="resultado-nota">Fallos posibles en ${num(medidas.reduce((n, e) => n + e.resumen!.probados, 0))} cambios probados, en ${medidas.length} webs.</p>
-        </section>
-        <section class="bloque"><h2>Fallos posibles en cada web</h2>
+          ? html`<section class="bloque"><h2>Lo que evitan las reglas del panel</h2>
+        <p>Con las reglas que propone la app, los fallos que un cliente puede provocar bajan de ${hoy} a <strong>${luego}</strong>: un ${evita} % menos.${otras ? html` Ojo: son las mismas ${medidas.length} webs de las que salieron las reglas. En otras ${otras.webs} que no se usaron, bajan de ${otras.hoy} a <strong>${otras.luego}</strong>: un ${Math.round((1 - otras.luego / otras.hoy) * 100)} % menos.` : ""}</p>
         <p class="leyenda"><span><i></i>Hoy</span><span><i class="con-reglas"></i>Con reglas</span></p>
-        <ul class="grafico">${medidas.map((e) => html`<li title="${e.web.nombre}: ${e.resumen!.rompenRealistas} fallos hoy, ${e.conReglas!.rompenRealistas} con las reglas"><span>${corto(e.web.nombre)}</span>${barraDoble(e.resumen!.rompenRealistas, e.conReglas!.rompenRealistas, tope)}<span class="grafico-cifras"><span class="solo-lector">de </span>${e.resumen!.rompenRealistas} <span aria-hidden="true">→</span><span class="solo-lector"> a </span> <b>${e.conReglas!.rompenRealistas}</b></span></li>`)}</ul></section>`
-          : vacio("Todavía no hay resultados", "Cuando una web pase la revisión completa, aquí verás cuántos fallos evitan sus reglas.", ["/anadir", "Añadir web"], "sin-resultados")
+        <ul class="grafico">${medidas.map((e) => html`<li title="${e.web.nombre}: ${e.resumen!.rompenRealistas} fallos hoy, ${e.conReglas!.rompenRealistas} con las reglas"><span>${corto(e.web.nombre)}</span>${barraDoble(e.resumen!.rompenRealistas, e.conReglas!.rompenRealistas, tope)}<span class="grafico-cifras"><span class="solo-lector">de </span>${e.resumen!.rompenRealistas} <span aria-hidden="true">→</span><span class="solo-lector"> a </span> <b>${e.conReglas!.rompenRealistas}</b></span></li>`)}</ul>
+        <p class="nota">${num(medidas.reduce((n, e) => n + e.resumen!.probados, 0))} cambios probados y ${medidas.reduce((n, e) => n + e.reglas, 0)} reglas en estas ${medidas.length} webs.</p></section>`
+          : nuevas.toString() ? "" : vacio("Todavía no hay resultados", "Cuando una web pase la revisión completa, aquí verás cuántos fallos evitan sus reglas.", ["/anadir", "Añadir web"], "sin-resultados")
       }
 
       ${bloqueComparativa(leerComparativa())}
@@ -85,7 +85,7 @@ export async function cifras(): Promise<string> {
       <h2>El Guardián en marcha</h2>
       <div class="cifras">
         <div class="cifra"><b>${pasos.length}</b><span>${pasos.length === 1 ? "cambio revisado" : "cambios revisados"}, en ${cuantos(conGuardian.length, "web", "webs")}</span></div>
-        <div class="cifra"><b>${frenados}</b><span>frenados; ${publicados} publicados</span></div>
+        <div class="cifra"><b>${frenados}</b><span>${frenados === 1 ? "frenado" : "frenados"}. Publicados: ${conAviso} con aviso y ${publicados - conAviso} sin nada que decir</span></div>
         <div class="cifra"><b>${mediana ? `${num(mediana / 60)} min` : "—"}</b><span>por cambio, normalmente (mediana)</span></div>
         ${filas.length ? html`<div class="cifra"><b>${aciertos} de ${filas.length}</b><span>casos de prueba acertados</span></div>` : ""}
       </div>

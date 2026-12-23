@@ -139,3 +139,13 @@ test("directos (ronda 8): si las dos ramas cambian la misma línea, no se queda 
     r.fin();
   }
 });
+
+test("plantilla (ronda 19): el cliente recibe correo si se frena su cambio y también si se publica con avisos", () => {
+  const p = readFileSync("plantillas/guardian.yml", "utf-8");
+  const paso = p.slice(p.indexOf("- name: Correo al cliente"), p.indexOf("- name: Marcar como fallido"));
+  assert.match(paso, /outcome == 'failure'/);
+  assert.match(paso, /AVISOS_AL_CLIENTE == 'si' && steps\.veredicto\.outputs\.veredicto == 'publicado-con-avisos'/);
+  assert.match(paso, /html_body: file:\/\/correo\.html/);
+  // se escribe después de publicar: si la publicación falla, no se le dice que ya está en la web
+  assert.ok(p.indexOf("- name: Publicar (pasar") < p.indexOf("- name: Correo al cliente"));
+});

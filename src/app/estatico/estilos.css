@@ -1043,6 +1043,12 @@ h2 { font-size: 19px; }
 .bloque .web:last-child { border: 0; }
 
 /* Resultados: el dato del TFM, en grande */
+/* Frenar, avisar y callar: la barra va a escala. Se distinguen por la trama y no solo por el tono */
+.webs-nuevas { display: block; } .webs-nuevas .resultado-cifra { margin: 0 0 24px; font-size: 17px; } .webs-nuevas h2 { margin: 24px 0 8px; font: 600 15px/1.3 "Figtree", sans-serif; letter-spacing: 0; color: inherit; } .webs-nuevas .resultado-nota { margin: 20px 0 0; font-size: 14px; max-width: none; }
+.reparto { display: flex; height: 30px; overflow: hidden; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--tinta); }
+.reparto .frena, .reparto-cifras .frena { background: var(--tinta); } .reparto .avisa, .reparto-cifras .avisa { background: repeating-linear-gradient(135deg, var(--tinta) 0 3px, transparent 3px 8px); } .reparto .avisa { border-right: 2px solid var(--tinta); }
+.reparto-cifras { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 15px; } .reparto-cifras li { display: flex; align-items: center; gap: 8px; }
+.reparto-cifras i { flex: none; width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--tinta); } .reparto-cifras b { font: 650 24px/1 var(--titulos); }
 .resultado { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 56px; align-items: center; }
 .resultado .resultado-cifra { margin: 0; font-size: 17px; line-height: 1.35; }
 .resultado-cifra b { display: block; margin-bottom: 8px; font: 650 72px/.9 var(--titulos); letter-spacing: -.05em; white-space: nowrap; }

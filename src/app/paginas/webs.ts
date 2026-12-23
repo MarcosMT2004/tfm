@@ -490,6 +490,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       ${p.error ? html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-que">${mayuscula(p.error.que)}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
         ${p.estado === "frenado" && r ? html`<a class="boton boton-principal" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
+        ${p.estado === "publicado-con-avisos" && r ? html`<a class="boton" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
         ${r?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}"><button type="submit" class="boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
         ${p.estado === "sin-revisar" && w.url ? html`<a class="boton boton-principal" href="${w.url}">Abrir la web y mirarla</a>` : ""}
         <a class="boton" href="${p.url}">Ver en GitHub</a>
@@ -541,7 +542,8 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
 export async function correoWeb(w: Web, id: number): Promise<string | undefined> {
   const e = await estadoWeb(w);
   const p = e.pasos.find((x) => x.id === id);
-  if (p?.resultado?.veredicto !== "frenado") return undefined; // solo se manda cuando se frena
+  if (!p?.resultado || !["frenado", "publicado-con-avisos"].includes(p.resultado.veredicto)) return undefined; // los demás no llevan correo
+  const frenado = p.resultado.veredicto === "frenado";
   // el mismo correo que manda el Guardián; las imágenes adjuntas solo están en el de verdad
   const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
   const correo = htmlDelCorreo({ web: w.nombre, avisos: p.resultado.avisos, cambios: p.resultado.cambios, panel: w.repo && `https://app.pagescms.org/github/${w.repo}/contenido`, marca: cfg.marca });
@@ -549,9 +551,9 @@ export async function correoWeb(w: Web, id: number): Promise<string | undefined>
     e,
     "historial",
     html`
-      <p class="subtitulo" style="margin-bottom:20px">Así le llega al cliente el aviso de este cambio frenado (${fecha(p.fecha)}). Con copia oculta a Marcos. Solo se envía si la web tiene puestos los datos del correo en GitHub.</p>
+      <p class="subtitulo" style="margin-bottom:20px">Así le llega al cliente el aviso de este cambio${frenado ? " frenado" : ", que se publicó con algo raro"} (${fecha(p.fecha)}). Con copia oculta a Marcos. Solo se envía si la web tiene puestos los datos del correo en GitHub.</p>
       <div class="correo">
-        <dl class="correo-cabeza"><dt>De</dt><dd>Tu web</dd><dt>Para</dt><dd>el cliente</dd><dt>Asunto</dt><dd><strong>Tu último cambio en la web no se ha publicado</strong></dd></dl>
+        <dl class="correo-cabeza"><dt>De</dt><dd>Tu web</dd><dt>Para</dt><dd>el cliente</dd><dt>Asunto</dt><dd><strong>${frenado ? "Tu último cambio en la web no se ha publicado" : "Tu cambio ya está en la web, pero mira esto"}</strong></dd></dl>
         <iframe class="correo-hoja" title="El correo" srcdoc="${correo}" sandbox></iframe>
       </div>
       <p class="no-imprimir" style="margin-top:16px"><a href="/web/${w.id}/historial">← Volver al historial</a></p>`,

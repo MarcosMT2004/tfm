@@ -203,6 +203,12 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Sin emojis ni apartados que repitan lo de arriba.**
 - **El correo de un cambio frenado (`src/guardian/correo.ts`) es de la misma familia:** primero que la web sigue bien, luego qué corregir y el botón del panel. Nada técnico: eso se queda en GitHub y en la app.
 
+## Resultados (23-12-2026, ronda 19)
+
+- **Arriba, la cifra que se puede defender:** webs que el Guardián no conocía (`resultados/webs-nuevas/reservadas.json`), nunca la de las webs con las que se hizo.
+- **Frenar, avisar y callar van separados:** detectar no es evitar. La barra va a escala, aunque un tramo casi no se vea, y se distingue por la trama: relleno, rayas y hueco.
+- **El 83 % sigue, pero explicado:** al lado, lo que bajan los fallos en webs que no se usaron.
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

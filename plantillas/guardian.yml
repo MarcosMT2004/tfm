@@ -57,6 +57,9 @@ env:
   # esperan unos minutos y solo se revisa el último cambio de la «sesión»: así no se frena ni se avisa al
   # cliente por un paso a medias que el siguiente ya arregla. 0 = revisar cada cambio al momento.
   ESPERA_MINUTOS: "3"
+  # Si el cambio se publica pero hay algo raro (una foto muy recortada, un texto de relleno…), ¿se le escribe al
+  # cliente? «no»: solo recibe correo cuando el cambio se frena.
+  AVISOS_AL_CLIENTE: "si"
 
 concurrency:
   group: guardian
@@ -281,7 +284,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Correo al cliente
-        if: github.ref_name == 'contenido' && steps.guardian.outcome == 'failure' && env.CORREO_SERVIDOR != ''
+        if: env.CORREO_SERVIDOR != '' && ((github.ref_name == 'contenido' && steps.guardian.outcome == 'failure') || (env.AVISOS_AL_CLIENTE == 'si' && steps.veredicto.outputs.veredicto == 'publicado-con-avisos'))
         uses: dawidd6/action-send-mail@v24
         with:
           server_address: ${{ secrets.CORREO_SERVIDOR }}
@@ -292,7 +295,7 @@ jobs:
           to: ${{ secrets.CORREO_CLIENTE }}
           bcc: ${{ secrets.CORREO_COPIA }}
           from: Tu web <${{ secrets.CORREO_USUARIO }}>
-          subject: Tu último cambio en la web no se ha publicado
+          subject: ${{ steps.guardian.outcome == 'failure' && 'Tu último cambio en la web no se ha publicado' || 'Tu cambio ya está en la web, pero mira esto' }}
           html_body: file://correo.html
           reply_to: ${{ secrets.CORREO_COPIA }} # si el cliente contesta, le llega a Marcos
           attachments: capturas/*.png # antes y después, en el móvil

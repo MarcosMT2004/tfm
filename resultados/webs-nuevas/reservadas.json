@@ -1,0 +1,19 @@
+{
+  "que": "La última medida limpia: webs que el Guardián no había visto. La lee la pantalla Resultados de la app; al medir otras, se cambia aquí.",
+  "fecha": "2026-12-23",
+  "carpeta": "final",
+  "webs": [
+    "heritage",
+    "londonjs",
+    "breda-accio-solidaria.github.io",
+    "neofaithcollective",
+    "biogoship",
+    "iska-borneo.github.io"
+  ],
+  "reglas": {
+    "que": "Fallos posibles con el panel de hoy y con las reglas propuestas, en las 7 webs públicas que no se usaron para hacer las reglas (Evidencias, apartado 19). De una de ellas solo se guardó el total.",
+    "webs": 7,
+    "hoy": 137,
+    "luego": 62
+  }
+}

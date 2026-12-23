@@ -50,3 +50,10 @@ test("el color y la firma son los de quien hace la web; un color raro no se cuel
   assert.match(htmlDelCorreo({ ...base, marca: { nombre: "Estudio Sol", color: "#123456" } }), /#123456[^]*Estudio Sol/);
   assert.doesNotMatch(htmlDelCorreo({ ...base, marca: { color: 'red" onload="x' } }), /onload/);
 });
+
+test("si el cambio se publicó con un aviso, lo primero es que ya está en la web y que puede dejarlo así", () => {
+  const h = htmlDelCorreo({ ...base, avisos: [base.avisos[0]], adjuntos: ["comparacion.png"] });
+  assert.match(h, /Tu cambio ya está en la web[^]*Si está bien así, no tienes que hacer nada[^]*Se recorta un poco[^]*Ahora: /);
+  assert.equal(h.match(/Se recorta un poco/g)?.length, 1);
+  assert.doesNotMatch(h, /no se ha publicado|Corrige|quedaría/);
+});
