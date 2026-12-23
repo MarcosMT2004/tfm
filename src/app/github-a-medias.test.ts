@@ -26,7 +26,8 @@ process.env.GITHUB_API = `http://127.0.0.1:${(s.address() as AddressInfo).port}`
 process.env.GITHUB_TOKEN = "ghp_dementira";
 process.env.GUARDIAN_CACHE_DISCO = join(carpeta, "memoria.json");
 const { estadoWeb } = await import("./estado.js");
-const { mensualWeb, resumenWeb, informeMensualPdf } = await import("./paginas/webs.js");
+const { mensualWeb, informeMensualPdf } = await import("./paginas/informe-mes.js");
+const { resumenWeb } = await import("./paginas/resumen.js");
 const web = (id: string, mas: Partial<Web> = {}): Web => ({ id, nombre: "Web de Ana", tipo: "cliente", repo: `yo/${id}`, ...mas });
 
 test("si no se puede leer el historial, no se dice que el Guardián está activo ni que todo está en orden", async () => {

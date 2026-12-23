@@ -26,8 +26,11 @@ writeFileSync(`datos/tareas/${aMedias.id}.log`, "== Copiar la web\nRecibiendo ar
 
 const { vaciarCache, pedirConCache, falloDeGitHub } = await import("./github.js");
 const { bandeja } = await import("./paginas/bandeja.js");
-const { paginaBuscar, paginaTiempo, noSePudo } = await import("./paginas/herramientas.js");
-const { mensualWeb, resumenWeb } = await import("./paginas/webs.js");
+const { paginaBuscar } = await import("./paginas/buscar.js");
+const { paginaTiempo } = await import("./paginas/tiempo.js");
+const { noSePudo } = await import("./paginas/comun.js");
+const { mensualWeb } = await import("./paginas/informe-mes.js");
+const { resumenWeb } = await import("./paginas/resumen.js");
 const { paginaTarea } = await import("./paginas/anadir.js");
 const { lanzar, enCurso } = await import("./tareas.js");
 const { buscarWeb } = await import("./registro.js");

@@ -9,7 +9,10 @@ import { avisoAResultado, avisoDelRegistro } from "./aviso.js";
 import { campoLegible, explicarCausa, juntarFallos, reglaLegible, resumenDeMarkdown } from "./explicar.js";
 import { idDesde, repoDesde } from "./registro.js";
 import { diaDe, esc, haceCuanto, html, markdown } from "./vista.js";
-import { agruparNotas, cifrasFallos, evolucion, filtrarHistorial, textoSinAviso, tituloLegible } from "./paginas/webs.js";
+import { agruparNotas } from "./paginas/fallos.js";
+import { cifrasFallos, evolucion } from "./paginas/resumen.js";
+import { filtrarHistorial } from "./paginas/historial.js";
+import { textoSinAviso, tituloLegible } from "./paginas/cambio.js";
 import { crearServidor } from "./servidor.js";
 
 /** Un ZIP mínimo con un archivo guardado tal cual y otro comprimido, como los artefactos de GitHub. */

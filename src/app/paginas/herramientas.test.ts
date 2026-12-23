@@ -1,7 +1,12 @@
 // Pruebas de las pantallas de «Herramientas» (ronda 8). Lo que hace cada una tiene sus pruebas aparte.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { archivoExamen, estadoDelAviso, fotoAligerada, hostDe, ponerValor, portadaHerramientas } from "./herramientas.js";
+import { archivoExamen } from "./examinar.js";
+import { estadoDelAviso } from "./aviso.js";
+import { fotoAligerada } from "./fotos.js";
+import { hostDe } from "./comun.js";
+import { ponerValor } from "./buscar.js";
+import { portadaHerramientas } from "./herramientas.js";
 
 test("estadoDelAviso: antes, durante (con los dos días contados) y después", () => {
   const a = { texto: "Cerrado", desde: "2026-08-01", hasta: "2026-08-15" };

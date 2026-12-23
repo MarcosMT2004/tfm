@@ -45,7 +45,7 @@ test("reglasDeLaWeb y su pantalla: una web sin Cliente Torpe tiene ya reglas rá
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
   const { crearWeb } = await import("../nueva-web.js");
-  const { reglasDeLaWeb, reglasWeb } = await import("./paginas/webs.js");
+  const { reglasDeLaWeb, reglasWeb } = await import("./paginas/reglas.js");
   const copia = join(mkdtempSync(join(tmpdir(), "rapidas-app-")), "web");
   crearWeb("Taller Ñandú", copia, ".");
   // la plantilla ya trae sus límites; se quitan del panel para ver qué propone

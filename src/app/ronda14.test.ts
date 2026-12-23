@@ -52,7 +52,7 @@ test("reseñas y encargo: sin un enlace bueno no hay cartel, y el presupuesto se
   const { pdfResenas } = await import("./paginas/resenas.js");
   const { paginaNueva } = await import("./paginas/nueva.js");
   const r = await pdfResenas({ cliente: "Bar Olmo", enlace: "g.page/r/x" });
-  assert.equal(r.estado, 400);
-  assert.match(r.html!, /empiece por https/);
+  assert.ok("html" in r && r.estado === 400);
+  assert.match(r.html, /empiece por https/);
   assert.match(paginaNueva("Bar Olmo", "encargo"), /value="encargo" checked/);
 });

@@ -8,7 +8,8 @@ import { pdfDelInforme } from "../informe-pdf.js";
 import { crudo, html, mayuscula, num, vacio } from "../vista.js";
 import { apuntarPresupuesto, casillaApuntar, clienteLlamado } from "./clientes.js";
 import { campoFirma, firma, guardarFirma, VACIA } from "./firma.js";
-import { leerExamen, pantalla } from "./herramientas.js";
+import { leerExamen } from "./examinar.js";
+import { pantalla } from "./comun.js";
 
 /** Una hoja en PDF. No se queda ninguna copia: lleva el nombre de un cliente. */
 export async function pdfDeHoja(hoja: string): Promise<Buffer> {

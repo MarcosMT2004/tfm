@@ -2,7 +2,7 @@
 // se puede aceptar o no, se ve cuáles están ya puestas en el panel de la web, y con las elegidas se
 // propone el nuevo .pages.yml en una pull request. Las decisiones se apuntan (datos/decisiones-reglas.json)
 // para medir en el TFM cuántas reglas acepta de verdad quien hace la web, y cuáles no.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import YAML from "yaml";
 import { aplicarReglas, sinLasQueYaSeIncumplen, type Regla } from "../cliente-torpe/reglas.js";

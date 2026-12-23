@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { pagina as paginaDeLaWeb } from "../../../plantillas/demo/build.mjs";
 import { lanzar, todas, type Tarea } from "../tareas.js";
 import { crudo, html, type Html } from "../vista.js";
-import { pantalla } from "./herramientas.js";
+import { pantalla } from "./comun.js";
 
 const DEMO = join("plantillas", "demo");
 const publicada = () => JSON.parse(readFileSync(join(DEMO, "datos", "inicio.json"), "utf-8"));

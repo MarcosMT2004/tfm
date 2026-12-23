@@ -8,7 +8,8 @@ import type { ExamenGuardado } from "../../examen/comparar.js";
 import { pdfDelInforme } from "../informe-pdf.js";
 import { crudo, fecha, html } from "../vista.js";
 import { campoFirma, firma, guardarFirma } from "./firma.js";
-import { carpetaExamen, EXAMENES, leerExamen, pantalla } from "./herramientas.js";
+import { carpetaExamen, EXAMENES, leerExamen } from "./examinar.js";
+import { pantalla } from "./comun.js";
 
 const leer = (host: string, f: string) => (existsSync(join(carpetaExamen(host), f)) ? readFileSync(join(carpetaExamen(host), f), "utf-8") : undefined);
 

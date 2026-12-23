@@ -7,7 +7,7 @@ import { leerNumero } from "../../presupuesto/presupuesto.js";
 import { leerTarifas } from "../../presupuesto/nueva.js";
 import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
 import { bloque, crudo, cuantos, html, inicial, mayuscula, vacio, type Html } from "../vista.js";
-import { pantalla } from "./herramientas.js";
+import { pantalla } from "./comun.js";
 
 const RUTA = "/herramientas/clientes";
 const ARCHIVO = () => process.env.CLIENTES ?? join("datos", "clientes.json");

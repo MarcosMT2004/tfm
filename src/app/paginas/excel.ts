@@ -9,7 +9,7 @@ import { abrirPullRequest } from "../github.js";
 import { aplicarCarga, aTexto, comoTexto, desdeLosTitulos, destinos, emparejarColumnas, leerTabla, prepararCarga, type Carga, type Destino, type FilaDeLaCarga } from "../tabla.js";
 import { bloque, chip, crudo, cuantos, html, mayuscula, vacio, type Html } from "../vista.js";
 import { escribirXlsx, leerXlsx, textoDelArchivo } from "../xlsx.js";
-import { DIBUJO_BIEN, DIBUJO_MAL, elegirWeb, noSePudo, pantalla, propuestaLista, ramaNueva, sinWebs, webDe, webs, type ConRepo } from "./herramientas.js";
+import { DIBUJO_BIEN, DIBUJO_MAL, elegirWeb, noSePudo, pantalla, propuestaLista, ramaNueva, sinWebs, webDe, webs, type ConRepo } from "./comun.js";
 
 /** «Fecha (opcional; sin fecha sale la primera)» → «Fecha»: en la hoja solo hace falta el nombre. */
 const nombreCorto = (c: CampoPanel) => (c.label ?? c.name).replace(/\s*\([^)]*\)/g, "").trim() || c.name;

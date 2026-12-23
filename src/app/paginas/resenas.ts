@@ -1,7 +1,7 @@
 // Pantalla «Cartel para pedir reseñas» (ronda 14, función 4).
 import { avisoDelEnlace, FRASE, htmlDelCartel, type Cartel } from "../../resenas/resenas.js";
 import { crudo, html } from "../vista.js";
-import { pantalla } from "./herramientas.js";
+import { pantalla } from "./comun.js";
 import { firma } from "./firma.js";
 import { pdfDeHoja } from "./presupuesto.js";
 
@@ -9,10 +9,10 @@ const deLaPantalla = (v: Record<string, string>): Cartel => ({ negocio: (v.clien
 export const vistaResenas = (v: Record<string, string>): string => htmlDelCartel(deLaPantalla(v));
 
 /** El PDF, o la pantalla otra vez con lo que falla: un cartel con un QR que no lleva a nada no se imprime. */
-export async function pdfResenas(v: Record<string, string>): Promise<{ pdf?: { datos: Buffer; nombre: string }; html?: string; estado?: number }> {
+export async function pdfResenas(v: Record<string, string>): Promise<{ archivo: { datos: Buffer; nombre: string } } | { html: string; estado: number }> {
   const mal = avisoDelEnlace(v.enlace ?? "");
   if (mal?.grave) return { estado: 400, html: paginaResenas(v, mal.texto) };
-  return { pdf: { datos: await pdfDeHoja(vistaResenas(v)), nombre: v.formato === "tarjetas" ? "tarjetas-resenas.pdf" : "cartel-resenas.pdf" } };
+  return { archivo: { datos: await pdfDeHoja(vistaResenas(v)), nombre: v.formato === "tarjetas" ? "tarjetas-resenas.pdf" : "cartel-resenas.pdf" } };
 }
 
 export function paginaResenas(de: Record<string, string> = {}, error = ""): string {

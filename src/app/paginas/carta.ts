@@ -9,7 +9,7 @@ import { pdfDelInforme } from "../informe-pdf.js";
 import type { Web } from "../registro.js";
 import { crudo, html, vacio, type Html } from "../vista.js";
 import { firma } from "./firma.js";
-import { elegirWeb, noSePudo, pantalla, sinWebs, webDe, webs } from "./herramientas.js";
+import { elegirWeb, noSePudo, pantalla, sinWebs, webDe, webs } from "./comun.js";
 
 const FOTOS = join("datos", "cache", "carta");
 const COLUMNAS: [keyof Columnas, string][] = [["titulo", "Nombre"], ["precio", "Precio"], ["texto", "Descripción"], ["grupo", "Agrupar por"], ["foto", "Foto"]];

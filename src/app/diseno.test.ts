@@ -258,7 +258,7 @@ test("Mis webs: una web a la que solo falta dar permiso no parece un fallo, pero
 });
 
 test("Pendiente: poner al día, reglas y vistos buenos no son avisos de fallo", async () => {
-  const { bloqueFicha, comprobaciones } = await import("./paginas/webs.js");
+  const { bloqueFicha, comprobaciones } = await import("./paginas/resumen.js");
   const { resumenPendiente } = await import("./paginas/bandeja.js");
   const e = { ...web("a", []), repo: { guardianInstalado: true, ramaContenido: true, ramaPrincipal: "contenido" } as EstadoWeb["repo"], alDia: false, reglas: 44, reglasSinPoner: 26 };
   const salud = comprobaciones(e);
@@ -273,7 +273,7 @@ test("Pendiente: si una web no se puede leer, lo dice y no sale en verde", async
 });
 
 test("ficha sin cambios del cliente: el bloque dice lo peor que hay, no solo que está activo", async () => {
-  const { bloqueFicha } = await import("./paginas/webs.js");
+  const { bloqueFicha } = await import("./paginas/resumen.js");
   const bien = { que: "Guardián", valor: "Al día", tono: "bien" as const };
   assert.match(String(bloqueFicha([bien])), /resumen-bien[^]*Todo en orden/);
   const h = String(bloqueFicha([bien, { que: "La web en internet", valor: "Un enlace ya no funciona", tono: "aviso" }]));

@@ -5,12 +5,17 @@ import { existsSync, readFileSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { leerWebs } from "../registro.js";
 import { MINUTOS_GRATIS, minutosDelMes } from "../minutos.js";
-import { chip, cuantos, html, num, pagina, vacio } from "../vista.js";
-import { barraDoble } from "./webs.js";
+import { chip, cuantos, html, type Html, num, pagina, vacio } from "../vista.js";
 import { bloqueComparativa, leerComparativa } from "./comparativa.js";
 import { bloqueWebsNuevas, leerReservadas } from "./en-webs-nuevas.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { leerMarcas, usoReal } from "../uso-real.js";
+
+/** Gris: hoy. Tinta encima: con las reglas. El número va siempre al lado. */
+function barraDoble(hoy: number, conReglas: number | undefined, tope: number): Html {
+  const ancho = (n: number) => `${Math.min(100, (n / Math.max(1, tope)) * 100)}%`;
+  return html`<span class="barra-doble" aria-hidden="true"><i style="width:${ancho(hoy)}"></i>${conReglas ? html`<i class="con-reglas" style="width:${ancho(conReglas)}"></i>` : ""}</span>`;
+}
 
 export async function cifras(): Promise<string> {
   const estados = await Promise.all(leerWebs().map((w) => estadoWeb(w)));

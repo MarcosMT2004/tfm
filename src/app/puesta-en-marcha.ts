@@ -1,7 +1,7 @@
 // Los pasos para poner el Guardián en una web, de «la he añadido» a «el cliente ya guarda y se revisa».
 // 23-12: al hacerlo desde cero con una web inventada, la app no decía qué tocaba después de cada paso y dos
 // cosas había que adivinarlas (la rama principal y qué escribir en cada dato del correo). Ahora es una lista que
-// se marca sola con lo que se lee de GitHub. Aquí solo se decide el estado de cada paso; se dibuja en webs.ts.
+// se marca sola con lo que se lee de GitHub. Aquí solo se decide el estado de cada paso; se dibuja en paginas/guardian.ts.
 
 /** El panel del cliente (Pages CMS), abierto en la rama que mira el Guardián. */
 export const panelDe = (repo: string) => `https://app.pagescms.org/github/${repo}/contenido`;

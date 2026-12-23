@@ -7,7 +7,8 @@ import { hostDeExamen } from "../../examen/comparar.js";
 import { aHtml, aMarkdown, queDetecta, SERVICIOS, textoLegal, type CualLegal, type DatosLegales } from "../../legal/textos.js";
 import type { Web } from "../registro.js";
 import { crudo, cuantos, html, type Html } from "../vista.js";
-import { elegirWeb, leerExamen, pantalla, sinWebs, webDe, webs } from "./herramientas.js";
+import { elegirWeb, pantalla, sinWebs, webDe, webs } from "./comun.js";
+import { leerExamen } from "./examinar.js";
 
 const GUARDADOS = join("datos", "legales.json");
 const TEXTOS: [CualLegal, string][] = [["aviso-legal", "Aviso legal"], ["privacidad", "Privacidad"], ["cookies", "Cookies"]];

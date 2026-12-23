@@ -44,7 +44,7 @@ test("Excel y Buscar: solo se propone lo marcado, sobre lo último que ha guarda
   process.env.GITHUB_TOKEN = "ghp_dementira";
   process.env.GUARDIAN_CACHE_DISCO = join(mkdtempSync(join(tmpdir(), "r15-")), "memoria.json"); // sin lo que la app haya leído de verdad
   const { proponerExcel, paginaExcel } = await import("./paginas/excel.js");
-  const { proponerCambio } = await import("./paginas/herramientas.js");
+  const { proponerCambio } = await import("./paginas/buscar.js");
   /** Lo que se lee en la pantalla: si algo falla, sale una línea y no la página entera. */
   const leer = (h: string) => h.slice(h.indexOf("<main")).replace(/<(?!a )[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 1500);
   /** Lo que quedaría en la web si se acepta la última propuesta. */
@@ -68,7 +68,7 @@ test("Excel y Buscar: solo se propone lo marcado, sobre lo último que ha guarda
 
     // Buscar: cambia solo el texto marcado (en otra web: de esta se acaba de leer la carta de antes)
     platos = [{ nombre: "Pisto manchego", nota: "manchego" }, { nombre: "Queso manchego" }];
-    const pagina = await (await import("./paginas/herramientas.js")).paginaBuscar({ q: "manchego", nuevo: "toledano" });
+    const pagina = await (await import("./paginas/buscar.js")).paginaBuscar({ q: "manchego", nuevo: "toledano" });
     const claves = [...pagina.matchAll(/name="(guardian-prueba\|[^"]+)"/g)].map((m) => m[1].replaceAll("&quot;", '"').replaceAll("&gt;", ">"));
     assert.equal(claves.length, 3);
     assert.match(leer(await proponerCambio({ q: "manchego", nuevo: "toledano", [claves[2]]: "si" })), /pull\/7/);

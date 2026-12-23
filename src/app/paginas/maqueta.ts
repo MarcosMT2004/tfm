@@ -10,7 +10,7 @@ import { colores } from "../../../plantillas/web-nueva/diseno.mjs";
 import { idDe } from "../../nueva-web.js";
 import { DIBUJOS_ESTADO } from "../iconos.js";
 import { bloque, crudo, html, inicial } from "../vista.js";
-import { pantalla } from "./herramientas.js";
+import { pantalla } from "./comun.js";
 
 type Datos = Record<string, string>;
 const RUTA = "/herramientas/maqueta";

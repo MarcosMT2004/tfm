@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { cambiarCosa, diasEsperando, faltan, LISTAS, mensaje, nuevoEncargo, porOrden, type Encargo } from "../../material/material.js";
 import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
 import { bloque, crudo, cuantos, html, inicial, mayuscula, vacio, type Html } from "../vista.js";
-import { pantalla } from "./herramientas.js";
+import { pantalla } from "./comun.js";
 
 const ARCHIVO = () => process.env.MATERIAL ?? join("datos", "material.json");
 const leer = (): Encargo[] => leerJson(ARCHIVO(), []);

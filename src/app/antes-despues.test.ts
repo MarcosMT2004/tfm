@@ -8,7 +8,7 @@ import { join } from "node:path";
 process.env.EXAMENES = mkdtempSync(join(tmpdir(), "examenes-"));
 const { puntuar } = await import("../examen/puntuar.js");
 const { empezarDeNuevo, hojaAntes, paginaAntes } = await import("./paginas/antes-despues.js");
-const { paginaExamen } = await import("./paginas/herramientas.js");
+const { paginaExamen } = await import("./paginas/examinar.js");
 
 const guardar = (host: string, archivo: string, fecha: string, https: boolean) => {
   const v = { url: `https://${host}/`, fecha, https, sitemap: false, enlacesRotos: [], paginas: [{ ruta: "/", estado: 200, titulo: "t", descripcion: "d", h1: 1, idioma: "es", viewport: true, noindex: false, compartir: https, fotos: 0, fotosSinAlt: 0, fotosGrandes: 0, bytes: 9, segundos: 1, desborda: 0, rotos: [], erroresJs: 0, accesibilidad: {}, terceros: [], cookiesDeFuera: [], formularios: 0, telefonos: 0, enlacesTel: 0, enlaces: [], negocio: false }] };

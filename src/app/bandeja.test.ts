@@ -128,7 +128,7 @@ test("filaPendiente: con arreglo directo, el botón manda el formulario; si no, 
 });
 
 test("ficha: arriba sale lo que hay que arreglar, y con algo pendiente de ahora nunca pone «Todo en orden»", async () => {
-  const { porHacer } = await import("./paginas/webs.js");
+  const { porHacer } = await import("./paginas/resumen.js");
   const rojo = String(porHacer(web({ alDia: false, pendientesExtra: [sinRevisar] }), []));
   assert.match(rojo, /id="por-hacer"[^]*resumen-mal[^]*1 cosa que arreglar[^]*sin revisar[^]*Actualizar el Guardián/);
   assert.doesNotMatch(rojo, /Todo en orden/);
@@ -169,7 +169,7 @@ test("Pendiente: los contadores a cero no salen", async () => {
 });
 
 test("Guardián instalado: su pestaña dice si está al día y, si no, trae el botón", async () => {
-  const { guardianPuesto } = await import("./paginas/webs.js");
+  const { guardianPuesto } = await import("./paginas/guardian.js");
   const vieja = web({ alDia: false });
   assert.match(String(guardianPuesto(vieja.web, vieja)), /versión nueva[^]*action="\/web\/w\/guardian"/);
   const buena = web({ alDia: true });
@@ -178,7 +178,7 @@ test("Guardián instalado: su pestaña dice si está al día y, si no, trae el b
 });
 
 test("Deshacer: enseña lo que pone hoy y lo que volvería a poner", async () => {
-  const { queVuelve } = await import("./paginas/webs.js");
+  const { queVuelve } = await import("./paginas/cambio.js");
   const p = paso(4, "publicado");
   p.resultado!.cambios = [{ campo: "Carta › Precio", antes: "12 €", despues: "" } as any];
   assert.match(String(queVuelve(p)), /\(vacío\)[^]*volvería a[^]*12 €/);

@@ -8,7 +8,7 @@ import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
 import { leerWebs } from "../registro.js";
 import { enCurso, lanzar, type Tarea } from "../tareas.js";
 import { bloque, cuantos, fecha, html, inicial, mayuscula, punto, vacio, type Html } from "../vista.js";
-import { pantalla, TSX } from "./herramientas.js";
+import { pantalla, TSX } from "./comun.js";
 
 const dibujo = (d: string) => `<svg viewBox="0 0 16 16" fill="currentColor">${d}</svg>`;
 

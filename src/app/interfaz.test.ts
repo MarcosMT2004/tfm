@@ -77,7 +77,7 @@ test("tarjeta: un aviso leve se puede dar por bueno, con el botón fuera del enl
 });
 
 test("comprobaciones de la ficha: cada una con su estado y en palabras", async () => {
-  const { comprobaciones } = await import("./paginas/webs.js");
+  const { comprobaciones } = await import("./paginas/resumen.js");
   const bien = comprobaciones(web({ publicacion: { tipo: "bien", web: "https://ana.example/", responde: true }, reglas: 44, reglasSinPoner: 0 }));
   assert.deepEqual(bien.map((c) => [c.que, c.tono]), [["La web en internet", "bien"], ["Última publicación", "bien"], ["Guardián", "bien"], ["Lo que guarda el cliente", "bien"], ["Reglas del panel", "bien"]]);
   const mal = comprobaciones(web({ alDia: false, publicacion: { tipo: "nada", web: "https://ana.example/", responde: false }, reglas: 44, reglasSinPoner: 4, repo: { ...web().repo!, ramaPrincipal: "main" } }));
@@ -91,7 +91,7 @@ test("comprobaciones de la ficha: cada una con su estado y en palabras", async (
 });
 
 test("comprobaciones de la ficha: lo que vio la vigilancia de cada mañana también sale (si no, la tarjeta en amarillo no se entendería)", async () => {
-  const { comprobaciones } = await import("./paginas/webs.js");
+  const { comprobaciones } = await import("./paginas/resumen.js");
   const e = web({ publicacion: { tipo: "nada", web: "https://ana.example/", responde: true } });
   assert.deepEqual(comprobaciones(e, vigilancia([{ grave: false, que: "un enlace ya no funciona" }]))[0],
     { que: "La web en internet", valor: "Un enlace ya no funciona", tono: "aviso", enlace: "https://ana.example/" });

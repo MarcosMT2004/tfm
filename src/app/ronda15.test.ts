@@ -15,7 +15,7 @@ const valor = (pagina: string, nombre: string) => pagina.match(new RegExp(`name=
 
 test("la firma y el color se escriben una vez y salen puestos en las demás", async () => {
   const { guardarFirma } = await import("./paginas/firma.js");
-  const { paginaExaminar } = await import("./paginas/herramientas.js");
+  const { paginaExaminar } = await import("./paginas/examinar.js");
   const { paginaNueva } = await import("./paginas/nueva.js");
   guardarFirma({ marca: "Webs <Marcos>", color: "#112233" });
   for (const pagina of [paginaExaminar(), paginaNueva()]) assert.deepEqual([valor(pagina, "marca"), valor(pagina, "color")], ["Webs &lt;Marcos&gt;", "#112233"]);
@@ -64,7 +64,7 @@ test("los nombres de los clientes se ofrecen al escribir en cualquier herramient
 });
 
 test("un examen de antes sale con la nota de ahora, y se puede quitar de la lista", async () => {
-  const { leerExamen, quitarExamen } = await import("./paginas/herramientas.js");
+  const { leerExamen, quitarExamen } = await import("./paginas/examinar.js");
   const viejo = (host: string) => {
     mkdirSync(join(d, host));
     writeFileSync(join(d, host, "examen.json"), JSON.stringify({ url: `https://${host}/`, nota: 94, hallazgos: [{ peso: "importante" }] }));

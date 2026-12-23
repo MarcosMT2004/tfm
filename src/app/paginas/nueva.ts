@@ -4,7 +4,7 @@ import { htmlDelEncargo } from "../../presupuesto/encargo.js";
 import { htmlDeWebNueva, leerTarifas, guardarPrecios, totalDe, type WebNueva } from "../../presupuesto/nueva.js";
 import { leerNumero } from "../../presupuesto/presupuesto.js";
 import { crudo, html, num } from "../vista.js";
-import { pantalla } from "./herramientas.js";
+import { pantalla } from "./comun.js";
 import { apuntarPresupuesto, casillaApuntar, clienteLlamado } from "./clientes.js";
 import { campoFirma, firma, guardarFirma } from "./firma.js";
 import { pdfDeHoja } from "./presupuesto.js";

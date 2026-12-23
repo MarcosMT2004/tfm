@@ -7,7 +7,7 @@ import { DIBUJOS_ESTADO } from "../iconos.js";
 import { repoDesde } from "../registro.js";
 import { enCurso, lanzar, type Paso, type Tarea } from "../tareas.js";
 import { bloque, cuantos, fecha, html, mayuscula, type Html } from "../vista.js";
-import { pantalla, TSX } from "./herramientas.js";
+import { pantalla, TSX } from "./comun.js";
 
 const PANELES = join("datos", "cache", "paneles");
 const leer = (id: string): InformePanel | undefined => {
