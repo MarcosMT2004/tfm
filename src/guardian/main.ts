@@ -107,7 +107,10 @@ async function main() {
   const publicado = dif.archivos.map((f) => (existsSync(join(antes, f.archivo)) ? readFileSync(join(antes, f.archivo), "utf-8") : "")).join("\n");
   avisos.push(...avisosDePersonales(dif.cambios, publicado));
   // faltas de ortografía en las palabras nuevas (ronda 7, idea 2): leve, con la palabra corregida
-  avisos.push(...avisosDeOrtografia(dif.cambios, publicado));
+  // despistes que no rompen nada: relleno, notas sin quitar, el saludo de la IA, texto cortado o pegado dos veces
+  const despistes = avisosDeDespistes(dif.cambios, publicado);
+  avisos.push(...despistes);
+  avisos.push(...avisosDeOrtografia(dif.cambios.filter((c) => !despistes.some((d) => d.donde === c.etiqueta)), publicado)); // un «Lorem ipsum» no tiene faltas: sobra entero
   // el aviso con fechas (ronda 8): días al revés, ya pasados o sin fin
   avisos.push(...avisosDelAvisoWeb([...new Set(dif.cambios.map((c) => c.archivo))].filter((a) => a.endsWith("aviso.json")).map((archivo) => ({ archivo, datos: leerDatos(join(despues, archivo), "json") })), new Date()));
   // caracteres invisibles pegados de Word o WhatsApp (el texto no se parte, o el campo sale vacío)
@@ -116,8 +119,6 @@ async function main() {
   avisos.push(...avisosDeBorrados(dif.cambios));
   // correos, enlaces, teléfonos y precios mal escritos (ronda 12)
   avisos.push(...avisosDeMalEscrito(dif.cambios));
-  // despistes que no rompen nada: relleno, notas sin quitar, el saludo de la IA, texto cortado o pegado dos veces
-  avisos.push(...avisosDeDespistes(dif.cambios, publicado));
   // entradas repetidas o con algo en blanco, y listas vaciadas
   avisos.push(...avisosDeEntradas(entradasMiradas(dif, antes, despues)));
   // un dato (hora, precio, teléfono) cambiado en un idioma que sigue viejo en las otras versiones

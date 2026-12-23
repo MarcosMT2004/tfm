@@ -19,5 +19,6 @@ test("por herramienta: cuántos fallos ve y cuántas veces molesta sin motivo", 
 test("los resultados no llevan teléfonos ni correos: el repositorio es público", () => {
   assert.equal(sinDatosPersonales("Teléfono (por ejemplo 612345678): 612 34 56 78"), "Teléfono (por ejemplo [teléfono]): [teléfono]");
   assert.equal(sinDatosPersonales("«hola@bar.example» no"), "«[correo]» no");
+  assert.equal(sinDatosPersonales("al «+56 9 1234 567» le falta una; (312) 555-014"), "al «[teléfono]» le falta una; [teléfono]");
   assert.equal(sinDatosPersonales("mide 1200 letras"), "mide 1200 letras");
 });

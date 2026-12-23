@@ -47,5 +47,7 @@ export function contarHerramientas(filas: Fila[]) {
 
 /** Tapa los teléfonos y los correos: los resultados van a un repositorio público y el panel de un cliente puede llevar el suyo. */
 export function sinDatosPersonales(t: string): string {
+  // primero los de fuera, con su prefijo («+56 9 1234 567») o como en Estados Unidos («(312) 555-0142»)
+  t = t.replace(/\+\d{1,3}(?:[ .()-]{0,2}\d){6,}/g, "[teléfono]").replace(/\(?(?<!\d)\d{3}\)?[ .-]\d{3}[ .-]\d{3,4}(?!\d)/g, "[teléfono]");
   return t.replace(/(?<!\d)[6789](?:[ .-]?\d){8}(?!\d)/g, "[teléfono]").replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[correo]");
 }

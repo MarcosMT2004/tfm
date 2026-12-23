@@ -42,6 +42,12 @@ async function main() {
     process.exit(3);
   }
   if (pb.some((p) => p.tipo === "no-publica" || p.tipo === "frenado")) {
+    // ¿o es que se rompe solo con guardar? Se genera otra vez con sus archivos tal como están, sin reescribirlos
+    const talCual = new Banco(cfg, copia, resolve("resultados/tmp", `${nombre}-tal-cual`));
+    talCual.talCual = true;
+    await talCual.preparar();
+    await talCual.cerrar();
+    if (!talCual.problemasBase.length) console.log("OJO: esta web se rompe solo con guardar en el panel, aunque no se cambie nada. Antes de dárselo al cliente hay que arreglar cómo están escritos sus archivos (por ejemplo, fechas entre comillas).");
     console.log("La web ya no se publica sin tocar nada:", pb[0].firma);
     writeFileSync(join(banco.tmp, "base.log"), banco.logBase);
     await banco.cerrar();
