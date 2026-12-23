@@ -65,7 +65,13 @@ function salidaDe(output: string): string {
  *  no es un error y gana la última. Con el YAML estricto, el Guardián se caía en una web real (estudio,
  *  ampliación 1) que tenía «content:» dos veces y cuyo panel funcionaba sin problema. */
 export function textoDelPanel(texto: string): any {
-  return YAML.parse(texto, { uniqueKeys: false });
+  try {
+    return YAML.parse(texto, { uniqueKeys: false });
+  } catch (e) {
+    const linea = (e as YAML.YAMLParseError).linePos?.[0].line;
+    if (!linea) throw e;
+    throw new Error(`El archivo del panel (.pages.yml) está mal escrito en la línea ${linea}: «${texto.split(/\r?\n/)[linea - 1].trim()}». Qué hacer: corrige esa línea y vuelve a probar.`);
+  }
 }
 
 /** Lee el archivo .pages.yml de una carpeta (ver textoDelPanel). */
