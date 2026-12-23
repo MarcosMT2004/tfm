@@ -201,6 +201,7 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Se ve antes de mandarla:** la pantalla enseña la hoja tal cual sale en el PDF, no otra versión.
 - **La segunda hoja también tiene margen:** `@page` con margen y la primera sin él, para que la banda llegue al borde. Nunca una hoja casi vacía por una sola línea.
 - **Sin emojis ni apartados que repitan lo de arriba.**
+- **El correo de un cambio frenado (`src/guardian/correo.ts`) es de la misma familia:** primero que la web sigue bien, luego qué corregir y el botón del panel. Nada técnico: eso se queda en GitHub y en la app.
 
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.

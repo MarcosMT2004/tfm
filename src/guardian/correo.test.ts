@@ -1,0 +1,52 @@
+// El correo que recibe el cliente cuando un cambio se frena (ronda 18): lo que hay que hacer, sin nada técnico.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { htmlDelCorreo } from "./correo.js";
+
+const base = {
+  web: "Bar <Olmo>",
+  avisos: [
+    { grave: false, donde: "Inicio › Foto", que: "se recorta un poco", hacer: "usa una apaisada" },
+    { grave: true, donde: "Carta › Platos (nº 2) › Precio", que: "tiene que ser un número", hacer: "escribe solo la cifra" },
+  ],
+  cambios: [{ campo: "Carta › Platos (nº 2) › Precio", antes: "«8»", despues: "«ocho <b>»" }],
+};
+
+test("primero que la web está bien; luego qué arreglar, dónde está y el botón del panel", () => {
+  const h = htmlDelCorreo({ ...base, panel: "https://app.pagescms.org/github/yo/bar/contenido" });
+  assert.match(h, /Tu cambio no se ha publicado[^]*Tu web sigue como estaba[^]*tiene que ser un número[^]*Escribe solo la cifra[^]*Abre <b>Carta<\/b>, <b>Platos \(nº 2\)<\/b> y busca <b>Precio<\/b>/i);
+  assert.match(h, /href="https:\/\/app\.pagescms\.org\/github\/yo\/bar\/contenido"[^>]*>Abrir mi panel/);
+  assert.ok(h.indexOf("Tiene que ser un número") < h.indexOf("Se recorta un poco"), "lo que frena, delante");
+});
+
+test("lo que escribe el cliente va escapado y no hay detalles técnicos", () => {
+  const h = htmlDelCorreo(base);
+  assert.match(h, /Bar &lt;Olmo&gt;/);
+  assert.match(h, /ocho &lt;b&gt;/);
+  assert.doesNotMatch(h, /técnic|<script|<details/);
+  assert.doesNotMatch(h, /Abrir mi panel/); // sin dirección no hay botón
+});
+
+test("un aviso general no manda a buscar un campo que no existe", () => {
+  const h = htmlDelCorreo({ ...base, avisos: [{ grave: true, general: true, donde: "los cambios de esta vez", que: "la web no se puede generar", hacer: "avisa a Marcos" }] });
+  assert.doesNotMatch(h, /y busca|En tu panel/);
+  assert.match(h, />Tu web<\/p>/);
+});
+
+test("una foto que falta se dice una vez, sin nombres de archivos de la web", () => {
+  const general = { grave: true, donde: "los cambios de esta vez", que: "una página enlaza una foto o archivo que no existe (index.html → img/x.jpg)", hacer: "vuelve a elegir la foto" };
+  const h = htmlDelCorreo({ ...base, avisos: [{ grave: true, donde: "Portada › Foto", que: "la foto «x.jpg» no existe", hacer: "elige otra" }, general] });
+  assert.doesNotMatch(h, /una página enlaza/i);
+  assert.match(h, /Corrige esto y guarda/);
+  assert.doesNotMatch(htmlDelCorreo({ ...base, avisos: [general] }), /index\.html/);
+});
+
+test("solo nombra las imágenes que de verdad van adjuntas", () => {
+  assert.doesNotMatch(htmlDelCorreo(base), /adjunt/);
+  assert.match(htmlDelCorreo({ ...base, adjuntos: ["panel.png", "comparacion.png"] }), /adjunt[^]*el campo marcado en rojo[^]*en el móvil/);
+});
+
+test("el color y la firma son los de quien hace la web; un color raro no se cuela", () => {
+  assert.match(htmlDelCorreo({ ...base, marca: { nombre: "Estudio Sol", color: "#123456" } }), /#123456[^]*Estudio Sol/);
+  assert.doesNotMatch(htmlDelCorreo({ ...base, marca: { color: 'red" onload="x' } }), /onload/);
+});

@@ -194,7 +194,7 @@ jobs:
         id: guardian
         run: |
           cd tfm
-          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --json ../resultado.json --capturas ../capturas --arreglo ../arreglo $APROBADO
+          npx tsx src/guardian/main.ts --web ../despues/.guardian.json --antes ../antes --despues ../despues --informe ../aviso.md --correo ../correo.html --json ../resultado.json --capturas ../capturas --arreglo ../arreglo $APROBADO
         continue-on-error: true
         env:
           # el visto bueno vale solo para el cambio que Marcos vio (la misma huella)
@@ -293,8 +293,8 @@ jobs:
           bcc: ${{ secrets.CORREO_COPIA }}
           from: Tu web <${{ secrets.CORREO_USUARIO }}>
           subject: Tu último cambio en la web no se ha publicado
-          html_body: file://aviso.md
-          convert_markdown: true
+          html_body: file://correo.html
+          reply_to: ${{ secrets.CORREO_COPIA }} # si el cliente contesta, le llega a Marcos
           attachments: capturas/*.png # antes y después, en el móvil
 
       - name: Marcar como fallido si no se publica

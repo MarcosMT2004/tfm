@@ -1,6 +1,7 @@
 // Pantalla «Mis webs» y la ficha de cada web (resumen, informe, historial, instalar).
 import { cifrasDelMes, diaAqui, informeMensual, nombreDelMes } from "../mensual.js";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { htmlDelCorreo } from "../../guardian/correo.js";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
@@ -540,32 +541,19 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
 export async function correoWeb(w: Web, id: number): Promise<string | undefined> {
   const e = await estadoWeb(w);
   const p = e.pasos.find((x) => x.id === id);
-  if (!p?.resultado) return undefined;
-  const r = p.resultado;
-  // el mismo texto que escribe el Guardián (mensaje.ts), sin los detalles técnicos
-  const md = [
-    r.veredicto === "frenado" ? `# ⛔ Tu cambio en ${w.nombre} no se ha publicado` : `# ✅ Tu cambio en ${w.nombre} está bien`,
-    "",
-    r.veredicto === "frenado" ? "La web sigue como estaba. Esto es lo que hay que arreglar:" : "",
-    "",
-    ...r.avisos.filter((a) => a.grave).map((a) => `- **${a.donde}:** ${a.que}. **Qué hacer:** ${mayuscula(a.hacer)}.`),
-    ...(r.avisos.some((a) => !a.grave) ? ["", "Además:", ""] : []),
-    ...r.avisos.filter((a) => !a.grave).map((a) => `- **${a.donde}:** ${a.que}. **Qué hacer:** ${mayuscula(a.hacer)}.`),
-    "",
-    "## Lo que has cambiado",
-    "",
-    ...r.cambios.map((c) => `- ${c.campo}: ${c.antes} → ${c.despues}`),
-  ].join("\n");
+  if (p?.resultado?.veredicto !== "frenado") return undefined; // solo se manda cuando se frena
+  // el mismo correo que manda el Guardián; las imágenes adjuntas solo están en el de verdad
+  const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
+  const correo = htmlDelCorreo({ web: w.nombre, avisos: p.resultado.avisos, cambios: p.resultado.cambios, panel: w.repo && `https://app.pagescms.org/github/${w.repo}/contenido`, marca: cfg.marca });
   return ficha(
     e,
     "historial",
     html`
       <p class="subtitulo" style="margin-bottom:20px">Así le llega al cliente el aviso de este cambio frenado (${fecha(p.fecha)}). Con copia oculta a Marcos. Solo se envía si la web tiene puestos los datos del correo en GitHub.</p>
       <div class="correo">
-        <dl class="correo-cabeza"><dt>De</dt><dd>Tu web</dd><dt>Para</dt><dd>el cliente (secreto CORREO_CLIENTE)</dd><dt>Asunto</dt><dd><strong>Tu último cambio en la web no se ha publicado</strong></dd></dl>
-        <div class="correo-cuerpo">${markdown(md)}</div>
+        <dl class="correo-cabeza"><dt>De</dt><dd>Tu web</dd><dt>Para</dt><dd>el cliente</dd><dt>Asunto</dt><dd><strong>Tu último cambio en la web no se ha publicado</strong></dd></dl>
+        <iframe class="correo-hoja" title="El correo" srcdoc="${correo}" sandbox></iframe>
       </div>
-      <p class="no-imprimir" style="margin-top:16px"><button type="button" class="boton" data-imprimir>Imprimir o guardar en PDF</button></p>
       <p class="no-imprimir" style="margin-top:16px"><a href="/web/${w.id}/historial">← Volver al historial</a></p>`,
     `Correo · ${w.nombre}`,
   );
