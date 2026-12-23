@@ -69,7 +69,10 @@ navegador. Tras actualizar el código, `abrir-guardian.cmd -Reiniciar`.
 | `rutas.ts` | La tabla de direcciones: qué pantalla o acción toca en cada una |
 | `vista.ts`, `estatico/` | Plantilla de las páginas, escapar texto, Markdown mínimo, estilos |
 | `registro.ts` | Las webs de `datos/webs.json` |
-| `github.ts` | Lee las webs de GitHub; `github-conexion.ts`, la clave y las preguntas; `github-historial.ts`, lo que revisó el Guardián; `github-propuestas.ts`, las propuestas de cambio |
+| `github.ts` | Lee las webs de GitHub; `github-conexion.ts`, la clave y las preguntas; `github-historial.ts`, lo que revisó el Guardián; `github-propuestas.ts`, las propuestas de cambio (hacerlas, leerlas, aceptarlas y descartarlas) |
+| `corregir.ts` | Arreglar desde la app un cambio que el Guardián ha frenado |
+| `ajustes.ts` | Los ajustes del Guardián de cada web (`.guardian.json`), con casillas |
+| `repositorios.ts` | Las webs con panel que hay en tu GitHub, para añadirlas de una vez |
 | `zip.ts`, `aviso.ts` | Abrir lo que deja el Guardián en GitHub y leer su aviso |
 | `medidas.ts` | Las cifras de las pruebas que enseña la app |
 | `estado.ts` | El estado de cada web en una frase |

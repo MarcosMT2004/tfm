@@ -264,3 +264,14 @@ Marcos: «los cuadrados que son súper grandes y súper llamativos, hacerlos un 
 - **Un solo botón a color entero por pantalla:** el que hay que pulsar.
 - **Propuestas** (`paginas/propuesta.ts`): lo que prepara la app se ve y se acepta aquí, sin entrar en GitHub. Arriba, si se puede aceptar ya; debajo, lo de antes tachado y lo nuevo. En `/propuestas` salen las de todas las webs con su casilla.
 - **Decide siempre la persona.** Si GitHub la está probando, «Aceptar» deja de ser el botón principal; si no pasa la prueba, no hay botón de aceptar.
+- **Corregir un cambio frenado** (`paginas/corregir.ts`): el campo, por qué se frenó y la casilla con lo que puso el cliente, todo junto. «Dejarlo como estaba» devuelve lo publicado. Lo demás que cambió a la vez va plegado.
+- **Ajustes del Guardián** (`paginas/ajustes.ts`): tres cajas con casillas. Cada casilla dice a cuántos campos de ese panel afecta. Con el Guardián ya puesto, los pasos hechos no salen.
+- **Añadir web:** primero la lista de webs con panel que hay en su GitHub; escribir la dirección queda plegado.
+- **«En los últimos 30 días»** (Mis webs): lo publicado solo y lo que se frenó. Solo se cuentan cosas que han pasado; nunca horas ni dinero ahorrados.
+- **Las ayudas de los campos** («por ejemplo…», «opcional…») no salen al decir dónde está algo (`sinAyudas`).
+
+**Movimiento nuevo**, siempre como respuesta a algo y sin retrasar nada:
+- Las casillas son propias: la marca brota al pulsar.
+- Al pasar por la tarjeta de una web, sube 2 px, la portada se acerca y su tira de cambios hace una ola.
+- Al aceptar una propuesta, la bola cruza el arco y el dibujo late una vez.
+- Mientras el Guardián revisa un cambio, la bola va hacia la puerta (`.camino`) y la pantalla se pone al día sola. Es de lo poco que se mueve en bucle: está pasando en ese momento.

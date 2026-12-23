@@ -592,7 +592,7 @@ html:has(.banda .pestanas) { scroll-padding-top: 64px; }
 html:has(.barra-envio) { scroll-padding-bottom: 96px; }
 
 /* «Cambio frenado · hace 25 min»: el cuándo, más suave que el qué */
-.alerta-estado time { font-weight: 400; opacity: .85; }
+.alerta-estado time { font-weight: 400; }
 .alerta-estado time::before { content: "·"; margin-right: 8px; }
 
 /* Ejemplos de «Probar»: píldoras suaves, para que no compitan con «Revisar con el Guardián» */

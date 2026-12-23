@@ -137,7 +137,7 @@ export async function paginaPropuestas(resultado: { bien: string[]; mal: string[
   const listas = ps.filter(({ p }) => p.como === "lista");
   const cabeza = listas.length
     ? bloque("marca", ICONOS_MENU.pendiente, cuantos(listas.length, "propuesta lista", "propuestas listas"), "Abre la que quieras ver con calma, o acepta varias a la vez.")
-    : bloque("marca", ICONOS_MENU.pendiente, "Aún no se pueden aceptar", "GitHub las está probando o hay algo que mirar en cada una.");
+    : bloque("marca", ICONOS_MENU.pendiente, ps.length === 1 ? "Aún no se puede aceptar" : "Aún no se pueden aceptar", "Debajo pone por qué. Si GitHub la está probando, suele tardar unos 5 minutos.");
   return pagina({
     titulo: "Propuestas",
     seccion: "pendiente",
