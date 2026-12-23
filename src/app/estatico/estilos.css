@@ -935,6 +935,7 @@ h2 + .cifras { margin: 0 -32px 32px; }
   .menu .contador { position: absolute; top: 6px; left: calc(50% + 8px); margin: 0; min-width: 18px; line-height: 18px; padding: 0 5px; font-size: 11px; background: var(--linea-fuerte); }
   .menu .contador-mal { background: var(--mal); color: #0a0b0d; }
   .tarjetas { grid-template-columns: 1fr; margin-top: 24px; }
+  .tarjetas:has(> :nth-child(9)) .tarjeta-foto { display: none; } /* con muchas webs, en el móvil no caben las fotos */
   .tarjeta-foto { aspect-ratio: 5 / 2; } .ficha-lado .tarjeta-foto { aspect-ratio: 2 / 1; }
 .lista-cambios a { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
   .tareas { margin: 0 -20px; }

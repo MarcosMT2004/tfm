@@ -21,7 +21,7 @@ import { fechaCaducidadToken, problemasDelVigilante, type ProblemaVigilante } fr
 // GITHUB_API solo se cambia en las pruebas, para hablar con un GitHub de mentira
 const API = process.env.GITHUB_API ?? "https://api.github.com";
 /** Cuánto se espera a GitHub. Sin límite, una conexión colgada dejaría la pantalla cargando para siempre. */
-const ESPERA = Number(process.env.GITHUB_ESPERA ?? 60_000);
+const ESPERA = Number(process.env.GITHUB_ESPERA ?? 20_000);
 let tokenGuardado: string | null | undefined;
 
 /** Donde la pantalla «Token de GitHub» guarda el token. No se sube a GitHub (.gitignore). */
@@ -40,10 +40,64 @@ export function token(): string | null {
   return tokenGuardado;
 }
 
+/** `estado` es lo que contestó GitHub (404, 503…); 0, el modo sin internet, y SIN_CONEXION, que no contestó. */
+export const SIN_CONEXION = -1;
 export class ErrorGitHub extends Error {
+  /** Si se ha llegado al tope de preguntas de GitHub, cuándo se puede volver a preguntar. */
+  hasta?: Date;
+  /** Falló al mandar algo, no al leer: casi siempre es que al token le falta permiso de escritura. */
+  alEscribir?: boolean;
   constructor(public estado: number, mensaje: string) {
     super(mensaje);
   }
+}
+
+let ultimoFallo: ErrorGitHub | undefined;
+/** Por qué no se puede leer GitHub ahora, si es por algo general (sin conexión, clave caducada, tope o avería). */
+export const falloDeGitHub = () => ultimoFallo;
+
+// GitHub corta si se le hacen más de 100 preguntas a la vez: las demás esperan su turno.
+const A_LA_VEZ = 30;
+let enMarcha = 0;
+const cola: (() => void)[] = [];
+async function porTurno<T>(hacer: () => Promise<T>): Promise<T> {
+  if (enMarcha >= A_LA_VEZ) await new Promise<void>((ok) => cola.push(ok)); // quien acaba le pasa su sitio
+  else enMarcha++;
+  try {
+    return await hacer();
+  } finally {
+    const siguiente = cola.shift();
+    if (siguiente) siguiente();
+    else enMarcha--;
+  }
+}
+
+/** Todas las preguntas a GitHub pasan por aquí: o contesta bien, o sale un ErrorGitHub que dice qué ha pasado. */
+async function llamar(ruta: string, opciones: RequestInit, espera = ESPERA): Promise<Response> {
+  // GitHub ha pedido esperar: insistir no sirve y puede acabar en un bloqueo
+  if (ultimoFallo?.hasta && +ultimoFallo.hasta > Date.now()) throw ultimoFallo;
+  const url = ruta.startsWith("http") ? ruta : API + ruta;
+  const escribe = !!opciones.method && opciones.method !== "GET";
+  const r = await porTurno(() => fetch(url, { ...opciones, signal: AbortSignal.timeout(espera) })).catch(sinConexion);
+  // ronda 6, mejora 1: GitHub dice en cada respuesta cuándo caduca el token (si caduca)
+  const caduca = fechaCaducidadToken(r.headers.get("github-authentication-token-expiration"));
+  if (caduca) tokenCaduca = caduca;
+  if (r.ok || r.status === 304) {
+    ultimoFallo = undefined;
+    return r;
+  }
+  const e = new ErrorGitHub(r.status, `GitHub respondió ${r.status} a ${escribe ? `${opciones.method} ` : ""}${ruta}${escribe ? `: ${(await r.text().catch(() => "")).slice(0, 200)}` : ""}`);
+  e.alEscribir = escribe;
+  if ([403, 429].includes(r.status)) {
+    const espera = Number(r.headers.get("retry-after")); // en segundos: demasiadas seguidas
+    if (espera) e.hasta = new Date(Date.now() + espera * 1000);
+    else if (r.headers.get("x-ratelimit-remaining") === "0") e.hasta = new Date(Number(r.headers.get("x-ratelimit-reset")) * 1000); // las de esta hora
+  }
+  if (r.status === 401 || r.status >= 500 || e.hasta) ultimoFallo = e; // un 404 o un permiso son de una sola web
+  throw e;
+}
+function sinConexion(e: any): never {
+  throw (ultimoFallo = new ErrorGitHub(SIN_CONEXION, `${e?.message ?? e}${e?.cause?.code ? ` (${e.cause.code})` : ""}`));
 }
 
 const memoria = new Map<string, { hasta: number; leido: number; valor: unknown }>();
@@ -62,21 +116,25 @@ let tokenCaduca: Date | undefined;
 /** Cuándo caduca el token de la app, según la última respuesta de GitHub (undefined: no caduca o no se sabe). */
 export const caducidadDelToken = () => tokenCaduca;
 
-async function pedir(ruta: string, como: "json" | "binario" | "texto" = "json"): Promise<any> {
+// La marca que pone GitHub a cada respuesta (ETag). Si se la enseñamos y nada ha cambiado, contesta «304, igual que
+// antes», y esa pregunta no gasta de las 5.000 por hora.
+const marcas = new Map<string, { marca: string; valor: unknown }>();
+
+async function pedir(ruta: string, como: "json" | "binario" | "texto" = "json", conMarca = false): Promise<any> {
   if (sinInternet) throw new ErrorGitHub(0, "Modo sin internet: solo se enseña lo que ya estaba guardado");
   const t = token();
-  const r = await fetch(ruta.startsWith("http") ? ruta : API + ruta, {
-    headers: { Accept: como === "json" ? "application/vnd.github+json" : "*/*", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+  const antes = conMarca ? marcas.get(ruta) : undefined;
+  const r = await llamar(ruta, {
+    headers: { ...(antes ? { "If-None-Match": antes.marca } : {}), Accept: como === "json" ? "application/vnd.github+json" : "*/*", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
     redirect: "follow",
-    signal: AbortSignal.timeout(ESPERA),
-  });
-  // ronda 6, mejora 1: GitHub dice en cada respuesta cuándo caduca el token (si caduca)
-  const caduca = fechaCaducidadToken(r.headers.get("github-authentication-token-expiration"));
-  if (caduca) tokenCaduca = caduca;
-  if (!r.ok) throw new ErrorGitHub(r.status, `GitHub respondió ${r.status} a ${ruta}`);
-  if (como === "binario") return Buffer.from(await r.arrayBuffer());
-  if (como === "texto") return r.text();
-  return r.json();
+  }, como === "binario" ? ESPERA * 3 : ESPERA);
+  // si se corta a mitad, o contesta la página de una wifi en vez de GitHub, también es no tener conexión
+  if (como === "binario") return Buffer.from(await r.arrayBuffer().catch(sinConexion));
+  if (r.status === 304) return antes!.valor;
+  const valor = await (como === "texto" ? r.text() : r.json()).catch(sinConexion);
+  const marca = r.headers.get("etag");
+  if (conMarca && marca) marcas.set(ruta, { marca, valor });
+  return valor;
 }
 
 // Mejora 1 de la ronda 5 (pantallas al instante): lo leído se guarda en memoria y en disco. Si ya ha
@@ -172,7 +230,7 @@ export async function conMemoria<T>(clave: string, segundos: number, hacer: () =
 }
 
 /** Igual que pedir(), pero recordando lo leído (conMemoria). */
-export const pedirConCache = (ruta: string, segundos = 60): Promise<any> => conMemoria(ruta, segundos, () => pedir(ruta));
+export const pedirConCache = (ruta: string, segundos = 60): Promise<any> => conMemoria(ruta, segundos, () => pedir(ruta, "json", true));
 
 /** Segundos que tiene lo más antiguo que se ha enseñado desde la última vez que se preguntó (0 si todo es nuevo). */
 export function edadDeLoServido(): number {
@@ -220,6 +278,8 @@ export async function guardarToken(t: string): Promise<{ usuario?: string; error
   mkdirSync("datos", { recursive: true });
   writeFileSync(ARCHIVO_TOKEN, t + "\n", { mode: 0o600 });
   tokenGuardado = t;
+  marcas.clear(); // con otra clave se puede ver otra cosa
+  ultimoFallo = undefined;
   olvidarLoLeido();
   return { usuario };
 }
@@ -513,13 +573,11 @@ async function enviar(ruta: string, metodo: "POST" | "PATCH" | "DELETE", cuerpo?
   if (sinInternet) throw new ErrorGitHub(0, "Modo sin internet: no se puede proponer nada a GitHub");
   const t = token();
   if (!t) throw new ErrorGitHub(401, "Hace falta un token de GitHub para proponer cambios");
-  const r = await fetch(API + ruta, {
+  const r = await llamar(ruta, {
     method: metodo,
     headers: { Accept: "application/vnd.github+json", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
-    signal: AbortSignal.timeout(ESPERA),
   });
-  if (!r.ok) throw new ErrorGitHub(r.status, `GitHub respondió ${r.status} a ${metodo} ${ruta}: ${(await r.text()).slice(0, 200)}`);
   return r.status === 204 ? {} : r.json();
 }
 

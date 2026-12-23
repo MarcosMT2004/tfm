@@ -1,12 +1,12 @@
 // Pantalla «Pendiente» (idea 2 de la ronda 4): lo que necesita a Marcos en todas sus webs.
 import { contarPendientes, pendientes, type Pendiente } from "../bandeja.js";
-import { estadoWeb } from "../estado.js";
+import { estadoWeb, type EstadoWeb } from "../estado.js";
 import { avisoMinutos, minutosDelMes } from "../minutos.js";
 import { problemasDeLaVigilancia } from "../github.js";
 import { pendientesDeClientes } from "./clientes.js";
 import { leerWebs } from "../registro.js";
 import { ICONOS_MENU } from "../iconos.js";
-import { apuntarPendientes, cuando, bloque, cuantos, html, Html, mayuscula, pagina, punto, vacio, type Tono } from "../vista.js";
+import { apuntarPendientes, cuando, bloque, cuantos, fallo, html, Html, mayuscula, pagina, punto, vacio, type Tono } from "../vista.js";
 
 const GRUPOS: [Pendiente["urgencia"], string, Tono][] = [
   [1, "Ahora", "mal"],
@@ -84,6 +84,10 @@ export function resumenPendiente(ahora: number, protegerN: number, mejorar: numb
 
 const grupo = (titulo: string, filas: Html[]) => (filas.length ? html`<h2 class="grupo-titulo">${titulo} <span class="grupo-cuantas">${filas.length}</span></h2><ul class="tareas">${filas}</ul>` : "");
 
+/** No hay nada apuntado, pero tampoco se ha podido mirar: decir «todo protegido» sería inventarlo. */
+const noSeSabe = (sinLeer: EstadoWeb[]) =>
+  fallo(`No se ha podido mirar ${sinLeer.map((e) => e.web.nombre).join(", ")}`, `${sinLeer[0].errorGitHub}. El Guardián trabaja en GitHub y sigue revisando; lo que no se sabe es si algo te espera.`, ["/token", "Revisar la conexión"], sinLeer[0].errorGitHubTecnico);
+
 export async function bandeja(): Promise<string> {
   const estados = await Promise.all(leerWebs().filter((w) => w.tipo !== "ajena").map((w) => estadoWeb(w)));
   const ps = pendientes(estados);
@@ -92,6 +96,7 @@ export async function bandeja(): Promise<string> {
   const aviso = minutos && avisoMinutos(minutos.total);
   // ronda 6, mejora 1: vigilar al vigilante (la vigilancia diaria y el token, para todas las webs)
   const vigilante = await problemasDeLaVigilancia().catch(() => []);
+  const sinLeer = estados.filter((e) => e.errorGitHub && !e.sinPermiso);
   const clientes = pendientesDeClientes(); // ronda 14: a quién toca escribir o cobrar hoy
   apuntarPendientes(...contarPendientes(ps, [...vigilante, ...clientes]));
   return pagina({
@@ -102,8 +107,8 @@ export async function bandeja(): Promise<string> {
         <div><h1>Pendiente</h1><p class="subtitulo">Lo que necesita que hagas algo, en todas tus webs. Lo más urgente, arriba.</p></div>
         <form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form>
       </div></div>
-      ${ps.length || aviso || vigilante.length || clientes.length ? "" : vacio("Nada pendiente", estados.length ? "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo." : "Cuando añadas una web, aquí saldrá lo que necesite de ti.", undefined, "nada-pendiente")}
-      ${ps.length || aviso || vigilante.length || clientes.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), filasDeMejoras(ps.filter((p) => p.urgencia === 3)).length, estados.filter((e) => e.errorGitHub && !e.sinPermiso).map((e) => e.web.nombre), [...ps, ...vigilante].some((p) => p.urgencia === 1 && (p as { tono?: string }).tono !== "acento"), clientes.length) : ""}
+      ${ps.length || aviso || vigilante.length || clientes.length ? "" : sinLeer.length ? noSeSabe(sinLeer) : vacio("Nada pendiente", estados.length ? "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo." : "Cuando añadas una web, aquí saldrá lo que necesite de ti.", undefined, "nada-pendiente")}
+      ${ps.length || aviso || vigilante.length || clientes.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), filasDeMejoras(ps.filter((p) => p.urgencia === 3)).length, sinLeer.map((e) => e.web.nombre), [...ps, ...vigilante].some((p) => p.urgencia === 1 && (p as { tono?: string }).tono !== "acento"), clientes.length) : ""}
       ${grupo("Para todas las webs", [
         ...vigilante.map((p) => filaPendiente({ tono: p.urgencia === 1 ? "mal" : "aviso", de: "El Guardián", ...p })),
         ...(aviso ? [filaPendiente({ tono: "aviso", de: "GitHub", que: `${aviso}. Si se acaban, el Guardián deja de revisar hasta el mes que viene`, hacer: "No lances comprobaciones sin necesidad y mira qué gasta más", enlace: "/cifras#minutos" })] : []),

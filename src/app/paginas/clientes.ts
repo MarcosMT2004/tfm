@@ -1,6 +1,6 @@
 // Pantalla «Clientes y cobros» (ronda 14, función 2). Se guarda en datos/clientes.json, que no se sube. Sin teléfonos ni
 // correos: solo el nombre, en qué punto está, las fechas y el dinero. Lo que toca hoy sale también en Pendiente.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { guardarJson, leerJson } from "../guardar.js";
 import { join } from "node:path";
 import { cuentasDe, cuotasCobradas, cuotasPendientes, EN_MARCHA, eur, FASES, loQueToca, MAQUETA, NOMBRE_MES, nuevoCliente, pasarA, PERDIDO, POR_HABLAR, PRESUPUESTO, proximaRenovacion, PUBLICADA, type Cliente } from "../../clientes/clientes.js";
 import { leerNumero } from "../../presupuesto/presupuesto.js";
@@ -11,10 +11,9 @@ import { pantalla } from "./herramientas.js";
 
 const RUTA = "/herramientas/clientes";
 const ARCHIVO = () => process.env.CLIENTES ?? join("datos", "clientes.json");
-export const leerClientes = (): Cliente[] => (existsSync(ARCHIVO()) ? JSON.parse(readFileSync(ARCHIVO(), "utf-8")) : []);
+export const leerClientes = (): Cliente[] => leerJson(ARCHIVO(), []);
 const guardar = (cs: Cliente[]) => {
-  mkdirSync("datos", { recursive: true });
-  writeFileSync(ARCHIVO(), JSON.stringify(cs, null, 2) + "\n");
+  guardarJson(ARCHIVO(), cs);
 };
 const igual = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 export const clienteLlamado = (nombre = ""): Cliente | undefined => (nombre.trim() ? leerClientes().find((c) => igual(c.nombre) === igual(nombre)) : undefined);

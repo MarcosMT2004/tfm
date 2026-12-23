@@ -4,7 +4,7 @@
 //   aviso con fechas → poner-aviso.ts     buscar y cambiar → buscar.ts     Excel → excel.ts
 //   examen de una web → src/examen/       fotos ligeras → aligerar.ts
 import { panelDe } from "../puesta-en-marcha.js";
-import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { archivosDelPanel, textosDelPanel } from "../../guardian/cambios.js";
 import { escribirDatos, leerDatos } from "../../cliente-torpe/datos.js";
@@ -17,7 +17,8 @@ import { conTildes, lineasDeRedireccion, type Mudanza } from "../../mudanza/muda
 import { dondeSePublica } from "../../guardian/aviso-web.js";
 import { qrSvg } from "../../carta/qr.js";
 import { A_MANO, listaDeEntrega } from "../../entrega/lista.js";
-import { estadoWeb } from "../estado.js";
+import { enClaro, estadoWeb } from "../estado.js";
+import { guardarJson, leerJson } from "../guardar.js";
 import type { Aligerado } from "../aligerar.js";
 import { buscarEnTextos, cambiarTexto, defDe, porQueNoCabe, trozos, type TextoDelPanel } from "../buscar.js";
 import { bajarContenido, leerVarios, listaDeArchivos } from "../contenido-web.js";
@@ -54,9 +55,11 @@ export const sinWebs = () => vacio("Aún no hay ninguna web", "Añade una web co
 
 /** Lo que falla al hablar con GitHub, dicho siempre igual. */
 export function noSePudo(titulo: string, e: any, volver: string): Html {
-  return e instanceof ErrorGitHub && [401, 403].includes(e.estado)
+  if (e instanceof ErrorGitHub && e.estado === 401) return fallo(titulo, `${enClaro(e)}.`, ["/token", "Cambiar el token"], e.message);
+  return e instanceof ErrorGitHub && e.estado === 403 && e.alEscribir && !e.hasta
     ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], e.message)
-    : fallo(titulo, e?.message ?? String(e), [volver, "Volver"]);
+    : e instanceof ErrorGitHub && e.estado !== 200 ? fallo(titulo, `${enClaro(e).replace(/\.$/, "")}.`, [volver, "Volver"], e.message)
+    : fallo(titulo, enClaro(e), [volver, "Volver"]);
 }
 
 /** Una rama nueva cada vez: así una propuesta sin aceptar no se machaca con la siguiente. */
@@ -405,7 +408,7 @@ export async function paginaBuscar(v: Record<string, string>): Promise<string> {
         try {
           return { w, hay: buscarEnTextos((await textosDe(w)).textos, q, enteras) };
         } catch (e: any) {
-          return { w, hay: [], error: e.message as string };
+          return { w, hay: [], error: enClaro(e, w.repo) };
         }
       }),
     );
@@ -415,10 +418,10 @@ export async function paginaBuscar(v: Record<string, string>): Promise<string> {
     const cambia = !!nuevo.trim();
     hayAlgo = total > 0;
     resultado = html`
-      ${sinLeer.length ? html`<p class="nota">${punto("aviso")} No se ha podido mirar en ${sinLeer.map((x) => x.w.nombre).join(" ni en ")}.</p>` : ""}
+      ${sinLeer.length ? html`<p class="nota">${punto("aviso")} No se ha podido mirar en ${sinLeer.map((x) => x.w.nombre).join(" ni en ")}. ${sinLeer[0].error}.</p>` : ""}
       ${
         !total
-          ? vacio(`«${q}» no sale en ninguna web`, enteras ? "Prueba a quitar «Solo palabras enteras». Se busca en lo que se escribe desde el panel, sin fijarse en tildes ni mayúsculas." : "Se busca en lo que se escribe desde el panel, sin fijarse en tildes ni mayúsculas. El código de las webs no se mira.")
+          ? sinLeer.length === todas.length ? "" : vacio(`«${q}» no sale en ${sinLeer.length ? "las webs que se han podido mirar" : "ninguna web"}`, enteras ? "Prueba a quitar «Solo palabras enteras». Se busca en lo que se escribe desde el panel, sin fijarse en tildes ni mayúsculas." : "Se busca en lo que se escribe desde el panel, sin fijarse en tildes ni mayúsculas. El código de las webs no se mira.")
           : html`<form method="post" action="/herramientas/buscar" data-espera="Proponiendo…" id="cambiar">
         <input type="hidden" name="q" value="${q}"><input type="hidden" name="nuevo" value="${nuevo}"><input type="hidden" name="enteras" value="${enteras ? "si" : ""}">
         <p class="cuantos"><strong>${cuantos(total, "texto", "textos")}</strong> en ${cuantos(conAlgo.length, "web", "webs")}</p>
@@ -481,7 +484,7 @@ export async function proponerCambio(v: Record<string, string>): Promise<string>
       });
       hechas.push(html`<li>${punto("bien")}<div><strong>${w.nombre}</strong><p>${cuantos(cambios.length, "texto cambiado", "textos cambiados")}</p></div><a class="boton boton-principal" href="${url}">Abrir en GitHub</a></li>`);
     } catch (e: any) {
-      hechas.push(html`<li>${punto("mal")}<div><strong>${w.nombre}</strong><p>${e.message}</p></div><a class="boton" href="${volver}">Volver</a></li>`);
+      hechas.push(html`<li>${punto("mal")}<div><strong>${w.nombre}</strong><p>${enClaro(e, w.repo)}</p></div><a class="boton" href="${volver}">Volver</a></li>`);
     }
   }
   return pantalla(
@@ -724,7 +727,7 @@ export async function proponerMudanza(host: string, v: Record<string, string>): 
 
 const carpetaEntrega = (id: string) => join("datos", "cache", "entregas", id);
 const ENTREGAS = "datos/entregas.json"; // lo que Marcos ha marcado a mano, por web
-const leerHechas = (): Record<string, string[]> => (existsSync(ENTREGAS) ? JSON.parse(readFileSync(ENTREGAS, "utf-8")) : {});
+const leerHechas = (): Record<string, string[]> => leerJson(ENTREGAS, {});
 const urlDe = (e: { web: Web; repo?: { web?: string } }) => e.web.url ?? e.repo?.web;
 
 export const guiaEntrega = (id: string) => {
@@ -767,7 +770,7 @@ export function marcarEntrega(id: string, que: string) {
   const todas = leerHechas();
   const suyas = new Set(todas[id] ?? []);
   if (!suyas.delete(que)) suyas.add(que);
-  writeFileSync(ENTREGAS, JSON.stringify({ ...todas, [id]: [...suyas] }, null, 2) + "\n");
+  guardarJson(ENTREGAS, { ...todas, [id]: [...suyas] });
 }
 
 export async function prepararEntrega(v: Record<string, string>): Promise<{ tarea?: Tarea; error?: string }> {

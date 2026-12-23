@@ -249,3 +249,10 @@ Marcos pidió que las pantallas no se vean tan grandes, con Resultados como ejem
 - **Entregar y Examinar:** listas y apartados en columnas cuando hay sitio.
 - **Tamaños:** título de los bloques de color, 25 px (antes 34); cifras, 30 px (antes 44); nota de Examinar, 84 px (antes 150). La letra del texto no baja de 13 px.
 - **Regla:** si algo queda con media pantalla vacía a la derecha, va en columnas antes que hacia abajo.
+
+## Cuando algo va mal o hay mucho (23-12-2026, ronda 25)
+
+- Si algo no se ha podido mirar, se dice; nunca «todo en orden» ni «nada pendiente» por no saber.
+- Con datos viejos en pantalla, la línea de arriba dice de cuándo son y por qué no llegan los nuevos.
+- Los errores, en español: qué pasa, qué hacer y un botón. Lo técnico, plegado en «Detalle técnico».
+- «Mis webs» enseña como mucho tres cosas urgentes y un botón a Pendiente. Con más de ocho webs, en el móvil las tarjetas van sin foto.

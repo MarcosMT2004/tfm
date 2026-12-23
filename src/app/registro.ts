@@ -1,7 +1,8 @@
 // Las webs que lleva la app, en datos/webs.json. Un archivo sencillo en vez de una base de datos: cabe
 // en el repositorio, se lee a simple vista y, cuando haya clientes, se cambia por una base de datos
 // sin tocar las pantallas (solo estas funciones).
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { guardarJson, leerJson } from "./guardar.js";
 
 export type TipoWeb = "cliente" | "prueba" | "ajena";
 
@@ -26,8 +27,7 @@ export interface Web {
 const ARCHIVO = "datos/webs.json";
 
 export function leerWebs(archivo = ARCHIVO): Web[] {
-  if (!existsSync(archivo)) return [];
-  return JSON.parse(readFileSync(archivo, "utf-8")).webs;
+  return leerJson(archivo, { webs: [] }).webs;
 }
 
 /** La configuración de la web (.guardian.json) que hay en este ordenador. Si falta o está mal escrita, como si no tuviera nada puesto: ninguna pantalla se cae por eso. */
@@ -48,7 +48,7 @@ export function guardarWeb(web: Web, archivo = ARCHIVO) {
   const i = webs.findIndex((w) => w.id === web.id);
   if (i >= 0) webs[i] = { ...webs[i], ...web };
   else webs.push(web);
-  writeFileSync(archivo, JSON.stringify({ webs }, null, 2) + "\n");
+  guardarJson(archivo, { webs });
 }
 
 /** Un identificador corto y legible a partir del nombre: «Web de Ana» → «web-de-ana». */

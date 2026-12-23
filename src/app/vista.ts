@@ -254,9 +254,11 @@ const LOGO = readFileSync(new URL("./estatico/icono.svg", import.meta.url), "utf
   .replace("<svg ", '<svg width="30" height="30" aria-hidden="true" ');
 
 /** «Datos de GitHub de hace 4 min»: si la pantalla enseña lo que ya se sabía mientras llega lo nuevo (mejora 1). */
-export function lineaEdad(segundos: number): string {
+export function lineaEdad(segundos: number, porQue?: string): string {
   if (segundos < 600) return ""; // hasta 10 minutos no merece la pena decirlo
   const cuanto = segundos < 3600 ? `${Math.round(segundos / 60)} min` : segundos < 86400 ? `${Math.round(segundos / 3600)} h` : `${Math.round(segundos / 86400)} días`;
+  // si GitHub no contesta, lo nuevo no va a llegar solo: se dice por qué
+  if (porQue) return `<p class="edad-datos edad-sin-internet" role="status"><strong>Lo que ves es de hace ${cuanto}.</strong> ${esc(porQue)}. <a href="/token">Revisar la conexión</a></p>`;
   return `<p class="edad-datos" role="status">Datos de GitHub de hace ${cuanto}. Se están poniendo al día; si hay algo nuevo, te avisará.</p>`;
 }
 

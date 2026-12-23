@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { htmlDelCorreo } from "../../guardian/correo.js";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, explicarErrorGitHub, frenadosAhora, guardadosEnElPanel, revisandoOtro, sinHistorial } from "../estado.js";
+import { enClaro, avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora, guardadosEnElPanel, revisandoOtro, sinHistorial } from "../estado.js";
 import { explicarCausa, juntarFallos, leerReglas, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, historial, lanzarFlujo, leerArchivo, releer, type Paso, propuestaAbierta, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { avisoPublicada, semaforo, TONO_LUZ } from "../semaforo.js";
@@ -28,7 +28,7 @@ import type { Vigilancia } from "../../vigilar/vigilar.js";
 import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { bloqueAviso, puerta, tira } from "../puerta.js";
-import { filaDePendiente, filaPendiente } from "./bandeja.js";
+import { filaDePendiente, filaPendiente, filasDeMejoras } from "./bandeja.js";
 import { DATOS_CORREO, panelDe, pasosPuesta, type PasoPuesta } from "../puesta-en-marcha.js";
 import { apuntarPendientes, bloque, chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, html, Html, inicial, markdown, num, pagina, punto, ruta, type Tono, vacio } from "../vista.js";
 import { agruparAvisos } from "../aviso.js";
@@ -123,8 +123,12 @@ export function estado(tono: Tono, texto: string): Html {
 
 /** Cuántas cosas hay en la bandeja de pendientes que no son un cambio frenado. */
 function porMejorar(estados: EstadoWeb[]): number {
-  return pendientes(estados).filter((p) => p.urgencia > 1).length;
+  return filasDeMejoras(pendientes(estados).filter((p) => p.urgencia > 1)).length; // como en Pendiente: lo que se repite cuenta una vez
 }
+
+/** Con muchas webs, lo urgente no puede empujar las tarjetas al fondo: salen tres y el resto, en Pendiente. */
+const URGENTES = 3;
+const verTodas = (n: number) => (n > URGENTES ? html`<p class="tras-lista"><a class="boton" href="/pendiente">Ver las ${n} en Pendiente</a></p>` : "");
 
 /**
  * Lo primero que se ve: los cambios frenados o, si no hay, un bloque del color del estado con una frase y tres
@@ -135,7 +139,7 @@ export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0, caidas: { e
   const frenados = frenadosAhora(estados);
   const vigiladas = estados.filter((e) => e.repo?.guardianInstalado).length;
   if (frenados.length)
-    return html`${frenados.map(
+    return html`${frenados.slice(0, URGENTES).map(
       ({ e, p }) => html`<section class="alerta">
         <div>
           <p class="alerta-estado">${punto("mal")}Cambio frenado ${cuando(p.fecha)}</p>
@@ -144,12 +148,12 @@ export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0, caidas: { e
         </div>
         <a class="boton" href="/web/${e.web.id}/historial?cambio=${p.id}">Ver el cambio</a>
       </section>`,
-    )}`;
+    )}${verTodas(frenados.length)}`;
   if (!vigiladas) return html``;
   // 22-12: si hay algo rojo en Pendiente, aquí se dice cuál es (antes ponía «Todo en orden»)
   const ahora = pendientes(estados).filter((p) => p.urgencia === 1 && p.tono !== "acento");
   if (ahora.length && !caidas.length)
-    return html`${bloque("mal", ICONO_ORDEN, `${cuantos(ahora.length, "cosa", "cosas")} para ahora`, html`${ahora.length === 1 ? "La tienes" : "Las tienes"} aquí debajo, con el botón que lo arregla. <span data-avisos></span>`, [[ahora.length, "para ahora", "/pendiente"], ...(pendientesN ? [[pendientesN, "por mejorar", "/pendiente"] as [number, string, string]] : [])])}<ul class="tareas">${ahora.map((p) => filaDePendiente(p))}</ul>`;
+    return html`${bloque("mal", ICONO_ORDEN, `${cuantos(ahora.length, "cosa", "cosas")} para ahora`, html`${ahora.length === 1 ? "La tienes aquí debajo" : ahora.length > URGENTES ? "Las últimas, aquí debajo" : "Las tienes aquí debajo"}, con el botón que lo arregla. <span data-avisos></span>`, [[ahora.length, "para ahora", "/pendiente"], ...(pendientesN ? [[pendientesN, "por mejorar", "/pendiente"] as [number, string, string]] : [])])}<ul class="tareas">${ahora.slice(0, URGENTES).map((p) => filaDePendiente(p))}</ul>${verTodas(ahora.length)}`;
   const semana = estados.flatMap((e) => cambiosDelCliente(e.pasos)).filter((p) => Date.now() - Date.parse(p.fecha) < 7 * 864e5).length;
   const sinLeer = estados.filter((e) => e.web.tipo !== "ajena" && e.errorGitHub && !e.sinPermiso);
   const sinConectar = estados.filter((e) => e.web.tipo !== "ajena" && e.sinPermiso);
@@ -182,7 +186,7 @@ export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: stri
     ["informe", "Fallos posibles", !!e.resumen],
     ["reglas", "Reglas del panel", !!w.copia || !!e.reglas],
     ["historial", "Historial", !!e.repo?.guardianInstalado],
-    ["instalar", e.repo?.guardianInstalado ? "Guardián" : "Instalar el Guardián", e.instalar],
+    ["instalar", e.repo?.guardianInstalado || (e.errorGitHub && !e.repo) ? "Guardián" : "Instalar el Guardián", e.instalar],
   ];
   return pagina({
     titulo: titulo ?? w.nombre,
@@ -672,9 +676,9 @@ function arregloCss(w: Web): Html {
 
 /** Lo que se enseña si una propuesta no sale. Casi siempre es que al token le falta permiso (GitHub contesta 401, 403 o 404). */
 function noSePudoProponer(err: any, titulo: string, volver: [string, string]): Html {
-  return err instanceof ErrorGitHub && [401, 403, 404].includes(err.estado)
+  return err instanceof ErrorGitHub && [403, 404].includes(err.estado) && !err.hasta
     ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio.", ["/token", "Cambiar el token"], err.message)
-    : fallo(titulo, err.message, volver);
+    : fallo(titulo, enClaro(err), volver, err.message === enClaro(err) ? undefined : err.message);
 }
 
 export async function proponerArregloCss(w: Web): Promise<string> {
@@ -742,6 +746,7 @@ export async function aprobarCambio(w: Web, id: number): Promise<string> {
   const ultimo = cambiosDelCliente(e.pasos)[0];
   let cuerpo: Html;
   try {
+    if (e.errorGitHub && !p) throw new Error(e.errorGitHub);
     if (!w.repo || !p) throw new Error("Ese cambio no está en el historial de esta web.");
     if (p.estado !== "esperando") throw new Error("Ese cambio no está esperando tu visto bueno.");
     if (ultimo?.id !== p.id || !p.sha || revisandoOtro(e.pasos)) throw new Error("El cliente ha guardado algo después: mira el último cambio, que es el que se publicaría.");
@@ -750,11 +755,11 @@ export async function aprobarCambio(w: Web, id: number): Promise<string> {
   } catch (err: any) {
     const estado = err instanceof ErrorGitHub ? err.estado : 0;
     cuerpo =
-      estado === 401 || estado === 403
+      estado === 403 && !err.hasta
         ? fallo("GitHub no deja lanzar el Guardián", "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message)
         : estado === 422
           ? fallo("Esta web no tiene el Guardián nuevo", "Pon al día el Guardián de esta web (pestaña «Guardián») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
-          : fallo("No se ha publicado", err.message, [`/web/${w.id}/historial${p ? `?cambio=${p.id}` : ""}`, "Volver al cambio"]);
+          : fallo("No se ha publicado", enClaro(err, w.repo), [`/web/${w.id}/historial${p ? `?cambio=${p.id}` : ""}`, "Volver al cambio"]);
   }
   return ficha(e, "historial", cuerpo, `Visto bueno · ${w.nombre}`);
 }
@@ -779,7 +784,7 @@ export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
   if (!hasta)
     cuerpo = html`<section class="caja">
       <h2>¿Qué quieres deshacer?</h2>
-      <p>${ultimo ? html`El último cambio del cliente es del ${fecha(ultimo.fecha)}${ultimo.resultado?.cambios.length ? ":" : html`: «${dondeCambio(ultimo)}».`}` : "No hay cambios del cliente en el historial reciente."} </p>
+      <p>${ultimo ? html`El último cambio del cliente es del ${fecha(ultimo.fecha)}${ultimo.resultado?.cambios.length ? ":" : html`: «${dondeCambio(ultimo)}».`}` : e.errorGitHub ?? "No hay cambios del cliente en el historial reciente."} </p>
       ${ultimo ? queVuelve(ultimo) : ""}
       <form method="post" action="/web/${w.id}/deshacer" class="acciones">
         <button class="boton boton-principal" type="submit" name="hasta" value="ultimo">Deshacer el último cambio</button>
@@ -796,11 +801,11 @@ export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
     } catch (err: any) {
       const estado = err instanceof ErrorGitHub ? err.estado : 0;
       cuerpo =
-        estado === 401 || estado === 403
+        estado === 403 && !err.hasta
           ? fallo("GitHub no deja lanzar «Deshacer»", "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message)
           : estado === 404 || estado === 422
             ? fallo("Esta web no tiene el «Deshacer» nuevo", "Pon al día el Guardián de esta web (pestaña «Guardián») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
-            : fallo("No se ha podido deshacer", err.message, [`/web/${w.id}/historial`, "Volver al historial"]);
+            : fallo("No se ha podido deshacer", enClaro(err, w.repo), [`/web/${w.id}/historial`, "Volver al historial"]);
     }
   return ficha(e, "historial", cuerpo, `Deshacer · ${w.nombre}`);
 }
@@ -842,6 +847,7 @@ async function hojaDelMes(w: Web, e: EstadoWeb, mes: string): Promise<string> {
   const cfg = configDe(w);
   const carpeta = w.copia ?? (w.config ? dirname(w.config) : ".");
   // sin poder leer el historial no se hace: le diría al cliente «No has hecho cambios este mes»
+  if (e.errorGitHub && !e.repo) throw new Error(e.errorGitHub);
   const pasos = w.repo && e.repo?.guardianInstalado ? await historial(w.repo, 100) : e.pasos;
   const md = informeMensual(w.nombre, mes, pasos) + (await saludReciente(w.url ?? e.repo?.web));
   return htmlDelInforme(md, cfg.marca ?? {}, carpeta, cifrasDelMes(mes, pasos));
@@ -854,7 +860,7 @@ export async function informeMensualPdf(w: Web, pedido?: string): Promise<{ dato
   try {
     const salida = join(temporal, "informe.pdf");
     const hoja = await hojaDelMes(w, await estadoWeb(w), mes).catch((err) => {
-      throw new Error(`No se ha podido leer el historial de la web: ${err.message}`);
+      throw new Error(`No se ha podido leer el historial de la web: ${enClaro(err, w.repo)}`);
     });
     await pdfDelInforme(hoja, salida);
     return { datos: readFileSync(salida), nombre: `informe-${w.id}-${mes}.pdf` };
@@ -871,7 +877,7 @@ export async function mensualWeb(w: Web, pedido?: string): Promise<string> {
   const meses = [0, 1, 2].map((n) => new Date(Date.UTC(Number(hoy.slice(0, 4)), Number(hoy.slice(5)) - 1 - n, 1)).toISOString().slice(0, 7));
   const hoja = await hojaDelMes(w, e, mes).catch((err) => err as Error);
   if (typeof hoja !== "string")
-    return ficha(e, "historial", fallo("No se puede hacer el informe", `${mayuscula(explicarErrorGitHub(hoja, w.repo ?? ""))}. Sin leer los cambios del mes, le diría al cliente cosas que no son.`, ["/token", "Revisar la conexión"], hoja.message), `Informe del mes · ${w.nombre}`);
+    return ficha(e, "historial", fallo("No se puede hacer el informe", `${mayuscula(enClaro(hoja, w.repo))}. Sin leer los cambios del mes, le diría al cliente cosas que no son.`, ["/token", "Revisar la conexión"], hoja.message), `Informe del mes · ${w.nombre}`);
   return ficha(
     e,
     "historial",

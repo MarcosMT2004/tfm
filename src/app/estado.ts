@@ -2,7 +2,7 @@
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { actualizacionesAbiertas, propuestaAbierta, cabezaDeRama, conMemoria, correoAlCliente, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoCorreo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
+import { actualizacionesAbiertas, propuestaAbierta, cabezaDeRama, conMemoria, correoAlCliente, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoCorreo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token, SIN_CONEXION } from "./github.js";
 import { cambioSinRevisar } from "./vigilante.js";
 import { estadoPublicacion, mirarWebPublicada, ultimaFallida, type TipoPublicacion } from "./publicado.js";
 import { avisoDirectos } from "./directos.js";
@@ -168,10 +168,16 @@ export function explicarErrorGitHub(err: unknown, repo: string): string {
   if (estado === 0) return "Modo sin internet: se enseña lo último que se guardó";
   if (estado === 404) return `GitHub no encuentra «${repo}»: o el nombre está mal o el token no tiene permiso para ver ese repositorio`;
   if (estado === 401) return "El token de GitHub no vale (caducado o borrado): pon uno nuevo";
+  const hasta = err instanceof ErrorGitHub ? err.hasta : undefined;
+  if (hasta) return `GitHub no deja preguntar más por ahora: vuelve a las ${hasta.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
   if (estado === 403 || estado === 429) return "GitHub no deja leer ahora (demasiadas peticiones seguidas o falta un permiso): prueba en unos minutos";
   if (estado && estado >= 500) return "GitHub está fallando ahora mismo: prueba en unos minutos";
   return "No hay conexión con GitHub: mira que haya internet";
 }
+
+/** Un error para enseñarlo en pantalla. Los que escribe la app ya se entienden; los de GitHub se explican. */
+export const enClaro = (e: any, repo = ""): string =>
+  e instanceof ErrorGitHub && (e.estado === SIN_CONEXION || [401, 403, 404, 429].includes(e.estado) || e.estado >= 500) ? explicarErrorGitHub(e, repo) : e?.message ?? String(e);
 
 /**
  * Pulido 12-12: qué aviso de GitHub va arriba en «Mis webs». Antes, si fallaba una sola web, salía
@@ -216,6 +222,7 @@ function frase(e: EstadoWeb): Frase {
     const motivo = ultimo.resultado?.avisos.find((a) => a.grave);
     return { frase: "Último cambio frenado", detalle: motivo ? `${motivo.donde}: ${motivo.que}` : ultimo.titulo, tono: "mal" };
   }
+  if (ultimo?.estado === "error") return { frase: "El Guardián falló al revisar", detalle: "El último cambio no se ha revisado ni publicado", tono: "mal" };
   // ronda 6, mejora 5: un cambio delicado que espera el visto bueno de Marcos
   if (ultimo?.estado === "esperando") return { frase: "Un cambio espera tu visto bueno", detalle: ultimo.resultado?.delicados?.[0] ?? ultimo.titulo, tono: "acento" };
   if (e.sinRevisar && e.web.tipo !== "prueba") return { frase: "Se publicaron cambios sin revisar", detalle: `${e.sinRevisar}. Actualiza el Guardián para que también los mire`, tono: "mal" };

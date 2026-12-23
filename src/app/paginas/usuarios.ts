@@ -2,7 +2,7 @@
 // cuestionario y las cuentas. Mientras una tarea está en marcha, los botones de la app que cambian algo no hacen
 // nada (servidor.ts pregunta a `pruebaEnMarcha`): así la persona puede pulsar lo que quiera sin riesgo.
 // Se guarda en datos/prueba-usuarios.json (no se sube): códigos P1, P2…, nunca nombres.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { guardarJson, leerJson } from "../guardar.js";
 import { join } from "node:path";
 import { notaSUS } from "../../sus.js";
 import { ABIERTAS, alEmpezar, COMO, enMarkdown, FRASES, lecturaSUS, nueva, PERFILES, resumir, siguiente, TAREAS, tareasDe, type Como, type Perfil, type Persona } from "../../usuarios/prueba.js";
@@ -10,8 +10,8 @@ import { ICONOS_MENU } from "../iconos.js";
 import { bloque, crudo, cuantos, html, num, pagina, type Html } from "../vista.js";
 
 const ARCHIVO = () => process.env.PRUEBA_USUARIOS ?? join("datos", "prueba-usuarios.json");
-const leer = (): Persona[] => (existsSync(ARCHIVO()) ? JSON.parse(readFileSync(ARCHIVO(), "utf-8")) : []);
-const guardar = (ps: Persona[]) => writeFileSync(ARCHIVO(), JSON.stringify(ps, null, 2) + "\n");
+const leer = (): Persona[] => leerJson(ARCHIVO(), []);
+const guardar = (ps: Persona[]) => guardarJson(ARCHIVO(), ps);
 const RUTA = "/cifras/usuarios";
 const MEDIA_HORA = 30 * 60 * 1000;
 

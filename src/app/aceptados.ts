@@ -8,8 +8,8 @@
 //     aviso y vuelve a salir («mientras no cambie»).
 //   - Se guarda en este ordenador (datos/aceptados.json), como las marcas de «¿Acertó el Guardián?», y se
 //     puede deshacer con «Volver a avisar». El correo al cliente no cambia: solo se le escribe si se frena.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { guardarJson } from "./guardar.js";
 
 // GUARDIAN_ACEPTADOS solo se cambia en las pruebas, para no tocar el archivo de verdad
 const ARCHIVO_POR_DEFECTO = "datos/aceptados.json";
@@ -36,8 +36,7 @@ export function leerAceptados(archivo = archivoAceptados()): Aceptados {
 }
 
 function guardar(a: Aceptados, archivo: string) {
-  mkdirSync(dirname(archivo), { recursive: true });
-  writeFileSync(archivo, JSON.stringify(a, null, 2) + "\n");
+  guardarJson(archivo, a);
 }
 
 export function aceptar(web: string, aviso: AvisoAceptable, archivo = archivoAceptados()) {

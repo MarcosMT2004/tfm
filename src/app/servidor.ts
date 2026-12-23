@@ -11,12 +11,12 @@ import { createServer, IncomingMessage, ServerResponse } from "node:http";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { borrarRamasViejas, edadDeLoServido, guardarToken, imagenDelArtefacto, modoSinInternet, problemasDeLaVigilancia, vaciarCache } from "./github.js";
+import { borrarRamasViejas, edadDeLoServido, guardarToken, imagenDelArtefacto, falloDeGitHub, modoSinInternet, problemasDeLaVigilancia, vaciarCache } from "./github.js";
 import { empaquetarDatos } from "./llevar-datos.js";
 import { empezarDeNuevo, hojaAntes, paginaAntes, pdfAntes } from "./paginas/antes-despues.js";
 import { paginaToken, traerDatos } from "./paginas/token.js";
 import { buscarWeb, leerWebs } from "./registro.js";
-import { estadoWeb, novedades } from "./estado.js";
+import { estadoWeb, explicarErrorGitHub, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, html, lineaEdad, lineaSinInternet, pagina } from "./vista.js";
 import { aprobarCambio, correoWeb, informeMensualPdf, deshacerWeb, historialWeb, proponerArreglo, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasWeb, resumenWeb } from "./paginas/webs.js";
@@ -541,7 +541,7 @@ export function crearServidor() {
         if (r.jpg) return void res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "no-cache" }).end(r.jpg);
         if (r.json !== undefined) return void res.writeHead(r.estado ?? 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(r.json));
         res.writeHead(r.estado ?? 200, { "Content-Type": "text/html; charset=utf-8" });
-        return void res.end(r.html?.replace("<!--edad-->", (codigoCambiado() ? lineaReiniciar() : "") + (modoSinInternet() ? lineaSinInternet() : lineaEdad(edadDeLoServido()))));
+        return void res.end(r.html?.replace("<!--edad-->", (codigoCambiado() ? lineaReiniciar() : "") + (modoSinInternet() ? lineaSinInternet() : lineaEdad(edadDeLoServido(), falloDeGitHub() && explicarErrorGitHub(falloDeGitHub(), "")))));
       }
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(noEncontrado());
     } catch (e: any) {

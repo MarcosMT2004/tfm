@@ -1,6 +1,7 @@
 // Herramienta «Páginas legales» (ronda 10, función 3): la pantalla. Los datos del negocio se quedan en este
 // ordenador (datos/legales.json, que no se sube) y la web no se toca: los textos se descargan y los pega Marcos.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { guardarJson, leerJson } from "../guardar.js";
 import { join } from "node:path";
 import { hostDeExamen } from "../../examen/comparar.js";
 import { aHtml, aMarkdown, queDetecta, SERVICIOS, textoLegal, type CualLegal, type DatosLegales } from "../../legal/textos.js";
@@ -12,7 +13,7 @@ const GUARDADOS = join("datos", "legales.json");
 const TEXTOS: [CualLegal, string][] = [["aviso-legal", "Aviso legal"], ["privacidad", "Privacidad"], ["cookies", "Cookies"]];
 const PLAZOS = ["Un año desde el último mensaje", "Lo que dure la relación y, después, los años que obligue la ley", "Dos años desde el último mensaje"];
 type Valores = Record<string, string>;
-const leerGuardados = (): Record<string, Valores> => (existsSync(GUARDADOS) ? JSON.parse(readFileSync(GUARDADOS, "utf-8")) : {});
+const leerGuardados = (): Record<string, Valores> => leerJson(GUARDADOS, {});
 
 /** Lo escrito en el formulario, con las casillas como sí/no. */
 function datosDe(v: Valores): DatosLegales {
@@ -42,7 +43,7 @@ export function archivoLegal(v: Valores): { datos: Buffer; nombre: string } | un
   const w = webDe(v.web);
   if (!w) return undefined;
   const { que, web: _, ...resto } = v;
-  writeFileSync(GUARDADOS, JSON.stringify({ ...leerGuardados(), [w.id]: resto }, null, 2) + "\n");
+  guardarJson(GUARDADOS, { ...leerGuardados(), [w.id]: resto });
   if (que === "aviso") return { datos: readFileSync(join("plantillas", "cookies", "cookies.js")), nombre: "cookies.js" };
   const cual = TEXTOS.find(([c]) => c === que)?.[0];
   if (!cual) return undefined;

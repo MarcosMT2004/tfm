@@ -1,6 +1,6 @@
 // Pantalla «Lo que falta del cliente» (ronda 13, función 3). Se guarda en datos/material.json, que no se sube: lleva
 // nombres de clientes. La app no manda nada: copia el mensaje y Marcos lo pega donde hable con cada uno.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { guardarJson, leerJson } from "../guardar.js";
 import { join } from "node:path";
 import { cambiarCosa, diasEsperando, faltan, LISTAS, mensaje, nuevoEncargo, porOrden, type Encargo } from "../../material/material.js";
 import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
@@ -8,10 +8,9 @@ import { bloque, crudo, cuantos, html, inicial, mayuscula, vacio, type Html } fr
 import { pantalla } from "./herramientas.js";
 
 const ARCHIVO = () => process.env.MATERIAL ?? join("datos", "material.json");
-const leer = (): Encargo[] => (existsSync(ARCHIVO()) ? JSON.parse(readFileSync(ARCHIVO(), "utf-8")) : []);
+const leer = (): Encargo[] => leerJson(ARCHIVO(), []);
 const guardar = (es: Encargo[]) => {
-  mkdirSync("datos", { recursive: true });
-  writeFileSync(ARCHIVO(), JSON.stringify(es, null, 2) + "\n");
+  guardarJson(ARCHIVO(), es);
 };
 const RUTA = "/herramientas/material";
 

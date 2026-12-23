@@ -2,6 +2,7 @@
 // la portada de su web. Se manda como imagen o como archivo y, si dice que sí, se convierte en su web de verdad.
 // Todo se guarda en datos/maquetas/, que no se sube: lleva nombres y fotos de negocios.
 import { createHash } from "node:crypto";
+import { guardarJson } from "../guardar.js";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { crearDesdeMaqueta, htmlDeLaMaqueta, maquetaDe, NOMBRES_ESTILO, SECTORES } from "../../maqueta/maqueta.js";
@@ -37,8 +38,7 @@ function guardadas(): { id: string; v: Datos; cuando: string }[] {
 }
 function guardar(v: Datos): string {
   const id = idDe(v.nombre ?? "") || "sin-nombre";
-  mkdirSync(CARPETA(), { recursive: true });
-  writeFileSync(join(CARPETA(), `${id}.json`), JSON.stringify({ cuando: new Date().toISOString(), v: Object.fromEntries(CAMPOS.filter((k) => v[k]).map((k) => [k, v[k]])) }, null, 2) + "\n");
+  guardarJson(join(CARPETA(), `${id}.json`), { cuando: new Date().toISOString(), v: Object.fromEntries(CAMPOS.filter((k) => v[k]).map((k) => [k, v[k]])) });
   return id;
 }
 

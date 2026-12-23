@@ -2,8 +2,8 @@
 // y va por horas; este es para hacerla de cero y va a precio cerrado, según el tipo de web y los extras.
 //
 // Los precios son de Marcos y este código es público: aquí van a cero y los suyos se guardan solo en su ordenador.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
+import { guardarJson, leerJson } from "../app/guardar.js";
 import { esc } from "../app/vista.js";
 import { cabecera, cadaMes, colorBueno, cuentas, dia, euros, leerNumero, mayuscula } from "./presupuesto.js";
 
@@ -47,7 +47,7 @@ export const DE_SERIE: Tarifas = {
   semanas: 3,
 };
 
-export const leerTarifas = (archivo = ARCHIVO): Tarifas => (existsSync(archivo) ? { ...DE_SERIE, ...JSON.parse(readFileSync(archivo, "utf-8")) } : DE_SERIE);
+export const leerTarifas = (archivo = ARCHIVO): Tarifas => ({ ...DE_SERIE, ...leerJson(archivo, {}) });
 
 /** Guarda los precios tal como han quedado en la pantalla, para no escribirlos cada vez. */
 export function guardarPrecios(v: Record<string, string>, archivo = ARCHIVO) {
@@ -60,8 +60,7 @@ export function guardarPrecios(v: Record<string, string>, archivo = ARCHIVO) {
     rondas: leerNumero(v.rondas) ?? 0,
     semanas: leerNumero(v.semanas) ?? t.semanas,
   };
-  mkdirSync(dirname(archivo), { recursive: true });
-  writeFileSync(archivo, JSON.stringify(nuevas, null, 2) + "\n");
+  guardarJson(archivo, nuevas);
 }
 
 /** El total en dos pagos, en céntimos. El segundo es lo que queda: así siempre suman el total. */
