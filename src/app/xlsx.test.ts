@@ -57,3 +57,9 @@ test("textoDelArchivo: un CSV guardado por el Excel en español (Windows) no pie
   assert.equal(textoDelArchivo(Buffer.from([0x50, 0xe1, 0x6e, 0x3b, 0x80])), "Pán;€");
   assert.equal(textoDelArchivo(Buffer.from("Pán;€")), "Pán;€");
 });
+
+test("leerXlsx: una hora se lee como hora, no como un trozo de día, y un código imposible no rompe la lectura", () => {
+  const estilos = `${CABEZA}<styleSheet><numFmts><numFmt numFmtId="170" formatCode="hh:mm"/></numFmts><cellXfs><xf numFmtId="20"/><xf numFmtId="170"/><xf numFmtId="18"/></cellXfs></styleSheet>`;
+  const [, h] = leerXlsx(deExcel('<row><c s="0"><v>0.5</v></c><c s="1"><v>0.8958333333333334</v></c><c s="2"><v>0.375</v></c><c t="str"><v>a&#99999999;b</v></c></row>', { "xl/styles.xml": estilos }));
+  assert.deepEqual(h.filas, [["12:00", "21:30", "9:00", "ab"]]);
+});

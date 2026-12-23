@@ -1,6 +1,6 @@
 // Webs nuevas: qué campo del panel se cambia en cada caso. Lo elige el programa, con las mismas reglas en todas
 // las webs, para que nadie pueda escoger los que mejor salen. Solo valen textos que se ven en la web publicada.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { archivoDelPanel, leerPanel, type Campo, type CampoPanel } from "../cliente-torpe/panel.js";
 import { formatoDe, leerDatos } from "../cliente-torpe/datos.js";

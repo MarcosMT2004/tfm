@@ -1,11 +1,11 @@
 // Pantalla «Mis webs» y la ficha de cada web (resumen, informe, historial, instalar).
-import { cifrasDelMes, informeMensual, nombreDelMes } from "../mensual.js";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { cifrasDelMes, diaAqui, informeMensual, nombreDelMes } from "../mensual.js";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
-import { explicarCausa, leerReglas, campoLegible, reglaLegible, type Regla } from "../explicar.js";
-import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
+import { explicarCausa, leerReglas, reglaLegible, type Regla } from "../explicar.js";
+import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, historial, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { avisoPublicada, semaforo, TONO_LUZ } from "../semaforo.js";
 import { estaAceptado, firmaAviso, separarAceptados } from "../aceptados.js";
 import { saludDeLaWeb } from "../salud.js";
@@ -28,7 +28,7 @@ import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { bloqueAviso, puerta, tira } from "../puerta.js";
 import { filaDePendiente, filaPendiente } from "./bandeja.js";
-import { apuntarPendientes, bloque, chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, haceCuanto, html, Html, inicial, markdown, num, pagina, punto, ruta, type Tono, vacio } from "../vista.js";
+import { apuntarPendientes, bloque, chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, html, Html, inicial, markdown, num, pagina, punto, ruta, type Tono, vacio } from "../vista.js";
 import { agruparAvisos } from "../aviso.js";
 import { ARCO_GRANDE, DIBUJO_PROBAR, ICONO_ORDEN } from "../iconos.js";
 
@@ -627,10 +627,9 @@ export async function instalarWeb(w: Web): Promise<string> {
   );
 }
 
-/** El mismo campo en varias páginas con la misma regla sale una vez. */
 /** Ronda 5, mejora 3: el arreglo de CSS que encontró el Cliente Torpe, listo para proponerlo. */
 function arregloCss(w: Web): Html {
-  const a = arreglosLocalizados(w.resultados!);
+  const a = arreglosLocalizados(w.resultados!, leerWebs().flatMap((x) => x.resultados ?? []));
   const n = Object.values(a).flat().length;
   if (!n) return html``;
   return html`<section class="caja arreglo-css">
@@ -641,11 +640,18 @@ function arregloCss(w: Web): Html {
   </section>`;
 }
 
+/** Lo que se enseña si una propuesta no sale. Casi siempre es que al token le falta permiso (GitHub contesta 401, 403 o 404). */
+function noSePudoProponer(err: any, titulo: string, volver: [string, string]): Html {
+  return err instanceof ErrorGitHub && [401, 403, 404].includes(err.estado)
+    ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio.", ["/token", "Cambiar el token"], err.message)
+    : fallo(titulo, err.message, volver);
+}
+
 export async function proponerArregloCss(w: Web): Promise<string> {
   const e = await estadoWeb(w, false);
   let cuerpo: Html;
   try {
-    const a = arreglosLocalizados(w.resultados!);
+    const a = arreglosLocalizados(w.resultados!, leerWebs().flatMap((x) => x.resultados ?? []));
     if (!w.repo || !Object.keys(a).length) throw new Error("No hay ningún arreglo de CSS encontrado para esta web.");
     const hoja = hojaPrincipal((await leerArchivo(w.repo, "index.html", "main", true)) ?? "");
     if (!hoja) throw new Error("No se ha encontrado la hoja de estilos de la portada (index.html).");
@@ -659,10 +665,7 @@ export async function proponerArregloCss(w: Web): Promise<string> {
     });
     cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista.</strong> Revísala y acéptala en GitHub; la web cambia cuando la aceptes.</p><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
   } catch (err: any) {
-    const sinPermiso = err instanceof ErrorGitHub && [401, 403].includes(err.estado);
-    cuerpo = sinPermiso
-      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], err.message)
-      : fallo("No se ha podido preparar el arreglo", err.message, [`/web/${w.id}/informe`, "Volver"]);
+    cuerpo = noSePudoProponer(err, "No se ha podido preparar el arreglo", [`/web/${w.id}/informe`, "Volver"]);
   }
   return ficha(e, "informe", cuerpo, `Arreglo de CSS · ${w.nombre}`);
 }
@@ -693,19 +696,11 @@ export async function proponerArreglo(w: Web, id: number): Promise<string> {
       cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista.</strong> Revísala y acéptala en GitHub; el Guardián revisará la web otra vez y la publicará.</p><ul>${a.frases.map((f) => html`<li>${f}</li>`)}</ul><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
     }
   } catch (err: any) {
-    const sinPermiso = err instanceof ErrorGitHub && [401, 403].includes(err.estado);
-    cuerpo = sinPermiso
-      ? fallo("GitHub no deja proponer el arreglo", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], err.message)
-      : fallo("No se ha podido preparar el arreglo", err.message, volver);
+    cuerpo = noSePudoProponer(err, "No se ha podido preparar el arreglo", volver);
   }
   return ficha(e, "historial", cuerpo, `Arreglo · ${w.nombre}`);
 }
 
-/**
- * Deshacer fácil (segunda tanda, mejora 5): el último cambio del cliente, o volver a como estaba ayer, sin
- * entrar en GitHub. Lanza el flujo «Deshacer» de la web, que no borra la historia (añade cambios que revierten)
- * y vuelve a pasar el Guardián. Se pide confirmar en esta página (sin ventanas emergentes).
- */
 /**
  * Ronda 6, mejora 5: Marcos da el visto bueno a un cambio delicado. Vuelve a lanzar el Guardián en
  * «contenido» con la huella del cambio que ha visto: si el cliente ha guardado algo más desde entonces,
@@ -742,6 +737,11 @@ export function queVuelve(p: Paso): Html {
   return html`<dl class="que-vuelve">${cs.slice(0, 5).map((c) => html`<div><dt>${ruta(c.campo)}</dt><dd><span class="antes">${valor(c.despues)}</span><span class="nota">volvería a</span><strong>${valor(c.antes)}</strong></dd></div>`)}</dl>${cs.length > 5 ? html`<p class="nota">Y ${cuantos(cs.length - 5, "campo más", "campos más")}.</p>` : ""}`;
 }
 
+/**
+ * Deshacer fácil (segunda tanda, mejora 5): el último cambio del cliente, o volver a como estaba ayer, sin
+ * entrar en GitHub. Lanza el flujo «Deshacer» de la web, que no borra la historia (añade cambios que revierten)
+ * y vuelve a pasar el Guardián. Se pide confirmar en esta página (sin ventanas emergentes).
+ */
 export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
   const e = await estadoWeb(w, !hasta); // para confirmar hace falta el historial (cuál es el último cambio)
   const ultimo = cambiosDelCliente(e.pasos)[0];
@@ -790,8 +790,8 @@ export function agruparNotas(notas: { campo: string; que: string; arreglo: strin
   return [...grupos.values()].map(({ que, arreglo, campos, minimo }) => ({ que: Number.isFinite(minimo) ? `${que} (desde ${minimo} letras)` : que, arreglo, campos }));
 }
 
-/** Idea 5: el informe del mes para el cliente. */
-const mesValido = (mes?: string) => (mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes) ? mes : new Date().toISOString().slice(0, 7));
+/** El mes que se pide («2026-12») o, si no vale, el de hoy. */
+const mesValido = (mes?: string) => (mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes) ? mes : diaAqui(new Date()).slice(0, 7));
 
 /** Mirar los enlaces, el candado y el dominio tarda unos segundos: se guarda diez minutos, para cambiar de mes al momento. */
 const saludes = new Map<string, { hasta: number; texto: Promise<string> }>();
@@ -803,20 +803,30 @@ function saludReciente(web?: string): Promise<string> {
   return texto;
 }
 
-/** La hoja del mes, con la marca de .guardian.json si la web tiene copia local. Es la misma en pantalla y en el PDF. */
+/**
+ * La hoja del mes, con la marca de .guardian.json si la web tiene copia local. Es la misma en pantalla y en el PDF.
+ * La ficha solo trae los últimos 25 cambios: aquí se leen 100, como en el informe que se manda solo, para que un mes
+ * con mucho movimiento (o uno anterior) salga entero.
+ */
 async function hojaDelMes(w: Web, e: EstadoWeb, mes: string): Promise<string> {
   const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
   const carpeta = w.copia ?? (w.config ? dirname(w.config) : ".");
-  const md = informeMensual(w.nombre, mes, e.pasos) + (await saludReciente(e.repo?.web));
-  return htmlDelInforme(md, cfg.marca ?? {}, carpeta, cifrasDelMes(mes, e.pasos));
+  const pasos = w.repo ? await historial(w.repo, 100).catch(() => e.pasos) : e.pasos;
+  const md = informeMensual(w.nombre, mes, pasos) + (await saludReciente(e.repo?.web));
+  return htmlDelInforme(md, cfg.marca ?? {}, carpeta, cifrasDelMes(mes, pasos));
 }
 
 /** Ronda 6, mejora 4: el informe del mes en PDF. */
 export async function informeMensualPdf(w: Web, pedido?: string): Promise<{ datos: Buffer; nombre: string }> {
   const mes = mesValido(pedido);
-  const salida = join(mkdtempSync(join(tmpdir(), "informe-")), "informe.pdf");
-  await pdfDelInforme(await hojaDelMes(w, await estadoWeb(w), mes), salida);
-  return { datos: readFileSync(salida), nombre: `informe-${w.id}-${mes}.pdf` };
+  const temporal = mkdtempSync(join(tmpdir(), "informe-"));
+  try {
+    const salida = join(temporal, "informe.pdf");
+    await pdfDelInforme(await hojaDelMes(w, await estadoWeb(w), mes), salida);
+    return { datos: readFileSync(salida), nombre: `informe-${w.id}-${mes}.pdf` };
+  } finally {
+    rmSync(temporal, { recursive: true, force: true });
+  }
 }
 
 export async function mensualWeb(w: Web, pedido?: string): Promise<string> {
@@ -882,13 +892,10 @@ export async function proponerGuardian(w: Web): Promise<string> {
     });
     cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Ya casi está: falta aceptarla.</strong> Abre la propuesta y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Hasta entonces la web no cambia.</p><p><a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a> <a class="boton" href="/pendiente">Volver a Pendiente</a></p></section>`;
   } catch (err: any) {
-    const sinPermiso = err instanceof ErrorGitHub && (err.estado === 403 || err.estado === 401 || err.estado === 404);
     const yaAlDia = err instanceof ErrorGitHub && err.estado === 200; // «No hay nada que cambiar»
     cuerpo = yaAlDia
       ? html`<section class="caja"><p>${punto("bien")}<strong>La web ya está al día.</strong> Ya lleva esta versión del Guardián (seguramente aceptaste la propuesta hace un momento). No hace falta hacer nada.</p><p><a class="boton" href="/web/${w.id}">Volver a la web</a></p></section>`
-      : sinPermiso
-      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio. Crea uno nuevo con esos permisos y guárdalo.", ["/token", "Cambiar el token"], err.message)
-      : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}`, "Volver"]);
+      : noSePudoProponer(err, "No se ha podido preparar la propuesta", [`/web/${w.id}`, "Volver"]);
   }
   return ficha(e, e.repo?.guardianInstalado ? "resumen" : "instalar", cuerpo, `Guardián · ${w.nombre}`);
 }
@@ -1002,19 +1009,16 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
   try {
     if (!w.repo || !panel.deLaWeb || !panel.texto) throw new Error("No se ha podido leer el panel (.pages.yml) de la web en GitHub.");
     if (!elegidas.length) throw new Error("No has elegido ninguna regla que falte en el panel.");
-    apuntarDecision(w.id, reglas, elegidas, yaPuestas);
     const url = await abrirPullRequest(w.repo, {
       rama: "guardian-reglas",
       titulo: `Panel: ${elegidas.length} ${elegidas.length === 1 ? "regla nueva" : "reglas nuevas"} para que el cliente no rompa la web`,
       cuerpo: ["Reglas elegidas en la app del Guardián. Las «medidas» salen de un fallo que encontró el Cliente Torpe en una copia de la web; las «de tu contenido», de lo que ya tiene escrito la web:", "", ...elegidas.map((i) => `- **${nombreEnElPanel(panel.texto, reglas[i])}**: ${reglaLegible(reglas[i])} (${reglas[i].origen === "datos de la web" ? "de tu contenido" : "medida"}: ${reglas[i].porque})`)].join("\n"),
       archivos: new Map([[".pages.yml", Buffer.from(aplicarElegidas(panel.texto, reglas, elegidas))]]),
     });
+    apuntarDecision(w.id, reglas, elegidas, yaPuestas); // cuando ya hay propuesta: un intento fallido no es una decisión
     cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.</strong> Revísala y acéptala en GitHub; el panel cambia cuando la aceptes.</p><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
   } catch (err: any) {
-    const sinPermiso = err instanceof ErrorGitHub && [401, 403, 404].includes(err.estado);
-    cuerpo = sinPermiso
-      ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio.", ["/token", "Cambiar el token"], err.message)
-      : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}/reglas`, "Volver"]);
+    cuerpo = noSePudoProponer(err, "No se ha podido preparar la propuesta", [`/web/${w.id}/reglas`, "Volver"]);
   }
   return ficha(e, "reglas", cuerpo, `Reglas · ${w.nombre}`);
 }

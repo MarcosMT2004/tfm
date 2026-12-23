@@ -4,11 +4,11 @@
 import { movilesDemo } from "./demo.js";
 import { cpSync, existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import type { Resultado } from "../../guardian/resultado.js";
-import { basename, resolve } from "node:path";
+import { basename, resolve, sep } from "node:path";
 import { token } from "../github.js";
 import { guardarWeb, idDesde, leerWebs, repoDesde, TipoWeb } from "../registro.js";
 import { enCurso, lanzar, Paso, Tarea, tarea, todas } from "../tareas.js";
-import { chip, duracion, fecha, html, Html, markdown, mayuscula, pagina, punto, type Tono } from "../vista.js";
+import { chip, duracion, fecha, html, Html, markdown, pagina, punto, type Tono } from "../vista.js";
 import { bloqueAviso, puerta } from "../puerta.js";
 import { agruparAvisos } from "../aviso.js";
 import { leerAviso } from "./probar.js";
@@ -119,6 +119,9 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
   const tipo = (["cliente", "prueba", "ajena"].includes(v.tipo) ? v.tipo : "cliente") as TipoWeb;
   const rapido = v.modo === "rapido";
 
+  // Lo de abajo borra la copia de antes: si lo elegido es esa misma carpeta (o la contiene), se perdería
+  if (local === resolve(copia)) return { error: "Esa carpeta ya es la copia de la app. Elige la carpeta original de la web o su repositorio." };
+  if (local && resolve(copia).startsWith(local + sep)) return { error: "La app guarda sus copias dentro de esa carpeta. Elige solo la carpeta de la web." };
   // Copia limpia cada vez: así se prueba la versión de hoy
   rmSync(copia, { recursive: true, force: true });
   const pasos: Paso[] = [];

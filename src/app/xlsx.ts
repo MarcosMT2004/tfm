@@ -9,8 +9,9 @@ export interface Hoja {
   filas: string[][];
 }
 
+const deCodigo = (codigo: number) => (codigo <= 0x10ffff ? String.fromCodePoint(codigo) : ""); // un código que no existe no puede tirar la lectura
 const sinEntidades = (t: string) =>
-  t.replace(/&(?:#x([\da-f]+)|#(\d+)|(lt|gt|amp|quot|apos));/gi, (_t, hex, dec, nombre) => (nombre ? { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" }[nombre as string]! : String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec))));
+  t.replace(/&(?:#x([\da-f]+)|#(\d+)|(lt|gt|amp|quot|apos));/gi, (_t, hex, dec, nombre) => (nombre ? { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" }[nombre as string]! : deCodigo(hex ? parseInt(hex, 16) : Number(dec))));
 const atributo = (etiqueta: string, nombre: string) => {
   const m = etiqueta.match(new RegExp(`\\s${nombre}="([^"]*)"`));
   return m ? sinEntidades(m[1]) : undefined;
@@ -21,7 +22,7 @@ const partes = (xml: string, nombre: string) => [...xml.matchAll(new RegExp(`<${
 const texto = (xml: string) => partes(xml.replace(/<rPh[\s\S]*?<\/rPh>/g, ""), "t").map((t) => sinEntidades(t.dentro)).join("");
 
 /** Los formatos que Excel lleva de serie y no escribe en el archivo; los demás vienen en styles.xml. */
-const DE_SERIE: Record<number, string> = { 1: "0", 2: "0.00", 3: "0", 4: "0.00", 5: "0 €", 6: "0 €", 7: "0.00 €", 8: "0.00 €", 9: "0%", 10: "0.00%", 14: "d/m/y", 15: "d/m/y", 16: "d/m", 17: "m/y", 22: "d/m/y", 37: "0", 38: "0", 39: "0.00", 40: "0.00", 42: "0 €", 44: "0.00 €" };
+const DE_SERIE: Record<number, string> = { 1: "0", 2: "0.00", 3: "0", 4: "0.00", 5: "0 €", 6: "0 €", 7: "0.00 €", 8: "0.00 €", 9: "0%", 10: "0.00%", 14: "d/m/y", 15: "d/m/y", 16: "d/m", 17: "m/y", 18: "h:mm", 19: "h:mm", 20: "h:mm", 21: "h:mm", 22: "d/m/y", 37: "0", 38: "0", 39: "0.00", 40: "0.00", 42: "0 €", 44: "0.00 €" };
 
 /** El número como se ve en la celda: con sus decimales y su €, o como fecha. */
 function numeroComoSeVe(valor: string, formato: string | undefined, desde1904: boolean): string {
@@ -30,6 +31,11 @@ function numeroComoSeVe(valor: string, formato: string | undefined, desde1904: b
   const f = (formato ?? "").split(";")[0].replace(/"([^"]*)"/g, (_t, x) => (/€/.test(x) ? "€" : "")).replace(/\\./g, "");
   // una fecha se guarda como los días desde el 30-12-1899 (1-1-1904 en los Excel viejos de Mac)
   if (/[dy]/i.test(f.replace(/\[[^\]]*\]/g, ""))) return new Date((Math.floor(n) + (desde1904 ? 1462 : 0) - 25569) * 86400000).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+  // una hora suelta es un trozo de día: 0,5 son las 12:00
+  if (/h/i.test(f)) {
+    const minutos = Math.round(n * 1440);
+    return `${Math.floor(minutos / 60)}:${String(minutos % 60).padStart(2, "0")}`;
+  }
   if (f.includes("%")) n *= 100;
   const decimales = f.match(/[0#]\.([0#]+)/)?.[1].length ?? (/0/.test(f) ? 0 : undefined);
   const t = decimales === undefined ? String(Number(n.toPrecision(15))) : n.toFixed(decimales); // 3.3000000000000003 → 3.3

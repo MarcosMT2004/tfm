@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { comprobarEnlaces, enlacesDeFuera, fechaDeRdap, seccionSalud } from "./salud.js";
+import { comprobarEnlaces, dominioDe, enlacesDeFuera, fechaDeRdap, seccionSalud } from "./salud.js";
 
 test("enlacesDeFuera: solo los que van a otras webs, sin repetir, sin correo ni teléfono", () => {
   const html = `<a href="/contacto">c</a><a href="https://instagram.com/x">i</a><a href="https://mi-web.es/obras">propia</a>
@@ -46,4 +46,19 @@ test("seccionSalud: avisa si el candado o el dominio caducan en menos de un mes,
   const bien = seccionSalud({ hoy, certificado: new Date("2027-03-01T00:00:00Z"), rotos: [], mirados: 5 });
   assert.match(bien, /Los 5 enlaces a otras webs funcionan/);
   assert.doesNotMatch(bien, /⚠️/);
+});
+
+test("seccionSalud: lo ya caducado se dice en pasado, y sin dominio la web deja de verse (no es el candado)", () => {
+  const hoy = new Date("2026-12-13T00:00:00Z");
+  const t = seccionSalud({ hoy, certificado: new Date("2026-12-08T00:00:00Z"), dominio: new Date("2026-12-14T00:00:00Z"), rotos: [], mirados: 1 });
+  assert.match(t, /candado.*caducó hace 5 días/);
+  assert.match(t, /dominio.*caduca en 1 día \(.*la web dejará de verse/);
+  assert.match(t, /El enlace a otra web funciona/);
+});
+
+test("dominioDe: lo que se registra, también con terminaciones de dos partes", () => {
+  assert.equal(dominioDe("www.bar.com"), "bar.com");
+  assert.equal(dominioDe("carta.bar.es"), "bar.es");
+  assert.equal(dominioDe("www.bar.com.es"), "bar.com.es");
+  assert.equal(dominioDe("shop.pub.co.uk"), "pub.co.uk");
 });

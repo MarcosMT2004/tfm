@@ -55,3 +55,15 @@ test("informeMensual: con un solo cambio se escribe en singular", () => {
   assert.deepEqual(cifrasDelMes("2026-12", [paso("2026-12-03T10:00:00Z", "publicado")]), [{ n: 1, que: "cambio publicado" }, { n: 0, que: "frenados antes de romper la web" }]);
   assert.deepEqual(cifrasDelMes("2026-10", []), []);
 });
+
+test("informeMensual: el día y el mes son los de España, no los de Greenwich", () => {
+  // las 23:30 del 30 de noviembre en Greenwich ya son las 00:30 del 1 de diciembre aquí
+  const p = paso("2026-11-30T23:30:00Z", "frenado", { resultado: { cambios: [], avisos: [{ grave: true, donde: "Portada", que: "se sale", hacer: "" }] } as any });
+  assert.match(informeMensual("Ajat", "2026-12", [p]), /01\/12 · Portada/);
+  assert.match(informeMensual("Ajat", "2026-11", [p]), /No has hecho cambios/);
+});
+
+test("informeMensual: las sumas cuadran aunque algo falle o espere", () => {
+  const t = informeMensual("Ajat", "2026-12", [paso("2026-12-03T10:00:00Z", "publicado"), paso("2026-12-04T10:00:00Z", "frenado"), paso("2026-12-05T10:00:00Z", "esperando"), paso("2026-12-06T10:00:00Z", "error")]);
+  assert.match(t, /\*\*4\*\* cambios desde el panel: 1 se publicó, 1 se frenó antes de llegar a la web, 1 espera el visto bueno y 1 no se pudo revisar\./);
+});

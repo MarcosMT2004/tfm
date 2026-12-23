@@ -9,12 +9,18 @@ import { basename, dirname, join } from "node:path";
 
 const LINEA = /con «([\w-]+): ([^;»]+);» en ([^«»\n]+?) deja de salirse/g;
 
-/** Los arreglos de todas las pasadas de una web (las carpetas que empiezan como `resultados`), por «propiedad: valor». */
-export function arreglosLocalizados(resultados: string): Record<string, string[]> {
+/**
+ * Los arreglos de todas las pasadas de una web, por «propiedad: valor». Las pasadas de «tierra» son «tierra» y
+ * «tierra-…», menos las de otra web que empiece igual («tierra-llana»): por eso hace falta `webs`, las carpetas de todas.
+ */
+export function arreglosLocalizados(resultados: string, webs: string[] = []): Record<string, string[]> {
   const salida: Record<string, string[]> = {};
   const padre = dirname(resultados);
   if (!existsSync(padre)) return salida;
-  for (const carpeta of readdirSync(padre).filter((c) => c.startsWith(basename(resultados))).sort())
+  const suya = (c: string, web: string) => c === web || c.startsWith(`${web}-`);
+  const esta = basename(resultados);
+  const parecidas = webs.map((w) => basename(w)).filter((w) => w !== esta && suya(w, esta));
+  for (const carpeta of readdirSync(padre).filter((c) => suya(c, esta) && !parecidas.some((w) => suya(c, w))).sort())
     for (const f of ["informe.md", "resultados.json"]) {
       const ruta = join(padre, carpeta, f);
       if (!existsSync(ruta)) continue;

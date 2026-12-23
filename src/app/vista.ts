@@ -60,7 +60,6 @@ export function haceCuanto(iso: string | number | undefined, ahora = Date.now())
   return fecha(iso, false);
 }
 
-/** Números a la española: 3,8 en vez de 3.8. */
 /** Primera letra en mayúscula (los avisos del Guardián vienen en minúscula para poder ir detrás de «:»). */
 export const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

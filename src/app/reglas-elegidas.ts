@@ -25,10 +25,10 @@ function nodoDe(doc: YAML.Document, r: Regla): any {
 
 const megas = (v: unknown) => (typeof v === "number" ? v : Number(String(v).replace(/MB$/i, "")));
 
-/** ¿El panel de la web ya tiene esta regla (o una más estricta)? */
 // leer el panel (YAML) es lento y se mira una vez por regla: se guarda el último leído
 let ultimoPanel: { texto: string; doc: ReturnType<typeof YAML.parseDocument> } | undefined;
 
+/** ¿El panel de la web ya tiene esta regla (o una más estricta)? */
 export function reglaPuesta(textoPanel: string, r: Regla): boolean {
   if (ultimoPanel?.texto !== textoPanel) ultimoPanel = { texto: textoPanel, doc: YAML.parseDocument(textoPanel) };
   const doc = ultimoPanel.doc;
@@ -99,7 +99,7 @@ export function apuntarDecision(web: string, reglas: Regla[], elegidas: number[]
     web,
     fecha: new Date().toISOString(),
     aceptadas: elegidas.map((i) => reglas[i]?.campo + " · " + reglas[i]?.clave),
-    rechazadas: reglas.map((r, i) => i).filter((i) => !elegidas.includes(i) && !yaPuestas.includes(i)).map((i) => reglas[i].campo + " · " + reglas[i].clave),
+    rechazadas: reglas.map((_, i) => i).filter((i) => !elegidas.includes(i) && !yaPuestas.includes(i)).map((i) => reglas[i].campo + " · " + reglas[i].clave),
     yaPuestas: yaPuestas.length,
   };
   appendFileSync(archivo, JSON.stringify(fila) + "\n");

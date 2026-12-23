@@ -6,6 +6,7 @@ import { connect } from "node:tls";
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const fechaLarga = (d: Date) => `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 const DIA = 86_400_000;
+const cuantosDias = (n: number) => `${n} ${n === 1 ? "día" : "días"}`;
 
 /** Los enlaces de una página que van a otras webs (http/https y otro dominio), sin repetir. */
 export function enlacesDeFuera(html: string, base: string): string[] {
@@ -58,11 +59,17 @@ export function fechaDeRdap(rdap: any): Date | undefined {
   return e?.eventDate ? new Date(e.eventDate) : undefined;
 }
 
+/** Lo que se registra: «www.bar.com» → «bar.com». En «bar.com.es» o «bar.co.uk» la terminación son dos partes. */
+export function dominioDe(host: string): string {
+  const partes = host.split(".");
+  const doble = partes.length > 2 && /^(com|org|nom|gob|edu|net|co|gov|ac)$/.test(partes.at(-2)!) && partes.at(-1)!.length === 2;
+  return partes.slice(doble ? -3 : -2).join(".");
+}
+
 /** Pregunta la caducidad del dominio a rdap.org. Muchos dominios de país (.es) no la dan: entonces, nada. */
 export async function caducidadDominio(host: string): Promise<Date | undefined> {
-  const dominio = host.split(".").slice(-2).join(".");
   try {
-    const r = await fetch(`https://rdap.org/domain/${dominio}`, { signal: AbortSignal.timeout(10_000) });
+    const r = await fetch(`https://rdap.org/domain/${dominioDe(host)}`, { signal: AbortSignal.timeout(10_000) });
     return r.ok ? fechaDeRdap(await r.json()) : undefined;
   } catch {
     return undefined;
@@ -72,16 +79,17 @@ export async function caducidadDominio(host: string): Promise<Date | undefined> 
 /** El trozo del informe del mes con la salud de la web, en palabras normales. */
 export function seccionSalud(o: { hoy: Date; certificado?: Date; dominio?: Date; rotos: { url: string; porque: string }[]; mirados: number }): string {
   const l = ["## Salud de la web", ""];
-  const caduca = (que: string, d: Date | undefined) => {
+  const caduca = (que: string, d: Date | undefined, siNo: string) => {
     if (!d) return;
     const dias = Math.round((d.getTime() - o.hoy.getTime()) / DIA);
-    if (dias < 30) l.push(`- ⚠️ El ${que} caduca en ${dias} días (${fechaLarga(d)}). Marcos lo renueva; si no, el navegador dirá que la web no es segura.`);
+    const cuando = dias < 0 ? `caducó hace ${cuantosDias(-dias)}` : dias === 0 ? "caduca hoy" : `caduca en ${cuantosDias(dias)}`;
+    if (dias < 30) l.push(`- ⚠️ El ${que} ${cuando} (${fechaLarga(d)}). Marcos lo renueva; si no, ${siNo}.`);
     else l.push(`- El ${que} está al día (caduca el ${fechaLarga(d)}).`);
   };
-  caduca("candado (certificado de seguridad)", o.certificado);
-  caduca("dominio (la dirección de la web)", o.dominio);
+  caduca("candado (certificado de seguridad)", o.certificado, "el navegador dirá que la web no es segura");
+  caduca("dominio (la dirección de la web)", o.dominio, "la web dejará de verse");
   if (!o.mirados) l.push("- No hay enlaces a otras webs que mirar.");
-  else if (!o.rotos.length) l.push(`- Los ${o.mirados} enlaces a otras webs funcionan.`);
+  else if (!o.rotos.length) l.push(o.mirados === 1 ? "- El enlace a otra web funciona." : `- Los ${o.mirados} enlaces a otras webs funcionan.`);
   else {
     l.push(`- ⚠️ ${o.rotos.length} de ${o.mirados} enlaces a otras webs ya no funcionan:`);
     for (const r of o.rotos) l.push(`  - ${r.url} (${r.porque})`);

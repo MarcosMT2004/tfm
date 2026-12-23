@@ -25,3 +25,12 @@ test("hojaPrincipal: la primera hoja de estilos propia de la portada (sin fuente
   assert.equal(hojaPrincipal(html), "css/site.css");
   assert.equal(hojaPrincipal("<p>sin estilos</p>"), undefined);
 });
+
+test("arreglosLocalizados: no coge los de otra web que se llame parecido", () => {
+  const d = mkdtempSync(join(tmpdir(), "res-"));
+  for (const [c, sel] of [["tierra", "a.mia"], ["tierra-inicio", "a.pasada"], ["tierra-llana", "a.ajena"], ["tierra-llana-hoy", "a.ajena2"], ["tierras", "a.otra"]]) {
+    mkdirSync(join(d, c));
+    writeFileSync(join(d, c, "informe.md"), `con «overflow-wrap: anywhere;» en ${sel} deja de salirse`);
+  }
+  assert.deepEqual(arreglosLocalizados(join(d, "tierra"), [join(d, "tierra"), join(d, "tierra-llana")]), { "overflow-wrap: anywhere": ["a.mia", "a.pasada"] });
+});

@@ -5,7 +5,7 @@ import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import type { Paso } from "../github.js";
 import { puerta } from "../puerta.js";
 import { leerWebs } from "../registro.js";
-import { cuantos, html, pagina, num } from "../vista.js";
+import { cuantos, html, pagina } from "../vista.js";
 
 /** Los casos de prueba del Guardián (resultados/guardian/README.md): cuántos acierta de cuántos. */
 export function casosGuardian(): { aciertos: number; total: number } {

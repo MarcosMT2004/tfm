@@ -1,7 +1,7 @@
 // Pantalla «Antes y después» (ronda 17): la hoja en PDF que se le da al cliente cuando se ha arreglado su web.
 // El «antes» es el primer examen que se le hizo, que se guarda solo (src/examen/antes-despues.ts). Si la web vieja
 // tenía otra dirección, se elige su examen.
-import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { compararAntes, guardarElPrimero, htmlDelAntes } from "../../examen/antes-despues.js";
 import type { ExamenGuardado } from "../../examen/comparar.js";
