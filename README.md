@@ -65,15 +65,18 @@ navegador. Tras actualizar el código, `abrir-guardian.cmd -Reiniciar`.
 
 | Archivo (`src/app/`) | Qué hace |
 |---|---|
-| `servidor.ts` | Servidor `node:http` y rutas; arranca con `npm run app` |
+| `servidor.ts` | Servidor `node:http`; arranca con `npm run app` |
+| `rutas.ts` | La tabla de direcciones: qué pantalla o acción toca en cada una |
 | `vista.ts`, `estatico/` | Plantilla de las páginas, escapar texto, Markdown mínimo, estilos |
 | `registro.ts` | Las webs de `datos/webs.json` |
-| `github.ts`, `zip.ts`, `aviso.ts` | Lectura de GitHub (estado, ejecuciones, artefactos y registros) |
+| `github.ts` | Lee las webs de GitHub; `github-conexion.ts`, la clave y las preguntas; `github-historial.ts`, lo que revisó el Guardián; `github-propuestas.ts`, las propuestas de cambio |
+| `zip.ts`, `aviso.ts` | Abrir lo que deja el Guardián en GitHub y leer su aviso |
+| `medidas.ts` | Las cifras de las pruebas que enseña la app |
 | `estado.ts` | El estado de cada web en una frase |
 | `explicar.ts` | Fallos y reglas en palabras normales |
 | `reglas-por-tipo.ts` | Las reglas juntas por lo que evitan, con los nombres del panel |
 | `tareas.ts`, `clonar.mjs`, `instalar-dependencias.mjs` | Tareas largas en segundo plano con progreso en directo |
-| `paginas/` | Una pantalla por archivo |
+| `paginas/` | Una pantalla por archivo; `ficha.ts` y `comun.ts`, lo que comparten las de una web y las de Herramientas |
 
 ### Conseguir y cobrar webs (ronda 14, 22-12)
 En Herramientas: **«Así quedaría tu web»** (la portada de un negocio con su nombre y sus fotos; si dice que sí, esa misma
