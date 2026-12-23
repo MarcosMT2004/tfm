@@ -95,7 +95,7 @@ export function resultadoPrueba(r: Resultado): Html {
     <section class="resultado-prueba detalle">
       <span class="etiqueta">${punto(tono)}${chip(estado, tono)}</span>
       <h2>${titulo}</h2>
-      ${puerta(comoPaso)}
+      ${puerta(comoPaso, true)}
       ${avisos.map((a) => bloqueAviso(a))}
       ${correo ? html`<details class="plegado"><summary>El correo que recibiría el cliente</summary><div class="correo"><iframe class="correo-hoja" title="El correo" srcdoc="${correo}" sandbox></iframe></div></details>` : html`<p class="nota">El cliente no recibiría ningún correo: no hay nada que decirle.</p>`}
     </section>`;

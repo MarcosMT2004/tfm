@@ -23,17 +23,24 @@ test("un cliente hace sus dos tareas, el cuestionario y las preguntas; mientras,
     await p.goto(`${base}/cifras/usuarios`);
     await pulsar("Es cliente");
     await p.getByText("Tarea 1 de 2").waitFor();
-    await pulsar("Empezar");
+    await p.getByText("Imagina que eres Víctor").waitFor(); // a un cliente se le dice quién es
+    const [app] = await Promise.all([p.waitForEvent("popup"), pulsar("Empezar")]); // la app se abre sola, en la portada
+    assert.equal(new URL(app.url()).pathname, "/");
     await p.locator(".cronometro").waitFor();
+    assert.equal(await p.getByText("Hecha si").isVisible(), false, "la solución no está a la vista: los dos miran la misma pantalla");
     const veredictos = existsSync("datos/veredictos.jsonl") ? readFileSync("datos/veredictos.jsonl", "utf-8") : "";
     for (const ruta of ["/web/victorcorts/guardian", "/web/victorcorts/reglas", "/web/victorcorts/veredicto/1", "/herramientas/aviso"]) {
       const r = await p.request.post(base + ruta, { form: { acierto: "si" } });
-      assert.match(await r.text(), /No se ha enviado ni cambiado nada/, ruta);
+      const t = await r.text();
+      assert.match(t, /No se ha enviado ni cambiado nada/, ruta);
+      assert.doesNotMatch(t, /era este/, "no dice si ha acertado");
     }
     assert.equal(existsSync("datos/veredictos.jsonl") ? readFileSync("datos/veredictos.jsonl", "utf-8") : "", veredictos);
     await p.fill("#nota", "No vio el aviso rojo");
     await pulsar("Con ayuda");
     await p.getByText("Tarea 2 de 2").waitFor();
+    // entre tarea y tarea, con el cronómetro parado, tampoco
+    assert.match(await (await p.request.post(`${base}/web/victorcorts/reglas`)).text(), /No se ha enviado/);
     await pulsar("Saltarla");
     for (let i = 0; i < 10; i++) await p.locator(`input[name=s${i}][value="${i % 2 ? 2 : 4}"]`).check();
     await pulsar("Terminar el cuestionario");
@@ -49,7 +56,8 @@ test("un cliente hace sus dos tareas, el cuestionario y las preguntas; mientras,
     // una tarea olvidada no deja la app bloqueada para siempre
     const { pruebaEnMarcha } = await import("./paginas/usuarios.js");
     const ps = JSON.parse(readFileSync(ARCHIVO, "utf-8"));
-    ps[0].enMarcha = { tarea: "T2", desde: new Date().toISOString() };
+    delete ps[0].terminada;
+    ps[0].ultima = new Date().toISOString();
     writeFileSync(ARCHIVO, JSON.stringify(ps));
     assert.equal(pruebaEnMarcha(), "P1");
     assert.equal(pruebaEnMarcha(Date.now() + 31 * 60_000), undefined);

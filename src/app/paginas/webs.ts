@@ -306,6 +306,7 @@ export async function resumenWeb(w: Web): Promise<string> {
       ${cambios.length ? "" : cifras}
       ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0])}` : ""}
       ${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
+      ${cambios.length ? html`<p class="tras-lista"><a href="/web/${w.id}/mensual">Informe del mes para el cliente</a></p>` : ""}
       ${tusCambios(w)}`;
   return ficha(
     e,
@@ -838,7 +839,7 @@ export async function mensualWeb(w: Web, pedido?: string): Promise<string> {
           <p class="nota">Con el flujo «Informe del mes» instalado en la web, el día 1 te llega solo por correo.</p>
           <p><a href="/web/${w.id}/historial">← Volver al historial</a></p>
         </div>
-        <div class="hoja-previa"><iframe title="Informe de ${nombreDelMes(mes)}" srcdoc="${await hojaDelMes(w, e, mes)}" sandbox></iframe></div>
+        <div class="hoja-previa hoja-mes"><iframe title="Informe de ${nombreDelMes(mes)}" srcdoc="${await hojaDelMes(w, e, mes)}" sandbox></iframe></div>
       </div>`,
     `Informe del mes · ${w.nombre}`,
   );
@@ -927,6 +928,9 @@ export function reglasDeLaWeb(w: Web): Regla[] {
   return juntarReglas(reglasMedidas(w), rapidas);
 }
 
+/** Cuántas se van a mandar: con «las marcadas» a secas, quien iba con prisa mandaba también las que no veía. (app.js lo pone al día) */
+const textoProponer = (n: number) => (n === 1 ? "Proponer la regla marcada" : `Proponer las ${n} reglas marcadas`);
+
 /** Una fila por lo que evitan; dentro, campo a campo. `marcadas`: si vienen ya elegidas. */
 function filasDeReglas(tipos: TipoDeRegla[], marcadas: boolean, sePuede: boolean): Html {
   return html`<ul class="tipos-regla">${tipos.map((t) => html`<li>
@@ -969,7 +973,7 @@ export async function reglasWeb(w: Web): Promise<string> {
             ? html`<details class="plegado"><summary>Más reglas, por lo que ya tiene escrito la web</summary><p class="nota">Estas no se han probado: salen de mirar sus textos. Marca solo las que tengan sentido.</p>${filasDeReglas(deducidas, false, puede)}</details>`
             : html`<h2>Por lo que ya tiene escrito la web</h2><p class="nota">No se han probado: salen de mirar sus textos. Desmarca lo que no quieras; abre una fila para elegir campo a campo.</p>${filasDeReglas(deducidas, puede, puede)}`
           : ""}
-        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit">Proponer las marcadas</button> <span class="nota">Se abre una propuesta en GitHub. El panel no cambia hasta que la aceptas.</span></p>` : html`<p class="nota">${w.repo ? "Es una web del experimento: no se proponen cambios en su repositorio." : "Esta web no tiene su repositorio de GitHub apuntado, así que no se pueden proponer."}</p>`}
+        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit" data-proponer>${textoProponer(faltan.flatMap((t) => t.campos.flatMap((c) => c.indices)).length || (medidas ? 0 : deducidas.flatMap((t) => t.campos.flatMap((c) => c.indices)).length))}</button> <span class="nota">Se abre una propuesta en GitHub. El panel no cambia hasta que la aceptas.</span></p>` : html`<p class="nota">${w.repo ? "Es una web del experimento: no se proponen cambios en su repositorio." : "Esta web no tiene su repositorio de GitHub apuntado, así que no se pueden proponer."}</p>`}
       </form>` : ""}
       ${yaEstan.length ? html`<details class="plegado"><summary>Las que ya están en su panel</summary>${filasDeReglas(yaEstan, false, false)}</details>` : ""}
       ${panel.deLaWeb || !puede ? "" : html`<p class="nota">No se ha podido leer el panel en GitHub: se compara con el de la copia de prueba.</p>`}`,

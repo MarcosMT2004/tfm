@@ -26,7 +26,8 @@ export function marcarCambio(valor: string, otro: string): Html {
 }
 
 /** Lo frenado se queda a la izquierda de la puerta; lo publicado la cruza. */
-export function puerta(p: Paso): Html {
+/** `simulado`: en «Probar un cambio» no se ha publicado nada, así que no puede decir «En la web ahora». */
+export function puerta(p: Paso, simulado = false): Html {
   // ronda 6, mejora 5: un cambio delicado que espera a Marcos se dibuja como frenado, pero en lima
   const espera = p.estado === "esperando";
   const frenado = p.estado === "frenado" || espera;
@@ -39,9 +40,9 @@ export function puerta(p: Paso): Html {
     </div>`;
   return html`
     <div class="puerta ${frenado ? "puerta-frenado" : "puerta-pasa"}${espera ? " puerta-espera" : ""}">
-      ${lado(espera ? "El cliente quiere poner" : frenado ? "El cliente quería poner" : "El cliente tenía", "puerta-fuera", (c) => (frenado ? marcarCambio(c.despues, c.antes) : c.antes))}
+      ${lado(espera ? "El cliente quiere poner" : frenado ? "El cliente quería poner" : simulado ? "Hay ahora" : "El cliente tenía", "puerta-fuera", (c) => (frenado ? marcarCambio(c.despues, c.antes) : c.antes))}
       <div class="puerta-marco" aria-hidden="true"><span class="puerta-bola"></span></div>
-      ${lado(espera ? "En la web sigue, hasta tu visto bueno" : frenado ? "En la web sigue" : "En la web ahora", "puerta-dentro", (c) => (frenado ? c.antes : marcarCambio(c.despues, c.antes)))}
+      ${lado(espera ? "En la web sigue, hasta tu visto bueno" : frenado ? (simulado ? "La web seguiría con" : "En la web sigue") : simulado ? "Quedaría" : "En la web ahora", "puerta-dentro", (c) => (frenado ? c.antes : marcarCambio(c.despues, c.antes)))}
       ${cambios.length > MAX_CAMPOS ? html`<p class="nota puerta-mas">y ${cambios.length - MAX_CAMPOS} cambios más</p>` : ""}
     </div>`;
 }

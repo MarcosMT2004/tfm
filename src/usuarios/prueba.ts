@@ -15,6 +15,7 @@ export interface Persona {
   fecha: string;
   tareas: Record<string, { segundos?: number; como: Como; nota?: string }>;
   enMarcha?: { tarea: string; desde: string };
+  ultima?: string; // la última vez que se apuntó algo: entre tarea y tarea los botones tampoco envían nada
   sus?: number[];
   abiertas: string[];
   terminada?: boolean;
@@ -23,23 +24,33 @@ export interface Persona {
 export interface TareaUsuario {
   id: string;
   texto: string; // se lee tal cual
+  cliente?: string; // la misma tarea, dicha a quien hace de dueño de la web
   hecha: string; // cuándo se da por hecha
   pista: string; // a los 3 minutos
   para: "webs" | "todos";
 }
 
 export const TAREAS: TareaUsuario[] = [
-  { id: "T1", para: "webs", texto: "Mira si alguna de tus webs necesita que hagas algo ahora mismo y dime qué tendrías que hacer en la primera.", hecha: "llega a «Pendiente» y dice con sus palabras qué hay que hacer en la primera", pista: "Mira el menú de la izquierda" },
-  { id: "T2", para: "todos", texto: "Un cliente ha hecho un cambio que no se ha publicado. Averigua qué intentó cambiar, por qué no se publicó y qué mensaje le llegó.", hecha: "abre el cambio frenado, explica el motivo y abre «Ver el correo al cliente»", pista: "Entra en la web que tiene el aviso rojo" },
-  { id: "T3", para: "webs", texto: "¿Qué pasaría si el cliente pone una palabra larguísima en un título de Tierra Llana? Pruébalo sin tocar la web de verdad.", hecha: "usa «Probar», elige un título, pone una palabra larga y dice qué haría el Guardián", pista: "Hay un apartado para probar cambios" },
-  { id: "T4", para: "webs", texto: "En la web de Víctor, prepara solo las reglas que evitan problemas al pegar código y mándalas.", hecha: "en «Reglas del panel» deja marcada solo «Que no se pueda pegar código» y pulsa «Proponer las marcadas»", pista: "Las reglas están en una pestaña de la web" },
+  { id: "T1", para: "webs", texto: "Mira si alguna de tus webs necesita que hagas algo ahora mismo y dime qué tendrías que hacer en la primera.", hecha: "dice con sus palabras qué hay que hacer en la primera (vale desde la portada o desde «Pendiente»)", pista: "Mira el menú de la izquierda" },
+  { id: "T2", para: "todos", texto: "Un cliente ha hecho un cambio que no se ha publicado. Averigua qué intentó cambiar, por qué no se publicó y qué mensaje recibiría.", cliente: "Has hecho un cambio en tu web y no se ha publicado. Averigua qué querías cambiar, por qué no se publicó y qué mensaje recibirías.", hecha: "abre el cambio frenado, explica el motivo y abre «Ver el correo al cliente». El motivo tiene que decirlo con sus palabras, no leerlo", pista: "Empieza por el aviso rojo" },
+  { id: "T3", para: "webs", texto: "¿Qué pasaría si el cliente pone una palabra larguísima en un título de Tierra Llana? Pruébalo sin tocar la web de verdad.", hecha: "usa «Probar», elige un título, pone una palabra larga y dice qué haría el Guardián: publicarlo con un aviso. Tarda unos 20 segundos en contestar", pista: "Hay un apartado para probar cambios" },
+  { id: "T4", para: "webs", texto: "En la web de Víctor, prepara solo las reglas que evitan problemas al pegar código y mándalas.", hecha: "en «Reglas del panel» deja marcada solo «Que no se pueda pegar código» y pulsa «Proponer…». Si lo pulsa con las dos marcadas, no vale", pista: "Las reglas están en una pestaña de la web" },
   { id: "T5", para: "webs", texto: "¿Tiene la web de Víctor el Guardián al día? Si no lo tiene, ponlo al día.", hecha: "ve que está sin actualizar y pulsa «Actualizar el Guardián»", pista: "Mira el resumen de la web" },
   { id: "T6", para: "webs", texto: "En el cambio que no se publicó, dile a la aplicación si el Guardián hizo bien en frenarlo.", hecha: "pulsa «Sí, era un fallo» o «No era un fallo»", pista: "Vuelve al cambio de antes" },
-  { id: "T7", para: "todos", texto: "Busca el resumen de este mes de la web de Víctor y cuéntame qué pasó.", hecha: "abre «Informe del mes» y lo resume", pista: "Está en el historial de la web" },
+  { id: "T7", para: "todos", texto: "Cada mes, el dueño de la web recibe una hoja con todo lo que ha pasado. Busca la de este mes de la web de Víctor y cuéntame qué pone.", hecha: "abre «Informe del mes» y dice cuántos cambios se publicaron y cuántos no", pista: "Entra en la web de Víctor y busca «Informe del mes»" },
 ];
 
 // T7 es para todos, pero a quien hace webs ya le tocan seis: el guion se la deja solo a los clientes.
 export const tareasDe = (p: Perfil): TareaUsuario[] => (p === "ensayo" ? TAREAS : p === "cliente" ? TAREAS.filter((t) => t.para === "todos") : TAREAS.filter((t) => t.id !== "T7"));
+
+/** Lo que se dice antes de la primera tarea. A un cliente hay que decirle además quién es en esta historia. */
+export const alEmpezar = (p: Perfil): string[] => [
+  "«Gracias por ayudarme. Es una aplicación para que una web no se rompa cuando su dueño la cambia».",
+  ...(p === "cliente" ? ["«Imagina que eres Víctor, un artista: la web de Víctor Corts es la tuya, y otra persona te la lleva»."] : ["«Imagina que llevas las webs que salen aquí, y que cada una es de un cliente»."]),
+  "«Probamos la aplicación, no a ti: si algo no sale, es culpa suya. Di en voz alta lo que piensas. Yo no te voy a ayudar».",
+  "«Pulsa lo que quieras: hoy no se envía nada. Cuando creas que has terminado, dilo».",
+  "«Apunto el tiempo y lo que digas, sin tu nombre y sin grabarte. ¿Te parece bien?»",
+];
 
 /** Las 10 frases del SUS. No se cambian ni de orden ni de texto: si no, la nota deja de poder compararse. */
 export const FRASES = [

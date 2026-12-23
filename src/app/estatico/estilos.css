@@ -430,6 +430,7 @@ details summary:hover { color: var(--texto); }
   .doble-lista { border-right: 0; }
   .doble-lista a, .doble-lista > .nota, .doble-lista .dia { padding-left: 20px; }
   .doble:not(.doble-elegido) .doble-detalle, .doble-elegido .doble-lista { display: none; }
+  .barra-historial:has(~ .doble-elegido) { display: none; } /* con un cambio abierto, los filtros lo echaban fuera de la pantalla */
   .doble-detalle { padding: 16px 20px 40px; }
   .doble-volver { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: var(--suave); text-decoration: none; }
   .puerta { grid-template-columns: 1fr; padding: 18px 20px; }
@@ -1453,6 +1454,11 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .hoja-previa iframe { width: 794px; height: 1123px; border: 0; transform: scale(var(--z)); transform-origin: 0 0; }
 @media (max-width: 640px) { .hoja-previa { --z: .42; } }
 @media (max-width: 380px) { .hoja-previa { --z: .33; } }
+/* La del mes se lee, no solo se mira: ocupa toda su columna, y en el móvil el texto va a su tamaño */
+@media (min-width: 1000px) { .carta-pantalla:has(.hoja-mes) { grid-template-columns: 260px minmax(0, 1fr); } }
+.hoja-mes { container-type: inline-size; justify-self: stretch; width: 100%; max-width: 794px; height: auto; aspect-ratio: 794 / 1123; }
+.hoja-mes iframe { transform: scale(tan(atan2(100cqw, 794px))); }
+@media (max-width: 640px) { .hoja-mes { aspect-ratio: auto; height: 76vh; } .hoja-mes iframe { width: 100%; height: 100%; transform: none; } }
 
 /* Páginas legales */
 .dib-legal { width: min(230px, 100%); height: 170px; margin-bottom: -50px; padding: 16px 18px; border-radius: 8px 8px 0 0; background: #fff; color: #1b1d21; }
@@ -1485,7 +1491,7 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 .tarea-usuario { margin: 24px 0; padding: 36px 40px; border-radius: 14px; background: var(--neon); color: #0a0b0d; }
 .tarea-usuario .tarea-texto { max-width: 26em; margin: 0 0 24px; font: 600 clamp(22px, 2.6vw, 34px)/1.25 var(--titulos); text-wrap: pretty; }
 .tarea-usuario .boton-principal { background: #0a0b0d; color: #fff; } .tarea-usuario .boton:not(.boton-principal) { border-color: #0a0b0d; color: #0a0b0d; background: none; }
-.cronometro { margin: 0; font: 650 88px/.9 var(--titulos); letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .toca-pista::after { content: "dale la pista"; margin-left: 18px; font-size: 22px; letter-spacing: 0; }
+.cronometro { margin: 0 0 20px; font: 650 88px/.9 var(--titulos); letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .toca-pista::after { content: "dale la pista"; margin-left: 18px; font-size: 22px; letter-spacing: 0; }
 .cuestionario { display: grid; gap: 14px; margin-top: 24px; } .cuestionario fieldset { margin: 0; padding: 22px 26px; border: 0; border-radius: 14px; background: var(--alto); }
 .cuestionario legend { float: left; width: 100%; margin-bottom: 16px; padding: 0; font-size: 19px; font-weight: 600; }
 .escala { clear: both; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .escala small { color: var(--suave); font-size: 14px; }

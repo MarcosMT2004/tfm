@@ -500,6 +500,9 @@ export const adjunto = (nombre: string) => `attachment; filename="${nombre.norma
 /** Lo que el navegador no debe dejar hacer con las pantallas: meterlas en otra web o ejecutar un script que no sea de la app. */
 const PROTECCION = { "Content-Security-Policy": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'", "X-Content-Type-Options": "nosniff" };
 
+/** La pantalla de la que viene un clic, solo la ruta: nunca otra web. */
+const deDonde = (r = "") => (URL.canParse(r) ? new URL(r).pathname.replace(/^\/+/, "/") + new URL(r).search : "/");
+
 export function crearServidor() {
   return createServer(async (req, res) => {
     try {
@@ -511,7 +514,7 @@ export function crearServidor() {
       // Un botón de la app solo vale pulsado desde la app: otra página abierta en el navegador no puede mandarle nada
       if (req.method === "POST" && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return void res.writeHead(403).end();
       // Mientras alguien hace la prueba con usuarios, sus clics no proponen ni apuntan nada de verdad
-      if (req.method === "POST" && !valeEnPrueba(url.pathname) && pruebaEnMarcha()) return void res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(paginaBloqueada());
+      if (req.method === "POST" && !valeEnPrueba(url.pathname) && pruebaEnMarcha()) return void res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(paginaBloqueada(deDonde(req.headers.referer)));
       const est = url.pathname.match(/^\/estatico\/((?:fuentes\/)?[\w-]+\.(css|js|woff2|svg))$/);
       if (est) {
         // pulido 12-12: antes, un archivo que no existe tiraba la app entera (fallaba tras escribir la cabecera)

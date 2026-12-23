@@ -69,6 +69,7 @@ main { padding: 8mm 16mm 0; }
 main p { margin: 0 0 2mm; } main h2, main h3 { font-size: 15pt; margin: 8mm 0 2mm; break-after: avoid; }
 main ul { list-style: none; margin: 0; padding: 0; } main li { padding: 2.2mm 0; border-top: 1px solid #dde1e6; break-inside: avoid; overflow-wrap: anywhere; }
 footer { margin: 9mm 16mm 0; font-size: 9pt; color: #5b616b; }
+@media screen and (max-width: 560px) { .portada { padding: 24px 20px; } .portada h1 { font-size: 26px; margin: 12px 0 4px; } .cifras { flex-wrap: wrap; gap: 16px 24px; margin-top: 20px; } .cifras li { max-width: 40%; } .cifras b { font-size: 32px; } main { padding: 8px 20px 0; } footer { margin: 24px 20px; } }
 </style></head>
 <body>
 <section class="portada"><p class="firma">${logo ? `<img src="${logo}" alt="">` : ""}<span>${nombre}</span></p><h1>${esc(titulo)}</h1><p>${esc(web)}</p>

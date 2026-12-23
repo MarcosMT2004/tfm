@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { notaSUS } from "../../sus.js";
-import { ABIERTAS, COMO, enMarkdown, FRASES, lecturaSUS, nueva, PERFILES, resumir, siguiente, TAREAS, tareasDe, type Como, type Perfil, type Persona } from "../../usuarios/prueba.js";
+import { ABIERTAS, alEmpezar, COMO, enMarkdown, FRASES, lecturaSUS, nueva, PERFILES, resumir, siguiente, TAREAS, tareasDe, type Como, type Perfil, type Persona } from "../../usuarios/prueba.js";
 import { ICONOS_MENU } from "../iconos.js";
 import { bloque, crudo, cuantos, html, num, pagina, type Html } from "../vista.js";
 
@@ -15,18 +15,20 @@ const guardar = (ps: Persona[]) => writeFileSync(ARCHIVO(), JSON.stringify(ps, n
 const RUTA = "/cifras/usuarios";
 const MEDIA_HORA = 30 * 60 * 1000;
 
-/** ¿Hay una tarea con el cronómetro andando? A la media hora se da por olvidada, para no dejar la app bloqueada. */
+/** ¿Hay alguien a medias? Cuenta también el rato entre tarea y tarea. A la media hora sin apuntar nada se da por
+ * olvidada, para no dejar la app bloqueada. */
 export function pruebaEnMarcha(ahora = Date.now()): string | undefined {
-  return leer().find((p) => p.enMarcha && ahora - Date.parse(p.enMarcha.desde) < MEDIA_HORA)?.codigo;
+  return leer().find((p) => !p.terminada && ahora - Date.parse(p.ultima ?? p.enMarcha?.desde ?? "") < MEDIA_HORA)?.codigo;
 }
 /** Lo que sí puede hacer la persona durante la prueba: probar un cambio en la copia y refrescar. */
 export const valeEnPrueba = (ruta: string) => ruta.startsWith(RUTA) || /^\/(probar|actualizar)(\/|$)/.test(ruta);
 
-export const paginaBloqueada = () =>
+/** No dice si ha acertado: antes ponía «el botón era este» también a quien pulsaba el que no era. */
+export const paginaBloqueada = (volver = "/") =>
   pagina({
-    titulo: "Hecho",
-    cuerpo: html`<div class="banda"><div class="encabezado"><div><h1>Hecho</h1><p class="subtitulo">Hasta aquí llega la prueba: el botón era este. No se ha enviado ni cambiado nada.</p></div></div></div>
-      <p><a class="boton boton-principal" href="/">Volver a las webs</a></p>`,
+    titulo: "No se ha enviado",
+    cuerpo: html`<div class="banda"><div class="encabezado"><div><h1>Botón pulsado</h1><p class="subtitulo">Es una prueba. No se ha enviado ni cambiado nada. Si crees que has terminado, dilo.</p></div></div></div>
+      <p><a class="boton boton-principal" href="${volver}">Volver donde estabas</a></p>`,
   });
 
 const DICHO: Record<Como, string> = { sola: "sin ayuda", ayuda: "con ayuda", no: "no le salió", saltada: "saltada" };
@@ -81,13 +83,16 @@ export function empezarPersona(v: Record<string, string>): string | undefined {
   if (!(v.perfil in PERFILES)) return undefined;
   const ps = leer();
   const p = nueva(ps, v.perfil as Perfil);
-  if (!ps.some((x) => x.codigo === p.codigo)) guardar([...ps, p]);
+  if (!ps.some((x) => x.codigo === p.codigo)) guardar([...ps, { ...p, ultima: new Date().toISOString() }]);
   return `${RUTA}/${p.codigo}`;
 }
 
 export const tablasUsuarios = () => ({ datos: Buffer.from(enMarkdown(leer())), nombre: "prueba-con-usuarios.md" });
 
 // ───────────────────────── Una persona ─────────────────────────
+
+const borrar = (p: Persona) =>
+  html`<details><summary>Borrar a ${p.codigo}</summary><form method="post" action="${RUTA}/${p.codigo}/borrar"><p>No se puede deshacer.</p><button class="boton" type="submit">Sí, borrar sus respuestas</button></form></details>`;
 
 export function paginaPersona(codigo: string): string | undefined {
   const p = leer().find((x) => x.codigo === codigo);
@@ -101,18 +106,19 @@ export function paginaPersona(codigo: string): string | undefined {
     const andando = p.enMarcha?.tarea === t.id ? p.enMarcha.desde : undefined;
     return marco(
       `Tarea ${n + 1} de ${tareas.length}`,
-      andando ? "No ayudes. Si se calla: «¿Qué estás pensando?»" : "Léesela en voz alta y dale a empezar.",
-      html`<section class="tarea-usuario"><p class="tarea-texto">${t.texto}</p>
+      andando ? "No ayudes. Si se calla: «¿Qué estás pensando?»" : "Léesela en voz alta y dale a empezar: se abre la app en otra pestaña.",
+      html`${n === 0 && !andando ? html`<section class="bloque"><h2>Antes de la primera, dile</h2><ul class="lista-simple">${alEmpezar(p.perfil).map((f) => html`<li>${f}</li>`)}</ul></section>` : ""}<section class="tarea-usuario"><p class="tarea-texto">${(p.perfil === "cliente" && t.cliente) || t.texto}</p>
         ${
           andando
-            ? html`<p class="cronometro" data-desde="${andando}" role="timer">0:00</p>`
-            : html`<form method="post" action="${accion}" class="acciones-herramienta"><input type="hidden" name="empezar" value="${t.id}"><button class="boton boton-principal" type="submit">Empezar</button> <a class="boton" href="/" target="_blank">Abrir la app para la persona</a></form>`
+            ? html`<p class="cronometro" data-desde="${andando}" role="timer">0:00</p><p><a class="boton" href="/" target="persona">Abrir la app otra vez</a></p>`
+            : html`<form method="post" action="${accion}" class="acciones-herramienta" data-abre-app><input type="hidden" name="empezar" value="${t.id}"><button class="boton boton-principal" type="submit">Empezar</button></form>`
         }</section>
         <form class="formulario" method="post" action="${accion}"><input type="hidden" name="tarea" value="${t.id}">
-          ${andando ? html`<p><strong>Hecha si</strong> ${t.hecha}.</p><details><summary>Pista, a los 3 minutos</summary><p>«${t.pista}».</p></details>
+          ${andando ? html`<details><summary>Solo para ti: cuándo está hecha y la pista de los 3 minutos</summary><p><strong>Hecha si</strong> ${t.hecha}.</p><p><strong>Pista:</strong> «${t.pista}».</p></details>
           <div class="campo"><label for="nota">Dónde dudó o qué dijo</label><textarea id="nota" name="nota" rows="3" maxlength="500"></textarea></div>` : ""}
           <div class="acciones-herramienta">${andando ? html`<button class="boton boton-principal" name="como" value="sola">La hizo sola</button><button class="boton" name="como" value="ayuda">Con ayuda</button><button class="boton" name="como" value="no">No le salió</button>` : ""}<button class="boton" name="como" value="saltada">Saltarla</button></div>
-        </form>`,
+        </form>
+        ${andando ? "" : borrar(p)}`,
       p.codigo,
     );
   }
@@ -139,7 +145,7 @@ export function paginaPersona(codigo: string): string | undefined {
       <section class="bloque"><h2>Tareas</h2><ul class="lista-simple">${tareas.map((t) => html`<li>${bola(p.tareas[t.id].como)} ${t.texto} <span class="nota">${p.tareas[t.id].segundos === undefined ? "" : `${p.tareas[t.id].segundos} s`}${p.tareas[t.id].nota ? ` · ${p.tareas[t.id].nota}` : ""}</span></li>`)}</ul></section>
       ${p.abiertas.some(Boolean) ? html`<section class="bloque"><h2>Lo que dijo</h2>${ABIERTAS.map((q, i) => (p.abiertas[i] ? html`<h3>${q}</h3><p>${p.abiertas[i]}</p>` : ""))}</section>` : ""}
       <p class="acciones-herramienta"><a class="boton boton-principal" href="${RUTA}">Ver los resultados</a></p>
-      <details><summary>Borrar a ${p.codigo}</summary><form method="post" action="${accion}/borrar"><p>No se puede deshacer.</p><button class="boton" type="submit">Sí, borrar sus respuestas</button></form></details>`,
+      ${borrar(p)}`,
     p.codigo,
   );
 }
@@ -161,6 +167,7 @@ export function apuntarPersona(codigo: string, v: Record<string, string>): strin
     p.abiertas = ABIERTAS.map((_, i) => (v[`a${i}`] ?? "").trim());
     p.terminada = true;
   }
+  p.ultima = new Date().toISOString();
   guardar(ps);
   return `${RUTA}/${codigo}`;
 }

@@ -359,6 +359,9 @@ setInterval(() => {
   c.classList.toggle("toca-pista", s >= 180);
 }, 500);
 
+// Al empezar una tarea, la persona ve la app desde la portada, en su pestaña: todas empiezan en el mismo sitio.
+addEventListener("submit", (e) => e.target.matches("[data-abre-app]") && open("/", "persona"));
+
 // «Enséñalo»: cada botón rellena el panel del bar con lo que haría un cliente
 addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-poner]");
@@ -515,6 +518,11 @@ addEventListener("change", (e) => {
   const si = campos.filter((c) => c.checked).length;
   todas.checked = si > 0;
   todas.indeterminate = si > 0 && si < campos.length;
+  const b = fila.closest("form")?.querySelector("[data-proponer]");
+  if (!b) return;
+  const n = [...b.form.querySelectorAll("input[name]:checked")].reduce((s, c) => s + c.value.split(",").length, 0);
+  b.textContent = n === 1 ? "Proponer la regla marcada" : n ? `Proponer las ${n} reglas marcadas` : "Marca alguna regla";
+  b.disabled = !n;
 });
 
 // «Buscar y cambiar»: al escribir lo nuevo se ve cómo queda cada texto. Lo calcula la app, no el navegador, para
