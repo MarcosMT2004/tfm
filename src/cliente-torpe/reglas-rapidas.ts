@@ -9,7 +9,7 @@
 //   - tope de letras: con 3 ejemplos o más, el más largo × 1,5 más 15 letras de holgura, redondeado;
 //   - palabras seguidas: con 3 ejemplos o más, la más larga + 5 letras (nunca menos de 20); con menos, 30;
 //   - listas: si nunca están vacías, al menos 1; como mucho, el doble de la más larga (mínimo 6).
-// Son propuestas, no medidas: Marcos dice sí o no a cada una en la app («Fallos y reglas»), igual que con las
+// Son propuestas, no medidas: Marcos dice sí o no a cada una en la app («Reglas del panel»), igual que con las
 // del Cliente Torpe, y las elegidas van al .pages.yml en una pull request. Cuando el Cliente Torpe mida
 // la web, sus reglas (exactas) mandan sobre estas.
 //

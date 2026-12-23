@@ -54,12 +54,17 @@ test("navegador: se llega a «Pendiente» desde el menú y a las reglas desde la
     await page.getByRole("link", { name: "Pendiente", exact: true }).click();
     await page.waitForURL(/\/pendiente$/);
     await page.goto(base + "/web/victorcorts");
-    await page.getByRole("link", { name: "Fallos y reglas" }).click();
-    await page.waitForURL(/\/informe$/);
-    const casillas = page.locator('input[type="checkbox"][name^="r"]');
-    assert.ok((await casillas.count()) > 5, "una casilla por regla");
-    await casillas.first().uncheck();
-    assert.equal(await casillas.first().isChecked(), false);
+    await page.getByRole("link", { name: "Reglas del panel" }).click();
+    await page.waitForURL(/\/reglas$/);
+    const fila = page.locator(".tipos-regla > li").first();
+    const todas = fila.locator("[data-todas]"), campos = fila.locator('input[name^="r"]');
+    const cuantas = await campos.count();
+    assert.ok(cuantas > 1, "una casilla por campo");
+    await todas.uncheck();
+    assert.equal(await fila.locator('input[name^="r"]:checked').count(), 0, "la de la fila las quita todas");
+    await fila.locator("summary").click();
+    await campos.first().check();
+    assert.ok(await todas.evaluate((c: any) => c.indeterminate), "con unas sí y otras no, a medias");
   });
 });
 

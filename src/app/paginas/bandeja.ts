@@ -21,7 +21,7 @@ export function textoBoton(enlace: string): string {
   if (/^https?:/.test(enlace)) return "Abrir la web";
   if (enlace.includes("?cambio=")) return "Ver el cambio";
   if (enlace.endsWith("/historial")) return "Ver el historial";
-  if (enlace.endsWith("#reglas")) return "Elegir reglas";
+  if (enlace.endsWith("/reglas")) return "Elegir reglas";
   if (enlace.endsWith("#tus-cambios")) return "Ver qué se rompe";
   if (enlace.startsWith("/herramientas/clientes")) return "Abrir el cliente";
   if (enlace === "/token") return "Cambiar el token";
@@ -30,12 +30,13 @@ export function textoBoton(enlace: string): string {
 }
 
 /** Una cosa por hacer: de qué web, qué pasa, qué hacer y un botón que lo arregla o abre el sitio exacto. */
-export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: string; enlace: string; fecha?: string; accion?: Pendiente["accion"] }): Html {
+export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: string; enlace: string; fecha?: string; accion?: Pendiente["accion"]; /** En la ficha de la web no se repite su nombre. */ enSuFicha?: boolean }): Html {
   const para = html`<span class="solo-lector">, ${p.de}: ${p.que}</span>`;
+  const de = p.enSuFicha ? "" : p.de;
   return html`<li class="tarea">
     ${punto(p.tono)}
     <div class="tarea-texto">
-      <p class="tarea-de">${p.de}${p.fecha ? html` · ${cuando(p.fecha)}` : ""}</p>
+      ${de || p.fecha ? html`<p class="tarea-de">${de}${de && p.fecha ? " · " : ""}${p.fecha ? cuando(p.fecha) : ""}</p>` : ""}
       <h3>${mayuscula(p.que)}</h3>
       <p class="tarea-hacer">${mayuscula(p.hacer)}.</p>
     </div>
@@ -44,7 +45,23 @@ export function filaPendiente(p: { tono: Tono; de: string; que: string; hacer: s
 }
 
 /** Una cosa pendiente de una web, en rojo, amarillo o lima según su urgencia. */
-export const filaDePendiente = (p: Pendiente): Html => filaPendiente({ ...p, tono: p.tono ?? GRUPOS[p.urgencia - 1][2], de: p.web.nombre });
+export const filaDePendiente = (p: Pendiente, enSuFicha = false): Html => filaPendiente({ ...p, enSuFicha, tono: p.tono ?? GRUPOS[p.urgencia - 1][2], de: p.web.nombre });
+
+/** «Hay una versión nueva del Guardián» en varias webs es una sola cosa: una fila con un botón por web. */
+export function filasDeMejoras(ps: Pendiente[]): Html[] {
+  const actualizar = ps.filter((p) => p.accion?.texto === "Actualizar el Guardián");
+  if (actualizar.length < 2) return ps.map((p) => filaDePendiente(p));
+  const junta = html`<li class="tarea tarea-varias">
+    ${punto("acento")}
+    <div class="tarea-texto">
+      <p class="tarea-de">${actualizar.length} webs</p>
+      <h3>Hay una versión nueva del Guardián</h3>
+      <p class="tarea-hacer">Siguen protegidas con la que tienen. Pulsa cada una y acepta la propuesta en GitHub.</p>
+      <div class="acciones">${actualizar.map((p) => html`<form method="post" action="${p.accion!.ruta}"><button class="boton" type="submit"><span class="solo-lector">Actualizar el Guardián de </span>${p.web.nombre}</button></form>`)}</div>
+    </div>
+  </li>`;
+  return [junta, ...ps.filter((p) => !actualizar.includes(p)).map((p) => filaDePendiente(p))];
+}
 
 /** Lo primero de la pantalla: cuánto hay que hacer, del color de lo más urgente. */
 export function resumenPendiente(ahora: number, protegerN: number, mejorar: number, sinLeer: string[] = [], algoRoto = true, clientes = 0): Html {
@@ -59,7 +76,7 @@ export function resumenPendiente(ahora: number, protegerN: number, mejorar: numb
         : clientes
         ? (["marca", `${cuantos(clientes, "cosa", "cosas")} con tus clientes`, "Tus webs están bien. Esto es lo que toca hoy con ellos."] as const)
         : (["bien", "Nada urgente", "Lo que queda son mejoras, para cuando tengas un rato."] as const);
-  return bloque(tono, ICONOS_MENU.pendiente, titulo, `${texto}${sinLeer.length ? ` No se ha podido mirar ${sinLeer.join(", ")}.` : ""}`, [[ahora, "para ahora"], [protegerN, "por proteger"], [mejorar, "por mejorar"], ...(clientes ? [[clientes, "con clientes"] as [number, string]] : [])]);
+  return bloque(tono, ICONOS_MENU.pendiente, titulo, `${texto}${sinLeer.length ? ` No se ha podido mirar ${sinLeer.join(", ")}.` : ""}`, ([[ahora, "para ahora"], [protegerN, "por proteger"], [mejorar, "por mejorar"], [clientes, "con clientes"]] as [number, string][]).filter(([n]) => n > 0));
 }
 
 const grupo = (titulo: string, filas: Html[]) => (filas.length ? html`<h2 class="grupo-titulo">${titulo} <span class="grupo-cuantas">${filas.length}</span></h2><ul class="tareas">${filas}</ul>` : "");
@@ -83,13 +100,13 @@ export async function bandeja(): Promise<string> {
         <form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form>
       </div></div>
       ${ps.length || aviso || vigilante.length || clientes.length ? "" : vacio("Nada pendiente", "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo.", undefined, "nada-pendiente")}
-      ${ps.length || aviso || vigilante.length || clientes.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), ps.filter((p) => p.urgencia === 3).length, estados.filter((e) => e.errorGitHub && !e.sinPermiso).map((e) => e.web.nombre), [...ps, ...vigilante].some((p) => p.urgencia === 1 && (p as { tono?: string }).tono !== "acento"), clientes.length) : ""}
+      ${ps.length || aviso || vigilante.length || clientes.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), filasDeMejoras(ps.filter((p) => p.urgencia === 3)).length, estados.filter((e) => e.errorGitHub && !e.sinPermiso).map((e) => e.web.nombre), [...ps, ...vigilante].some((p) => p.urgencia === 1 && (p as { tono?: string }).tono !== "acento"), clientes.length) : ""}
       ${grupo("Para todas las webs", [
         ...vigilante.map((p) => filaPendiente({ tono: p.urgencia === 1 ? "mal" : "aviso", de: "El Guardián", ...p })),
         ...(aviso ? [filaPendiente({ tono: "aviso", de: "GitHub", que: `${aviso}. Si se acaban, el Guardián deja de revisar hasta el mes que viene`, hacer: "No lances comprobaciones sin necesidad y mira qué gasta más", enlace: "/cifras#minutos" })] : []),
       ])}
-      ${GRUPOS.slice(0, 1).map(([u, titulo]) => grupo(titulo, ps.filter((p) => p.urgencia === u).map(filaDePendiente)))}
+      ${GRUPOS.slice(0, 1).map(([u, titulo]) => grupo(titulo, ps.filter((p) => p.urgencia === u).map((p) => filaDePendiente(p))))}
       ${grupo("Con tus clientes, hoy", clientes.map(filaPendiente))}
-      ${GRUPOS.slice(1).map(([u, titulo]) => grupo(titulo, ps.filter((p) => p.urgencia === u).map(filaDePendiente)))}`,
+      ${GRUPOS.slice(1).map(([u, titulo]) => grupo(titulo, filasDeMejoras(ps.filter((p) => p.urgencia === u))))}`,
   });
 }

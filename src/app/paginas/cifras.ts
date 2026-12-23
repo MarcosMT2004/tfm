@@ -53,7 +53,7 @@ export async function cifras(): Promise<string> {
             <div><dt>Hoy</dt><dd><i style="width:100%"></i><b>${hoy}</b></dd></div>
             <div><dt>Con reglas</dt><dd><i style="width:${hoy ? (luego / hoy) * 100 : 0}%"></i><b>${luego}</b></dd></div>
           </dl>
-          <p class="resultado-nota">Fallos posibles en ${medidas.reduce((n, e) => n + e.resumen!.probados, 0).toLocaleString("es-ES")} cambios probados, en ${medidas.length} webs.</p>
+          <p class="resultado-nota">Fallos posibles en ${num(medidas.reduce((n, e) => n + e.resumen!.probados, 0))} cambios probados, en ${medidas.length} webs.</p>
         </section>
         <section class="bloque"><h2>Fallos posibles en cada web</h2>
         <p class="leyenda"><span><i></i>Hoy</span><span><i class="con-reglas"></i>Con reglas</span></p>
@@ -76,7 +76,7 @@ export async function cifras(): Promise<string> {
       <details><summary>Tabla completa de la comparación</summary>
       <div class="envoltura-tabla"><table class="tabla">
         <thead><tr><th>Web</th><th class="num">Pruebas</th><th class="num">Rompen algo<br>Torpe · azar</th><th class="num">Fallos distintos<br>Torpe · azar</th><th class="num">Graves<br>Torpe · azar</th><th class="num solo-pc">Causas distintas<br>Torpe · azar</th><th class="num solo-pc">Solo el azar</th></tr></thead>
-        <tbody>${comparaciones.map((c) => html`<tr><td>${c.web}</td><td class="num">${c.pruebas}</td><td class="num">${c.torpe.rompenRealistas} · ${num(c.azar.rompenRealistas)}</td><td class="num"><strong>${c.torpe.pares}</strong> · ${num(c.azar.pares)}</td><td class="num">${c.torpe.graves} · ${num(c.azar.graves)}</td><td class="num solo-pc">${c.torpe.causas} · ${num(c.azar.causas)}</td><td class="num solo-pc">${c.soloAzar.length}</td></tr>`)}</tbody>
+        <tbody>${comparaciones.map((c) => html`<tr><td>${c.web}</td><td class="num">${num(c.pruebas)}</td><td class="num">${c.torpe.rompenRealistas} · ${num(c.azar.rompenRealistas)}</td><td class="num"><strong>${c.torpe.pares}</strong> · ${num(c.azar.pares)}</td><td class="num">${c.torpe.graves} · ${num(c.azar.graves)}</td><td class="num solo-pc">${c.torpe.causas} · ${num(c.azar.causas)}</td><td class="num solo-pc">${c.soloAzar.length}</td></tr>`)}</tbody>
       </table></div>
       ${comparaciones.some((c) => !c.exacto) ? html`<p class="nota">Algún resultado es anterior al 11-12-2026 y no separa los campos realistas: esos números no son exactos hasta repetir las pruebas.</p>` : ""}</details></section>`
           : ""
@@ -128,9 +128,9 @@ export async function cifras(): Promise<string> {
         <tbody>${conInforme.map((e) => {
           const r = e.resumen!;
           const baja = e.conReglas ? Math.round((1 - e.conReglas.rompenRealistas / Math.max(1, r.rompenRealistas)) * 100) : undefined;
-          return html`<tr><td><a href="/web/${e.web.id}/informe">${e.web.nombre}</a></td><td class="num solo-pc">${r.campos}</td><td class="num">${r.probados}</td><td class="num solo-pc">${r.realistas}</td><td class="num">${r.rompenRealistas}</td><td class="num solo-pc">${causasRealistas(e)}</td><td class="num">${e.reglas}</td><td class="num">${e.conReglas ? `${e.conReglas.rompenRealistas} (−${baja} %)` : "—"}</td><td class="num solo-pc">${num(r.minutos)} min</td></tr>`;
+          return html`<tr><td><a href="/web/${e.web.id}/informe">${e.web.nombre}</a></td><td class="num solo-pc">${r.campos}</td><td class="num">${num(r.probados)}</td><td class="num solo-pc">${r.realistas}</td><td class="num">${r.rompenRealistas}</td><td class="num solo-pc">${causasRealistas(e)}</td><td class="num">${e.reglas}</td><td class="num">${e.conReglas ? `${e.conReglas.rompenRealistas} (−${baja} %)` : "—"}</td><td class="num solo-pc">${num(r.minutos)} min</td></tr>`;
         })}
-        <tr class="fila-total"><td>Total</td><td class="num solo-pc">${suma((e) => e.resumen!.campos)}</td><td class="num">${suma((e) => e.resumen!.probados)}</td><td class="num solo-pc">${suma((e) => e.resumen!.realistas)}</td><td class="num"><strong>${suma((e) => e.resumen!.rompenRealistas)}</strong></td><td class="num solo-pc">${suma(causasRealistas)}</td><td class="num">${suma((e) => e.reglas)}</td><td class="num"><strong>${suma((e) => e.conReglas?.rompenRealistas ?? e.resumen!.rompenRealistas)}</strong></td><td class="num solo-pc">${Math.round(suma((e) => e.resumen!.minutos))} min</td></tr>
+        <tr class="fila-total"><td>Total</td><td class="num solo-pc">${suma((e) => e.resumen!.campos)}</td><td class="num">${num(suma((e) => e.resumen!.probados))}</td><td class="num solo-pc">${suma((e) => e.resumen!.realistas)}</td><td class="num"><strong>${suma((e) => e.resumen!.rompenRealistas)}</strong></td><td class="num solo-pc">${suma(causasRealistas)}</td><td class="num">${suma((e) => e.reglas)}</td><td class="num"><strong>${suma((e) => e.conReglas?.rompenRealistas ?? e.resumen!.rompenRealistas)}</strong></td><td class="num solo-pc">${Math.round(suma((e) => e.resumen!.minutos))} min</td></tr>
         </tbody>
       </table></div>
       <p class="nota">«Realistas»: cambios que el panel de hoy deja guardar. «Con reglas»: el Cliente Torpe repetido con las reglas puestas; lo que queda es trabajo del Guardián.</p></details>`,

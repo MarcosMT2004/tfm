@@ -131,6 +131,6 @@ export function paginaMaqueta(de: Datos = {}, error = ""): string {
       </form>
       <div class="previas-maqueta"><div class="hoja-previa previa-pc"><iframe title="Cómo se ve en un ordenador" src="${RUTA}/vista?${q}" sandbox></iframe></div><div class="hoja-previa previa-movil"><iframe title="Cómo se ve en un móvil" src="${RUTA}/vista?${q}" sandbox></iframe></div></div>
     </div>
-    ${todas.length ? html`<h2>Las que has hecho</h2><ul class="maquetas">${todas.map((m) => html`<li>${inicial(m.v.nombre ?? "?")}<a href="${RUTA}?ver=${m.id}">${m.v.nombre ?? "Sin nombre"}</a><span>${(SECTORES[m.v.sector] ?? SECTORES.otro).nombre}</span><form method="post" action="${RUTA}/${m.id}/borrar"><button class="boton boton-texto" type="submit" aria-label="Borrar la maqueta de ${m.v.nombre ?? "sin nombre"}">Borrar</button></form></li>`)}</ul>` : ""}`,
+    ${todas.length ? html`<h2>Las que has hecho</h2><ul class="maquetas">${todas.map((m) => html`<li>${inicial(m.v.nombre?.trim() || "?")}<a href="${RUTA}?ver=${m.id}">${m.v.nombre?.trim() || "Sin nombre"}</a><span>${(SECTORES[m.v.sector] ?? SECTORES.otro).nombre}</span><form method="post" action="${RUTA}/${m.id}/borrar"><button class="boton boton-texto" type="submit" aria-label="Borrar la maqueta de ${m.v.nombre ?? "sin nombre"}">Borrar</button></form></li>`)}</ul>` : ""}`,
   );
 }

@@ -112,6 +112,22 @@ if (!QUIETO) {
   setTimeout(parpadear, 2500);
 }
 
+// un enlace a algo que está plegado (la ficha de un cliente) lo abre
+function abrirElDelEnlace() {
+  const e = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (e?.matches?.("details:not([open])")) {
+    e.open = true;
+    e.scrollIntoView();
+  }
+}
+// en el móvil las pestañas no caben: se corre la tira hasta la que está abierta
+document.addEventListener("DOMContentLoaded", () => {
+  const abierta = document.querySelector(".pestanas [aria-current]");
+  if (abierta) abierta.parentElement.scrollLeft = abierta.offsetLeft - (abierta.parentElement.clientWidth - abierta.offsetWidth) / 2;
+});
+window.addEventListener("hashchange", abrirElDelEnlace);
+document.addEventListener("DOMContentLoaded", abrirElDelEnlace);
+
 document.addEventListener("DOMContentLoaded", () => {
   const consola = document.querySelector("[data-tarea]");
   if (consola) {
@@ -131,11 +147,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (n >= 0) pasos.forEach((p, i) => (p.dataset.estado = i < n ? "hecho" : i === n ? "ahora" : "pendiente"));
       }
       consola.appendChild(d);
+      const ultima = document.querySelector("[data-ultima]");
+      if (ultima && e.data.trim() && !e.data.startsWith("== ")) ultima.textContent = e.data.trim();
       if (seguir) consola.scrollTop = consola.scrollHeight;
     });
-    fuente.addEventListener("fin", () => {
+    fuente.addEventListener("fin", (e) => {
       fuente.close();
-      location.reload();
+      // si ha salido bien y hay algo que ver, se abre solo (con «replace», «Atrás» no vuelve a la espera)
+      if (e.data === "bien" && consola.dataset.alAcabar) location.replace(consola.dataset.alAcabar);
+      else location.reload();
     });
   }
   // «Probar un cambio»: al elegir otro campo, se pone su valor de hoy para editarlo
@@ -485,6 +505,17 @@ addEventListener("submit", async (e) => {
     }
   });
 }
+
+// Reglas del panel: la casilla de la fila marca o quita todos sus campos; con unos sí y otros no, queda a medias.
+addEventListener("change", (e) => {
+  const fila = e.target.closest?.(".tipos-regla > li");
+  if (!fila) return;
+  const todas = fila.querySelector("[data-todas]"), campos = [...fila.querySelectorAll("li input")];
+  if (e.target === todas) for (const c of campos) c.checked = todas.checked;
+  const si = campos.filter((c) => c.checked).length;
+  todas.checked = si > 0;
+  todas.indeterminate = si > 0 && si < campos.length;
+});
 
 // «Buscar y cambiar»: al escribir lo nuevo se ve cómo queda cada texto. Lo calcula la app, no el navegador, para
 // que lo que se enseña sea justo lo que se propone; aquí solo se cambia el resultado y se respeta lo desmarcado.

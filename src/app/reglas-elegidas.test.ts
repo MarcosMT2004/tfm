@@ -45,7 +45,7 @@ test("reglasDeLaWeb y su pantalla: una web sin Cliente Torpe tiene ya reglas rá
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
   const { crearWeb } = await import("../nueva-web.js");
-  const { reglasDeLaWeb, reglasRapidasWeb } = await import("./paginas/webs.js");
+  const { reglasDeLaWeb, reglasWeb } = await import("./paginas/webs.js");
   const copia = join(mkdtempSync(join(tmpdir(), "rapidas-app-")), "web");
   crearWeb("Taller Ñandú", copia, ".");
   // la plantilla ya trae sus límites; se quitan del panel para ver qué propone
@@ -56,7 +56,7 @@ test("reglasDeLaWeb y su pantalla: una web sin Cliente Torpe tiene ya reglas rá
   assert.ok(reglas.length >= 10, `debería proponer reglas (${reglas.length})`);
   assert.ok(reglas.every((r) => r.origen === "datos de la web"));
   assert.ok(reglas.some((r) => r.campo === "inicio.enlace_contacto" && /https/.test(String(r.valor))));
-  const pagina = await reglasRapidasWeb(web);
-  assert.match(pagina, /Reglas de tu contenido/);
-  assert.match(pagina, /type="checkbox"/);
+  const pagina = await reglasWeb(web);
+  assert.match(pagina, /Por lo que ya tiene escrito la web/);
+  assert.match(pagina, /class="tipos-regla"/);
 });

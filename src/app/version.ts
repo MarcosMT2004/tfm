@@ -34,5 +34,5 @@ export function vigilarCodigo(dir: string, cada = 10_000): () => boolean {
 
 /** Aviso arriba de la pantalla (mismo estilo que «Datos de GitHub de hace…»). */
 export function lineaReiniciar(): string {
-  return `<p class="edad-datos edad-reiniciar" role="status"><strong>Hay una versión nueva de la app.</strong> Para verla bien, cierra la ventana donde corre y vuelve a abrirla con <code>npm run app</code>.</p>`;
+  return `<p class="edad-datos edad-reiniciar" role="status"><strong>Hay una versión nueva de la app.</strong> Para verla bien, ciérrala y ábrela otra vez: en Windows, con <code>abrir-guardian.cmd -Reiniciar</code>; si no, con <code>npm run app</code>.</p>`;
 }

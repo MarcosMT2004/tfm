@@ -102,14 +102,15 @@ export interface Fallo {
   detalle: string;
 }
 
-export function explicarCausa(c: Resumen["causas"][number]): Fallo {
+/** `nombre`: cómo se llama un campo. La app lo pide al panel (reglas-por-tipo.ts); sin él, se saca de los datos. */
+export function explicarCausa(c: Resumen["causas"][number], nombre: (campo: string) => string = campoLegible): Fallo {
   const hace =
     QUE_HACE[c.cambio] ??
     (c.cambio.startsWith("aprendido-") ? "pone un valor que ya frenó el Guardián en otra web, en" : c.cambio.startsWith("azar-") ? "pone un valor al azar en" : `hace «${c.cambio}» en`);
   const pasa = QUE_PASA[c.rotura] ?? c.rotura;
   // en los informes antiguos (Markdown) solo se sabe el nombre del primer campo: el resto son «?»
   const sinNombre = c.campos.filter((x) => x === "?").length;
-  const nombres = [...new Set(c.campos.filter((x) => x !== "?").map(campoLegible))];
+  const nombres = [...new Set(c.campos.filter((x) => x !== "?").map(nombre))];
   const lista = nombres.length <= 3 ? nombres.map((n) => `«${n}»`).join(", ").replace(/, ([^,]*)$/, " o $1") : `${nombres.slice(0, 2).map((n) => `«${n}»`).join(", ")} u otros ${nombres.length - 2} campos`;
   const donde = sinNombre ? `${lista} (y ${sinNombre} ${sinNombre === 1 ? "campo parecido" : "campos parecidos"})` : lista;
   return {

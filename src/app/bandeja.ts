@@ -19,9 +19,9 @@ export interface Pendiente {
   tono?: "acento"; // te toca a ti, pero no hay nada roto: en lima, no en rojo
 }
 
-/** Para el número del menú: cuántas cosas son y si alguna está mal ahora. `vigilante`: los avisos de la vigilancia. */
+/** Para el número del menú: cuántas cosas hay que hacer y si alguna está mal ahora. Las mejoras (3) no cuentan, porque no corren prisa; lo de hoy con los clientes («acento»), sí. `vigilante`: los avisos de la vigilancia. */
 export function contarPendientes(ps: { urgencia: number; tono?: "acento" }[], vigilante: { urgencia: number; tono?: "acento" }[] = []): [cuantas: number, urgente: boolean] {
-  const todo: typeof ps = [...ps, ...vigilante];
+  const todo = [...ps, ...vigilante].filter((p) => p.urgencia < 3 || p.tono === "acento");
   return [todo.length, todo.some((p) => p.urgencia === 1 && p.tono !== "acento")];
 }
 
@@ -51,15 +51,15 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
     // ronda 6, mejora 5: un cambio delicado (precio, teléfono, página borrada…) espera el visto bueno
     if (ultimo?.estado === "esperando") ps.push({ web: w, urgencia: 1, tono: "acento", que: `Un cambio delicado espera tu visto bueno${ultimo.resultado?.delicados?.length ? `: ${ultimo.resultado.delicados[0]}` : ""}`, hacer: "Míralo y, si está bien, publícalo con un clic", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
     if (ultimo?.estado === "error") ps.push({ web: w, urgencia: 1, que: "El Guardián falló al revisar el último cambio", hacer: "Mira el registro en GitHub", enlace: `${base}/historial?cambio=${ultimo.id}`, fecha: ultimo.fecha });
-    if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: proteger, que: "Falta la rama «contenido»: el panel no pasa por el Guardián", hacer: "Crea la rama «contenido» a partir de «main»", enlace: `${e.repo.url}/branches` });
-    else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: proteger, que: `El panel guarda en «${e.repo.ramaPrincipal}»: lo que cambia el cliente no pasa por el Guardián`, hacer: "Pon «contenido» como rama principal en GitHub (o en Pages CMS)", enlace: `${e.repo.url}/settings` });
+    if (!e.repo.ramaContenido) ps.push({ web: w, urgencia: proteger, que: "Falta un paso para que el Guardián revise lo que guarda el cliente", hacer: "En GitHub, crea la rama «contenido» a partir de «main»", enlace: `${e.repo.url}/branches` });
+    else if (e.repo.ramaPrincipal !== "contenido") ps.push({ web: w, urgencia: proteger, que: "Lo que guarda el cliente se publica sin pasar por el Guardián", hacer: `En los ajustes de GitHub, pon «contenido» como rama principal en lugar de «${e.repo.ramaPrincipal}»`, enlace: `${e.repo.url}/settings` });
     if (e.alDia === false && !yaSale) ps.push({ web: w, urgencia: 3, que: "Hay una versión nueva del Guardián", ...actualizarGuardian(e, "La web sigue protegida con la que tiene. Pulsa el botón y acepta la propuesta en GitHub") });
     // reglas propuestas que todavía no están en el panel de la web (si no se pudo leer el panel, por la última prueba)
     if (e.ramasViejas?.length) ps.push({ web: w, urgencia: 3, que: `${e.ramasViejas.length === 1 ? "Queda 1 rama vieja" : `Quedan ${e.ramasViejas.length} ramas viejas`} de propuestas ya aceptadas o cerradas en GitHub (${e.ramasViejas.join(", ")})`, hacer: "No molestan, pero ensucian. Se borran con un clic", enlace: `${base}#por-hacer`, accion: { texto: "Borrarlas", ruta: `${base}/ramas` } });
     if (e.reglasSinPoner !== undefined) {
-      if (e.reglasSinPoner > 0) ps.push({ web: w, urgencia: 3, que: `${e.reglasSinPoner} ${e.reglasSinPoner === 1 ? "regla propuesta no está" : "reglas propuestas no están"} en el panel de la web`, hacer: "Elige las que quieras y propónlas", enlace: `${base}/informe#reglas` });
+      if (e.reglasSinPoner > 0) ps.push({ web: w, urgencia: 3, que: `${e.reglasSinPoner} ${e.reglasSinPoner === 1 ? "regla propuesta no está" : "reglas propuestas no están"} en el panel de la web`, hacer: "Elige las que quieras y propónlas", enlace: `${base}/reglas` });
     } else if (e.resumen && e.conReglas && e.conReglas.rompenRealistas < e.resumen.rompenRealistas)
-      ps.push({ web: w, urgencia: 3, que: `Reglas sin poner: el cliente puede romperla de ${e.resumen.rompenRealistas} formas; con las reglas, ${e.conReglas.rompenRealistas}`, hacer: "Elige las reglas y aplícalas", enlace: `${base}/informe#reglas` });
+      ps.push({ web: w, urgencia: 3, que: `Reglas sin poner: el cliente puede romperla de ${e.resumen.rompenRealistas} formas; con las reglas, ${e.conReglas.rompenRealistas}`, hacer: "Elige las reglas y aplícalas", enlace: `${base}/reglas` });
     // el mismo aviso dos o más veces: el cliente tropieza siempre en lo mismo
     const veces = new Map<string, { n: number; ultimo: number }>(); // cuántas veces y en qué cambio fue la última
     // (sin los leves que Marcos ya dio por buenos: ronda 6, mejora 3)

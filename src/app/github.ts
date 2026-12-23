@@ -244,7 +244,7 @@ export interface Paso {
   rama: string;
   titulo: string; // mensaje del commit («Update datos/fotografia.json (via Pages CMS)»)
   autor: string;
-  estado: "en-curso" | "publicado" | "publicado-con-avisos" | "frenado" | "sin-cambios" | "sincronizado" | "agrupado" | "error" | "esperando";
+  estado: "en-curso" | "publicado" | "publicado-con-avisos" | "frenado" | "sin-cambios" | "sincronizado" | "agrupado" | "error" | "esperando" | "sin-revisar";
   resultado?: Resultado;
   /** Por qué no hay aviso: GitHub falló al leerlo (se reintenta) o ya no está (borrado a los 90 días o Guardián antiguo). */
   sinAviso?: "error" | "no-guardado";
@@ -284,6 +284,7 @@ async function paso(repo: string, run: any): Promise<Paso> {
       const j = await pedirConCache(`/repos/${repo}/actions/runs/${run.id}/jobs`, 86400).catch(() => undefined); // ya ha terminado: no cambia
       base.directo = { revisado: ((j?.jobs ?? []) as any[]).some((t) => t.name === "revisar" && t.conclusion !== "skipped") };
     }
+    if (base.directo && !base.directo.revisado) return { ...base, estado: "sin-revisar" };
     if (run.conclusion === "success") return { ...base, estado: "sincronizado" };
     return { ...base, estado: "error", error: await errorDe(repo, run).catch(() => undefined) };
   }

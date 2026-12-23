@@ -42,10 +42,13 @@ npm install
 npm run app          # abre http://localhost:4321
 ```
 
+En Windows, doble clic en `abrir-guardian.cmd`: la arranca sin ventana si no estaba en marcha y abre el
+navegador. Tras actualizar el código, `abrir-guardian.cmd -Reiniciar`.
+
 | Pantalla | Qué enseña |
 |---|---|
 | **Webs** | Cada web con su estado y los fallos posibles, hoy y con reglas. Abajo, cómo funciona en tres pasos. |
-| **Ficha de una web** | Resumen, **Fallos y reglas** (los fallos del Cliente Torpe en palabras normales y las reglas propuestas), **Historial** (cada cambio del cliente que revisó el Guardián en GitHub Actions: publicado o frenado y por qué, con el correo que le llegó) e **Instalar el Guardián**. |
+| **Ficha de una web** | Resumen, **Fallos posibles** (los del Cliente Torpe, en palabras normales), **Reglas del panel** (juntas por lo que evitan), **Historial** (cada cambio del cliente que revisó el Guardián en GitHub Actions: publicado o frenado y por qué, con el correo que le llegó) y **Guardián** (qué versión lleva y el botón de actualizar, o cómo instalarlo). |
 | **Añadir web** | Botón en Webs. Pegas el repositorio (o una carpeta del ordenador): copia la web en `webs-de-prueba/`, instala lo que necesita y pasa `npm run preparar`, con el progreso en directo. |
 | **Probar** | Eliges un campo del panel, escribes un valor y ves qué diría el Guardián. Todo en una copia. |
 | **Resultados** | Los números de todas las webs juntos (para el capítulo de resultados). |
@@ -54,7 +57,7 @@ npm run app          # abre http://localhost:4321
   (Actions y contenido) de los repositorios de las webs: `GITHUB_TOKEN=... npm run app` (en Windows,
   PowerShell: `$env:GITHUB_TOKEN="..."; npm run app`). Si está instalada la herramienta `gh`, usa la suya.
   Sin token, todo lo local (informes, añadir web, probar un cambio) funciona igual.
-- **Solo en este ordenador:** escucha en `127.0.0.1`. Todavía no hay usuarios ni contraseñas.
+- **Solo en este ordenador:** escucha en `127.0.0.1` y `::1`. Todavía no hay usuarios ni contraseñas.
 - Las webs que lleva están en `datos/webs.json`. Lo que ya se leyó de GitHub se guarda en `datos/cache/`.
 - El historial lee el artefacto `guardian` de cada ejecución (`resultado.json`, lo deja la plantilla
   desde el 11-12-2026); en las ejecuciones anteriores, saca el aviso del registro.
@@ -68,6 +71,7 @@ npm run app          # abre http://localhost:4321
 | `github.ts`, `zip.ts`, `aviso.ts` | Lectura de GitHub (estado, ejecuciones, artefactos y registros) |
 | `estado.ts` | El estado de cada web en una frase |
 | `explicar.ts` | Fallos y reglas en palabras normales |
+| `reglas-por-tipo.ts` | Las reglas juntas por lo que evitan, con los nombres del panel |
 | `tareas.ts`, `clonar.mjs`, `instalar-dependencias.mjs` | Tareas largas en segundo plano con progreso en directo |
 | `paginas/` | Una pantalla por archivo |
 
@@ -180,7 +184,7 @@ JavaScript y que no existen (recurso roto), aunque carguen tarde («lazy»).
 - **Repasar mi último cambio** (`src/cliente-torpe/regresion.ts`, `src/app/repasar.ts`): Cliente Torpe sobre la versión de hoy y comparación con la anterior. Dice si la web ya se rompe sola, qué campos se rompen ahora y cuáles ya no.
   `npx tsx src/cliente-torpe/regresion.ts --antes resultados/<a> --despues resultados/<b>`
 - **¿Se ha publicado?** (`src/app/publicado.ts`): el flujo de publicar tras el Guardián y la web en internet (si el repositorio tiene puesta su dirección).
-- **Elegir las reglas** (`src/app/reglas-elegidas.ts`): casillas en «Fallos y reglas», se ve cuáles ya están en el panel de la web y se propone el `.pages.yml` con las elegidas. Las decisiones van a `datos/decisiones-reglas.jsonl`.
+- **Elegir las reglas** (`src/app/reglas-elegidas.ts`): casillas en «Reglas del panel», se ve cuáles ya están en el panel de la web y se propone el `.pages.yml` con las elegidas. Las decisiones van a `datos/decisiones-reglas.jsonl`.
 - **Crear el panel a partir de los datos** (`src/cliente-torpe/inferir-panel.ts`): si la web no tiene `.pages.yml`, `preparar` lo crea.
   `npx tsx src/cliente-torpe/inferir-panel.ts --copia webs-de-prueba/<web> --comparar webs-de-prueba/<web>/.pages.yml`
 - **Uso real** (`src/app/uso-real.ts`): en cada cambio frenado o con avisos, «¿Acertó el Guardián?»; la precisión sale en «Resultados». Las marcas van a `datos/veredictos.jsonl`.
@@ -198,7 +202,7 @@ JavaScript y que no existen (recurso roto), aunque carguen tarde («lazy»).
 ## App: ronda 5 (12-12)
 
 - **Al instante:** lo leído de GitHub se guarda en `datos/cache/memoria.json`; si ha caducado, se enseña y se pone al día por detrás (`pedirConCache`). Leer el panel una vez por pantalla (no una por regla). De 250 ms-4 s a unos 3 ms.
-- **Fallos y reglas:** avisos iguales juntos (`agruparNotas`), reglas puestas plegadas y **arreglo de CSS con un clic** (`src/app/arreglo-css.ts`, con lo que encontró `localizar`).
+- **Fallos posibles:** avisos iguales juntos (`agruparNotas`), reglas puestas plegadas y **arreglo de CSS con un clic** (`src/app/arreglo-css.ts`, con lo que encontró `localizar`).
 - **Minutos de GitHub** (`src/app/minutos.ts`), en Resultados y aviso en Pendiente desde el 80 %.
 - **Modo sin internet** (Conexión con GitHub): solo lo guardado, sin llamar a GitHub.
 - **Errores explicados** (`src/app/error-guardian.ts`); un «error» que era un frenado sin aviso legible ahora sale frenado.

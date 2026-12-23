@@ -41,7 +41,7 @@ test("pendientes: el mismo aviso dos veces en la misma web sugiere poner una reg
 test("pendientes: sin rama «contenido» o con el panel guardando en main, el Guardián no protege nada", () => {
   const ps = pendientes([web({ repo: { ...repo, ramaPrincipal: "main" } })]);
   assert.equal(ps[0].urgencia, 2);
-  assert.match(ps[0].que, /no pasa por el Guardián/);
+  assert.match(ps[0].que, /sin pasar por el Guardián/);
 });
 
 test("pendientes: las reglas sin poner se cuentan mirando el panel de la web (si ya están todas, no sale nada)", () => {
@@ -91,9 +91,9 @@ test("pendientes: nada lleva a la ficha «a secas»: o se arregla desde la fila 
     web({ alDia: false, ramasViejas: ["guardian-reglas"], reglas: 9, reglasSinPoner: 3, pendientesExtra: [sinRevisar], pasos: [paso(3, "publicado-con-avisos", av), paso(2, "publicado-con-avisos", av)] }),
     web({ alDia: false }),
   ]);
-  for (const p of ps) assert.ok(p.accion || /[#?]/.test(p.enlace) || /^https:/.test(p.enlace), `${p.que} → ${p.enlace}`);
+  for (const p of ps) assert.ok(p.accion || /[#?]|\/reglas$/.test(p.enlace) || /^https:/.test(p.enlace), `${p.que} → ${p.enlace}`);
   assert.equal(ps.find((p) => /tropezado/.test(p.que))!.enlace, "/web/w/historial?cambio=3"); // el último en el que pasó
-  assert.equal(ps.find((p) => /reglas propuestas/.test(p.que))!.enlace, "/web/w/informe#reglas");
+  assert.equal(ps.find((p) => /reglas propuestas/.test(p.que))!.enlace, "/web/w/reglas");
 });
 
 test("pendientes: si el arreglo es actualizar el Guardián, sale una sola vez, con su botón", () => {
@@ -135,4 +135,44 @@ test("Mis webs: con algo de «ahora», arriba se dice qué es y no «Todo en ord
   const h = String(resumenDelDia([web({ alDia: false, pendientesExtra: [sinRevisar] })]));
   assert.doesNotMatch(h, /Todo en orden/);
   assert.match(h, /resumen-mal[^]*href="\/pendiente"[^]*Web de Ana[^]*sin revisar[^]*Actualizar el Guardián/);
+});
+
+// Ronda 16: el número del menú son cosas por hacer, no mejoras; y una sola fila para actualizar varias webs.
+test("contarPendientes: las mejoras no cuentan en el número del menú", async () => {
+  const { contarPendientes } = await import("./bandeja.js");
+  assert.deepEqual(contarPendientes([{ urgencia: 3 }, { urgencia: 2 }], [{ urgencia: 1 }]), [2, true]);
+  assert.deepEqual(contarPendientes([{ urgencia: 3 }]), [0, false]);
+  assert.deepEqual(contarPendientes([], [{ urgencia: 3, tono: "acento" }]), [1, false]); // lo de hoy con un cliente
+});
+
+test("Pendiente: la versión nueva del Guardián en varias webs es una fila con un botón por web", async () => {
+  const { filasDeMejoras } = await import("./paginas/bandeja.js");
+  const ps = pendientes([web({ alDia: false }), web({ alDia: false, ramasViejas: ["guardian-reglas"] })]);
+  const filas = filasDeMejoras(ps).map(String);
+  assert.equal(filas.length, 2);
+  assert.match(filas[0], /2 webs[^]*versión nueva[^]*<form[^]*<form/);
+  assert.equal(filasDeMejoras(pendientes([web({ alDia: false })])).length, 1);
+});
+
+test("Pendiente: los contadores a cero no salen", async () => {
+  const { resumenPendiente } = await import("./paginas/bandeja.js");
+  const h = String(resumenPendiente(0, 2, 0));
+  assert.match(h, /por proteger/);
+  assert.doesNotMatch(h, /para ahora|por mejorar|con clientes/);
+});
+
+test("Guardián instalado: su pestaña dice si está al día y, si no, trae el botón", async () => {
+  const { guardianPuesto } = await import("./paginas/webs.js");
+  const vieja = web({ alDia: false });
+  assert.match(String(guardianPuesto(vieja.web, vieja)), /versión nueva[^]*action="\/web\/w\/guardian"/);
+  const buena = web({ alDia: true });
+  assert.match(String(guardianPuesto(buena.web, buena)), /está al día/);
+  assert.doesNotMatch(String(guardianPuesto(buena.web, buena)), /<form/);
+});
+
+test("Deshacer: enseña lo que pone hoy y lo que volvería a poner", async () => {
+  const { queVuelve } = await import("./paginas/webs.js");
+  const p = paso(4, "publicado");
+  p.resultado!.cambios = [{ campo: "Carta › Precio", antes: "12 €", despues: "" } as any];
+  assert.match(String(queVuelve(p)), /\(vacío\)[^]*volvería a[^]*12 €/);
 });

@@ -4,7 +4,7 @@
 //   PUERTO=5000 npm run app
 //
 // Servidor con node:http, sin frameworks: cada ruta es una función que devuelve el HTML de la página.
-// Solo escucha en el propio ordenador (127.0.0.1): todavía no hay usuarios ni contraseñas.
+// Solo escucha en el propio ordenador (127.0.0.1 y ::1, que es lo mismo en IPv6): todavía no hay usuarios ni contraseñas.
 import { cambiarCallado } from "../revision/guardar.js";
 import { informeParaObsidian, lanzarRevision, paginaRevision, revisarSiToca } from "./paginas/revision.js";
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
@@ -18,7 +18,7 @@ import { buscarWeb, leerWebs } from "./registro.js";
 import { estadoWeb, novedades } from "./estado.js";
 import { avisos, tarea } from "./tareas.js";
 import { fallo, html, lineaEdad, lineaSinInternet, pagina } from "./vista.js";
-import { aprobarCambio, correoWeb, informeMensualPdf, deshacerWeb, historialWeb, proponerArreglo, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasRapidasWeb, resumenWeb } from "./paginas/webs.js";
+import { aprobarCambio, correoWeb, informeMensualPdf, deshacerWeb, historialWeb, proponerArreglo, informeWeb, instalarWeb, mensualWeb, misWebs, proponerArregloCss, proponerGuardian, proponerReglas, reglasWeb, resumenWeb } from "./paginas/webs.js";
 import { anadir, formularioAnadir, paginaTarea, resultadoDe } from "./paginas/anadir.js";
 import { aprender } from "../cliente-torpe/aprendido.js";
 import { cifras } from "./paginas/cifras.js";
@@ -66,7 +66,8 @@ const RUTAS: Ruta[] = [
   [/^\/$/, "GET", async () => ({ html: await misWebs() })],
   [/^\/web\/([\w-]+)$/, "GET", conWeb((w) => resumenWeb(w))],
   [/^\/web\/([\w-]+)\/informe$/, "GET", conWeb((w) => (w.resultados ? informeWeb(w) : undefined))],
-  [/^\/web\/([\w-]+)\/reglas-rapidas$/, "GET", conWeb((w) => (w.copia ? reglasRapidasWeb(w) : undefined))],
+  [/^\/web\/([\w-]+)\/reglas$/, "GET", conWeb((w) => (w.copia || w.resultados ? reglasWeb(w) : undefined))],
+  [/^\/web\/([\w-]+)\/reglas-rapidas$/, "GET", (m) => ({ redirigir: `/web/${m[1]}/reglas` })], // su dirección de antes
   // vista previa de un cambio (segunda tanda, mejora 1): las imágenes que dejó el Guardián en GitHub
   [/^\/web\/([\w-]+)\/imagen\/(\d+)\/([\w-]+\.png)$/, "GET", async (m) => {
     const w = buscarWeb(m[1]);
@@ -522,6 +523,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   });
   servidor.on("listening", () => {
     console.log(`Guardián · app en http://localhost:${puerto}`);
+    // En Windows, «localhost» prueba antes por IPv6 (::1): si ahí no contesta nadie, cada conexión pierde 0,2 s.
+    // Si el ordenador no tiene IPv6, no pasa nada: se queda solo con 127.0.0.1.
+    crearServidor().on("error", () => {}).listen(puerto, "::1");
     // se va leyendo GitHub ya, para que la primera pantalla no tenga que esperarlo
     revisarSiToca();
     setInterval(revisarSiToca, 6 * 3_600_000).unref(); // la app se queda abierta días enteros

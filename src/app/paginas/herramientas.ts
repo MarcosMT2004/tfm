@@ -220,7 +220,15 @@ const HERRAMIENTAS: { ruta: string; fase: keyof typeof FASES; nombre: string; qu
 const tarjetas = (hs: typeof HERRAMIENTAS) =>
   html`<ul class="herramientas de-${hs.length}">${hs.map((h) => html`<li data-palabras="${`${h.nombre} ${h.que} ${h.palabras}`}"><a class="herramienta" href="/herramientas/${h.ruta}"><div class="herramienta-dibujo" aria-hidden="true">${h.dibujo}</div><h3>${h.nombre}</h3><p>${h.que}</p></a></li>`)}</ul>`;
 
+/**
+ * Buscar, Tiempo y Carta necesitan el contenido de cada web, y la primera vez se baja de GitHub (2,4 s en el
+ * ordenador de Marcos). Se adelanta al abrir la portada: cuando se elige una herramienta, ya está. Si falla no
+ * pasa nada, porque la herramienta lo vuelve a pedir y es ella la que lo cuenta.
+ */
+export const adelantarHerramientas = () => Promise.allSettled(webs().flatMap((w) => [textosDe(w), versionesDe(w.repo)]));
+
 export function portadaHerramientas(): string {
+  void adelantarHerramientas();
   return pagina({
     titulo: "Herramientas",
     seccion: "herramientas",

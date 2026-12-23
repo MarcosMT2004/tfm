@@ -51,7 +51,8 @@ const AYUDA: Record<number, [ruta: string, texto: string][]> = {
   [PUBLICADA]: [["resenas", "Cartel para pedir reseñas"]],
 };
 
-function tarjeta(c: Cliente, hoy: string): Html {
+/** Un cliente. Abierto si le toca algo hoy; si no, una línea con lo justo, para que la lista se lea de un vistazo. */
+function tarjeta(c: Cliente, hoy: string, abierta: boolean): Html {
   const a = (que: string) => `${RUTA}/${c.id}/${que}`;
   const { deben } = cuentasDe([c], hoy), meses = cuotasPendientes(c, hoy), renueva = proximaRenovacion(c, hoy);
   const tarde = !!c.siguiente && c.siguiente.fecha <= hoy;
@@ -60,8 +61,8 @@ function tarjeta(c: Cliente, hoy: string): Html {
   const conNombre = (r: string) => `/herramientas/${r}${r.includes("?") ? "&" : "?"}${new URLSearchParams({ cliente: c.nombre }).toString()}`;
   // la hoja de encargo es para webs nuevas; un arreglo va solo con su presupuesto
   const ayudas = (AYUDA[c.fase] ?? []).filter(([r]) => !(r.includes("encargo") && p && p.pantalla !== "nueva"));
-  return html`<section class="bloque cliente${c.fase === PERDIDO ? " cliente-fuera" : ""}" id="${c.id}">
-    <header>${inicial(c.nombre)}<h2>${c.nombre}</h2>${deben ? html`<b class="cliente-debe">${eur(deben)}<small> por cobrar</small></b>` : ""}</header>
+  return html`<details class="bloque cliente${c.fase === PERDIDO ? " cliente-fuera" : ""}" id="${c.id}"${crudo(abierta ? " open" : "")}>
+    <summary>${inicial(c.nombre)}<h2>${c.nombre}</h2><span class="cliente-resumen">${FASES[c.fase]}${c.fase !== PERDIDO && c.siguiente ? ` · ${c.siguiente.que}, el ${dia(c.siguiente.fecha)}` : ""}</span>${deben ? html`<b class="cliente-debe">${eur(deben)}<small> por cobrar</small></b>` : ""}</summary>
     <form method="post" action="${a("fase")}"><ol class="camino" aria-label="En qué punto está ${c.nombre}">${FASES.slice(0, PERDIDO).map((f, i) => html`<li${crudo(i < c.fase && c.fase !== PERDIDO ? ' class="pasado"' : "")}><button type="submit" name="fase" value="${i}"${crudo(i === c.fase ? ' aria-current="step"' : "")}><i aria-hidden="true"></i>${f}</button></li>`)}</ol></form>
     ${
       c.fase === PERDIDO
@@ -88,7 +89,7 @@ function tarjeta(c: Cliente, hoy: string): Html {
     </div>`
     }
     <details class="cliente-quitar"><summary>${c.fase === PERDIDO ? "Quitarlo de la lista" : "No ha salido, o quitarlo"}</summary><div>${c.fase === PERDIDO ? "" : html`<form method="post" action="${a("fase")}"><button class="boton" type="submit" name="fase" value="${PERDIDO}">No ha salido</button></form>`}<form method="post" action="${a("quitar")}"><button class="boton boton-peligro" type="submit">Quitarlo y borrar lo apuntado</button></form></div></details>
-  </section>`;
+  </details>`;
 }
 
 export function paginaClientes(): string {
@@ -104,7 +105,7 @@ export function paginaClientes(): string {
       todos.length
         ? bloque(toca.length ? "marca" : "bien", toca.length ? ICONOS_MENU.pendiente : `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`, toca.length ? `${mayuscula(cuantos(toca.length, "cosa", "cosas"))} para hoy` : "Hoy no toca nada", toca.length ? `${toca[0].nombre}: ${toca[0].que.charAt(0).toLowerCase()}${toca[0].que.slice(1)}.` : "Cuando toque algo, sale aquí y en Pendiente.", [[eur(cuentas.deben), "te deben"], [eur(cuentas.alMes), "cada mes"], [eur(cuentas.cobrado), `cobrado en ${hoy.slice(0, 4)}`]])
         : ""
-    }${nuevo}${cs.length ? cs.map((c) => tarjeta(c, hoy)) : vacio("Todavía no hay nadie", "Apunta el primer negocio con el que quieras hablar. La app te va recordando el siguiente paso, hasta que cobres.", undefined, "nada-pendiente")}
+    }${nuevo}${cs.length ? cs.map((c) => tarjeta(c, hoy, cs.length < 3 || toca.some((t) => t.id === c.id))) : vacio("Todavía no hay nadie", "Apunta el primer negocio con el que quieras hablar. La app te va recordando el siguiente paso, hasta que cobres.", undefined, "nada-pendiente")}
     <p class="nota nota-clientes">Solo están en este ordenador: puedes <a href="/token#otro-ordenador">llevarlas a otro</a>. Son cuentas para ti, no facturas. Para facturar hace falta un programa adaptado a Veri*Factu.</p>`,
   );
 }

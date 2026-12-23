@@ -2,9 +2,12 @@
 // se puede aceptar o no, se ve cuáles están ya puestas en el panel de la web, y con las elegidas se
 // propone el nuevo .pages.yml en una pull request. Las decisiones se apuntan (datos/decisiones-reglas.json)
 // para medir en el TFM cuántas reglas acepta de verdad quien hace la web, y cuáles no.
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import YAML from "yaml";
-import { aplicarReglas, type Regla } from "../cliente-torpe/reglas.js";
+import { aplicarReglas, sinLasQueYaSeIncumplen, type Regla } from "../cliente-torpe/reglas.js";
+import { leerReglas } from "./explicar.js";
+import type { Web } from "./registro.js";
 
 /** La regla con la sección del panel buscada por su nombre (el orden del panel puede haber cambiado). */
 function situar(doc: YAML.Document, r: Regla): Regla {
@@ -53,6 +56,34 @@ export function reglaPuesta(textoPanel: string, r: Regla): boolean {
       return r.clave.startsWith("max") ? v <= r.valor : v >= r.valor;
     }
   }
+}
+
+/** El archivo del panel de la copia de prueba, si está en este ordenador. */
+export function panelDeLaCopia(w: Pick<Web, "copia" | "config">): string | undefined {
+  const panel = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")).panel ?? ".pages.yml" : ".pages.yml";
+  return w.copia && existsSync(join(w.copia, panel)) ? panel : undefined;
+}
+
+const medidasLeidas = new Map<string, { hora: number; reglas: Regla[] }>();
+/**
+ * Las reglas que midió el Cliente Torpe, sin las que lo publicado ya incumple: el panel no dejaría guardar esa
+ * página ni sin tocar el campo. Las pruebas de antes del 23-12 no las quitaban al medir, así que se quitan aquí.
+ */
+export function reglasMedidas(w: Pick<Web, "copia" | "config" | "resultados">): Regla[] {
+  const archivo = w.resultados && join(w.resultados, "reglas", "reglas.json");
+  if (!archivo || !existsSync(archivo)) return [];
+  const hora = statSync(archivo).mtimeMs;
+  const antes = medidasLeidas.get(archivo);
+  if (antes?.hora === hora) return antes.reglas;
+  let reglas = leerReglas(w.resultados!)?.reglas ?? [];
+  try {
+    const panel = panelDeLaCopia(w);
+    if (panel) reglas = sinLasQueYaSeIncumplen(reglas, w.copia!, panel).reglas;
+  } catch {
+    /* unos datos que no se pueden leer: se enseñan todas */
+  }
+  medidasLeidas.set(archivo, { hora, reglas });
+  return reglas;
 }
 
 /** El panel de la web con las reglas elegidas (por su posición en la lista) y nada más. */

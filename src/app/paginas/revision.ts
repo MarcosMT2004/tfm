@@ -59,7 +59,7 @@ export function paginaRevision(): string {
       (w) => html`<section class="bloque revision"><header>${inicial(w.nombre)}<div><h2>${w.nombre}</h2><p>${new URL(w.ahora.url).hostname} · ${cuantos(w.ahora.paginas, "página", "páginas")}</p></div>${semanas(w.id)}</header>
         ${w.nuevos.length || w.siguen.length ? html`<ul class="revisadas">${w.nuevos.map((h) => fila(w.id, h, html`<mark>Nuevo</mark> `))}${w.siguen.map((h) => fila(w.id, h, ""))}</ul>` : html`<p class="revision-limpia">${punto("bien")} Nada que arreglar.</p>`}
         ${w.arreglados.length ? html`<ul class="arregladas">${w.arreglados.map((h) => html`<li>${punto("bien")} <span><strong>Arreglado:</strong> <s>${h.que}</s></span></li>`)}</ul>` : ""}
-        <details><summary>${mayuscula(cuantos(w.ahora.bien.length, "cosa que está bien", "cosas que están bien"))}</summary><ul class="corregir">${w.ahora.bien.map((b) => html`<li>${b}</li>`)}</ul></details>
+        ${w.ahora.bien.length ? html`<details><summary>${mayuscula(cuantos(w.ahora.bien.length, "cosa que está bien", "cosas que están bien"))}</summary><ul class="corregir">${w.ahora.bien.map((b) => html`<li>${b}</li>`)}</ul></details>` : ""}
         ${w.ahora.sinMirar.length ? html`<p class="nota">No se ha podido mirar: ${w.ahora.sinMirar.join("; ")}.</p>` : ""}
         ${w.callados.length ? html`<details><summary>${mayuscula(cuantos(w.callados.length, "cosa que ya sabes", "cosas que ya sabes"))}</summary><ul class="revisadas">${w.callados.map((h) => fila(w.id, h, "", "Volver a avisar"))}</ul></details>` : ""}
       </section>`,

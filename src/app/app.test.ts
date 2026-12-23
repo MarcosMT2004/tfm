@@ -183,6 +183,10 @@ test("filtrarHistorial: por defecto, lo del cliente; lo de Marcos aparte", () =>
   assert.deepEqual(filtrarHistorial(pasos, "tuyos").map((x) => x.id), [1, 5]);
   assert.deepEqual(filtrarHistorial(pasos, "frenados").map((x) => x.id), [4]);
   assert.deepEqual(filtrarHistorial(pasos, "todo").map((x) => x.id), [1, 2, 3, 4, 5]);
+  // lo que el panel guardó en «main» también es del cliente, aunque se saltara el Guardián
+  const conDirecto = [{ ...p(6, "main", "sin-revisar"), directo: { revisado: false } }, ...pasos] as any[];
+  assert.deepEqual(filtrarHistorial(conDirecto, undefined).map((x) => x.id), [6, 2, 3, 4]);
+  assert.deepEqual(filtrarHistorial(conDirecto, "tuyos").map((x) => x.id), [1, 5]);
 });
 
 test("textoSinAviso: dice por qué no está el detalle de un cambio", () => {
@@ -190,6 +194,7 @@ test("textoSinAviso: dice por qué no está el detalle de un cambio", () => {
   assert.match(textoSinAviso({ estado: "publicado", sinAviso: "error" } as any)!, /Actualizar/);
   assert.match(textoSinAviso({ estado: "publicado", sinAviso: "no-guardado" } as any)!, /90 días/);
   assert.equal(textoSinAviso({ estado: "publicado", resultado: {} } as any), undefined);
+  assert.match(textoSinAviso({ estado: "sin-revisar" } as any)!, /se publicó al momento/);
 });
 
 test("agruparNotas: los avisos con el mismo arreglo van juntos, con todos sus campos y el límite más bajo", () => {

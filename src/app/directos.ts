@@ -20,14 +20,14 @@ export function avisoDirectos(pasos: Pick<Paso, "fecha" | "directo">[], flujo: s
     const n = sinRevisar.length;
     return {
       urgencia: 1,
-      que: `${n === 1 ? "1 cambio del cliente se publicó" : `${n} cambios del cliente se publicaron`} sin revisar (${fecha(sinRevisar[0].fecha, false)}): el panel guardó en «main» y se saltó el Guardián`,
-      hacer: "Actualiza el Guardián: la versión nueva revisa también lo que el panel guarde en «main» y, si rompe la web, lo quita sola",
+      que: `${n === 1 ? "1 cambio del cliente se publicó" : `${n} cambios del cliente se publicaron`} sin revisar (${fecha(sinRevisar[0].fecha, false)}): el panel guardó directamente en la web publicada, sin pasar por el Guardián`,
+      hacer: "Actualiza el Guardián: la versión nueva revisa también esos cambios y, si rompen la web, los quita sola",
       enlace: "",
       arreglo: "guardian",
       fecha: sinRevisar[0].fecha,
     };
   }
   if (losMira && ahora.getTime() - Date.parse(directos[0].fecha) < 30 * DIA)
-    return { urgencia: 3, que: "El panel del cliente está abierto en la rama «main»", hacer: "El Guardián revisa igual sus cambios, pero después de publicarlos. Abre el panel con este enlace y dáselo al cliente: ya va a «contenido»", enlace: `https://app.pagescms.org/github/${web.repo}/contenido`, fecha: directos[0].fecha };
+    return { urgencia: 3, que: "El panel del cliente guarda directamente en la web publicada", hacer: "El Guardián revisa igual sus cambios, pero después de publicarlos. Abre el panel con este enlace y dáselo al cliente: así los revisa antes", enlace: `https://app.pagescms.org/github/${web.repo}/contenido`, fecha: directos[0].fecha };
   return undefined;
 }

@@ -24,7 +24,7 @@ Marcos: «No veo la mejora gráfica». El orden había cambiado, pero todo segu�
 - **Resultados:** el bloque es lima (la marca, porque un resultado no es un estado) con el dato del TFM a 104 px y dos barras, hoy y con reglas. Después: fallos por web, Cliente Torpe contra el azar, el Guardián en marcha, el experimento y los minutos. En las barras, lima es hoy y blanco es con reglas.
 - **Pendiente:** el bloque dice cuántas cosas hay para ahora, del color de lo más urgente. Cada cosa, en su bloque con el dibujo del estado en un círculo.
 - **Un cambio** (ficha e historial): la cabecera va del color de cómo acabó.
-- **Fallos y reglas:** de cuántas formas se puede romper la web, hoy y con las reglas.
+- **Fallos posibles:** de cuántas formas se puede romper la web, hoy y con las reglas.
 - **Probar:** la web se elige con botones, no con un desplegable.
 - **Sin huecos en pantallas anchas:** si el cliente aún no ha cambiado nada, la ficha lleva el bloque con lo peor que haya que mirar; Probar va en dos columnas y los estados vacíos ocupan todo el ancho.
 
@@ -97,7 +97,7 @@ Solo hay tema oscuro («Noche neón»); no depende del modo del ordenador.
 | **La puerta** `.puerta` | Detalle de un cambio | A la izquierda lo que hizo el cliente; en medio, la puerta; a la derecha, la web. Lo frenado se queda fuera y lo publicado pasa. Código en `puerta.ts` |
 | Lista y detalle `.doble` | Historial | Cambios a la izquierda, agrupados por día («Hoy», «Ayer», «9 dic»; `.dia`), y el elegido a la derecha. En el móvil, uno u otro. Por defecto, solo lo del cliente; lo de Marcos, en «Tuyos» |
 | Cifras `.cifras` | Ficha, Resultados | Tres como mucho, separadas por rayas. En la ficha cada cifra lleva a su pestaña (`.cifra-enlace`): al pasar el ratón se tiñe y sale «→» |
-| Botón fijo `.barra-envio` | Fallos y reglas | «Proponer las elegidas» se queda abajo, translúcido, mientras bajas por la lista de reglas |
+| Botón fijo `.barra-envio` | Reglas del panel | «Proponer las marcadas» se queda abajo, translúcido, mientras bajas por la lista de reglas |
 | Barras `.barra-doble` | Resultados, Mis webs | Gris: hoy. Tinta: con reglas. Siempre con el número al lado |
 | Estados `.estado-vacio`, `.estado-error` | Todas | Qué pasa, qué significa y un botón para seguir. Vacío: marco de rayas discontinuas («aquí irá algo»). Error: borde rojo suave con raya roja a la izquierda |
 | Dibujos de lo vacío `.dibujo` | Mis webs, ficha, Pendiente, Probar, Resultados | Cinco dibujos de líneas finas grises (`estatico/dibujos/`) con un solo punto lima, el ojo del logo: sin webs, sin cambios, nada pendiente, sin copia y sin resultados. Hechos con Higgsfield (GPT Image 2.6, SVG) el 12-12-2026 y recortados a mano. Van dentro de la página para que el CSS les dé el gris y el grosor (1,25 px). Decorativos (`aria-hidden`), quietos y fuera al imprimir. Solo en lo vacío: nunca en errores ni como adorno |
@@ -178,6 +178,16 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Lo que se escribe una vez** (nombre del cliente, quién firma, color) sale ya puesto en las demás.
 - **Formularios:** la caja llega hasta el borde, como las listas de debajo; los campos no pasan de 664 px. Las notas nunca van pegadas a una caja.
 - **Nota de Examinar:** con dos cosas importantes ya no puede salir en verde.
+
+## Repaso a fondo (23-12-2026, ronda 16)
+
+- **Reglas del panel** (`.tipos-regla`): cinco o seis filas por lo que evitan («Que no se pueda pegar código · 24 campos»), no una tabla con una línea por regla. La casilla de la fila marca todas; se abre para elegir campo a campo.
+- **Los campos se llaman como en el panel** («Portada › Obras › Título»), nunca como en el archivo (`inicio.obras[0].titulo`).
+- **Lo que no está mal, corto.** Los contadores a cero no salen. Las mejoras no suman en el número del menú. El mismo aviso en varias webs es una fila con un botón por web.
+- **Clientes y cobros:** abierto quien tiene algo para hoy; los demás, en una línea.
+- **Al terminar una tarea larga:** un bloque «Listo» con su botón (o «No ha terminado» y por qué) y el registro plegado. Si se estaba mirando, el resultado se abre solo.
+- **Antes de deshacer**, se ve lo que pone hoy y lo que volvería a poner.
+- **En el móvil:** la tira de pestañas empieza en la abierta y la barra de abajo lleva solo el botón.
 
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.

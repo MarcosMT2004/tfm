@@ -6,14 +6,14 @@ import { actualizacionesAbiertas, propuestaAbierta, cabezaDeRama, conMemoria, ej
 import { cambioSinRevisar } from "./vigilante.js";
 import { estadoPublicacion, mirarWebPublicada, ultimaFallida, type TipoPublicacion } from "./publicado.js";
 import { avisoDirectos } from "./directos.js";
-import { leerResumen, leerReglas } from "./explicar.js";
+import { leerResumen } from "./explicar.js";
 import type { Web } from "./registro.js";
 import { apuntarTono, haceCuanto, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
 import { ARCHIVO_VERSION, huellaHerramienta, versionAlDia } from "./instalar.js";
 import { leerRegresion } from "./repasar.js";
-import { reglaPuesta } from "./reglas-elegidas.js";
+import { reglaPuesta, reglasMedidas } from "./reglas-elegidas.js";
 import { fraseComparacion } from "../cliente-torpe/regresion.js";
 
 // la huella de la herramienta de este ordenador se calcula una vez por arranque de la app
@@ -85,7 +85,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
   if (web.resultados) {
     e.resumen = leerResumen(web.resultados);
     if (existsSync(`${web.resultados}-con-reglas`)) e.conReglas = leerResumen(`${web.resultados}-con-reglas`);
-    e.reglas = leerReglas(web.resultados)?.reglas.length ?? 0;
+    e.reglas = reglasMedidas(web).length;
     e.instalar = existsSync(join(web.resultados, "instalar"));
   }
   // las webs ajenas del experimento no tienen Guardián: no hace falta preguntar a GitHub
@@ -125,7 +125,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
         if (sin) (e.pendientesExtra ??= []).push({ urgencia: 1, que: sin.charAt(0).toUpperCase() + sin.slice(1), hacer: flujo?.estado.startsWith("disabled") ? "Actívalo en GitHub con «Enable workflow»" : "Mira en GitHub si el flujo falla o se han acabado los minutos", enlace: flujo?.url ?? `${e.repo.url}/actions`, fecha: cabeza?.fecha });
       }
       if (conHistorial && web.resultados) {
-        const reglas = leerReglas(web.resultados)?.reglas ?? [];
+        const reglas = reglasMedidas(web);
         const panel = reglas.length ? await leerArchivo(web.repo, ".pages.yml").catch(() => undefined) : undefined;
         if (panel) e.reglasSinPoner = reglas.filter((r) => !reglaPuesta(panel, r)).length;
       }
@@ -205,7 +205,7 @@ function frase(e: EstadoWeb): Frase {
   }
   // ronda 6, mejora 5: un cambio delicado que espera el visto bueno de Marcos
   if (ultimo?.estado === "esperando") return { frase: "Un cambio espera tu visto bueno", detalle: ultimo.resultado?.delicados?.[0] ?? ultimo.titulo, tono: "acento" };
-  if (e.sinRevisar && e.web.tipo !== "prueba") return { frase: "Se publicaron cambios sin revisar", detalle: `${e.sinRevisar}. Actualiza el Guardián para que también los mire`, tono: "aviso" };
+  if (e.sinRevisar && e.web.tipo !== "prueba") return { frase: "Se publicaron cambios sin revisar", detalle: `${e.sinRevisar}. Actualiza el Guardián para que también los mire`, tono: "mal" };
   // en una web de pruebas no hay cliente que proteger
   if (panelEnMain && e.web.tipo === "prueba") return { frase: "Web de pruebas", detalle: "Su panel guarda sin pasar por el Guardián. No hay ningún cliente detrás", tono: "neutro" };
   if (panelEnMain) return { frase: "Guardián instalado", detalle: "Pero la rama principal es «main»: el panel guarda sin pasar por el Guardián", tono: "aviso" };

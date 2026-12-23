@@ -13,7 +13,8 @@ import { htmlDelInforme, pdfDelInforme } from "../informe-pdf.js";
 import { flujosExtra } from "../actualizaciones.js";
 import { conBotones } from "../../guardian/botones.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
-import { aplicarElegidas, apuntarDecision, reglaPuesta } from "../reglas-elegidas.js";
+import { aplicarElegidas, apuntarDecision, panelDeLaCopia, reglaPuesta, reglasMedidas } from "../reglas-elegidas.js";
+import { agruparPorTipo, nombreEnElPanel, type TipoDeRegla } from "../reglas-por-tipo.js";
 import { juntarReglas, reglasRapidas } from "../../cliente-torpe/reglas-rapidas.js";
 import { arreglosLocalizados, bloqueCss, hojaPrincipal } from "../arreglo-css.js";
 import { leerMarcas } from "../uso-real.js";
@@ -146,7 +147,7 @@ export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0, caidas: { e
   // 22-12: si hay algo rojo en Pendiente, aquí se dice cuál es (antes ponía «Todo en orden»)
   const ahora = pendientes(estados).filter((p) => p.urgencia === 1 && p.tono !== "acento");
   if (ahora.length && !caidas.length)
-    return html`${bloque("mal", ICONO_ORDEN, `${cuantos(ahora.length, "cosa", "cosas")} para ahora`, html`${ahora.length === 1 ? "La tienes" : "Las tienes"} aquí debajo, con el botón que lo arregla. <span data-avisos></span>`, [[ahora.length, "para ahora", "/pendiente"], ...(pendientesN ? [[pendientesN, "por mejorar", "/pendiente"] as [number, string, string]] : [])])}<ul class="tareas">${ahora.map(filaDePendiente)}</ul>`;
+    return html`${bloque("mal", ICONO_ORDEN, `${cuantos(ahora.length, "cosa", "cosas")} para ahora`, html`${ahora.length === 1 ? "La tienes" : "Las tienes"} aquí debajo, con el botón que lo arregla. <span data-avisos></span>`, [[ahora.length, "para ahora", "/pendiente"], ...(pendientesN ? [[pendientesN, "por mejorar", "/pendiente"] as [number, string, string]] : [])])}<ul class="tareas">${ahora.map((p) => filaDePendiente(p))}</ul>`;
   const semana = estados.flatMap((e) => cambiosDelCliente(e.pasos)).filter((p) => Date.now() - Date.parse(p.fecha) < 7 * 864e5).length;
   const sinLeer = estados.filter((e) => e.web.tipo !== "ajena" && e.errorGitHub && !e.sinPermiso);
   const sinConectar = estados.filter((e) => e.web.tipo !== "ajena" && e.sinPermiso);
@@ -189,16 +190,16 @@ export function filaWeb(e: EstadoWeb): Html {
     </a>`;
 }
 
-type Pestana = "resumen" | "informe" | "reglas-rapidas" | "historial" | "instalar";
+type Pestana = "resumen" | "informe" | "reglas" | "historial" | "instalar";
 
 export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: string): string {
   const w = e.web;
   const pestanas: [Pestana, string, boolean][] = [
     ["resumen", "Resumen", true],
-    ["informe", "Fallos y reglas", !!e.resumen],
-    ["reglas-rapidas", "Reglas de tu contenido", !!w.copia],
+    ["informe", "Fallos posibles", !!e.resumen],
+    ["reglas", "Reglas del panel", !!w.copia || !!e.reglas],
     ["historial", "Historial", !!e.repo?.guardianInstalado],
-    ["instalar", "Instalar el Guardián", e.instalar],
+    ["instalar", e.repo?.guardianInstalado ? "Guardián" : "Instalar el Guardián", e.instalar],
   ];
   return pagina({
     titulo: titulo ?? w.nombre,
@@ -250,8 +251,8 @@ export function comprobaciones(e: EstadoWeb, vigilancias: Vigilancia[] = []): { 
   if (!e.repo.guardianInstalado) return [...lista, { que: "Guardián", valor: "No está instalado", tono: "neutro" }];
   lista.push({ que: "Guardián", valor: e.alDia === false ? "Hay una versión nueva" : "Al día", tono: e.alDia === false ? "acento" : "bien" });
   const protegido = e.repo.ramaContenido && e.repo.ramaPrincipal === "contenido";
-  lista.push({ que: "Lo que guarda el cliente", valor: protegido ? "Pasa por el Guardián" : "No pasa por el Guardián", tono: protegido ? "bien" : e.web.tipo === "prueba" ? "neutro" : "aviso" });
-  if (e.reglas && e.reglasSinPoner !== undefined) lista.push({ que: "Reglas del panel", valor: `${e.reglas - e.reglasSinPoner} de ${e.reglas} puestas`, tono: e.reglasSinPoner ? "acento" : "bien", enlace: `/web/${e.web.id}/informe` });
+  lista.push({ que: "Lo que guarda el cliente", valor: e.sinRevisar ? "A veces se salta el Guardián" : protegido ? "Pasa por el Guardián" : "No pasa por el Guardián", tono: e.sinRevisar ? "mal" : protegido ? "bien" : e.web.tipo === "prueba" ? "neutro" : "aviso" });
+  if (e.reglas && e.reglasSinPoner !== undefined) lista.push({ que: "Reglas del panel", valor: `${e.reglas - e.reglasSinPoner} de ${e.reglas} puestas`, tono: e.reglasSinPoner ? "acento" : "bien", enlace: `/web/${e.web.id}/reglas` });
   return lista;
 }
 
@@ -268,7 +269,7 @@ export function bloqueFicha(salud: { que: string; valor: string; tono: Tono }[],
  * 22-12: lo primero de la ficha. Marcos abrió desde Pendiente algo en rojo y aquí ponía «Todo en orden». Ahora
  * salen las mismas cosas que en Pendiente, con el mismo botón, y «Todo en orden» solo si no queda nada urgente.
  */
-export function porHacer(e: EstadoWeb, salud: { que: string; valor: string; tono: Tono }[]): Html {
+export function porHacer(e: EstadoWeb, salud: { que: string; valor: string; tono: Tono }[], mirar: Html | string = ""): Html {
   const ps = pendientes([e]);
   const urgentes = ps.filter((p) => p.urgencia < 3 && p.tono !== "acento").length;
   const visto = ps.filter((p) => p.tono === "acento").length; // esperan tu visto bueno: no hay nada roto
@@ -280,7 +281,7 @@ export function porHacer(e: EstadoWeb, salud: { que: string; valor: string; tono
       : salud.length && e.repo?.guardianInstalado
         ? bloqueFicha(salud, mejoras, cambiosDelCliente(e.pasos).length > 0)
         : "";
-  return html`<section id="por-hacer" aria-label="Lo que tienes que hacer">${cabeza}${ps.length ? html`<ul class="tareas">${ps.map(filaDePendiente)}</ul>` : ""}</section>`;
+  return html`<section id="por-hacer" aria-label="Lo que tienes que hacer">${cabeza}${mirar}${ps.length ? html`<ul class="tareas">${ps.map((p) => filaDePendiente(p, true))}</ul>` : ""}</section>`;
 }
 
 export async function resumenWeb(w: Web): Promise<string> {
@@ -289,14 +290,18 @@ export async function resumenWeb(w: Web): Promise<string> {
   const cambios = cambiosDelCliente(e.pasos);
   const frenados = cambios.filter((p) => p.estado === "frenado").length;
   const si = (b: boolean | undefined, s = "Sí", n = "No") => (b ? chip(s, "bien") : chip(n, "neutro"));
-  const salud = comprobaciones(e, (await ultimaVigilancia().catch(() => undefined))?.webs);
+  const vigilancias = (await ultimaVigilancia().catch(() => undefined))?.webs;
+  const salud = comprobaciones(e, vigilancias);
   const foto = pedirMiniatura(w.id, w.url ?? e.publicacion?.web) !== undefined;
   const cifras = html`<div class="cifras">
         ${r ? cifrasFallos(r.rompenRealistas, e.conReglas?.rompenRealistas, e.reglas, e.reglasSinPoner).map(([n, t]) => html`<a class="cifra cifra-enlace" href="/web/${w.id}/informe"><b>${n}</b><span>${t}</span></a>`) : ""}
         ${e.repo?.guardianInstalado ? html`<a class="cifra cifra-enlace" href="/web/${w.id}/historial"><b>${cambios.length}</b><span>${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}${frenados ? html`, ${frenados} ${frenados === 1 ? "frenado" : "frenados"}` : ""}${evolucion(cambios)}</span></a>` : ""}
       </div>`;
+  // un aviso leve de la web publicada se arregla desde aquí: mirarla o darlo por bueno (regla del 22-12)
+  const leve = avisoPublicada(e, vigilancias ?? [], (que) => estaAceptado(w.id, { grave: false, donde: DONDE_VIGILANCIA, que })).aviso;
+  const mirar = leve && !leve.grave ? html`<div class="acciones mirar-leve"><a class="boton boton-principal" href="${w.url ?? e.publicacion?.web}">Abrir la web y mirarlo</a>${botonAceptar(w, { donde: DONDE_VIGILANCIA, que: leve.que }, `/web/${w.id}`)}</div>` : "";
   const pasado = html`
-      ${porHacer(e, salud)}
+      ${porHacer(e, salud, mirar)}
       ${cambios.length ? "" : cifras}
       ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0])}` : ""}
       ${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
@@ -344,15 +349,13 @@ const ORDEN_TONO = (f: { grave: boolean; realista: boolean }) => (f.realista ? 0
 export async function informeWeb(w: Web): Promise<string> {
   const e = await estadoWeb(w, false);
   const r = e.resumen!;
-  const fallos = r.causas.map(explicarCausa).sort((a, b) => ORDEN_TONO(a) - ORDEN_TONO(b) || b.campos.length - a.campos.length);
+  const panel = await panelActual(w, []);
+  const nombre = (campo: string) => nombreEnElPanel(panel.texto, { campo });
+  const fallos = r.causas.map((c) => explicarCausa(c, nombre)).sort((a, b) => ORDEN_TONO(a) - ORDEN_TONO(b) || b.campos.length - a.campos.length);
   const realistas = fallos.filter((f) => f.realista);
   const otros = fallos.filter((f) => !f.realista);
   const reglas = leerReglas(w.resultados!);
-  const panel = await panelActual(w, reglas?.reglas ?? []);
   const comp = comparar(w.resultados!);
-  const grupos = agruparReglas(reglas?.reglas ?? []).map((x, k) => ({ ...x, k }));
-  const faltan = grupos.filter(({ indices }) => !indices.every((i) => panel.puestas[i]));
-  const puestas = grupos.filter(({ indices }) => indices.every((i) => panel.puestas[i]));
   const filaFallo = (f: ReturnType<typeof explicarCausa>) => html`
     <li class="fallo">
       ${punto(f.grave ? "mal" : "aviso")}
@@ -368,34 +371,20 @@ export async function informeWeb(w: Web): Promise<string> {
         r.rompenRealistas ? "marca" : "bien",
         DIBUJO_PROBAR,
         r.rompenRealistas ? `El cliente puede romperla de ${cuantos(r.rompenRealistas, "forma", "formas")}` : "El cliente no puede romperla desde el panel",
-        `Se probaron ${r.probados} cambios en una copia de la web.`,
+        `Se probaron ${num(r.probados)} cambios en una copia de la web.`,
         [[r.rompenRealistas, "hoy"], ...(e.conReglas ? [[e.conReglas.rompenRealistas, "con las reglas propuestas"] as [number, string]] : [])],
       )}
       <h2>Qué puede romper el cliente</h2>
       <p class="nota">${punto("mal")} Grave: la web no se publica o queda rota. &nbsp; ${punto("aviso")} Leve: se ve mal, pero se publica.</p>
       ${realistas.length ? html`<ul class="fallos">${realistas.map(filaFallo)}</ul>` : html`<p class="vacio">Ningún cambio que el panel deja guardar rompe la web.</p>`}
       ${otros.length ? html`<details class="plegado" style="margin-top:8px"><summary>${cuantos(otros.length, "fallo más", "fallos más")} que el panel ya impide</summary><ul class="fallos">${otros.map(filaFallo)}</ul></details>` : ""}
+      ${e.reglas ? html`<p class="siguiente"><a class="boton boton-principal" href="/web/${w.id}/reglas">Ver las reglas que lo evitan</a></p>` : ""}
       ${
-        reglas
-          ? html`
-        <h2 id="reglas">Reglas propuestas para el panel</h2>
-        <p class="nota">Con ellas, el propio panel no deja guardar lo que rompe la web. Elige las que quieras: se propone el nuevo <code>.pages.yml</code> con una <em>pull request</em> que aceptas en GitHub.${panel.deLaWeb ? "" : " (Se compara con el panel de la copia de prueba.)"}</p>
-        <form method="post" action="/web/${w.id}/reglas">
-        ${faltan.length ? html`<div class="envoltura-tabla"><table class="tabla tabla-apilada tabla-reglas">
-          <thead><tr><th><span class="solo-lector">Elegir</span></th><th>Campo</th><th>Regla</th><th>Por qué</th></tr></thead>
-          <tbody>${faltan.map(({ g, veces, indices, k }) => html`<tr><td><input type="checkbox" name="r${k}" value="${indices.join(",")}" aria-label="Poner esta regla" checked></td><td><strong>${campoLegible(g.campo)}</strong>${veces > 1 ? html` <span class="nota">(en ${veces} sitios)</span>` : ""}</td><td>${reglaLegible(g)}</td><td>${g.porque}</td></tr>`)}</tbody>
-        </table></div>` : ""}
-        ${puestas.length ? html`<details class="plegado"><summary>${puestas.length} ${puestas.length === 1 ? "regla ya está" : "reglas ya están"} en el panel de la web</summary><ul class="lista-simple">${puestas.map(({ g, veces }) => html`<li>${chip("puesta", "bien")} <strong>${campoLegible(g.campo)}</strong>${veces > 1 ? ` (en ${veces} sitios)` : ""}: ${reglaLegible(g)}</li>`)}</ul></details>` : ""}
-        ${!faltan.length ? html`<p>${punto("bien")}Todas las reglas propuestas están ya en el panel.</p>` : w.repo && w.tipo !== "ajena" ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit">Proponer las elegidas</button> <span class="nota">${panel.puestas.filter(Boolean).length} de ${reglas.reglas.length} ya están en el panel de la web.</span></p>` : html`<p class="nota">Es una web del experimento: no se proponen cambios en su repositorio.</p>`}
-        </form>
-        ${
-          reglas.notas.length
+        reglas?.notas.length
             ? html`<h2>Lo que el panel no puede impedir</h2>
         <p class="nota">De esto se encarga el Guardián antes de publicar.</p>
-        <ul class="fallos">${agruparNotas(reglas.notas).map((n) => html`<li class="fallo">${punto("acento")}<div class="fallo-frase">${n.campos.length > 1 ? html`<strong>${n.campos.length} campos:</strong> ${n.que}.` : html`${campoLegible(n.campos[0])}: ${n.que}.`}</div><div class="fallo-solucion"><strong>Arreglo:</strong> ${n.arreglo}.</div>${n.campos.length > 1 ? html`<details><summary>Qué campos</summary><div class="tecnico">${n.campos.map(campoLegible).join(" · ")}</div></details>` : ""}</li>`)}</ul>
+        <ul class="fallos">${agruparNotas(reglas.notas).map((n) => html`<li class="fallo">${punto("acento")}<div class="fallo-frase">${n.campos.length > 1 ? html`<strong>${n.campos.length} campos:</strong> ${n.que}.` : html`${nombre(n.campos[0])}: ${n.que}.`}</div><div class="fallo-solucion"><strong>Arreglo:</strong> ${n.arreglo}.</div>${n.campos.length > 1 ? html`<details><summary>Qué campos</summary><div class="tecnico">${n.campos.map(nombre).join(" · ")}</div></details>` : ""}</li>`)}</ul>
         ${arregloCss(w)}`
-            : ""
-        }`
           : ""
       }
       <details class="plegado"><summary>Datos técnicos</summary><dl class="lista-datos">
@@ -405,7 +394,7 @@ export async function informeWeb(w: Web): Promise<string> {
         ${comp ? html`<dt>Frente al azar</dt><dd>${comp.torpe.pares} fallos distintos; al azar, ${num(comp.azar.pares)} de media en ${comp.semillas} intentos${comp.soloAzar.length ? `, ${comp.soloAzar.length} de ellos nuevos` : ""}</dd>` : ""}
         <dt>Informe completo</dt><dd><code>${w.resultados}/informe.md</code></dd>
       </dl></details>`,
-    `Fallos y reglas · ${w.nombre}`,
+    `Fallos posibles · ${w.nombre}`,
   );
 }
 
@@ -419,6 +408,7 @@ const ESTADO_PASO: Record<Paso["estado"], [string, Tono]> = {
   error: ["Error del Guardián", "aviso"],
   agrupado: ["Revisado con el siguiente", "neutro"],
   esperando: ["Espera tu visto bueno", "acento"],
+  "sin-revisar": ["Publicado sin revisar", "mal"],
 };
 
 /** Los cambios agrupados por día, en el orden en que llegan (del más nuevo al más viejo). */
@@ -432,7 +422,8 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-ES", { timeZo
 
 /** Qué cambios enseña el historial. Por defecto, lo del cliente; lo que haces tú (o no toca el contenido), en «Tuyos». */
 export function filtrarHistorial(pasos: Paso[], filtro: string | undefined): Paso[] {
-  const tuyo = (p: Paso) => p.rama !== "contenido" || p.estado === "sin-cambios";
+  // (lo que el panel guardó en «main» también es del cliente, aunque se saltara el Guardián)
+  const tuyo = (p: Paso) => (p.rama !== "contenido" && !p.directo) || p.estado === "sin-cambios";
   if (filtro === "todo") return pasos;
   if (filtro === "tuyos") return pasos.filter(tuyo);
   if (filtro === "frenados") return pasos.filter((p) => p.estado === "frenado");
@@ -442,6 +433,7 @@ export function filtrarHistorial(pasos: Paso[], filtro: string | undefined): Pas
 /** Por qué un cambio no tiene detalle, en palabras normales (o nada si lo tiene). */
 export function textoSinAviso(p: Paso): string | undefined {
   if (p.estado === "agrupado") return "El cliente guardó otra cosa antes de que el Guardián empezara, así que lo revisó todo junto en el cambio siguiente. Mira ese para ver el resultado.";
+  if (p.estado === "sin-revisar") return "El panel guardó este cambio en la web publicada, así que se publicó al momento y el Guardián no lo miró. Abre la web y comprueba que se ve bien. Con el Guardián actualizado, los próximos también se revisan.";
   if (p.resultado || p.estado === "en-curso" || p.estado === "sincronizado") return undefined;
   if (p.sinAviso === "error") return "GitHub no respondió al pedir el detalle de este cambio. Pulsa «Actualizar» para volver a intentarlo.";
   return "GitHub ya no guarda el detalle de este cambio (lo borra a los 90 días) o es de una versión antigua del Guardián. Lo que sí se sabe es el resultado de arriba.";
@@ -484,8 +476,8 @@ function detalleCambio(w: Web, p: Paso): Html {
   return html`
     <article class="detalle">
       <header class="detalle-cabeza detalle-${ESTADO_PASO[p.estado][1]}">${etiqueta(p)}
-      <h2>${p.estado === "sincronizado" ? "La rama del cliente se puso al día" : ruta(dondeCambio(p))}</h2>
-      <p class="nota">${p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p></header>
+      <h2>${p.estado === "sincronizado" && !p.directo ? "La rama del cliente se puso al día" : ruta(dondeCambio(p))}</h2>
+      <p class="nota">${p.directo ? "El cliente guardó en la web publicada. " : p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos && p.estado !== "sin-revisar" ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p></header>
       ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
       ${r?.vistaPrevia !== undefined && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio${r.vistaPrevia ? ", con lo que cambia recuadrado en rojo" : ""}" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}
@@ -498,6 +490,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       <div class="acciones">
         ${p.estado === "frenado" && r ? html`<a class="boton boton-principal" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
         ${r?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}"><button type="submit" class="boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
+        ${p.estado === "sin-revisar" && w.url ? html`<a class="boton boton-principal" href="${w.url}">Abrir la web y mirarla</a>` : ""}
         <a class="boton" href="${p.url}">Ver en GitHub</a>
       </div>
       ${botonesVeredicto(w, p)}
@@ -511,8 +504,9 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
   // si se pide un cambio que no está en este filtro (un enlace a algo tuyo), se enseña todo
   if (cambio && !filtrarHistorial(e.pasos, filtro).some((p) => String(p.id) === cambio)) filtro = "todo";
   const pasos = filtrarHistorial(e.pasos, filtro);
+  const saltados = e.pasos.filter((p) => p.estado === "sin-revisar").length;
   const pedido = pasos.find((p) => String(p.id) === cambio);
-  const elegido = pedido ?? pasos.find((p) => cambios.includes(p)) ?? pasos[0];
+  const elegido = pedido ?? pasos.find((p) => cambios.includes(p) || p.estado === "sin-revisar") ?? pasos[0];
   const base = `/web/${w.id}/historial`;
   const enlace = (f: string | undefined, t: string) => html`<a href="${base}${f ? "?ver=" + f : ""}"${crudo(f === filtro ? ' aria-current="page"' : "")}>${t}</a>`;
   return ficha(
@@ -526,8 +520,8 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
         elegido
           ? html`<div class="doble${pedido ? " doble-elegido" : ""}">
         <div class="doble-lista">
-          <p class="nota">${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cuantos(cambios.filter((p) => p.estado.startsWith("publicado")).length, "publicado", "publicados")} y ${cuantos(cambios.filter((p) => p.estado === "frenado").length, "frenado", "frenados")}.</p>
-          ${porDias(pasos).map(([dia, delDia]) => html`<h2 class="dia">${dia}</h2><ul>${delDia.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${punto(ESTADO_PASO[p.estado][1])}<span class="fila-que">${p.estado === "sincronizado" ? "Marcos cambió la web" : ruta(dondeCambio(p))}</span><span class="fila-estado"><span class="chip chip-${ESTADO_PASO[p.estado][1]}">${ESTADO_PASO[p.estado][0]}</span> · <span title="${fecha(p.fecha)}">${hora(p.fecha)}</span></span></a></li>`)}</ul>`)}
+          <p class="nota">${!cambios.length && saltados ? "" : html`${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cuantos(cambios.filter((p) => p.estado.startsWith("publicado")).length, "publicado", "publicados")} y ${cuantos(cambios.filter((p) => p.estado === "frenado").length, "frenado", "frenados")}. `}${saltados ? `${cuantos(saltados, "cambio se publicó", "cambios se publicaron")} sin revisar.` : ""}</p>
+          ${porDias(pasos).map(([dia, delDia]) => html`<h2 class="dia">${dia}</h2><ul>${delDia.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${punto(ESTADO_PASO[p.estado][1])}<span class="fila-que">${p.estado === "sincronizado" && !p.directo ? "Marcos cambió la web" : ruta(dondeCambio(p))}</span><span class="fila-estado"><span class="chip chip-${ESTADO_PASO[p.estado][1]}">${ESTADO_PASO[p.estado][0]}</span> · <span title="${fecha(p.fecha)}">${hora(p.fecha)}</span></span></a></li>`)}</ul>`)}
         </div>
         <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${cambio && !pedido ? html`<p class="nota cambio-no-esta" role="status">Ese cambio no está en el historial de esta web (puede ser de otra web o muy antiguo). Te enseño el último.</p>` : ""}${detalleCambio(w, elegido)}</div>
       </div>`
@@ -577,8 +571,30 @@ export async function correoWeb(w: Web, id: number): Promise<string | undefined>
   );
 }
 
+/** La pestaña «Guardián» de una web que ya lo tiene: qué versión lleva, qué hace por ella y el botón de actualizar. */
+export function guardianPuesto(w: Web, e: EstadoWeb): Html {
+  const version = e.repo?.version?.fecha ? `Versión del ${fecha(e.repo.version.fecha, false)}.` : "";
+  const cabeza =
+    e.alDia === false
+      ? bloque("marca", ICONO_ORDEN, "Hay una versión nueva del Guardián", `La web sigue protegida con la que tiene. ${version}`)
+      : bloque("bien", ICONO_ORDEN, "El Guardián está al día", `Revisa cada cambio del cliente antes de publicarlo. ${version}`);
+  const boton = e.propuestaGuardian
+    ? html`<p><a class="boton boton-principal" href="${e.propuestaGuardian}">Aceptar la actualización en GitHub</a></p>`
+    : e.alDia === false
+      ? html`<form class="acciones" method="post" action="/web/${w.id}/guardian"><button class="boton boton-principal" type="submit">Actualizar el Guardián</button> <span class="nota">Prepara una propuesta en GitHub. La web no cambia hasta que la aceptes.</span></form>`
+      : "";
+  return html`${cabeza}${boton}
+    <h2>Qué hace en esta web</h2>
+    <ul class="lista-guardian">
+      <li>${punto(e.repo?.ramaContenido ? "bien" : "aviso")}<span>Revisa lo que el cliente guarda en su panel y, si rompe la web, no lo publica y le explica cómo arreglarlo.</span></li>
+      <li>${punto("bien")}<span>Si está bien, lo publica solo. Suele tardar unos dos minutos.</span></li>
+      <li>${punto("bien")}<span>Guarda cada cambio, para poder <a href="/web/${w.id}/deshacer">deshacerlo</a>.</span></li>
+    </ul>`;
+}
+
 export async function instalarWeb(w: Web): Promise<string> {
-  const e = await estadoWeb(w, false);
+  const e = await estadoWeb(w);
+  const puesto = !!e.repo?.guardianInstalado;
   const carpeta = join(w.resultados!, "instalar");
   const leeme = existsSync(join(carpeta, "LEEME.md")) ? readFileSync(join(carpeta, "LEEME.md"), "utf-8") : "";
   const archivos: string[] = [];
@@ -591,11 +607,7 @@ export async function instalarWeb(w: Web): Promise<string> {
     }
   };
   if (existsSync(carpeta)) recorrer(carpeta);
-  return ficha(
-    e,
-    "instalar",
-    html`
-      ${w.repo && e.repo && !e.repo.guardianInstalado ? html`<section class="caja"><h2 style="margin-top:0">Instalar con un botón</h2><p>La app prepara una <em>pull request</em> en <code>${w.repo}</code> con estos archivos (sin tocar el panel). Tú la revisas y la aceptas en GitHub; después hay que crear la rama «contenido» y decirle a Pages CMS que guarde ahí.</p><form method="post" action="/web/${w.id}/guardian"><button class="boton boton-principal" type="submit">Proponer la instalación</button></form></section>` : ""}
+  const piezas = html`
       <div class="rejilla-2">
         <div class="caja">${markdown(leeme.replace(/^# .*\n/, "").replace(/^##(#?) /gm, "#$1 "))}</div>
         <div class="caja">
@@ -603,8 +615,15 @@ export async function instalarWeb(w: Web): Promise<string> {
           <p class="nota">En <code>${carpeta}</code>. Se copian tal cual en la web.</p>
           <ul>${archivos.map((a) => html`<li><code>${a}</code></li>`)}</ul>
         </div>
-      </div>`,
-    `Instalar · ${w.nombre}`,
+      </div>`;
+  return ficha(
+    e,
+    "instalar",
+    html`
+      ${w.repo && e.repo && !e.repo.guardianInstalado ? html`<section class="caja"><h2 style="margin-top:0">Instalar con un botón</h2><p>La app prepara una <em>pull request</em> en <code>${w.repo}</code> con estos archivos (sin tocar el panel). Tú la revisas y la aceptas en GitHub; después hay que crear la rama «contenido» y decirle a Pages CMS que guarde ahí.</p><form method="post" action="/web/${w.id}/guardian"><button class="boton boton-principal" type="submit">Proponer la instalación</button></form></section>` : ""}
+      ${puesto ? guardianPuesto(w, e) : ""}
+      ${puesto ? html`<details class="plegado"><summary>Cómo se instaló y archivos preparados</summary>${piezas}</details>` : piezas}`,
+    `${puesto ? "Guardián" : "Instalar"} · ${w.nombre}`,
   );
 }
 
@@ -709,10 +728,18 @@ export async function aprobarCambio(w: Web, id: number): Promise<string> {
       estado === 401 || estado === 403
         ? fallo("GitHub no deja lanzar el Guardián", "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message)
         : estado === 422
-          ? fallo("Esta web no tiene el Guardián nuevo", "Pon al día el Guardián de esta web (pestaña «Instalar») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
+          ? fallo("Esta web no tiene el Guardián nuevo", "Pon al día el Guardián de esta web (pestaña «Guardián») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
           : fallo("No se ha publicado", err.message, [`/web/${w.id}/historial${p ? `?cambio=${p.id}` : ""}`, "Volver al cambio"]);
   }
   return ficha(e, "historial", cuerpo, `Visto bueno · ${w.nombre}`);
+}
+
+/** Qué cambiaría en la web al deshacer un cambio: lo que pone hoy y lo que volvería a poner. */
+export function queVuelve(p: Paso): Html {
+  const cs = p.resultado?.cambios ?? [];
+  if (!cs.length) return html``;
+  const valor = (v: string) => v.trim() || "(vacío)";
+  return html`<dl class="que-vuelve">${cs.slice(0, 5).map((c) => html`<div><dt>${ruta(c.campo)}</dt><dd><span class="antes">${valor(c.despues)}</span><span class="nota">volvería a</span><strong>${valor(c.antes)}</strong></dd></div>`)}</dl>${cs.length > 5 ? html`<p class="nota">Y ${cuantos(cs.length - 5, "campo más", "campos más")}.</p>` : ""}`;
 }
 
 export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
@@ -722,12 +749,13 @@ export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
   if (!hasta)
     cuerpo = html`<section class="caja">
       <h2>¿Qué quieres deshacer?</h2>
-      <p>${ultimo ? html`El último cambio del cliente es «${dondeCambio(ultimo)}» (${fecha(ultimo.fecha)}).` : "No hay cambios del cliente en el historial reciente."} No se borra nada: GitHub guarda la historia y se añade un cambio que deja la web como estaba. Después, el Guardián la revisa y la publica.</p>
+      <p>${ultimo ? html`El último cambio del cliente es del ${fecha(ultimo.fecha)}${ultimo.resultado?.cambios.length ? ":" : html`: «${dondeCambio(ultimo)}».`}` : "No hay cambios del cliente en el historial reciente."} </p>
+      ${ultimo ? queVuelve(ultimo) : ""}
       <form method="post" action="/web/${w.id}/deshacer" class="acciones">
         <button class="boton boton-principal" type="submit" name="hasta" value="ultimo">Deshacer el último cambio</button>
         <button class="boton" type="submit" name="hasta" value="ayer">Volver a como estaba ayer</button>
       </form>
-      <p class="nota">«Volver a como estaba ayer» deshace todos los cambios que se han guardado hoy desde el panel. Tus cambios de código no se tocan.</p>
+      <p class="nota">«Volver a como estaba ayer» deshace todos los cambios que se han guardado hoy desde el panel. Tus cambios de código no se tocan. No se borra nada: GitHub guarda la historia, y el Guardián revisa la web antes de publicarla.</p>
     </section>`;
   else
     try {
@@ -760,19 +788,6 @@ export function agruparNotas(notas: { campo: string; que: string; arreglo: strin
     grupos.set(k, g);
   }
   return [...grupos.values()].map(({ que, arreglo, campos, minimo }) => ({ que: Number.isFinite(minimo) ? `${que} (desde ${minimo} letras)` : que, arreglo, campos }));
-}
-
-function agruparReglas(rs: Regla[]): { g: Regla; veces: number; indices: number[] }[] {
-  const grupos = new Map<string, { g: Regla; veces: number; indices: number[] }>();
-  rs.forEach((g, i) => {
-    const k = `${campoLegible(g.campo)}|${reglaLegible(g)}|${g.porque}`;
-    const v = grupos.get(k);
-    if (v) {
-      v.veces++;
-      v.indices.push(i);
-    } else grupos.set(k, { g, veces: 1, indices: [i] });
-  });
-  return [...grupos.values()];
 }
 
 /** Idea 5: el informe del mes para el cliente (y el botón de deshacer, que abre el flujo «deshacer» en GitHub). */
@@ -884,52 +899,63 @@ const PUBLICACION: Record<string, [string, Tono]> = { bien: ["terminó bien", "b
  * segundos, reglas-rapidas.ts) que no repiten campo y tipo.
  */
 export function reglasDeLaWeb(w: Web): Regla[] {
-  const medidas = w.resultados ? leerReglas(w.resultados)?.reglas ?? [] : [];
   let rapidas: Regla[] = [];
   try {
-    const panel = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")).panel ?? ".pages.yml" : ".pages.yml";
-    if (w.copia && existsSync(join(w.copia, panel))) rapidas = reglasRapidas(w.copia, panel);
+    const panel = panelDeLaCopia(w);
+    if (panel) rapidas = reglasRapidas(w.copia!, panel);
   } catch {
     /* un panel o unos datos que no se pueden leer: sin reglas rápidas */
   }
-  return juntarReglas(medidas, rapidas);
+  return juntarReglas(reglasMedidas(w), rapidas);
 }
 
-/** Pantalla «Reglas de tu contenido»: las reglas rápidas, por secciones del panel, para decir sí o no. */
-export async function reglasRapidasWeb(w: Web): Promise<string> {
+/** Una fila por lo que evitan; dentro, campo a campo. `marcadas`: si vienen ya elegidas. */
+function filasDeReglas(tipos: TipoDeRegla[], marcadas: boolean, sePuede: boolean): Html {
+  return html`<ul class="tipos-regla">${tipos.map((t) => html`<li>
+      ${sePuede ? html`<input type="checkbox" data-todas aria-label="${t.titulo}: todos los campos"${crudo(marcadas ? " checked" : "")}>` : ""}
+      <details><summary><strong>${t.titulo}</strong><span class="cuantos">${cuantos(t.campos.length, "campo", "campos")}</span><small>${t.explica}</small></summary>
+      <ul>${t.campos.map((c) => html`<li>${sePuede ? html`<label><input type="checkbox" name="r${c.indices[0]}" value="${c.indices.join(",")}"${crudo(marcadas ? " checked" : "")}><span>${c.nombre}</span></label>` : html`<span>${c.nombre}</span>`}<small>${c.limite}</small></li>`)}</ul></details>
+    </li>`)}</ul>`;
+}
+
+/** Pantalla «Reglas del panel»: las que faltan (las medidas, ya marcadas), las que ya están y las que se deducen del contenido. */
+export async function reglasWeb(w: Web): Promise<string> {
   const e = await estadoWeb(w, false);
-  const inicio = Date.now();
   const reglas = reglasDeLaWeb(w);
-  const ms = Date.now() - inicio;
   const panel = await panelActual(w, reglas);
-  const grupos = agruparReglas(reglas)
-    .filter(({ g, indices }) => g.origen === "datos de la web" && !indices.every((i) => panel.puestas[i]));
-  const secciones = new Map<string, typeof grupos>();
-  for (const x of grupos) {
-    // por archivo del panel («inicio», «pintura»): es como el cliente ve las secciones
-    const archivo = x.g.campo.split(/[.[]/)[0];
-    const s = archivo.charAt(0).toUpperCase() + archivo.slice(1).replace(/[-_]/g, " ");
-    if (!secciones.has(s)) secciones.set(s, []);
-    secciones.get(s)!.push(x);
-  }
+  const de = (si: (r: Regla, i: number) => boolean) => agruparPorTipo(reglas, reglas.map((_, i) => i).filter((i) => si(reglas[i], i)), panel.texto);
+  const medida = (r: Regla) => r.origen !== "datos de la web";
+  const medidas = reglas.filter(medida).length;
+  const total = medidas || reglas.length;
+  const puestas = reglas.filter((r, i) => panel.puestas[i] && (medida(r) || !medidas)).length;
+  const faltan = de((r, i) => medida(r) && !panel.puestas[i]);
+  const deducidas = de((r, i) => !medida(r) && !panel.puestas[i]);
+  const yaEstan = de((_r, i) => panel.puestas[i]);
   const puede = !!w.repo && w.tipo !== "ajena";
+  const quedan = total - puestas;
   return ficha(
     e,
-    "reglas-rapidas",
+    "reglas",
     html`
-      <p class="subtitulo" style="margin-bottom:24px">Leyendo el panel y lo que ya tiene escrito la web (${num(ms)} ms, sin generar nada), estas reglas evitarían los fallos más comunes: textos vacíos donde siempre hay algo, código pegado, palabras larguísimas, listas vacías o enormes. Son propuestas: di sí o no a cada una.</p>
-      ${
-        grupos.length
-          ? html`<form method="post" action="/web/${w.id}/reglas">
-        ${[...secciones].map(([s, xs]) => html`<details class="plegado" open><summary><strong>${s}</strong> · ${cuantos(xs.length, "regla", "reglas")}</summary>
-          <div class="envoltura-tabla"><table class="tabla tabla-apilada tabla-reglas"><thead><tr><th><span class="solo-lector">Sí</span></th><th>Campo</th><th>Regla</th><th>Por qué</th></tr></thead>
-          <tbody>${xs.map(({ g, veces, indices }) => html`<tr><td><input type="checkbox" name="r${indices[0]}" value="${indices.join(",")}" aria-label="Sí, poner esta regla" checked></td><td><strong>${campoLegible(g.campo)}</strong>${veces > 1 ? html` <span class="nota">(en ${veces} sitios)</span>` : ""}</td><td>${reglaLegible(g)}</td><td>${g.porque}</td></tr>`)}</tbody></table></div></details>`)}
-        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit">Proponer las marcadas</button> <span class="nota">Desmarca las que no quieras. Se propone el nuevo <code>.pages.yml</code> con una <em>pull request</em> que aceptas en GitHub.</span></p>` : html`<p class="nota">Es una web del experimento: no se proponen cambios en su repositorio.</p>`}
-        </form>`
-          : html`<p>${punto("bien")}El panel ya tiene todo lo que se ve en su contenido.</p>`
-      }
-      <p class="nota">Cuando el Cliente Torpe pruebe la web («Fallos y reglas»), sus reglas, medidas rompiendo una copia, mandan sobre estas.</p>`,
-    `Reglas de tu contenido · ${w.nombre}`,
+      ${bloque(
+        quedan ? "marca" : "bien",
+        ICONO_ORDEN,
+        quedan ? `${cuantos(quedan, "regla", "reglas")} por poner en su panel` : "El panel ya tiene sus reglas",
+        "Con una regla, el panel no deja guardar lo que rompe la web y le dice al cliente por qué.",
+        [[puestas, puestas === 1 ? "puesta" : "puestas"], [quedan, "por poner"]],
+      )}
+      ${faltan.length || deducidas.length ? html`<form method="post" action="/web/${w.id}/reglas" class="reglas-panel">
+        ${faltan.length ? html`<h2>Comprobadas en una copia de la web</h2><p class="nota">Cada una evita un fallo que se vio al probarla. Desmarca lo que no quieras; abre una fila para elegir campo a campo.</p>${filasDeReglas(faltan, puede, puede)}` : ""}
+        ${deducidas.length
+          ? medidas
+            ? html`<details class="plegado"><summary>Más reglas, por lo que ya tiene escrito la web</summary><p class="nota">Estas no se han probado: salen de mirar sus textos. Marca solo las que tengan sentido.</p>${filasDeReglas(deducidas, false, puede)}</details>`
+            : html`<h2>Por lo que ya tiene escrito la web</h2><p class="nota">No se han probado: salen de mirar sus textos. Desmarca lo que no quieras; abre una fila para elegir campo a campo.</p>${filasDeReglas(deducidas, puede, puede)}`
+          : ""}
+        ${puede ? html`<p class="barra-envio"><button class="boton boton-principal" type="submit">Proponer las marcadas</button> <span class="nota">Se abre una propuesta en GitHub. El panel no cambia hasta que la aceptas.</span></p>` : html`<p class="nota">${w.repo ? "Es una web del experimento: no se proponen cambios en su repositorio." : "Esta web no tiene su repositorio de GitHub apuntado, así que no se pueden proponer."}</p>`}
+      </form>` : ""}
+      ${yaEstan.length ? html`<details class="plegado"><summary>Las que ya están en su panel</summary>${filasDeReglas(yaEstan, false, false)}</details>` : ""}
+      ${panel.deLaWeb || !puede ? "" : html`<p class="nota">No se ha podido leer el panel en GitHub: se compara con el de la copia de prueba.</p>`}`,
+    `Reglas del panel · ${w.nombre}`,
   );
 }
 
@@ -960,7 +986,7 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
     const url = await abrirPullRequest(w.repo, {
       rama: "guardian-reglas",
       titulo: `Panel: ${elegidas.length} ${elegidas.length === 1 ? "regla nueva" : "reglas nuevas"} para que el cliente no rompa la web`,
-      cuerpo: ["Reglas elegidas en la app del Guardián. Las «medidas» salen de un fallo que encontró el Cliente Torpe en una copia de la web; las «de tu contenido», de lo que ya tiene escrito la web:", "", ...elegidas.map((i) => `- \`${reglas[i].campo}\`: ${reglaLegible(reglas[i])} (${reglas[i].origen === "datos de la web" ? "de tu contenido" : "medida"}: ${reglas[i].porque})`)].join("\n"),
+      cuerpo: ["Reglas elegidas en la app del Guardián. Las «medidas» salen de un fallo que encontró el Cliente Torpe en una copia de la web; las «de tu contenido», de lo que ya tiene escrito la web:", "", ...elegidas.map((i) => `- **${nombreEnElPanel(panel.texto, reglas[i])}**: ${reglaLegible(reglas[i])} (${reglas[i].origen === "datos de la web" ? "de tu contenido" : "medida"}: ${reglas[i].porque})`)].join("\n"),
       archivos: new Map([[".pages.yml", Buffer.from(aplicarElegidas(panel.texto, reglas, elegidas))]]),
     });
     cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.</strong> Revísala y acéptala en GitHub; el panel cambia cuando la aceptes.</p><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
@@ -968,9 +994,9 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
     const sinPermiso = err instanceof ErrorGitHub && [401, 403, 404].includes(err.estado);
     cuerpo = sinPermiso
       ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio.", ["/token", "Cambiar el token"], err.message)
-      : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}/informe`, "Volver"]);
+      : fallo("No se ha podido preparar la propuesta", err.message, [`/web/${w.id}/reglas`, "Volver"]);
   }
-  return ficha(e, "informe", cuerpo, `Reglas · ${w.nombre}`);
+  return ficha(e, "reglas", cuerpo, `Reglas · ${w.nombre}`);
 }
 
 /** Idea 7 (ronda 4): ¿acertó el Guardián? Lo marca Marcos, para medir las falsas alarmas en uso real. */

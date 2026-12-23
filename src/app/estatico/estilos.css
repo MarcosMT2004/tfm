@@ -1138,7 +1138,7 @@ h2:target { width: fit-content; padding-bottom: 6px; border-bottom: 4px solid va
 @media (max-width: 420px) { .tarjetas { grid-template-columns: minmax(0, 1fr); } }
 
 /* Sin huecos: Probar en dos columnas, la ficha sin cambios y los estados vacíos a todo lo ancho */
-.probar-columnas { display: grid; gap: 24px; margin-top: 24px; }
+.probar-columnas { display: grid; gap: 24px; max-width: 860px; margin-top: 24px; }
 .probar-columnas .bloque { margin: 0; align-self: start; }
 .probar-columnas .formulario { max-width: none; }
 .ficha-principal .resumen-estado { margin: 0 0 16px; }
@@ -1148,7 +1148,6 @@ h2:target { width: fit-content; padding-bottom: 6px; border-bottom: 4px solid va
 .estado-vacio { max-width: none; border: 0; border-radius: 14px; background: var(--alto); }
 .estado-vacio.con-dibujo { max-width: none; padding: 40px; gap: 40px; }
 .estado-vacio h2 { font-size: 24px; }
-@media (min-width: 1400px) { .probar-columnas:has(.bloque) { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); } }
 
 /* El ámbar, solo si algo va mal (22-12). Lo que te toca a ti sin que haya nada roto va en lima */
 .estado-acento { color: var(--neon); border-color: color-mix(in srgb, var(--neon) 30%, transparent); background: color-mix(in srgb, var(--neon) 8%, transparent); }
@@ -1609,7 +1608,7 @@ mark { background: var(--neon); color: #0a0b0d; border-radius: 3px; padding: 0 3
 
 /* Clientes y cobros */
 .cliente-nuevo { display: grid; grid-template-columns: minmax(0, 420px) auto; justify-content: start; align-items: end; gap: 16px; max-width: none; } .resumen-estado + .cliente-nuevo { margin-top: 20px; }
-.cliente > header { display: flex; align-items: center; gap: 14px; } .cliente > header h2 { margin: 0; overflow-wrap: anywhere; } .cliente-debe { margin-left: auto; font: 650 30px/1 var(--titulos); color: var(--neon); white-space: nowrap; } .cliente-debe small { font-size: 15px; font-weight: 400; color: var(--suave); }
+.cliente > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; padding: 0; color: var(--texto); list-style: none; } .cliente > summary::-webkit-details-marker { display: none; } .cliente > summary h2 { margin: 0; overflow-wrap: anywhere; } .cliente-resumen { color: var(--suave); } .cliente[open] .cliente-resumen { display: none; } .cliente:not([open]) { padding-block: 14px; } .cliente-debe { margin-left: auto; font: 650 30px/1 var(--titulos); color: var(--neon); white-space: nowrap; } .cliente-debe small { font-size: 15px; font-weight: 400; color: var(--suave); }
 .camino { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 18px 0 22px; padding: 0; list-style: none; }
 .camino button { display: grid; gap: 8px; width: 100%; min-height: 44px; padding: 6px 0; border: 0; background: none; color: var(--suave); font: inherit; font-size: 14px; text-align: left; cursor: pointer; } .camino i { display: block; height: 8px; border-radius: 4px; background: var(--linea-fuerte); }
 .camino .pasado i { background: color-mix(in srgb, var(--neon) 45%, var(--linea-fuerte)); } .camino [aria-current] { color: var(--texto); font-weight: 650; } .camino [aria-current] i { background: var(--neon); } .camino button:hover { color: var(--texto); }
@@ -1663,3 +1662,29 @@ main > .resumen-estado + :is(form, p, nav, ul, div), .hoja + .nota { margin-top:
 main > .formulario, .direcciones ~ .formulario { max-width: none; } :is(main > .formulario, .direcciones ~ .formulario) > * { max-width: 664px; } main > .material-nuevo > * { max-width: none; }
 .hallazgos > div:last-child { padding-bottom: 0; }
 .buscar-cambiar.con-resultado + .nota { margin-top: 16px; }
+/* Reglas del panel (23-12): una fila por lo que evitan y, dentro, campo a campo */
+.tipos-regla { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.tipos-regla > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; padding: 0 24px; border-radius: 12px; background: var(--alto); } .tipos-regla > li:not(:has(> input)) { grid-template-columns: minmax(0, 1fr); }
+.tipos-regla > li > input { margin: 22px 0 0; }
+.tipos-regla details { margin: 0; } .tipos-regla summary { display: grid; width: 100%; color: var(--texto); grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; padding: 18px 0; cursor: pointer; list-style: none; } .tipos-regla summary::-webkit-details-marker { display: none; } .tipos-regla summary::before { content: none; }
+.tipos-regla summary strong { font-size: 17px; font-weight: 600; } .tipos-regla summary small { grid-column: 1 / -1; color: var(--suave); font-size: 14px; }
+.tipos-regla .cuantos { color: var(--suave); font-variant-numeric: tabular-nums; } .tipos-regla .cuantos::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 12px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; } .tipos-regla details[open] .cuantos::after { transform: translateY(3px) rotate(225deg); }
+.tipos-regla details ul { list-style: none; margin: 0 0 14px; padding: 0; } .tipos-regla details li { display: flex; justify-content: space-between; align-items: center; gap: 4px 20px; min-height: 44px; border-top: 1px solid var(--linea); } .tipos-regla details li label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; } .tipos-regla details li small { color: var(--suave); font-size: 14px; white-space: nowrap; }
+.siguiente { margin-top: 24px; }
+@media (max-width: 860px) { .tipos-regla > li { padding: 0 16px; gap: 0 12px; } }
+
+/* Ronda 16: pestaña «Guardián», final de una tarea y avisos leves con su botón */
+.lista-guardian { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 12px; }
+.lista-guardian li { display: flex; gap: 10px; align-items: baseline; max-width: 68ch; }
+.lista-guardian .punto { flex: none; }
+.fin-tarea { margin-bottom: 28px; }
+.ultima-linea { font-family: var(--mono, monospace); font-size: 13px; overflow-wrap: anywhere; min-height: 1.5em; }
+.que-vuelve { display: grid; gap: 14px; margin: 0 0 24px; }
+.que-vuelve dt { color: var(--suave); font-size: 14px; }
+.que-vuelve dd { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 4px 0 0; overflow-wrap: anywhere; }
+.tarea-varias .acciones { margin-top: 12px; }
+.cliente > summary { width: 100%; } .cliente > summary h2 { color: var(--texto); } .cliente > summary .cliente-debe { margin-left: auto; }
+.mirar-leve { margin: 0 0 16px; }
+.acciones + .nota { margin: 14px 0 0; }
+@media (max-width: 640px) { .barra-envio .nota { display: none; } } /* en el móvil la barra tapaba un cuarto de la pantalla */
+@media (max-width: 640px) { p > .boton + .nota { display: block; margin: 10px 0 0; } }

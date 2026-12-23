@@ -67,7 +67,8 @@ export const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** «1 frenado», «4 frenados»: el número con la palabra bien puesta. */
 export const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
-export const num = (n: number, decimales = 1) => n.toLocaleString("es-ES", { maximumFractionDigits: decimales });
+// («always»: si no, en español 2136 sale sin punto y 21.360 con él, y en una tabla parecen fallos)
+export const num = (n: number, decimales = 1) => n.toLocaleString("es-ES", { maximumFractionDigits: decimales, useGrouping: "always" });
 
 export function duracion(seg: number | undefined): string {
   if (seg == null) return "";

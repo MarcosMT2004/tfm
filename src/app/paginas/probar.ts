@@ -10,6 +10,7 @@ import { Campo, leerPanel, rutaTexto } from "../../cliente-torpe/panel.js";
 import { buscarWeb, leerWebs, Web } from "../registro.js";
 import { leerAprendido } from "../../cliente-torpe/aprendido.js";
 import { lanzar, Tarea, todas } from "../tareas.js";
+import { nombreEnElPanel } from "../reglas-por-tipo.js";
 import { crudo, html, inicial, pagina, vacio } from "../vista.js";
 
 const TIPOS_SENCILLOS = new Set(["string", "text", "rich-text", "code", "number", "date", "select", "boolean", "image", "file"]);
@@ -20,6 +21,12 @@ const sePuedeProbar = (w: Web) => !!(w.copia && w.config && existsSync(join(w.co
 export function camposSencillos(w: Web): { campo: Campo; id: string; nombre: string; valor: string }[] {
   const cfg = leerConfig(w.config!);
   const panel = leerPanel(w.copia!, cfg.panel);
+  const textoPanel = readFileSync(join(w.copia!, ".pages.yml"), "utf-8");
+  // «Noticias › Título», como en el panel; si es de una lista, cuál («nº 2»), para no confundir dos iguales
+  const nombrar = (id: string) => {
+    const n = [...id.matchAll(/\[(\d+)\]/g)].map((m) => `nº ${Number(m[1]) + 1}`).join(", ");
+    return nombreEnElPanel(textoPanel, { campo: id }) + (n ? ` (${n})` : "");
+  };
   const vistos = new Set<string>();
   return panel.campos
     .filter((c) => TIPOS_SENCILLOS.has(c.def.type) && !c.def.list)
@@ -27,7 +34,7 @@ export function camposSencillos(w: Web): { campo: Campo; id: string; nombre: str
       let v: any = leerDatos(join(w.copia!, c.archivo), c.formato);
       for (const p of c.ruta) v = v?.[p];
       const id = rutaTexto(c);
-      return { campo: c, id, nombre: `${c.def.label ?? c.def.name} · ${id}`, valor: v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v) };
+      return { campo: c, id, nombre: nombrar(id), valor: v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v) };
     })
     .filter((x) => !vistos.has(x.id) && vistos.add(x.id));
 }
@@ -58,7 +65,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
         <p class="subtitulo">Haz un cambio como si fueras el cliente y mira qué diría el Guardián. Se prueba en una copia.</p>
       </div></div></div>
       ${error ? html`<p class="error">${error}</p>` : ""}
-      ${aprendidoAhora !== undefined ? html`<p class="aviso-caja">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. La próxima vez que pases el Cliente Torpe con «--aprendido», probará ese valor en todos los campos del mismo tipo de todas las webs."}</p>` : ""}
+      ${aprendidoAhora !== undefined ? html`<p class="aviso-caja">${aprendidoAhora === "0" ? "Ese caso ya estaba aprendido." : "Aprendido. A partir de ahora, ese valor se puede probar en los campos del mismo tipo de todas las webs."}</p>` : ""}
       <div class="probar-columnas"><div>
       ${
         !webs.length
@@ -74,7 +81,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
           <div class="campo">
             <label for="campo">Campo del panel</label>
             <select id="campo" name="campo">${campos.map((c) => html`<option value="${c.id}" data-valor="${c.valor}" ${c.id === elegido?.id ? "selected" : ""}>${c.nombre}</option>`)}</select>
-            <div class="ayuda">${campos.length} campos de un solo valor. Las listas y bloques se prueban con el Cliente Torpe.</div>
+            <div class="ayuda">${campos.length} campos de un solo valor. Las listas y los bloques los prueba la app al preparar la web.</div>
           </div>
           <div class="campo">
             <label for="valor">Valor nuevo</label>
@@ -91,12 +98,12 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
       }
       </div>${
         aprendidos.length
-          ? html`<section class="bloque"><h2>Lo que ha aprendido el Cliente Torpe</h2>
-      <p class="nota">Valores reales que frenó el Guardián. El Cliente Torpe los prueba en todos los campos del mismo tipo de todas las webs (<code>npm run torpe -- … --aprendido</code>).</p>
+          ? html`<details class="bloque aprendido"><summary>Lo que ha aprendido de fallos reales (${aprendidos.length})</summary>
+      <p class="nota">Valores que frenó el Guardián en alguna web. Se pueden probar en las demás.</p>
       <div class="envoltura-tabla"><table class="tabla">
         <thead><tr><th>Tipo de campo</th><th>Valor</th><th>Por qué se frenó</th><th>Dónde</th></tr></thead>
         <tbody>${aprendidos.map((a) => html`<tr><td>${({ number: "Número", string: "Texto", boolean: "Sí o no", date: "Fecha", image: "Foto", file: "Archivo", rich_text: "Texto con formato", text: "Texto largo" } as Record<string, string>)[a.tipo] ?? a.tipo}</td><td><code>${JSON.stringify(a.valor).slice(0, 80)}</code></td><td>${a.motivo}</td><td class="nota">${a.web}</td></tr>`)}</tbody>
-      </table></div></section>`
+      </table></div></details>`
           : ""
       }</div>`,
   });
