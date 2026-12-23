@@ -183,3 +183,15 @@ test("unaVezPorPantalla: de lo que se sale en una página se nombra lo que ha es
   const escritorio = { ...suyo, firma: "se-sale: index.html en ordenador (h3.titulo)" };
   assert.deepEqual(unaVezPorPantalla([otro, suyo, escritorio], ["Supercalifragilístico"]), [suyo, escritorio]);
 });
+
+test("mirarEnNavegador: si un texto largo ensancha la columna, se nombra ese y no los que solo tienen la caja ancha (Tierra Llana, 23-12)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "torpe-columna-"));
+  writeFileSync(join(dir, "index.html"), `<body style="overflow-x:clip"><div style="display:grid"><h3>${"m".repeat(90)}</h3><h3>Sin testigos</h3><p>Lo último</p></div></body>`);
+  const { server, url } = await servir(dir);
+  const browser = await chromium.launch();
+  const movil = (await mirarEnNavegador(browser, url, ["index.html"])).filter((p) => p.tipo === "se-sale" && /movil/.test(p.firma));
+  await browser.close();
+  server.close();
+  assert.equal(movil.length, 1);
+  assert.match(movil[0].detalle, /«mmmm/);
+});

@@ -195,8 +195,9 @@ const MEDIR = String.raw`(() => {
             if (!conTexto && el.tagName !== "IMG") continue;
             const caja = el.getBoundingClientRect();
             // el texto puede salirse de su caja (una caja de bloque mide lo que la pantalla aunque el texto
-            // siga de largo, con nowrap o una palabra sin espacios): se mide el propio texto, no la caja
-            let b = caja;
+            // siga de largo, con nowrap o una palabra sin espacios): se mide el propio texto, no la caja. Y al revés:
+            // un texto largo ensancha la columna y las cajas de al lado se salen, pero su texto se lee entero
+            let b = conTexto ? { left: caja.left, right: 0, width: caja.width, height: caja.height } : caja;
             if (conTexto) {
               const r = document.createRange();
               for (const n of el.childNodes) {
