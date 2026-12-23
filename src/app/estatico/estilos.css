@@ -48,7 +48,7 @@ h1 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
 h2 { font-size: 17px; margin: 48px 0 12px; }
 h3 { font-size: 15px; margin: 24px 0 8px; }
 p { margin: 0 0 10px; text-wrap: pretty; }
-.num, .cifra b, .tabla td, .web-fallos { font-variant-numeric: tabular-nums; }
+.num, .cifra b, .tabla td { font-variant-numeric: tabular-nums; }
 .saltar { position: absolute; left: 16px; top: -60px; z-index: 10; background: var(--texto); color: var(--fondo); padding: 10px 14px; border-radius: var(--radio); }
 .saltar:focus { top: 10px; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -146,11 +146,11 @@ main > * { transition: opacity .2s; }
 .boton:hover { border-color: var(--control); background: color-mix(in srgb, var(--texto) 4%, var(--fondo)); }
 .boton-principal { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
 .boton-principal:hover { background: color-mix(in srgb, var(--texto) 84%, var(--fondo)); }
-.boton, .web, .campo .opcion { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.boton, .campo .opcion { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 .boton:active { transform: scale(.93); transition-duration: .08s; }
 /* Onda que sale de donde se pulsa */
 .onda { position: absolute; border-radius: 50%; background: currentColor; opacity: .16; pointer-events: none; transform: scale(0); animation: onda .6s var(--suavidad) forwards; }
-.web .onda, .opcion .onda { opacity: .08; }
+.opcion .onda { opacity: .08; }
 .boton-principal .onda { opacity: .3; }
 @keyframes onda { to { transform: scale(1); opacity: 0; } }
 .pestanas a:active, .filtros a:active, details summary:active { transform: scale(.94); transition-duration: .08s; }
@@ -192,21 +192,10 @@ h2 + .cifras, .nota + .cifras { margin: 0 -32px 32px; border-top: 1px solid var(
 /* Mis webs */
 .grupo-titulo { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--suave); margin: 40px 0 8px; }
 .banda + .grupo-titulo { margin-top: 0; }
-.tablero, .lista-cambios { list-style: none; margin: 0 -32px; padding: 0; border-top: 1px solid var(--linea); }
-.web, .web-cabecera { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) 150px minmax(0, 1.1fr) 16px; gap: 20px; align-items: center; padding: 0 32px; border-bottom: 1px solid var(--linea); }
-.web-cabecera { min-height: 36px; font-size: 13px; color: var(--suave); }
-.web { min-height: 60px; text-decoration: none; transition: background-color .15s; }
-.web:hover, .lista-cambios a:hover { background: var(--suelo); }
-.web:focus-visible, .lista-cambios a:focus-visible { outline-offset: -2px; }
+.lista-cambios { list-style: none; margin: 0 -32px; padding: 0; border-top: 1px solid var(--linea); }
+.lista-cambios a:hover { background: var(--suelo); }
+.lista-cambios a:focus-visible { outline-offset: -2px; }
 .web-nombre { justify-self: start; font-weight: 600; }
-.web-estado, .web-fallos { color: var(--suave); }
-.web-fallos { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 14px; align-items: center; position: relative; }
-.web-fallos > span:last-child { text-align: right; white-space: nowrap; }
-.web-fallos > .nota:only-child { grid-column: 1 / -1; text-align: left; }
-.web-fallos b { color: var(--texto); font-weight: 600; }
-.web-ir { color: var(--suave); transition: transform .25s var(--suavidad), color .15s; }
-.web:hover .web-ir { transform: translateX(4px); color: var(--texto); }
-.web:active .web-ir { transform: translateX(10px); }
 .tira { display: inline-flex; gap: 3px; align-items: center; }
 .tira i { width: 6px; height: 20px; border-radius: 2px; background: var(--bien); }
 .tira .tira-mal { background: var(--mal); }
@@ -409,12 +398,7 @@ details summary:hover { color: var(--texto); }
   .cifra + .cifra { border-left: 0; border-top: 1px solid var(--linea); }
   .cifra b { font-size: 26px; }
   .cifra span { margin: 0; }
-  .tablero, .lista-cambios { margin: 0 -20px; }
-  .web-cabecera { display: none; }
-  .web { grid-template-columns: minmax(0, 1fr) 16px; gap: 4px 16px; padding: 14px 20px; }
-  .web > * { grid-column: 1; }
-  .web > .web-ir { grid-column: 2; grid-row: 1; }
-  .web > .web-tira:empty { display: none; }
+  .lista-cambios { margin: 0 -20px; }
   .lista-cambios a { grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 20px; }
   .lista-cambios .fila-que { grid-column: 1 / -1; grid-row: 2; }
   .como, .rejilla-2 { grid-template-columns: 1fr; }
@@ -492,7 +476,7 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; text-wrap: balan
 h2 { font-size: 15px; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
 h3 { text-wrap: balance; }
 p, li, dd, .subtitulo, .nota { text-wrap: pretty; }
-.num, .cifra b, .tabla td, .web-fallos, .barra-valor, .grafico-cifras, time { font-variant-numeric: tabular-nums; }
+.num, .cifra b, .tabla td, .barra-valor, .grafico-cifras, time { font-variant-numeric: tabular-nums; }
 .grupo-titulo, .tabla th, .lateral-webs p, .leyenda { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--rotulo); }
 .tabla th { padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
 
@@ -527,7 +511,7 @@ a.cifra, .cifra-enlace { transition: background-color .12s; }
 a.cifra:hover, .cifra-enlace:hover { background: color-mix(in srgb, var(--texto) 3%, transparent); }
 
 /* Filas: al pasar el ratón, un gris apenas más claro */
-.web:hover, .lista-cambios a:hover, .doble-lista a:hover { background: color-mix(in srgb, var(--texto) 3%, transparent); box-shadow: none; }
+.lista-cambios a:hover, .doble-lista a:hover { background: color-mix(in srgb, var(--texto) 3%, transparent); box-shadow: none; }
 .doble-lista a[aria-current] { background: color-mix(in srgb, var(--texto) 6%, transparent); }
 
 /* Estados: puntos planos de 8 px; la tira, más fina */
@@ -628,18 +612,16 @@ main { box-shadow: inset 0 1px 0 rgb(255 255 255 / .04); }
 .toast-novedad { border-radius: 12px; }
 .toast-novedad .boton { border-radius: 6px; }
 /* En tablas, el lima rebajado: el lima entero queda para lo que se pulsa (60-30-10) */
-.web .barra-doble i:not(.con-reglas) { background: color-mix(in oklch, var(--neon) 62%, var(--fondo)); }
 /* Botones: el texto centrado de verdad (sin el hueco de los acentos arriba) y nunca en dos líneas */
 .boton { text-box: trim-both cap alphabetic; white-space: nowrap; }
 /* Móvil: campos a 16 px (si no, el iPhone hace zoom al tocarlos) */
 @media (pointer: coarse) { .campo input, .campo select, .campo textarea { font-size: 16px; } }
 /* Móvil: los efectos de ratón no se quedan pegados después de tocar */
 @media (hover: none) {
-  .web:hover .web-ir { transform: none; color: var(--suave); }
   .pestanas a:hover::after { transform: scaleX(0); }
   .pestanas a[aria-current="page"]:hover::after { transform: scaleX(1); }
   .cifra-enlace:hover::after { opacity: 0; }
-  .menu a:hover:not([aria-current]), .lateral-webs a:hover:not([aria-current]), .web:hover, .lista-cambios a:hover, .cifra-enlace:hover, a.cifra:hover { background: none; }
+  .menu a:hover:not([aria-current]), .lateral-webs a:hover:not([aria-current]), .lista-cambios a:hover, .cifra-enlace:hover, a.cifra:hover { background: none; }
 }
 
 @media print {
@@ -953,7 +935,8 @@ h2 + .cifras { margin: 0 -32px 32px; }
   .menu .contador { position: absolute; top: 6px; left: calc(50% + 8px); margin: 0; min-width: 18px; line-height: 18px; padding: 0 5px; font-size: 11px; background: var(--linea-fuerte); }
   .menu .contador-mal { background: var(--mal); color: #0a0b0d; }
   .tarjetas { grid-template-columns: 1fr; margin-top: 24px; }
-  .tarjeta-foto { aspect-ratio: 2 / 1; }
+  .tarjeta-foto { aspect-ratio: 5 / 2; } .ficha-lado .tarjeta-foto { aspect-ratio: 2 / 1; }
+.lista-cambios a { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
   .tareas { margin: 0 -20px; }
   .tarea { grid-template-columns: 16px minmax(0, 1fr); padding: 16px 20px; }
   .tarea > .boton, .tarea > form { grid-column: 2; justify-self: start; margin-top: 10px; }
@@ -1039,9 +1022,6 @@ h2 { font-size: 19px; }
 .bloque { margin: 20px 0 0; padding: 24px 28px 28px; border-radius: 14px; background: var(--alto); }
 .bloque > h2:first-child { margin: 0 0 8px; }
 .bloque details { margin-top: 12px; }
-.bloque .tablero { margin: 8px -28px -12px; border: 0; }
-.bloque .web, .bloque .web-cabecera { padding-left: 28px; padding-right: 28px; }
-.bloque .web:last-child { border: 0; }
 
 /* Resultados: el dato del TFM, en grande */
 /* Frenar, avisar y callar: la barra va a escala. Se distinguen por la trama y no solo por el tono */
@@ -1129,8 +1109,6 @@ h2:target { width: fit-content; padding-bottom: 6px; border-bottom: 4px solid va
 
 @media (max-width: 860px) {
   .bloque { padding: 20px; }
-  .bloque .tablero { margin: 8px -20px -8px; }
-  .bloque .web, .bloque .web-cabecera { padding-left: 20px; padding-right: 20px; }
   .resultado { grid-template-columns: minmax(0, 1fr); }
   .resultado-cifra b { font-size: 60px; }
   .cifras, h2 + .cifras, .nota + .cifras { gap: 10px; margin: 16px 0 24px; }
@@ -1754,3 +1732,93 @@ main > .formulario, .direcciones ~ .formulario { max-width: none; } :is(main > .
 .datos-correo { display: grid; gap: 10px; margin: 0 0 14px; } .datos-correo div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 16px; } .datos-correo dd { margin: 0; color: var(--suave); } .datos-correo code { user-select: all; }
 .resumen-estado p .boton { margin-left: 10px; }
 @media (max-width: 600px) { .puesta summary { grid-template-columns: 26px minmax(0, 1fr); gap: 12px; padding-inline: 16px; } .puesta-estado { grid-column: 2; grid-row: 1; margin-bottom: 0; } .puesta summary strong { grid-column: 2; } .puesta-estado:empty { display: none; } .puesta details > div { padding: 0 16px 18px; } .datos-correo div { grid-template-columns: minmax(0, 1fr); } .resumen-estado p .boton { display: flex; margin: 14px 0 0; } }
+
+/* Más pequeño (ronda 24): Marcos pidió que las pantallas no se vean tan grandes. Lo mismo en menos sitio: bloques más
+   bajos, dos columnas donde caben y dibujos al lado del texto. En el móvil solo bajan los tamaños. */
+.resumen-estado, .alerta { margin-top: 20px; padding: 16px 22px; gap: 12px 18px; }
+.resumen-estado h2, .alerta h2 { font-size: 25px; }
+.resumen-estado p { margin-top: 3px; }
+.resumen-icono { width: 44px; height: 44px; } .resumen-icono svg { width: 24px; height: 24px; }
+.cifras, h2 + .cifras, .nota + .cifras { gap: 12px; margin: 16px 0 24px; }
+.cifra, .cifra + .cifra { padding: 14px 18px; }
+.cifra b, .ficha-principal .cifra b { font-size: 30px; }
+.cifra-enlace::after { top: 14px; right: 16px; }
+.bloque { margin-top: 14px; padding: 18px 22px 20px; }
+.tareas { gap: 8px; }
+.tarea { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 14px; padding: 12px 16px; }
+.tarea > .punto { width: 34px; height: 34px; padding: 8px; }
+.tarea h3 { font-size: 16px; }
+.detalle-cabeza { margin-bottom: 14px; padding: 14px 18px; } .detalle .detalle-cabeza h2 { margin: 4px 0; font-size: 21px; }
+.detalle .puerta { margin: 14px 0; }
+h2 { margin-top: 34px; }
+
+/* Resultados */
+.webs-nuevas { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 10px 40px; align-items: center; padding: 20px 24px; }
+.webs-nuevas .resultado-cifra { margin: 0; font-size: 15px; line-height: 1.4; } .resultado-cifra b { margin-bottom: 6px; font-size: 48px; }
+.webs-nuevas-barras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.webs-nuevas h2 { margin: 0 0 6px; font-size: 14px; }
+.reparto { height: 18px; } .reparto-cifras { gap: 4px 18px; margin-top: 8px; font-size: 14px; } .reparto-cifras li { gap: 6px; } .reparto-cifras i { width: 12px; height: 12px; } .reparto-cifras b { font-size: 18px; }
+.webs-nuevas .resultado-nota { grid-column: 1 / -1; margin: 0; }
+.resultados-dos, .resultados-tres { display: grid; gap: 14px; margin-top: 14px; }
+.resultados-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .resultados-tres { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.resultados-dos > .bloque, .resultados-tres > .bloque { margin: 0; min-width: 0; }
+.bloque > h2:first-child { font-size: 17px; }
+.resultados-dos p, .resultados-tres p { font-size: 14px; }
+.grafico li, .barra { grid-template-columns: 150px minmax(0, 1fr) minmax(64px, max-content); gap: 14px; min-height: 30px; font-size: 14px; }
+.grafico .barra-doble, .barra-pista { height: 12px; }
+.barras { gap: 12px; margin: 12px 0; } .barra-grupo h3 { font-size: 14px; } .barra { min-height: 24px; }
+.cmp { gap: 0; margin-top: 10px; } .cmp-fila { gap: 18px; padding: 7px 12px; font-size: 14px; } .cmp-cabeza { padding-block: 0 4px; font-size: 13px; } .cmp-dato { grid-template-columns: minmax(0, 1fr) 62px; gap: 10px; } .cmp-barra { height: 8px; }
+.cmp + .nota { margin-top: 10px; }
+.resultados-dos .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; } .resultados-dos .cifra { padding: 10px 14px; border-radius: 10px; background: var(--fondo); } .resultados-dos .cifra b { font-size: 24px; } .resultados-dos .cifra span { margin-top: 3px; font-size: 13px; max-width: none; }
+
+/* La ficha: el último cambio y los anteriores, uno al lado del otro si caben */
+.ficha-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 0 36px; align-items: start; }
+.ficha-dos > div { min-width: 0; } .ficha-dos .lista-cambios a { grid-template-columns: 150px minmax(0, 1fr) auto; }
+.tarjeta-foto { aspect-ratio: 5 / 2; } .ficha-lado .tarjeta-foto { aspect-ratio: 2 / 1; }
+.lista-cambios a { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+
+/* Herramientas: el dibujo, pequeño y al lado */
+@media (min-width: 641px) {
+  .herramientas { gap: 12px; }
+  .herramienta, .herramientas.de-7 li:first-child .herramienta { display: grid; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 0; min-height: 112px; }
+  .herramienta-dibujo, .herramientas.de-7 li:first-child .herramienta-dibujo { grid-row: 1 / -1; height: auto; min-height: 0; padding: 10px; border-radius: 0; } .herramienta-dibujo > * { zoom: .5; }
+  .herramienta h3, .herramientas.de-7 li:first-child h3 { grid-row: 2; margin: 0 16px 2px; font-size: 17px; }
+  .herramienta > p, .herramientas.de-7 li:first-child .herramienta > p { grid-row: 3; margin: 0 16px; font-size: 14px; }
+}
+
+/* Entregar: la lista en dos columnas */
+.puntos { margin: 14px 0; } .puntos li { padding: 9px 18px; }
+@media (min-width: 1200px) { .puntos { display: grid; grid-template-columns: 1fr 1fr; } .puntos li:nth-child(2) { border: 0; } .puntos li:nth-child(even) { box-shadow: inset 1px 0 0 var(--linea-fuerte); } }
+
+/* Formularios y casillas de precios */
+.formulario { gap: 18px; padding: 20px 22px 22px; } .partidas-elegir li { padding-top: 7px; padding-bottom: 7px; }
+@media (min-width: 861px) { .formulario .columnas-carta { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); align-items: end; } .elegir-hoja { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; } .elegir-hoja legend { grid-column: 1 / -1; } }
+main { padding-bottom: 40px; } .plegado { margin-top: 22px; } .bloque details { margin-top: 8px; }
+
+/* Examinar */
+.hallazgos-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; margin-top: 14px; } .hallazgos-columnas .bloque { margin: 0; } .hallazgos-columnas + .nota { margin-top: 18px; }
+.areas { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; } .areas li { padding: 10px 14px; } .areas b { font-size: 22px; } .areas span { font-size: 14px; }
+.examen-cabeza { max-height: none; padding: 20px 26px 0; margin-top: 20px; } .examen-nota { font-size: 84px; } .examen-cabeza h2 { margin: 10px 0 2px; font-size: 21px; } .examen-cabeza p { margin-bottom: 14px; } .examen-cabeza img { width: 170px; height: 0; min-height: 100%; border-width: 5px; border-radius: 20px 20px 0 0; }
+.puesta-ahora summary strong { font-size: 19px; } .puesta-ahora .puesta-numero { font-size: 24px; }
+
+@media (max-width: 1500px) { .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 641px) and (max-width: 1500px) { .herramienta, .herramientas.de-7 li:first-child .herramienta { grid-template-columns: 96px minmax(0, 1fr); } .herramienta-dibujo > * { zoom: .36; } }
+@media (max-width: 1250px) { .resultados-dos { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) { .webs-nuevas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .webs-nuevas-barras { grid-template-columns: minmax(0, 1fr); gap: 16px; } .cifra-enlace::after { top: 50%; } .cifra-enlace { padding-right: 44px; }
+  .resumen-estado h2, .alerta h2 { font-size: 21px; } .resumen-estado { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 16px; } .webs-nuevas { grid-template-columns: minmax(0, 1fr); } .webs-nuevas h2 { font-size: 14px; } .resumen-icono { width: 40px; height: 40px; }
+  .bloque { padding: 16px; }
+  .cifra, .cifra + .cifra { grid-template-columns: 96px minmax(0, 1fr); padding: 10px 16px; } .cifra b, .ficha-principal .cifra b { font-size: 24px; }
+  .barra { grid-template-columns: 90px minmax(0, 1fr) minmax(40px, max-content); gap: 10px; } .grafico li { grid-template-columns: 1fr auto; padding: 5px 0; }
+  .examen-nota { font-size: 68px; } .examen-cabeza { padding: 18px 16px 0; } .examen-cabeza img { width: 100px; }
+}
+@media (max-width: 640px) {
+  .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmp-fila { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 12px; } .cmp-dato { grid-template-columns: 116px minmax(0, 1fr) 64px; }
+  .resultados-dos .cifra { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .herramienta { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; } .herramienta-dibujo { grid-row: 1 / -1; height: auto; padding: 8px; } .herramienta-dibujo > * { zoom: .36; }
+  .herramienta h3 { grid-row: 2; margin: 12px 14px 2px; font-size: 16px; } .herramienta > p { grid-row: 3; margin: 0 14px 12px; font-size: 14px; }
+}
+/* En los móviles más estrechos, un botón con el nombre largo de una web pasa a dos líneas en vez de salirse. */
+@media (max-width: 400px) { .tarea .boton { white-space: normal; max-width: 100%; height: auto; } }

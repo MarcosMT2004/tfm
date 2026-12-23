@@ -48,10 +48,10 @@ export function bloqueWebsNuevas(r: Reservadas | undefined): Html {
   };
   return html`<section class="resumen-estado resumen-marca webs-nuevas">
     <p class="resultado-cifra"><b>${malos.total - malos.callados} de ${malos.total}</b> errores detectados en ${r.webs.length} webs que el Guardián no había visto nunca</p>
-    <h2>Con un error</h2>
-    ${barra(malos, "los frena", "se publican y avisa", "se le escapan")}
-    <h2>Con un cambio que estaba bien</h2>
-    ${barra(normales, normales.frenados === 1 ? "lo frena" : "los frena", "se publican, pero avisa sin motivo", "pasan sin decir nada")}
+    <div class="webs-nuevas-barras"><div><h2>Con un error</h2>
+    ${barra(malos, "los frena", "se publican y avisa", "se le escapan")}</div>
+    <div><h2>Con un cambio que estaba bien</h2>
+    ${barra(normales, normales.frenados === 1 ? "lo frena" : "los frena", "se publican, pero avisa sin motivo", "pasan sin decir nada")}</div></div>
     <p class="resultado-nota">Frena lo que deja la web rota. Lo demás se publica y lo dice, para no parar al cliente por algo dudoso.</p>
   </section>`;
 }

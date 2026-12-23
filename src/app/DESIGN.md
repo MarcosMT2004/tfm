@@ -239,3 +239,13 @@ El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el 
 
 ## Consejos de diseño aplicados (13-12-2026)
 De la nota del Obsidian `Webs/Consejos de diseño web.md`, lo que faltaba: alturas con `100dvh`; `touch-action: manipulation`; campos a 16 px en el móvil; efectos de ratón anulados con `@media (hover: none)`; `overscroll-behavior: contain` en el menú; `scroll-margin-top`; `text-wrap: pretty` en párrafos; profundidad en oscuro con una raya clara arriba (no sombras grandes); esquinas concéntricas en el aviso con botón; el lima rebajado en las barras de la tabla (el lima entero, solo en lo que se pulsa); texto de botón centrado con `text-box` y sin saltar de línea; nada entra desde escala 0; los avisos que se van solos esperan con el ratón encima o la pestaña oculta.
+
+## Más pequeño (23-12-2026, ronda 24)
+
+Marcos pidió que las pantallas no se vean tan grandes, con Resultados como ejemplo. Los colores llenos se quedan (son lo que más le gustó); ocupan menos.
+- **Resultados** cabe en pantalla y media: la cifra (48 px) y sus dos barras van en una sola banda, y lo demás en dos columnas. Las webs del experimento son una lista de enlaces: sus cifras ya están en la primera gráfica.
+- **Herramientas:** el dibujo va pequeño y a la izquierda del texto, no encima.
+- **Ficha:** el último cambio y los anteriores, uno al lado del otro si caben.
+- **Entregar y Examinar:** listas y apartados en columnas cuando hay sitio.
+- **Tamaños:** título de los bloques de color, 25 px (antes 34); cifras, 30 px (antes 44); nota de Examinar, 84 px (antes 150). La letra del texto no baja de 13 px.
+- **Regla:** si algo queda con media pantalla vacía a la derecha, va en columnas antes que hacia abajo.

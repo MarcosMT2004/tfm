@@ -6,7 +6,7 @@ import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { leerWebs } from "../registro.js";
 import { MINUTOS_GRATIS, minutosDelMes } from "../minutos.js";
 import { chip, cuantos, html, num, pagina, vacio } from "../vista.js";
-import { barraDoble, filaWeb } from "./webs.js";
+import { barraDoble } from "./webs.js";
 import { bloqueComparativa, leerComparativa } from "./comparativa.js";
 import { bloqueWebsNuevas, leerReservadas } from "./en-webs-nuevas.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
@@ -51,6 +51,7 @@ export async function cifras(): Promise<string> {
         <p class="subtitulo">Lo que hace el Guardián con los errores de un cliente, medido.</p>
       </div></div></div>
       ${nuevas}
+      <div class="resultados-dos">
       ${
         medidas.length
           ? html`<section class="bloque"><h2>Lo que evitan las reglas del panel</h2>
@@ -82,7 +83,7 @@ export async function cifras(): Promise<string> {
           : ""
       }
 
-      <h2>El Guardián en marcha</h2>
+      <section class="bloque"><h2>El Guardián en marcha</h2>
       <div class="cifras">
         <div class="cifra"><b>${pasos.length}</b><span>${pasos.length === 1 ? "cambio revisado" : "cambios revisados"}, en ${cuantos(conGuardian.length, "web", "webs")}</span></div>
         <div class="cifra"><b>${frenados}</b><span>${frenados === 1 ? "frenado" : "frenados"}. Publicados: ${conAviso} con aviso y ${publicados - conAviso} sin nada que decir</span></div>
@@ -106,21 +107,21 @@ export async function cifras(): Promise<string> {
         <tbody>${filas.map((f) => html`<tr><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td><td>${f[4] === "✅" ? chip("Sí", "bien") : chip("No", "mal")}</td><td class="num">${f[5]}</td></tr>`)}</tbody>
       </table></div></details>`
           : ""
-      }
+      }</section>
+      </div>
 
+      <div class="resultados-tres">
       <section class="bloque"><h2>Prueba con usuarios</h2><p>¿Se entiende la app sin ayuda? Tareas, cronómetro y cuestionario, con la nota hecha.</p><p class="acciones-herramienta"><a class="boton" href="/cifras/usuarios">Abrir la prueba</a></p></section>
       ${ajenas.length ? html`<section class="bloque"><h2 id="experimento">Webs del experimento</h2>
       <p class="nota">Webs de otras personas (con licencia libre) en las que se probó el Cliente Torpe. No son clientes: el Guardián no las vigila.</p>
-      <div class="tablero">
-        <div class="web-cabecera" aria-hidden="true"><span>Web</span><span>Estado</span><span></span><span>Fallos: sin reglas → con reglas</span><span></span></div>
-        ${ajenas.map((e) => filaWeb(e))}
-      </div></section>` : ""}
+      <ul class="lista-simple">${ajenas.map((e) => html`<li><a href="/web/${e.web.id}">${e.web.nombre}</a>${e.web.repo ? html` <span class="nota">${e.web.repo}</span>` : ""}</li>`)}</ul></section>` : ""}
 
       ${minutos ? html`<section class="bloque"><h2 id="minutos">Minutos de GitHub este mes</h2>
       <p class="nota">Lo que gastan el Guardián, las publicaciones y las comprobaciones (${MINUTOS_GRATIS.toLocaleString("es-ES")} gratis al mes en repositorios privados). Es una cuenta aproximada.</p>
       <div class="barra"><span>Gastado</span><div class="barra-pista barra-con-tope"><div class="barra-relleno${minutos.total >= MINUTOS_GRATIS * 0.8 ? " barra-aviso" : ""}" style="width:${Math.min(100, (minutos.total / MINUTOS_GRATIS) * 100)}%"></div></div><span class="barra-valor">${minutos.total.toLocaleString("es-ES")} <span class="nota">de ${MINUTOS_GRATIS.toLocaleString("es-ES")}</span></span></div>
       ${minutos.porRepo.some((r) => r.publico) ? html`<p class="nota">No gastan (son públicos): ${minutos.porRepo.filter((r) => r.publico).map((r) => r.repo.split("/")[1]).join(", ")}. Lo que gastaron cuando eran privados sigue contando en GitHub hasta fin de mes.</p>` : ""}
       <ul class="lista-simple">${minutos.porRepo.filter((r) => r.total).map((r) => html`<li><strong>${r.repo.split("/")[1]}</strong>: ${r.total} min <span class="nota">(${Object.entries(r.porFlujo).map(([f, n]) => `${f} ${n}`).join(", ")})</span></li>`)}</ul></section>` : ""}
+      </div>
 
       <details class="plegado"><summary>Tabla completa por web</summary>
       <div class="envoltura-tabla"><table class="tabla">

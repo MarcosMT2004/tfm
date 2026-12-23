@@ -167,29 +167,10 @@ export function resumenDelDia(estados: EstadoWeb[], pendientesN = 0, caidas: { e
   ]);
 }
 
-/** «58 → 0»: lo que el cliente puede romper hoy y lo que quedaría con las reglas. */
-function fallosWeb(e: EstadoWeb): Html {
-  if (!e.resumen) return html`<span class="nota">Sin probar</span>`;
-  const n = e.resumen.rompenRealistas;
-  const c = e.conReglas?.rompenRealistas;
-  return html`${barraDoble(n, c, 80)}<span class="solo-lector">${n} ${n === 1 ? "fallo posible" : "fallos posibles"}${c == null ? "" : `, ${c} con reglas`}</span><span aria-hidden="true">${c == null ? html`<b>${n}</b>` : html`${n} → <b>${c}</b>`}</span>`;
-}
-
 /** Gris: hoy. Tinta encima: con las reglas. El número va siempre al lado. */
 export function barraDoble(hoy: number, conReglas: number | undefined, tope: number): Html {
   const ancho = (n: number) => `${Math.min(100, (n / Math.max(1, tope)) * 100)}%`;
   return html`<span class="barra-doble" aria-hidden="true"><i style="width:${ancho(hoy)}"></i>${conReglas ? html`<i class="con-reglas" style="width:${ancho(conReglas)}"></i>` : ""}</span>`;
-}
-
-export function filaWeb(e: EstadoWeb): Html {
-  return html`
-    <a class="web" href="/web/${e.web.id}">
-      <span class="web-nombre">${inicial(e.web.nombre)}<span>${e.web.nombre}${e.web.repo ? html`<small>${e.web.repo}</small>` : ""}</span></span>
-      <span class="web-estado">${estado(e.tono, e.frase)}</span>
-      <span class="web-tira">${e.repo?.guardianInstalado ? tira(cambiosDelCliente(e.pasos)) : ""}</span>
-      <span class="web-fallos">${fallosWeb(e)}</span>
-      <span class="web-ir" aria-hidden="true">→</span>
-    </a>`;
 }
 
 type Pestana = "resumen" | "informe" | "reglas" | "historial" | "instalar";
@@ -309,10 +290,10 @@ export async function resumenWeb(w: Web): Promise<string> {
   const pasado = html`
       ${porHacer(e, salud, mirar)}
       ${cambios.length ? "" : cifras}
-      ${cambios.length ? html`<h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0], e.pasos)}` : ""}
-      ${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
+      <div class="ficha-dos">${cambios.length ? html`<div><h2>Último cambio del cliente</h2>${detalleCambio(w, cambios[0], e.pasos)}</div>` : ""}
+      <div>${cambios.length > 1 ? html`<h2>Anteriores</h2><ul class="lista-cambios">${cambios.slice(1, 4).map((p) => filaCambio(w, p))}</ul><p class="tras-lista"><a href="/web/${w.id}/historial">Ver todos</a></p>` : ""}
       ${cambios.length ? html`<p class="tras-lista"><a href="/web/${w.id}/mensual">Informe del mes para el cliente</a></p>` : ""}
-      ${tusCambios(w)}`;
+      ${tusCambios(w)}</div></div>`;
   return ficha(
     e,
     "resumen",

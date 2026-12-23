@@ -174,15 +174,6 @@ test("tira: siempre 20 huecos (como un monitor de webs); los que no tienen cambi
   assert.match(vacia, /aria-label="Sin cambios todavía"/);
 });
 
-test("fila de una web: su inicial, su repositorio de GitHub y el estado en una etiqueta", async () => {
-  const { filaWeb } = await import("./paginas/webs.js");
-  const e: EstadoWeb = { ...web("victorcorts", []), web: { id: "victorcorts", nombre: "Víctor Corts", tipo: "cliente", repo: "Ana/WebVictor" }, frase: "Guardián activo" };
-  const h = String(filaWeb(e));
-  assert.match(h, /<span class="inicial" aria-hidden="true">V<\/span>/);
-  assert.match(h, /Ana\/WebVictor/);
-  assert.match(h, /class="estado estado-bien"><svg class="punto punto-bien"[^]*Guardián activo<\/span>/);
-});
-
 test("Mis webs: si todo va bien, un resumen arriba con las webs vigiladas, los cambios de la semana y lo pendiente", async () => {
   const { resumenDelDia } = await import("./paginas/webs.js");
   const hace = (dias: number) => new Date(Date.now() - dias * 864e5).toISOString();
@@ -238,7 +229,6 @@ test("consejos de diseño del Obsidian (13-12-2026): móvil, ratón, profundidad
   assert.match(css, /overscroll-behavior: contain/);
   assert.match(css, /scroll-margin-top/);
   assert.match(css, /text-wrap: pretty/);
-  assert.match(css, /\.web \.barra-doble i:not\(\.con-reglas\)[^}]*color-mix/, "en tablas, el lima rebajado");
   assert.doesNotMatch(css, /brotar \{ from \{ transform: scale\(0\)/, "nada entra desde escala 0");
 });
 
