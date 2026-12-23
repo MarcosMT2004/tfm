@@ -286,6 +286,15 @@ document.addEventListener("click", (e) => {
   valor.focus();
 });
 
+// «Corregir el cambio»: devuelve a la casilla lo que hay publicado
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-poner]");
+  const casilla = b?.closest(".corregir-campo").querySelector("textarea, select");
+  if (!casilla) return;
+  casilla.value = b.dataset.poner;
+  casilla.focus();
+});
+
 // Ronda 5, mejora 6: avisos del ordenador cuando se frena un cambio, aunque la pestaña esté detrás.
 // Se pide permiso con un botón (nunca solo); /novedades se mira cada minuto (más arriba).
 (() => {

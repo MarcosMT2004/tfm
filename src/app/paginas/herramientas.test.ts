@@ -5,7 +5,7 @@ import { archivoExamen } from "./examinar.js";
 import { estadoDelAviso } from "./aviso.js";
 import { fotoAligerada } from "./fotos.js";
 import { hostDe } from "./comun.js";
-import { ponerValor } from "./buscar.js";
+import { ponerValor } from "../corregir.js";
 import { portadaHerramientas } from "./herramientas.js";
 
 test("estadoDelAviso: antes, durante (con los dos días contados) y después", () => {

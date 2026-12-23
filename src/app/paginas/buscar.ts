@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { escribirDatos, leerDatos } from "../../cliente-torpe/datos.js";
 import { archivosDelPanel, textosDelPanel } from "../../guardian/cambios.js";
 import { buscarEnTextos, cambiarTexto, defDe, porQueNoCabe, type TextoDelPanel, trozos } from "../buscar.js";
+import { ponerValor } from "../corregir.js";
 import { bajarContenido } from "../contenido-web.js";
 import { enClaro } from "../estado.js";
 import { abrirPullRequest } from "../github.js";
@@ -76,13 +77,6 @@ export async function paginaBuscar(v: Record<string, string>): Promise<string> {
         </form><div id="resultado" aria-live="polite">${resultado}</div>`
       : sinWebs(),
   );
-}
-
-/** Pone un valor en un sitio de los datos («servicios», 2, «nombre»). */
-export function ponerValor(datos: any, ruta: (string | number)[], valor: unknown) {
-  let o = datos;
-  for (const k of ruta.slice(0, -1)) o = o[k];
-  o[ruta[ruta.length - 1]] = valor;
 }
 
 export async function proponerCambio(v: Record<string, string>): Promise<string | { redirigir: string }> {

@@ -29,6 +29,7 @@ import { paginaBuscar, proponerCambio } from "./paginas/buscar.js";
 import { aprobarCambio, deshacerWeb, proponerArreglo } from "./paginas/cambio.js";
 import { impreso, paginaCarta, pdfCarta } from "./paginas/carta.js";
 import { cifras } from "./paginas/cifras.js";
+import { corregirCambio } from "./paginas/corregir.js";
 import { anadirCliente, cambiarCliente, paginaClientes } from "./paginas/clientes.js";
 import { comoFunciona } from "./paginas/como.js";
 import { fotoDemo, guardarDemo, paginaDemo, vistaDemo } from "./paginas/demo.js";
@@ -171,6 +172,8 @@ export const RUTAS: Ruta[] = [
   getWeb("/correo/:n", ({ w, p }) => correoWeb(w, Number(p.n))),
   postWeb("/aprobar/:n", ({ w, p }) => aprobarCambio(w, Number(p.n))), // ronda 6, mejora 5
   postWeb("/arreglar/:n", ({ w, p }) => proponerArreglo(w, Number(p.n))),
+  getWeb("/corregir/:n", ({ w, p }) => corregirCambio(w, Number(p.n))),
+  postWeb("/corregir/:n", ({ w, p, v }) => corregirCambio(w, Number(p.n), v)),
   getWeb("/deshacer", ({ w }) => (w.repo ? deshacerWeb(w) : undefined)),
   postWeb("/deshacer", ({ w, v }) => (w.repo ? deshacerWeb(w, v.hasta ?? "") : undefined)),
   // ronda 6, mejora 3: «Está bien así» y «Volver a avisar» (solo avisos leves; vuelve a la pantalla de antes)

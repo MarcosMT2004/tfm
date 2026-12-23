@@ -100,6 +100,7 @@ export const aVerla = (w: { id: string }, url: string) => ({ redirigir: enlacePr
 
 /** «Proyectos › Casa del lago › Título»: lo de delante, suave; el campo, que es lo que se busca, destacado. */
 export function ruta(campo: string): Html {
+  campo = campo.replace(/\s*\((opcional|por ejemplo|p\. ?ej|ej\.|deja )[^()]*\)/gi, ""); // las ayudas del panel sobran al decir dónde está
   const corte = campo.lastIndexOf(" › ") + 3;
   return corte > 2 ? html`<span class="ruta"><span>${campo.slice(0, corte)}</span>${campo.slice(corte)}</span>` : html`<span class="ruta">${campo}</span>`;
 }

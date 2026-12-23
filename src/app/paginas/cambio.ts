@@ -8,6 +8,7 @@ import { bloqueAviso, puerta } from "../puerta.js";
 import { Web } from "../registro.js";
 import { leerMarcas } from "../uso-real.js";
 import { aVerla, crudo, cuando, cuantos, duracion, fallo, fecha, html, Html, mayuscula, punto, ruta, type Tono } from "../vista.js";
+import { sePuedeCorregir } from "./corregir.js";
 import { botonAceptar, estado, ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 export const ESTADO_PASO: Record<Paso["estado"], [string, Tono]> = {
@@ -62,6 +63,7 @@ export function filaCambio(w: Web, p: Paso, nombre?: string): Html {
 export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
   const hayOtroDespues = cambiosDelCliente(pasos)[0]?.id !== p.id || revisandoOtro(pasos); // el visto bueno solo vale para lo último
   const r = p.resultado;
+  const corregible = sePuedeCorregir(w, p, pasos);
   const avisos = agruparAvisos(r?.avisos ?? []).sort((a, b) => Number(b.grave) - Number(a.grave));
   // ronda 6, mejora 3: los leves que Marcos ya dio por buenos van aparte, plegados
   const { siguen, aceptados } = separarAceptados(w.id, avisos);
@@ -82,7 +84,8 @@ export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
       ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Ves cómo queda antes de aceptarlo.</span></form></section>` : ""}
       ${p.error ? html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-que">${mayuscula(p.error.que)}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
-        ${p.estado === "frenado" && r ? html`<a class="boton boton-principal" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
+        ${corregible ? html`<a class="boton${p.estado === "frenado" ? " boton-principal" : ""}" href="/web/${w.id}/corregir/${p.id}">Corregirlo yo</a>` : ""}
+        ${p.estado === "frenado" && r ? html`<a class="boton${corregible ? "" : " boton-principal"}" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
         ${p.estado === "publicado-con-avisos" && r ? html`<a class="boton" href="/web/${w.id}/correo/${p.id}">Ver el correo al cliente</a>` : ""}
         ${r?.casos?.length ? html`<form method="post" action="/web/${w.id}/aprender/${p.id}"><button type="submit" class="boton" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}
         ${p.estado === "sin-revisar" && w.url ? html`<a class="boton boton-principal" href="${w.url}">Abrir la web y mirarla</a>` : ""}

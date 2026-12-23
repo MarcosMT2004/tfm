@@ -1649,3 +1649,10 @@ main { padding-bottom: 40px; } .plegado { margin-top: 22px; } .bloque details { 
 .antes { color: var(--suave); text-decoration: line-through; text-decoration-color: var(--rotulo); }
 .grupos-propuesta { list-style: none; margin: 0; padding: 4px 18px; border-radius: 12px; background: var(--alto); } .grupos-propuesta li + li { border-top: 1px solid var(--linea-fuerte); } .grupos-propuesta summary { padding: 11px 0; }
 .texto-propuesta { max-width: 76ch; margin: 16px 0; padding: 14px 18px; border-radius: 12px; background: var(--alto); } .texto-propuesta > :first-child { margin-top: 0; } .texto-propuesta > :last-child { margin-bottom: 0; }
+
+/* Corregir el cambio frenado (24-12, src/app/paginas/corregir.ts) */
+.corregir-campo { display: grid; gap: 8px; margin: 10px 0; padding: 16px 18px; } .corregir-campo label { margin: 0; } .corregir-campo p { margin: 0; }
+.corregir-campo textarea { min-height: 44px; field-sizing: content; } .corregir-campo select { max-width: 320px; }
+.corregir-motivo, .corregir-aparte li { display: flex; gap: 8px; color: var(--suave); font-size: 14px; } .corregir-motivo .punto, .corregir-aparte .punto { margin-top: 3px; }
+.corregir-aparte { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 8px; }
+.corregir-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .corregir-pie:empty { display: none; }
