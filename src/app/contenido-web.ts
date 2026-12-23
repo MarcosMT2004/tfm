@@ -25,7 +25,7 @@ export async function leerVarios(repo: string, rutas: string[], rama: string, fr
   for (let i = 0; i < rutas.length; i += 8)
     await Promise.all(
       rutas.slice(i, i + 8).map(async (ruta) => {
-        const texto = await leerArchivo(repo, ruta.split("/").map(encodeURIComponent).join("/"), rama, fresco);
+        const texto = await leerArchivo(repo, ruta, rama, fresco);
         if (texto !== undefined) salida.set(ruta, texto);
       }),
     );

@@ -874,7 +874,7 @@ export function aligerarFotos(v: Record<string, string>): Tarea | undefined {
     lanzar({
       titulo: `Aligerar las fotos de ${w.nombre}`,
       webId: id,
-      pasos: [{ titulo: "Reducir las fotos", orden: process.execPath, args: [TSX, "src/app/aligerar.ts", "--repo", w.repo, "--rama", "contenido", "--salida", carpetaFotos(w.id)] }, { titulo: "Buscar las que nadie usa", orden: process.execPath, args: [TSX, "src/app/sin-usar.ts", "--repo", w.repo, "--rama", "contenido", "--salida", carpetaSinUsar(w.id)], codigosBien: [1] }],
+      pasos: [{ titulo: "Reducir las fotos", orden: process.execPath, args: [TSX, "src/app/aligerar.ts", "--repo", w.repo, "--rama", "contenido", "--salida", carpetaFotos(w.id)], conToken: true }, { titulo: "Buscar las que nadie usa", orden: process.execPath, args: [TSX, "src/app/sin-usar.ts", "--repo", w.repo, "--rama", "contenido", "--salida", carpetaSinUsar(w.id)], codigosBien: [1], conToken: true }],
       resultado: { url: `/herramientas/fotos?web=${w.id}`, texto: "Ver las fotos" },
     })
   );

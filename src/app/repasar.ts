@@ -22,7 +22,7 @@ export function repasar(w: Web): { tarea?: Tarea; error?: string } {
   rmSync(copia, { recursive: true, force: true });
   const tsx = [resolve("node_modules/tsx/dist/cli.mjs")];
   const pasos: Paso[] = [
-    { titulo: "Copiar la web de hoy", orden: process.execPath, args: [resolve("src/app/clonar.mjs"), w.repo, copia] },
+    { titulo: "Copiar la web de hoy", orden: process.execPath, args: [resolve("src/app/clonar.mjs"), w.repo, copia], conToken: true },
     { titulo: "Instalar lo que necesita la web", orden: process.execPath, args: [resolve("src/app/instalar-dependencias.mjs"), copia] },
     { titulo: "Cliente Torpe", orden: process.execPath, args: [...tsx, "src/cliente-torpe/main.ts", "--web", w.config, "--copia", copia, "--nombre", nombre] },
     { titulo: "Comparar con la pasada anterior", orden: process.execPath, args: [...tsx, "src/cliente-torpe/regresion.ts", "--antes", w.resultados, "--despues", `resultados/${nombre}`, "--json", archivoRegresion(w)] },

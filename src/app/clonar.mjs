@@ -8,7 +8,7 @@ const url = `https://github.com/${repo}.git`;
 const clonar = (extra) => spawnSync("git", [...extra, "clone", "--depth", "1", url, destino], { stdio: "inherit", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }).status;
 
 if (clonar([]) === 0) process.exit(0);
-const token = process.env.GUARDIAN_TOKEN;
+const token = process.env.GITHUB_TOKEN;
 if (!token) {
   console.error("No se pudo copiar. Si el repositorio es privado, arranca la app con GITHUB_TOKEN.");
   process.exit(1);

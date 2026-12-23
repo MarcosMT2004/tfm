@@ -42,11 +42,11 @@ import { repasar } from "./repasar.js";
 import { marcar } from "./uso-real.js";
 import { aceptar, quitarAceptado } from "./aceptados.js";
 import { archivoMiniatura, encenderFotos } from "./miniatura.js";
+import { formularioProbar, probar } from "./paginas/probar.js";
+import { lineaReiniciar, vigilarCodigo } from "./version.js";
 
 /** A dónde volver tras un botón: solo pantallas de la app (nunca una dirección de fuera). */
 const volverA = (v: string | undefined, web: string) => (v && /^\/(web\/[\w-]+(\/[\w-]+)?(\?[\w=&-]*)?)?$/.test(v) ? v : `/web/${web}`);
-import { formularioProbar, probar } from "./paginas/probar.js";
-import { lineaReiniciar, vigilarCodigo } from "./version.js";
 
 const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 // Si se baja código nuevo con la app abierta, se avisa de que hay que reiniciarla (version.ts).
@@ -433,24 +433,35 @@ const RUTAS: Ruta[] = [
   }],
   [/^\/actualizar$/, "POST", (_m, req) => {
     vaciarCache();
-    return { redirigir: req.headers.referer && new URL(req.headers.referer).host === req.headers.host ? new URL(req.headers.referer).pathname : "/" };
+    const de = req.headers.referer ? URL.parse(req.headers.referer) : null; // null: no viene o no se entiende
+    return { redirigir: de?.host === req.headers.host ? enLaApp(de!.pathname) : "/" };
   }],
 ];
 
+/** Una ruta de esta app. Con dos barras delante («//otra.com»), el navegador se iría a otra web. */
+const enLaApp = (ruta: string) => `/${ruta.replace(/^\/+/, "")}`;
+
 const TABLA_MAXIMA = 12_000_000; // un Excel de hasta 8 MB o una hoja pegada con miles de filas
+
+class FormularioGrande extends Error {}
 
 /** Lee un formulario enviado (application/x-www-form-urlencoded), con un límite de tamaño. */
 function formulario(req: IncomingMessage, maximo = 100_000): Promise<Record<string, string>> {
   return new Promise((ok, mal) => {
     let cuerpo = "";
-    req.on("data", (c) => {
+    let grande = false;
+    req.setEncoding("utf-8");
+    req.on("data", (c: string) => {
+      // lo que sobra se lee y se tira: si se cortara la conexión, el navegador no enseñaría el motivo
+      if (grande) return;
       cuerpo += c;
       if (cuerpo.length > maximo) {
-        mal(new Error("Formulario demasiado grande"));
-        req.destroy();
+        grande = true;
+        cuerpo = "";
       }
     });
-    req.on("end", () => ok(Object.fromEntries(new URLSearchParams(cuerpo))));
+    req.on("end", () => (grande ? mal(new FormularioGrande("Formulario demasiado grande")) : ok(Object.fromEntries(new URLSearchParams(cuerpo)))));
+    req.on("error", mal);
   });
 }
 
@@ -486,10 +497,17 @@ function noEncontrado(): string {
 /** El nombre de lo que se descarga: con tildes va en «filename*», que es como lo entienden los navegadores. */
 export const adjunto = (nombre: string) => `attachment; filename="${nombre.normalize("NFD").replace(/[^\x20-\x7e]/g, "")}"; filename*=UTF-8''${encodeURIComponent(nombre)}`;
 
+/** Lo que el navegador no debe dejar hacer con las pantallas: meterlas en otra web o ejecutar un script que no sea de la app. */
+const PROTECCION = { "Content-Security-Policy": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'", "X-Content-Type-Options": "nosniff" };
+
 export function crearServidor() {
   return createServer(async (req, res) => {
-    const url = new URL(req.url ?? "/", "http://localhost");
     try {
+      // La app solo tiene un nombre: este ordenador. Una web puede apuntar su propio nombre a 127.0.0.1 y leerla
+      // («DNS rebinding»), pero entonces la petición llega con el nombre de esa web y aquí se queda.
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? "")) return void res.writeHead(403).end();
+      for (const [k, v] of Object.entries(PROTECCION)) res.setHeader(k, v);
+      const url = new URL(`http://localhost${enLaApp(req.url ?? "/")}`);
       // Un botón de la app solo vale pulsado desde la app: otra página abierta en el navegador no puede mandarle nada
       if (req.method === "POST" && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return void res.writeHead(403).end();
       // Mientras alguien hace la prueba con usuarios, sus clics no proponen ni apuntan nada de verdad
@@ -502,7 +520,7 @@ export function crearServidor() {
         return void res.end(readFileSync(join(ESTATICO, est[1])));
       }
       // «/web/victorcorts/» es lo mismo que «/web/victorcorts»: se quita la barra del final
-      if (url.pathname.length > 1 && url.pathname.endsWith("/")) return void res.writeHead(301, { Location: url.pathname.replace(/\/+$/, "") + url.search }).end();
+      if (url.pathname.length > 1 && url.pathname.endsWith("/")) return void res.writeHead(301, { Location: enLaApp(url.pathname.replace(/\/+$/, "")) + url.search }).end();
       const sse = url.pathname.match(/^\/tarea\/([\w-]+)\/directo$/);
       if (sse) return directo(sse[1], res);
       for (const [re, metodo, f] of RUTAS) {
@@ -511,7 +529,7 @@ export function crearServidor() {
         const r = await f(m, req, url);
         if (!r) break;
         if (r.redirigir) return void res.writeHead(303, { Location: r.redirigir }).end();
-        if (r.pdf) return void res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${r.pdf.nombre}"`, "Cache-Control": "no-store" }).end(r.pdf.datos);
+        if (r.pdf) return void res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": adjunto(r.pdf.nombre), "Cache-Control": "no-store" }).end(r.pdf.datos);
         const bajar = r.xlsx ?? r.texto;
         if (bajar) return void res.writeHead(200, { "Content-Type": r.xlsx ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/octet-stream", "Content-Disposition": adjunto(bajar.nombre), "Cache-Control": "no-store" }).end(bajar.datos);
         if (r.png) return void res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "max-age=86400" }).end(r.png);
@@ -522,6 +540,7 @@ export function crearServidor() {
       }
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(noEncontrado());
     } catch (e: any) {
+      if (e instanceof FormularioGrande) return void res.writeHead(413, { "Content-Type": "text/html; charset=utf-8" }).end(pagina({ titulo: "Demasiado grande", cuerpo: fallo("Es demasiado grande", "La app no admite un archivo o un texto de ese tamaño. No se ha cambiado nada.", ["/", "Volver a Mis webs"]) }));
       console.error(e);
       if (res.headersSent) return void res.end(); // ya se había empezado a responder: se corta, pero la app sigue viva
       res.writeHead(500, { "Content-Type": "text/html; charset=utf-8" }).end(pagina({ titulo: "Error", cuerpo: fallo("Algo ha fallado", "La pantalla no se ha podido abrir. Tus webs no se han tocado.", ["/", "Volver a Mis webs"], e?.stack ?? String(e)) }));

@@ -123,7 +123,7 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
   rmSync(copia, { recursive: true, force: true });
   const pasos: Paso[] = [];
   if (repo) {
-    pasos.push({ titulo: "Copiar la web", orden: process.execPath, args: [resolve("src/app/clonar.mjs"), repo, copia] });
+    pasos.push({ titulo: "Copiar la web", orden: process.execPath, args: [resolve("src/app/clonar.mjs"), repo, copia], conToken: true });
   } else {
     cpSync(local!, copia, { recursive: true, filter: (f) => !/[\\/](node_modules|\.git)([\\/]|$)/.test(f) });
   }

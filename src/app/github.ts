@@ -20,6 +20,8 @@ import { fechaCaducidadToken, problemasDelVigilante, type ProblemaVigilante } fr
 
 // GITHUB_API solo se cambia en las pruebas, para hablar con un GitHub de mentira
 const API = process.env.GITHUB_API ?? "https://api.github.com";
+/** Cuánto se espera a GitHub. Sin límite, una conexión colgada dejaría la pantalla cargando para siempre. */
+const ESPERA = Number(process.env.GITHUB_ESPERA ?? 60_000);
 let tokenGuardado: string | null | undefined;
 
 /** Donde la pantalla «Token de GitHub» guarda el token. No se sube a GitHub (.gitignore). */
@@ -66,6 +68,7 @@ async function pedir(ruta: string, como: "json" | "binario" | "texto" = "json"):
   const r = await fetch(ruta.startsWith("http") ? ruta : API + ruta, {
     headers: { Accept: como === "json" ? "application/vnd.github+json" : "*/*", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
     redirect: "follow",
+    signal: AbortSignal.timeout(ESPERA),
   });
   // ronda 6, mejora 1: GitHub dice en cada respuesta cuándo caduca el token (si caduca)
   const caduca = fechaCaducidadToken(r.headers.get("github-authentication-token-expiration"));
@@ -97,11 +100,16 @@ function cargarMemoria() {
 let guardando: NodeJS.Timeout | undefined;
 function guardarMemoria() {
   clearTimeout(guardando);
-  guardando = setTimeout(() => {
+  guardando = setTimeout(escribirMemoria, 200);
+  guardando.unref();
+}
+function escribirMemoria() {
+  try {
     mkdirSync(join(ARCHIVO_MEMORIA, ".."), { recursive: true });
     writeFileSync(ARCHIVO_MEMORIA, JSON.stringify(Object.fromEntries(memoria)));
-  }, 200);
-  guardando.unref();
+  } catch {
+    /* es solo una copia: con el disco lleno o el archivo bloqueado, la app sigue con lo que tiene en memoria */
+  }
 }
 
 // Lo que falla también se recuerda (solo en memoria): si no, un repositorio que el token no puede ver se
@@ -178,14 +186,14 @@ export function vaciarCache() {
   fallos.clear();
   fallosRecientes.clear(); // «Actualizar» vuelve a intentar también lo que falló
   masViejo = 0;
-  if (existsSync(ARCHIVO_MEMORIA)) writeFileSync(ARCHIVO_MEMORIA, "{}");
+  escribirMemoria();
 }
 
 /** Guarda el token en este ordenador y comprueba que GitHub lo acepta. Devuelve el usuario o un error. */
 export async function guardarToken(t: string): Promise<{ usuario?: string; error?: string }> {
   t = t.trim();
   if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) return { error: "Eso no parece un token de GitHub: empieza por «github_pat_» o «ghp_»." };
-  const r = await fetch(`${API}/user`, { headers: { Authorization: `Bearer ${t}`, "User-Agent": "guardian-app", Accept: "application/vnd.github+json" } }).catch(() => undefined);
+  const r = await fetch(`${API}/user`, { headers: { Authorization: `Bearer ${t}`, "User-Agent": "guardian-app", Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(ESPERA) }).catch(() => undefined);
   if (!r) return { error: "No se ha podido llegar a GitHub. Mira la conexión a internet." };
   if (r.status === 401) return { error: "GitHub dice que ese token no vale (puede que haya caducado o esté mal copiado)." };
   const usuario = r.ok ? ((await r.json()) as any).login : undefined;
@@ -194,12 +202,6 @@ export async function guardarToken(t: string): Promise<{ usuario?: string; error
   tokenGuardado = t;
   olvidarLoLeido();
   return { usuario };
-}
-
-export function borrarToken() {
-  if (existsSync(ARCHIVO_TOKEN)) writeFileSync(ARCHIVO_TOKEN, "");
-  tokenGuardado = undefined;
-  olvidarLoLeido();
 }
 
 async function existe(ruta: string): Promise<boolean> {
@@ -263,8 +265,16 @@ export async function historial(repo: string, cuantas = 25): Promise<Paso[]> {
   return Promise.all((datos.workflow_runs as any[]).map((run) => paso(repo, run)));
 }
 
-const CACHE = "datos/cache";
 const fallosRecientes = new Map<number, number>();
+
+/** Lo guardado de una ejecución. Si el archivo se quedó a medias (un apagón), como si no estuviera: se vuelve a leer. */
+function leerGuardado(archivo: string): any {
+  try {
+    return JSON.parse(readFileSync(archivo, "utf-8"));
+  } catch {
+    return undefined;
+  }
+}
 
 async function paso(repo: string, run: any): Promise<Paso> {
   const base: Paso = {
@@ -289,9 +299,9 @@ async function paso(repo: string, run: any): Promise<Paso> {
     return { ...base, estado: "error", error: await errorDe(repo, run).catch(() => undefined) };
   }
 
-  const archivo = join(CACHE, repo.replace("/", "__"), `${run.id}.json`);
-  if (existsSync(archivo)) {
-    const guardado = JSON.parse(readFileSync(archivo, "utf-8"));
+  const archivo = join(CACHE_DIR, repo.replace("/", "__"), `${run.id}.json`);
+  const guardado = leerGuardado(archivo);
+  if (guardado) {
     // los guardados antes del 12-12 sin aviso ni motivo se vuelven a leer (podían ser un fallo de GitHub o un «agrupado»)
     // y los errores sin explicar (antes del 12-12 por la noche)
     const viejo = (!guardado.resultado && !guardado.sinAviso && guardado.estado !== "agrupado") || (guardado.estado === "error" && !guardado.error);
@@ -322,7 +332,7 @@ async function paso(repo: string, run: any): Promise<Paso> {
   const sinAviso: Paso["sinAviso"] = fallo ? "error" : !resultado && !agrupado ? "no-guardado" : undefined;
   const extra = { estado: estadoFinal, resultado, ...(sinAviso ? { sinAviso } : {}), ...(error && !error.frenado ? { error } : {}) };
   if (!fallo) {
-    mkdirSync(join(CACHE, repo.replace("/", "__")), { recursive: true });
+    mkdirSync(join(CACHE_DIR, repo.replace("/", "__")), { recursive: true });
     writeFileSync(archivo, JSON.stringify(extra));
   }
   return { ...base, ...extra };
@@ -374,7 +384,10 @@ export async function arregloDeEjecucion(repo: string, id: number, rama = "conte
   for (const [ruta, datos] of zip) if (ruta.startsWith("arreglo/") && ruta !== "arreglo/arreglo.json") archivos.set(ruta.slice("arreglo/".length), datos);
   const cambiados: string[] = [];
   for (const [ruta, huella] of Object.entries(a.huellas)) {
-    const ahora = await pedir(`/repos/${repo}/contents/${ruta.split("/").map(encodeURIComponent).join("/")}?ref=${rama}`).catch(() => undefined);
+    const ahora = await pedir(`/repos/${repo}/contents/${enDireccion(ruta)}?ref=${rama}`).catch((e) => {
+      if (e instanceof ErrorGitHub && e.estado === 404) return undefined; // el cliente lo ha borrado
+      throw e;
+    });
     if (ahora?.sha !== huella) cambiados.push(ruta);
   }
   return { archivos, frases: frasesDelArreglo(a), cambiados };
@@ -476,10 +489,14 @@ async function enviar(ruta: string, metodo: "POST" | "PATCH" | "DELETE", cuerpo?
     method: metodo,
     headers: { Accept: "application/vnd.github+json", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    signal: AbortSignal.timeout(ESPERA),
   });
   if (!r.ok) throw new ErrorGitHub(r.status, `GitHub respondió ${r.status} a ${metodo} ${ruta}: ${(await r.text()).slice(0, 200)}`);
   return r.status === 204 ? {} : r.json();
 }
+
+/** La ruta de un archivo dentro de una dirección: un nombre con «#», «?» o tildes también vale. */
+const enDireccion = (ruta: string) => ruta.split("/").map(encodeURIComponent).join("/");
 
 /**
  * Un archivo de texto de la web (rama main), o undefined si no está. Con `fresco`, sin usar lo guardado:
@@ -487,8 +504,10 @@ async function enviar(ruta: string, metodo: "POST" | "PATCH" | "DELETE", cuerpo?
  */
 export async function leerArchivo(repo: string, ruta: string, rama = "main", fresco = false): Promise<string | undefined> {
   try {
-    const camino = `/repos/${repo}/contents/${ruta}?ref=${rama}`;
+    const camino = `/repos/${repo}/contents/${enDireccion(ruta)}?ref=${rama}`;
     const r = fresco ? await pedir(camino) : await pedirConCache(camino, 300);
+    // de más de 1 MB, GitHub no manda el contenido aquí (llega vacío): se pide aparte
+    if (r.encoding === "none") return (await leerBinario(repo, r.sha)).toString("utf-8");
     return Buffer.from(r.content, "base64").toString("utf-8");
   } catch (e) {
     if (e instanceof ErrorGitHub && e.estado === 404) return undefined;

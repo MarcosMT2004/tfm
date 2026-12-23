@@ -51,7 +51,7 @@ export function ponerPanelTarea(v: Record<string, string>): { tarea?: Tarea; err
   const pasos: Paso[] = [];
   if (repo) {
     rmSync(copia, { recursive: true, force: true });
-    pasos.push({ titulo: "Copiar la web", orden: process.execPath, args: [resolve("src/app/clonar.mjs"), repo, copia] });
+    pasos.push({ titulo: "Copiar la web", orden: process.execPath, args: [resolve("src/app/clonar.mjs"), repo, copia], conToken: true });
   }
   pasos.push({ titulo: "Crear el panel y comprobar que se ve igual", orden: process.execPath, args: [TSX, "src/panelizar/main.ts", "--origen", de, "--salida", salida, "--nombre", nombre, "--informe", join(PANELES, id)] });
   return { tarea: lanzar({ titulo: `Ponerle panel a ${nombre}`, webId: tareaId, pasos, resultado: { url: `/herramientas/panel/${id}`, texto: "Ver el panel" } }) };

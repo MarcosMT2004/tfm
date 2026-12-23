@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { createInterface } from "node:readline";
 import { token } from "./github.js";
 
 export interface Paso {
@@ -15,6 +16,8 @@ export interface Paso {
   cwd?: string;
   /** Códigos de salida que no son un error (el Guardián sale con 1 cuando frena un cambio). */
   codigosBien?: number[];
+  /** Este paso lee GitHub y necesita el token. Los demás no lo reciben: pueden ejecutar código de una web ajena. */
+  conToken?: boolean;
 }
 
 export type EstadoTarea = "esperando" | "en-curso" | "bien" | "mal";
@@ -94,24 +97,15 @@ async function correr(t: Tarea) {
     const p = t.pasos[i];
     escribir(t, `== ${p.titulo}`);
     const codigo = await new Promise<number>((ok) => {
-      const hijo = spawn(p.orden, p.args, { cwd: p.cwd, env: { ...process.env, FORCE_COLOR: "0", GUARDIAN_TOKEN: token() ?? "" } });
-      let resto = "";
-      const leer = (b: Buffer) => {
-        const texto = resto + b.toString("utf-8").replace(/\x1b\[[0-9;]*m/g, "");
-        const lineas = texto.split(/\r?\n/);
-        resto = lineas.pop() ?? "";
-        for (const l of lineas) escribir(t, l);
-      };
-      hijo.stdout.on("data", leer);
-      hijo.stderr.on("data", leer);
+      const { GITHUB_TOKEN, GH_TOKEN, ...sinToken } = process.env;
+      const hijo = spawn(p.orden, p.args, { cwd: p.cwd, env: { ...sinToken, FORCE_COLOR: "0", ...(p.conToken ? { GITHUB_TOKEN: token() ?? "" } : {}) } });
+      // un lector para cada salida: junta los trozos hasta tener la línea entera (y no parte las tildes)
+      for (const salida of [hijo.stdout, hijo.stderr]) createInterface({ input: salida }).on("line", (l) => escribir(t, l.replace(/\x1b\[[0-9;]*m/g, "")));
       hijo.on("error", (e) => {
         escribir(t, `No se pudo lanzar «${p.orden}»: ${e.message}`);
         ok(127);
       });
-      hijo.on("close", (c) => {
-        if (resto) escribir(t, resto);
-        ok(c ?? 1);
-      });
+      hijo.on("close", (c) => ok(c ?? 1));
     });
     if (codigo !== 0 && !(p.codigosBien ?? []).includes(codigo)) {
       escribir(t, `✗ «${p.titulo}» ha fallado (código ${codigo}).`);
