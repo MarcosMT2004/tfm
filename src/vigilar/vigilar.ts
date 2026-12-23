@@ -8,7 +8,7 @@
 //
 //   npx tsx src/vigilar/vigilar.ts --webs vigilar.json [--informe informe.md] [--json vigilancia.json]
 import { readFileSync, writeFileSync } from "node:fs";
-import { caducidadCertificado, caducidadDominio, comprobarEnlaces, cuandoCaduca, enlacesDeFuera, mismoSitio } from "../app/salud.js";
+import { caducidadCertificado, caducidadDominio, comprobarEnlaces, cuandoCaduca, enlacesDeFuera, mismoSitio, noDejaMirar } from "../app/salud.js";
 import { contenidoCaducado, textoVisible } from "./caducado.js";
 import { frasesQueFaltan, paginaDelAlojamiento } from "./frases.js";
 
@@ -35,8 +35,6 @@ export interface Vigilancia extends WebVigilada {
 const DIA = 86_400_000;
 const MAX_PAGINAS = 20; // las del sitemap (o las enlazadas desde la portada), para no tardar
 const SEGUNDOS = 15;
-// códigos con los que las redes sociales contestan a un programa aunque el enlace esté bien
-const NO_CUENTAN = /da error (401|403|429|999)\b/;
 
 const mismaWeb = (u: URL, base: string) => mismoSitio(u.hostname, new URL(base).hostname);
 /** Una dirección de la propia web, escrita siempre igual («www» o no, como en `base`): así no se mira dos veces. */
@@ -140,7 +138,7 @@ export async function vigilarWeb(w: WebVigilada, o: { sinCertificado?: boolean; 
   for (const r of await comprobarEnlaces(internos, SEGUNDOS)) avisos.push({ grave: true, que: `un enlace de la web lleva a ${corta(r.url, w.url)}, que ${r.porque}` });
   const fuera = [...new Set([...paginas.values()].flatMap((h) => enlacesDeFuera(h, w.url)))].slice(0, 40);
   mirado.enlaces = internos.length + fuera.length;
-  for (const r of (await comprobarEnlaces(fuera, SEGUNDOS)).filter((x) => !NO_CUENTAN.test(x.porque))) avisos.push({ grave: false, que: `un enlace a otra web ya no funciona: ${r.url} (${r.porque})` });
+  for (const r of (await comprobarEnlaces(fuera, SEGUNDOS)).filter((x) => !noDejaMirar(x))) avisos.push({ grave: false, que: `un enlace a otra web ya no funciona: ${r.url} (${r.porque})` });
 
   // 4. Formularios: que tengan a dónde enviar. NO se envían (le llegaría al cliente un mensaje de verdad).
   const forms = [...paginas.values()].flatMap((h) => formularios(h, w.url));

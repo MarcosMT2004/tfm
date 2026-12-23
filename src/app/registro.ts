@@ -30,6 +30,15 @@ export function leerWebs(archivo = ARCHIVO): Web[] {
   return JSON.parse(readFileSync(archivo, "utf-8")).webs;
 }
 
+/** La configuración de la web (.guardian.json) que hay en este ordenador. Si falta o está mal escrita, como si no tuviera nada puesto: ninguna pantalla se cae por eso. */
+export function configDe(web: Pick<Web, "config">): any {
+  try {
+    return web.config && existsSync(web.config) ? JSON.parse(readFileSync(web.config, "utf-8")) : {};
+  } catch {
+    return {};
+  }
+}
+
 export function buscarWeb(id: string, archivo = ARCHIVO): Web | undefined {
   return leerWebs(archivo).find((w) => w.id === id);
 }

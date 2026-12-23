@@ -22,6 +22,8 @@ export interface Cliente {
   siguiente?: { que: string; fecha: string };
   pagos: Pago[];
   cuota?: { centimos: number; desde: string; pagadas: string[] }; // meses «2026-12»
+  /** Lo que se cobró de cuota cada mes, en céntimos: si después sube o se quita, lo ya cobrado no cambia. */
+  cobradas?: Record<string, number>;
   /** El último que se le hizo: su precio (con IVA) y lo que se puso en la pantalla, para volver a abrirlo. */
   presupuesto?: { centimos: number; aCuenta: number; cuota: number; fecha: string; pantalla: string; valores: Record<string, string> };
   /** Cuándo se renueva el dominio (cada año, el mismo día). */
@@ -66,6 +68,9 @@ export function cuotasPendientes(c: Cliente, hoy: string): string[] {
   }
   return meses;
 }
+
+/** Lo cobrado de cuota, mes a mes. Lo que se apuntó antes de guardar el precio de cada mes cuenta con el de ahora. */
+export const cuotasCobradas = (c: Cliente): Record<string, number> => ({ ...Object.fromEntries((c.cuota?.pagadas ?? []).map((m) => [m, c.cuota!.centimos])), ...c.cobradas });
 
 /** La próxima renovación del dominio a partir de hoy. */
 export function proximaRenovacion(c: Cliente, hoy: string): string | undefined {
@@ -112,6 +117,6 @@ export function cuentasDe(cs: Cliente[], hoy: string): { deben: number; alMes: n
   return {
     deben: suma(vivos.map((c) => suma(c.pagos.filter((p) => !p.pagado && p.vence && p.vence <= hoy).map((p) => p.centimos)) + cuotasPendientes(c, hoy).length * (c.cuota?.centimos ?? 0))),
     alMes: suma(vivos.map((c) => c.cuota?.centimos ?? 0)),
-    cobrado: suma(cs.map((c) => suma(c.pagos.filter((p) => p.pagado?.startsWith(ano)).map((p) => p.centimos)) + (c.cuota?.pagadas.filter((m) => m.startsWith(ano)).length ?? 0) * (c.cuota?.centimos ?? 0))),
+    cobrado: suma(cs.map((c) => suma(c.pagos.filter((p) => p.pagado?.startsWith(ano)).map((p) => p.centimos)) + suma(Object.entries(cuotasCobradas(c)).filter(([m]) => m.startsWith(ano)).map(([, n]) => n)))),
   };
 }

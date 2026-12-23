@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { htmlDelCorreo } from "../../guardian/correo.js";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora, guardadosEnElPanel, revisandoOtro } from "../estado.js";
+import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, explicarErrorGitHub, frenadosAhora, guardadosEnElPanel, revisandoOtro, sinHistorial } from "../estado.js";
 import { explicarCausa, juntarFallos, leerReglas, reglaLegible, type Regla } from "../explicar.js";
 import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, historial, lanzarFlujo, leerArchivo, releer, type Paso, propuestaAbierta, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { avisoPublicada, semaforo, TONO_LUZ } from "../semaforo.js";
@@ -19,7 +19,7 @@ import { agruparPorTipo, nombreEnElPanel, type TipoDeRegla } from "../reglas-por
 import { juntarReglas, reglasRapidas } from "../../cliente-torpe/reglas-rapidas.js";
 import { arreglosLocalizados, bloqueCss, hojaPrincipal } from "../arreglo-css.js";
 import { leerMarcas } from "../uso-real.js";
-import { leerWebs, Web } from "../registro.js";
+import { configDe, leerWebs, Web } from "../registro.js";
 import { comparar } from "../../cliente-torpe/comparar.js";
 import { contarPendientes, pendientes } from "../bandeja.js";
 import { pendientesDeClientes } from "./clientes.js";
@@ -194,7 +194,7 @@ export function ficha(e: EstadoWeb, actual: Pestana, cuerpo: Html, titulo?: stri
         <div>
           <h1 class="titulo-web">${inicial(w.nombre)}${w.nombre}</h1>
           <p class="subtitulo estado-web">${estado(e.tono, e.frase)}${w.repo ? html`<a class="repo" href="https://github.com/${w.repo}">${w.repo}</a>` : ""}</p>
-          ${e.tono === "mal" || !e.detalle || (actual === "resumen" && e.sinRevisar) ? "" : html`<p class="nota">${e.detalle.replace(/\.$/, "")}.</p>`}
+          ${e.tono === "mal" || !e.detalle || (actual === "resumen" && (e.sinRevisar || sinHistorial(e))) ? "" : html`<p class="nota">${e.detalle.replace(/\.$/, "")}.</p>`}
         </div>
         <div class="acciones">${w.url ?? e.publicacion?.web ? html`<a class="boton" href="${w.url ?? e.publicacion?.web}">Abrir la web</a>` : ""}${w.copia || w.config ? html`<a class="boton" href="/probar?web=${w.id}">Probar un cambio</a>` : ""}</div>
       </div>
@@ -230,7 +230,7 @@ export function comprobaciones(e: EstadoWeb, vigilancias: Vigilancia[] = []): { 
   const [valor, tono]: [string, Tono] = pub && !pub.responde ? ["No responde", "mal"] : visto ? [mayuscula(visto.que), visto.grave ? "mal" : "aviso"] : pub?.alDia === false ? ["Responde, con una versión vieja", "aviso"] : ["Funciona", "bien"];
   if (pub?.web) lista.push({ que: "La web en internet", valor, tono, enlace: pub.web });
   if (pub && pub.tipo !== "nada") lista.push({ que: "Última publicación", valor: mayuscula(PUBLICACION[pub.tipo][0]), tono: PUBLICACION[pub.tipo][1], enlace: pub.url });
-  if (!e.repo) return lista;
+  if (!e.repo || sinHistorial(e)) return lista;
   if (!e.repo.guardianInstalado) return [...lista, { que: "Guardián", valor: "No está instalado", tono: "neutro" }];
   lista.push({ que: "Guardián", valor: e.alDia === false ? "Hay una versión nueva" : "Al día", tono: e.alDia === false ? "acento" : "bien" });
   const protegido = e.repo.ramaContenido && e.repo.ramaPrincipal === "contenido";
@@ -259,7 +259,9 @@ export function porHacer(e: EstadoWeb, salud: { que: string; valor: string; tono
   const urgentes = ps.filter((p) => p.urgencia < 3 && p.tono !== "acento").length;
   const visto = ps.filter((p) => p.tono === "acento").length; // esperan tu visto bueno: no hay nada roto
   const mejoras = ps.length - urgentes - visto;
-  const cabeza = urgentes
+  const cabeza = sinHistorial(e)
+    ? fallo("No se puede leer el historial", `${mayuscula(e.errorGitHub!)}. La web sigue protegida: solo falla esta pantalla.`, ["/token", "Revisar la conexión"], e.errorGitHubTecnico)
+    : urgentes
     ? bloque(ps.some((p) => p.urgencia === 1 && p.tono !== "acento") ? "mal" : "aviso", ICONO_ORDEN, `Hay ${cuantos(urgentes, "cosa", "cosas")} que arreglar`, "Es lo primero de la lista. El botón lo arregla o te lleva al sitio exacto.")
     : visto
       ? bloque("marca", ICONO_ORDEN, `${cuantos(visto, "cambio espera", "cambios esperan")} tu visto bueno`, "No hay nada roto. Míralo y, si está bien, se publica con un clic.")
@@ -534,7 +536,7 @@ export async function correoWeb(w: Web, id: number): Promise<string | undefined>
   if (!p?.resultado || !["frenado", "publicado-con-avisos"].includes(p.resultado.veredicto)) return undefined; // los demás no llevan correo
   const frenado = p.resultado.veredicto === "frenado";
   // el mismo correo que manda el Guardián; las imágenes adjuntas solo están en el de verdad
-  const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
+  const cfg = configDe(w);
   const correo = htmlDelCorreo({ web: w.nombre, avisos: p.resultado.avisos, cambios: p.resultado.cambios, panel: w.repo && panelDe(w.repo), marca: cfg.marca });
   return ficha(
     e,
@@ -797,7 +799,7 @@ export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
         estado === 401 || estado === 403
           ? fallo("GitHub no deja lanzar «Deshacer»", "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message)
           : estado === 404 || estado === 422
-            ? fallo("Esta web no tiene el «Deshacer» nuevo", "Pon al día el Guardián de esta web (pestaña «Instalar») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
+            ? fallo("Esta web no tiene el «Deshacer» nuevo", "Pon al día el Guardián de esta web (pestaña «Guardián») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message)
             : fallo("No se ha podido deshacer", err.message, [`/web/${w.id}/historial`, "Volver al historial"]);
     }
   return ficha(e, "historial", cuerpo, `Deshacer · ${w.nombre}`);
@@ -837,10 +839,11 @@ function saludReciente(web?: string): Promise<string> {
  * con mucho movimiento (o uno anterior) salga entero.
  */
 async function hojaDelMes(w: Web, e: EstadoWeb, mes: string): Promise<string> {
-  const cfg = w.config && existsSync(w.config) ? JSON.parse(readFileSync(w.config, "utf-8")) : {};
+  const cfg = configDe(w);
   const carpeta = w.copia ?? (w.config ? dirname(w.config) : ".");
-  const pasos = w.repo ? await historial(w.repo, 100).catch(() => e.pasos) : e.pasos;
-  const md = informeMensual(w.nombre, mes, pasos) + (await saludReciente(e.repo?.web));
+  // sin poder leer el historial no se hace: le diría al cliente «No has hecho cambios este mes»
+  const pasos = w.repo && e.repo?.guardianInstalado ? await historial(w.repo, 100) : e.pasos;
+  const md = informeMensual(w.nombre, mes, pasos) + (await saludReciente(w.url ?? e.repo?.web));
   return htmlDelInforme(md, cfg.marca ?? {}, carpeta, cifrasDelMes(mes, pasos));
 }
 
@@ -850,7 +853,10 @@ export async function informeMensualPdf(w: Web, pedido?: string): Promise<{ dato
   const temporal = mkdtempSync(join(tmpdir(), "informe-"));
   try {
     const salida = join(temporal, "informe.pdf");
-    await pdfDelInforme(await hojaDelMes(w, await estadoWeb(w), mes), salida);
+    const hoja = await hojaDelMes(w, await estadoWeb(w), mes).catch((err) => {
+      throw new Error(`No se ha podido leer el historial de la web: ${err.message}`);
+    });
+    await pdfDelInforme(hoja, salida);
     return { datos: readFileSync(salida), nombre: `informe-${w.id}-${mes}.pdf` };
   } finally {
     rmSync(temporal, { recursive: true, force: true });
@@ -863,6 +869,9 @@ export async function mensualWeb(w: Web, pedido?: string): Promise<string> {
   // el informe se manda con el mes ya acabado: hace falta poder ir a los anteriores
   const hoy = mesValido();
   const meses = [0, 1, 2].map((n) => new Date(Date.UTC(Number(hoy.slice(0, 4)), Number(hoy.slice(5)) - 1 - n, 1)).toISOString().slice(0, 7));
+  const hoja = await hojaDelMes(w, e, mes).catch((err) => err as Error);
+  if (typeof hoja !== "string")
+    return ficha(e, "historial", fallo("No se puede hacer el informe", `${mayuscula(explicarErrorGitHub(hoja, w.repo ?? ""))}. Sin leer los cambios del mes, le diría al cliente cosas que no son.`, ["/token", "Revisar la conexión"], hoja.message), `Informe del mes · ${w.nombre}`);
   return ficha(
     e,
     "historial",
@@ -875,7 +884,7 @@ export async function mensualWeb(w: Web, pedido?: string): Promise<string> {
           <p class="nota">Con el flujo «Informe del mes» instalado en la web, el día 1 te llega solo por correo.</p>
           <p><a href="/web/${w.id}/historial">← Volver al historial</a></p>
         </div>
-        <div class="hoja-previa hoja-mes"><iframe title="Informe de ${nombreDelMes(mes)}" srcdoc="${await hojaDelMes(w, e, mes)}" sandbox></iframe></div>
+        <div class="hoja-previa hoja-mes"><iframe title="Informe de ${nombreDelMes(mes)}" srcdoc="${hoja}" sandbox></iframe></div>
       </div>`,
     `Informe del mes · ${w.nombre}`,
   );

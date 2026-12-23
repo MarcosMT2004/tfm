@@ -28,6 +28,9 @@ export function enlacesDeFuera(html: string, base: string): string[] {
   return [...salida];
 }
 
+/** Las redes sociales contestan con estos códigos a un programa aunque el enlace esté bien: no se puede decir que esté roto. */
+export const noDejaMirar = (r: { porque: string }) => /da error (401|403|429|999)\b/.test(r.porque);
+
 /** Pide cada enlace (primero solo la cabecera; si el servidor no la acepta, la página) y dice cuáles fallan. */
 export async function comprobarEnlaces(urls: string[], segundos = 10): Promise<{ url: string; porque: string }[]> {
   const pedir = (url: string, method: string) => fetch(url, { method, redirect: "follow", signal: AbortSignal.timeout(segundos * 1000) });
@@ -95,7 +98,7 @@ export function seccionSalud(o: { hoy: Date; certificado?: Date; dominio?: Date;
   if (!o.mirados) l.push("- No hay enlaces a otras webs que mirar.");
   else if (!o.rotos.length) l.push(o.mirados === 1 ? "- El enlace a otra web funciona." : `- Los ${o.mirados} enlaces a otras webs funcionan.`);
   else {
-    l.push(`- ⚠️ ${o.rotos.length} de ${o.mirados} enlaces a otras webs ya no funcionan:`);
+    l.push(o.mirados === 1 ? "- ⚠️ El único enlace a otra web ya no funciona:" : `- ⚠️ ${o.rotos.length} de ${o.mirados} enlaces a otras webs ya no ${o.rotos.length === 1 ? "funciona" : "funcionan"}:`);
     for (const r of o.rotos) l.push(`  - ${r.url} (${r.porque})`);
   }
   l.push("");
@@ -110,7 +113,7 @@ export async function saludDeLaWeb(direccion?: string): Promise<string> {
     const enlaces = enlacesDeFuera(portada, direccion).slice(0, 40);
     const host = new URL(direccion).hostname;
     const [rotos, certificado, dominio] = await Promise.all([comprobarEnlaces(enlaces), caducidadCertificado(host), caducidadDominio(host)]);
-    return "\n" + seccionSalud({ hoy: new Date(), certificado, dominio, rotos, mirados: enlaces.length });
+    return "\n" + seccionSalud({ hoy: new Date(), certificado, dominio, rotos: rotos.filter((r) => !noDejaMirar(r)), mirados: enlaces.length });
   } catch {
     return "";
   }

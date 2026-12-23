@@ -128,6 +128,10 @@ function terminar(t: Tarea, estado: EstadoTarea) {
   t.fin = Date.now();
   escribir(t, estado === "bien" ? "✓ Terminado." : "Se ha parado.");
   const { lineas, alAcabar, ...guardar } = t;
-  writeFileSync(join(CARPETA, `${t.id}.json`), JSON.stringify(guardar, null, 2));
+  try {
+    writeFileSync(join(CARPETA, `${t.id}.json`), JSON.stringify(guardar, null, 2));
+  } catch {
+    /* disco lleno o archivo bloqueado: la tarea ha acabado igual, y la app no se puede caer por esto */
+  }
   avisos.emit(`fin:${t.id}`, estado);
 }

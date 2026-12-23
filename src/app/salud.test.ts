@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { comprobarEnlaces, dominioDe, enlacesDeFuera, fechaDeRdap, seccionSalud } from "./salud.js";
+import { comprobarEnlaces, dominioDe, enlacesDeFuera, fechaDeRdap, noDejaMirar, saludDeLaWeb, seccionSalud } from "./salud.js";
 
 test("enlacesDeFuera: solo los que van a otras webs, sin repetir, sin correo ni teléfono", () => {
   const html = `<a href="/contacto">c</a><a href="https://instagram.com/x">i</a><a href="https://mi-web.es/obras">propia</a>
@@ -65,4 +65,28 @@ test("dominioDe: lo que se registra, también con terminaciones de dos partes", 
 
 test("enlacesDeFuera: la propia web con «www» no es otra web", () => {
   assert.deepEqual(enlacesDeFuera('<a href="https://www.mi-web.es/obras">propia</a>', "https://mi-web.es/"), []);
+});
+
+test("salud de la web: Instagram o LinkedIn contestan 429, 403 o 999 a un programa; eso no es un enlace roto", async () => {
+  for (const codigo of [401, 403, 429, 999]) assert.ok(noDejaMirar({ porque: `da error ${codigo}` }));
+  assert.ok(!noDejaMirar({ porque: "da error 404" }));
+  const s = createServer((req, res) => {
+    const puerto = (s.address() as AddressInfo).port;
+    if (req.url === "/") return void res.end(`<a href="http://localhost:${puerto}/instagram">i</a><a href="http://localhost:${puerto}/viejo">v</a>`);
+    res.statusCode = req.url === "/instagram" ? 429 : 404;
+    res.end();
+  }).listen(0);
+  await new Promise((ok) => s.once("listening", ok));
+  try {
+    const t = await saludDeLaWeb(`http://127.0.0.1:${(s.address() as AddressInfo).port}/`);
+    assert.doesNotMatch(t, /instagram/);
+    assert.match(t, /viejo \(da error 404\)/);
+  } finally {
+    s.close();
+  }
+});
+
+test("seccionSalud: con un solo enlace, en singular", () => {
+  const t = seccionSalud({ hoy: new Date(), rotos: [{ url: "https://viejo.example/p", porque: "da error 404" }], mirados: 1 });
+  assert.match(t, /El único enlace a otra web ya no funciona/);
 });

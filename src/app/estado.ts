@@ -1,13 +1,13 @@
 // El estado de una web en una frase, juntando lo que dice GitHub (¿está el Guardián?, ¿qué pasó con el
 // último cambio?) y lo que dejó el Cliente Torpe (informe y reglas).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { actualizacionesAbiertas, propuestaAbierta, cabezaDeRama, conMemoria, correoAlCliente, ejecucionesDe, ErrorGitHub, EstadoRepo, estadoCorreo, estadoFlujo, estadoRepo, historial, leerArchivo, Paso, ramasViejas, token } from "./github.js";
 import { cambioSinRevisar } from "./vigilante.js";
 import { estadoPublicacion, mirarWebPublicada, ultimaFallida, type TipoPublicacion } from "./publicado.js";
 import { avisoDirectos } from "./directos.js";
 import { leerResumen } from "./explicar.js";
-import type { Web } from "./registro.js";
+import { configDe, type Web } from "./registro.js";
 import { apuntarTono, haceCuanto, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
 import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
@@ -57,6 +57,9 @@ export interface EstadoWeb {
 
 /** Los cambios del cliente (rama contenido) que el Guardián ya terminó de revisar. */
 export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && !["en-curso", "sin-cambios", "agrupado"].includes(p.estado));
+
+/** GitHub deja leer la web, pero no sus cambios (al token le falta «Actions» o hay un corte): no se sabe cómo está, que no es lo mismo que estar bien. */
+export const sinHistorial = (e: Pick<EstadoWeb, "repo" | "errorGitHub" | "pasos">) => !!e.repo?.guardianInstalado && !!e.errorGitHub && !e.pasos.length;
 
 /** El cliente ha guardado algo más y se está revisando: el visto bueno al cambio de antes ya no publicaría nada. */
 export const revisandoOtro = (pasos: Paso[]) => pasos.find((p) => p.rama === "contenido")?.estado === "en-curso";
@@ -203,6 +206,7 @@ function frase(e: EstadoWeb): Frase {
   if (!e.repo) return { frase: e.errorGitHub ? "No se pudo leer GitHub" : "Sin repositorio", detalle: e.errorGitHub ? `${torpe}. ${e.errorGitHub}` : torpe, tono: "neutro" };
   if (!e.repo.guardianInstalado) return { frase: "Sin Guardián", detalle: e.resumen && e.reglas && e.reglasSinPoner === 0 ? `Su panel ya tiene las reglas. Sin ellas, el cliente podía romperla de ${e.resumen.rompenRealistas} formas` : torpe, tono: "neutro" };
   if (!e.repo.ramaContenido) return { frase: "Guardián a medias", detalle: "Falta la rama «contenido», donde guarda el cliente", tono: "aviso" };
+  if (sinHistorial(e)) return { frase: "No se pudo leer el historial", detalle: e.errorGitHub!, tono: "neutro" };
   const cambios = cambiosDelCliente(e.pasos);
   const ultimo = cambios[0];
   const enCurso = e.pasos.find((p) => p.rama === "contenido" && p.estado === "en-curso");
@@ -239,8 +243,8 @@ async function publicacion(web: Web, e: EstadoWeb): Promise<EstadoWeb["publicaci
   if (url) {
     // Si la web se publica tal cual desde la raíz del repositorio, su portada tiene que ser la de main. Si se
     // genera al publicar (la de Víctor), no: el index.html guardado en main puede ser viejo sin que pase nada.
-    const cfg = web.config && existsSync(web.config) ? JSON.parse(readFileSync(web.config, "utf-8")) : undefined;
-    const portada = cfg?.salida === "." && !cfg.construir?.trim() ? await leerArchivo(repo, "index.html").catch(() => undefined) : undefined;
+    const cfg = configDe(web);
+    const portada = cfg.salida === "." && !cfg.construir?.trim() ? await leerArchivo(repo, "index.html").catch(() => undefined) : undefined;
     const m = await conMemoria(`web:${url}`, 120, () => mirarWebPublicada(url, portada));
     Object.assign(r, { web: url, responde: m.responde, alDia: m.alDia });
   }

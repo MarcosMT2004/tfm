@@ -196,9 +196,9 @@ const RUTAS: Ruta[] = [
   [/^\/herramientas\/aviso$/, "GET", async (_m, _r, url) => ({ html: await paginaAviso(url.searchParams.get("web") ?? undefined) })],
   [/^\/herramientas\/aviso$/, "POST", async (_m, req) => ({ html: await proponerAviso(await formulario(req)) })],
   [/^\/herramientas\/tiempo$/, "GET", async (_m, _r, url) => ({ html: await paginaTiempo(url.searchParams.get("web") ?? undefined, url.searchParams.get("version") ?? undefined) })],
-  [/^\/herramientas\/tiempo$/, "POST", async (_m, req) => ({ html: await proponerRecuperar(await formulario(req)) })],
+  [/^\/herramientas\/tiempo$/, "POST", async (_m, req) => ({ html: await proponerRecuperar(await formulario(req, LISTA_LARGA)) })],
   [/^\/herramientas\/buscar$/, "GET", async (_m, _r, url) => ({ html: await paginaBuscar(Object.fromEntries(url.searchParams)) })],
-  [/^\/herramientas\/buscar$/, "POST", async (_m, req) => ({ html: await proponerCambio(await formulario(req)) })],
+  [/^\/herramientas\/buscar$/, "POST", async (_m, req) => ({ html: await proponerCambio(await formulario(req, LISTA_LARGA)) })],
   [/^\/herramientas\/excel$/, "GET", async (_m, _r, url) => ({ html: await paginaExcel({ web: url.searchParams.get("web") ?? "", destino: url.searchParams.get("destino") ?? "" }) })],
   [/^\/herramientas\/excel$/, "POST", async (_m, req) => ({ html: await paginaExcel(await formulario(req, TABLA_MAXIMA)) })],
   [/^\/herramientas\/excel\/proponer$/, "POST", async (_m, req) => ({ html: await proponerExcel(await formulario(req, TABLA_MAXIMA)) })],
@@ -365,8 +365,8 @@ const RUTAS: Ruta[] = [
     const h = paginaMudanzaDe(m[1]);
     return h ? { html: h } : undefined;
   }],
-  [/^\/herramientas\/mudanza\/[\w.-]+\/archivo$/, "POST", async (_m, req) => ({ texto: archivoMudanza(await formulario(req)) })],
-  [/^\/herramientas\/mudanza\/([\w.-]+)\/proponer$/, "POST", async (m, req) => ({ html: await proponerMudanza(m[1], await formulario(req)) })],
+  [/^\/herramientas\/mudanza\/[\w.-]+\/archivo$/, "POST", async (_m, req) => ({ texto: archivoMudanza(await formulario(req, LISTA_LARGA)) })],
+  [/^\/herramientas\/mudanza\/([\w.-]+)\/proponer$/, "POST", async (m, req) => ({ html: await proponerMudanza(m[1], await formulario(req, LISTA_LARGA)) })],
   [/^\/herramientas\/entrega$/, "GET", async (_m, _r, url) => ({ html: await paginaEntrega(url.searchParams.get("web") ?? undefined) })],
   [/^\/herramientas\/entrega$/, "POST", async (_m, req) => {
     const r = await prepararEntrega(await formulario(req));
@@ -442,6 +442,8 @@ const RUTAS: Ruta[] = [
 const enLaApp = (ruta: string) => `/${ruta.replace(/^\/+/, "")}`;
 
 const TABLA_MAXIMA = 12_000_000; // un Excel de hasta 8 MB o una hoja pegada con miles de filas
+
+const LISTA_LARGA = 2_000_000; // cientos de casillas o de direcciones, con su nombre cada una
 
 class FormularioGrande extends Error {}
 

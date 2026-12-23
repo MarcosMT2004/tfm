@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium, type Browser, type Page } from "playwright";
-import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera } from "../app/salud.js";
+import { caducidadCertificado, caducidadDominio, comprobarEnlaces, enlacesDeFuera, noDejaMirar } from "../app/salud.js";
 import { sitiosDeFuera } from "../guardian/terceros.js";
 import { enlacesInternos, paginasDelSitemap } from "../vigilar/vigilar.js";
 import type { PaginaVisitada, Visita } from "./puntuar.js";
@@ -11,8 +11,6 @@ import type { PaginaVisitada, Visita } from "./puntuar.js";
 const MAX_PAGINAS = 8;
 const DIA = 86_400_000;
 export const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf-8");
-// códigos con los que las redes sociales contestan a un programa aunque el enlace esté bien (como en vigilar.ts)
-const NO_CUENTAN = /da error (401|403|429|999)\b/;
 
 // Va como texto porque se ejecuta dentro de la página (ver rendimiento.ts).
 const LEER = `(() => {
@@ -139,7 +137,7 @@ export async function visitar(direccion: string, o: { fotos?: { movil: string };
     decir("Probando los enlaces");
     const vistas = new Set([url, ...otras]);
     const enlaces = [...new Set(htmls.flatMap((h) => [...enlacesInternos(h, url), ...enlacesDeFuera(h, url)]))].filter((u) => !vistas.has(u)).slice(0, 50);
-    const rotos = (await comprobarEnlaces(enlaces)).filter((r) => !NO_CUENTAN.test(r.porque));
+    const rotos = (await comprobarEnlaces(enlaces)).filter((r) => !noDejaMirar(r));
     // si no responde ninguno, lo que falla es la conexión de este ordenador, no la web
     v.enlacesRotos = rotos.length > 3 && rotos.length === enlaces.length && rotos.every((r) => /no responde/.test(r.porque)) ? [] : rotos;
     if (v.https && !o.sinRed) {

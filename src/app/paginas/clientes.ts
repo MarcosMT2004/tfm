@@ -2,7 +2,7 @@
 // correos: solo el nombre, en qué punto está, las fechas y el dinero. Lo que toca hoy sale también en Pendiente.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cuentasDe, cuotasPendientes, EN_MARCHA, eur, FASES, loQueToca, MAQUETA, NOMBRE_MES, nuevoCliente, pasarA, PERDIDO, POR_HABLAR, PRESUPUESTO, proximaRenovacion, PUBLICADA, type Cliente } from "../../clientes/clientes.js";
+import { cuentasDe, cuotasCobradas, cuotasPendientes, EN_MARCHA, eur, FASES, loQueToca, MAQUETA, NOMBRE_MES, nuevoCliente, pasarA, PERDIDO, POR_HABLAR, PRESUPUESTO, proximaRenovacion, PUBLICADA, type Cliente } from "../../clientes/clientes.js";
 import { leerNumero } from "../../presupuesto/presupuesto.js";
 import { leerTarifas } from "../../presupuesto/nueva.js";
 import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
@@ -138,11 +138,20 @@ export function cambiarCliente(id: string, que: string, v: Record<string, string
         return [!con.pagos.length ? c : c.fase === PUBLICADA ? pasarA(con, PUBLICADA, hoy) : con];
       }
       case "pago": return [{ ...c, pagos: c.pagos.map((p, i) => (i !== Number(n) ? p : { ...p, pagado: p.pagado ? undefined : hoy })) }];
-      case "cuotas": return [c.cuota ? { ...c, cuota: { ...c.cuota, pagadas: [...c.cuota.pagadas, ...cuotasPendientes(c, hoy)].sort() } } : c];
-      case "cuotas-no": return [c.cuota ? { ...c, cuota: { ...c.cuota, pagadas: c.cuota.pagadas.slice(0, -1) } } : c];
+      case "cuotas": {
+        if (!c.cuota) return [c];
+        const cuota = { ...c.cuota, pagadas: [...c.cuota.pagadas, ...cuotasPendientes(c, hoy)].sort() };
+        return [{ ...c, cuota, cobradas: cuotasCobradas({ ...c, cuota }) }];
+      }
+      case "cuotas-no": {
+        if (!c.cuota) return [c];
+        const { [c.cuota.pagadas.at(-1) ?? ""]: _quitada, ...cobradas } = cuotasCobradas(c);
+        return [{ ...c, cuota: { ...c.cuota, pagadas: c.cuota.pagadas.slice(0, -1) }, cobradas }];
+      }
       case "fijo": {
         const cuota = centimos(v.cuota), mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(v.desde ?? "") ? v.desde : hoy.slice(0, 7);
-        return [{ ...c, cuota: cuota ? { centimos: cuota, desde: mes, pagadas: c.cuota?.pagadas ?? [] } : undefined, renueva: esDia(v.renueva) }];
+        const cobradas = cuotasCobradas(c); // con el precio de antes, por si ahora cambia
+        return [{ ...c, cobradas, cuota: cuota ? { centimos: cuota, desde: mes, pagadas: Object.keys(cobradas).sort() } : undefined, renueva: esDia(v.renueva) }];
       }
     }
     return [c];

@@ -84,3 +84,11 @@ test("tareas: una tilde partida entre dos trozos se lee bien, y los avisos no se
   assert.ok(t.lineas.includes("reseñas"), t.lineas.join("|"));
   assert.ok(t.lineas.includes("un aviso"));
 });
+
+test("servidor: buscar en muchas webs, recuperar o mudar muchas direcciones manda formularios largos, y caben", async () => {
+  await conServidor(async (p) => {
+    const cuerpo = "x=" + "a".repeat(150_000);
+    for (const r of ["/herramientas/buscar", "/herramientas/tiempo", "/herramientas/mudanza/bar.example.com/archivo", "/herramientas/mudanza/bar.example.com/proponer"])
+      assert.notEqual((await pedir(p, r, undefined, "POST", cuerpo)).estado, 413, r);
+  });
+});
