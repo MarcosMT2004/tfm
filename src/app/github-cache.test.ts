@@ -55,3 +55,33 @@ test("modo sin internet: da lo guardado aunque sea viejo y no llama nunca a GitH
     globalThis.fetch = f0;
   }
 });
+
+test("releer: al volver de GitHub se espera a lo nuevo; si GitHub se corta, vale lo de antes; y sin internet no se llama", async () => {
+  const { pedirConCache, releer, modoSinInternet } = await import("./github.js");
+  const f0 = globalThis.fetch;
+  let rama = "main", falla = false, llamadas = 0;
+  globalThis.fetch = (async () => {
+    llamadas++;
+    if (falla) throw new Error("corte");
+    return new Response(JSON.stringify({ rama }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const leer = () => pedirConCache("/repos/marcos/taller", 300);
+    assert.deepEqual(await leer(), { rama: "main" });
+    rama = "contenido";
+    assert.deepEqual(await leer(), { rama: "main" }, "sin releer, lo guardado");
+    releer("marcos/taller");
+    assert.deepEqual(await leer(), { rama: "contenido" });
+    falla = true;
+    releer("marcos/taller");
+    assert.deepEqual(await leer(), { rama: "contenido" });
+    const n = llamadas;
+    modoSinInternet(true);
+    releer("marcos/taller");
+    assert.deepEqual(await leer(), { rama: "contenido" });
+    assert.equal(llamadas, n);
+  } finally {
+    modoSinInternet(false);
+    globalThis.fetch = f0;
+  }
+});

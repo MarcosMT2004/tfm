@@ -49,3 +49,11 @@ test("ultimaLinea: lo último que se puede leer de una tarea, sin títulos de pa
   assert.equal(ultimaLinea({ lineas: ["== Copiar", "Copiando 12 archivos", "", "== Probar"] }), "Copiando 12 archivos");
   assert.equal(ultimaLinea({ lineas: [] }), "");
 });
+
+test("motivoDelFallo: al pararse una tarea se dice por qué y qué hacer, no «Se ha parado»", async () => {
+  const { motivoDelFallo } = await import("./paginas/anadir.js");
+  const fin = ["✗ «Cliente Torpe» ha fallado (código 1).", "Se ha parado."];
+  assert.deepEqual(motivoDelFallo({ lineas: ["== Copiar", "listo", "== Cliente Torpe", "Preparar · Taller", "No sé cómo se genera esta web.", "Qué hacer: escribe la orden.", ...fin] }), { que: "No sé cómo se genera esta web.", hacer: "Escribe la orden." });
+  assert.deepEqual(motivoDelFallo({ lineas: ["== Copiar", "fatal: repository not found", ...fin] }), { que: "fatal: repository not found" });
+  assert.deepEqual(motivoDelFallo({ lineas: ["== Copiar", ...fin] }), { que: "✗ «Cliente Torpe» ha fallado (código 1)." }, "si no dijo nada, al menos el paso");
+});

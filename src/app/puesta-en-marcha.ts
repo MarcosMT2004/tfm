@@ -1,0 +1,99 @@
+// Los pasos para poner el Guardián en una web, de «la he añadido» a «el cliente ya guarda y se revisa».
+// 23-12: al hacerlo desde cero con una web inventada, la app no decía qué tocaba después de cada paso y dos
+// cosas había que adivinarlas (la rama principal y qué escribir en cada dato del correo). Ahora es una lista que
+// se marca sola con lo que se lee de GitHub. Aquí solo se decide el estado de cada paso; se dibuja en webs.ts.
+
+export interface DatosPuesta {
+  id: string;
+  repo: string; // dueño/nombre
+  revisada: boolean; // el Cliente Torpe ya la ha probado
+  fallos?: number;
+  reglas: number;
+  sinPoner?: number; // reglas que faltan en el panel de GitHub (undefined: no se ha podido leer)
+  propuestaReglas?: string; // la pull request abierta, si la hay
+  instalado: boolean;
+  propuestaGuardian?: string;
+  ramaContenido?: boolean;
+  ramaPrincipal: string;
+  correo?: "sale" | "falla" | "sin-poner"; // undefined: todavía no se ha frenado nada y no se sabe
+  cambios: number; // cambios del cliente ya revisados
+}
+
+export interface PasoPuesta {
+  id: "revisar" | "reglas" | "guardian" | "rama" | "correo" | "prueba";
+  titulo: string;
+  estado: "hecho" | "ahora" | "luego" | "opcional";
+  texto: string;
+  boton?: { texto: string; url: string; enviar?: boolean }; // `enviar`: es un botón de la app (POST), no un enlace
+}
+
+const ACEPTAR = "Abre la propuesta en GitHub y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Después vuelve a esta página: se marca sola.";
+
+/** Los cinco datos del correo, con lo que va en cada uno. Son los «secretos» que usa plantillas/guardian.yml. */
+export const DATOS_CORREO: [nombre: string, que: string][] = [
+  ["CORREO_SERVIDOR", "El servidor que manda el correo. Con Gmail, smtp.gmail.com"],
+  ["CORREO_USUARIO", "La dirección desde la que sale"],
+  ["CORREO_CLAVE", "Con Gmail, una «contraseña de aplicación», no la de siempre"],
+  ["CORREO_CLIENTE", "La dirección del cliente"],
+  ["CORREO_COPIA", "La tuya: te llega copia y, si el cliente contesta, te contesta a ti"],
+];
+
+export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
+  const github = `https://github.com/${d.repo}`;
+  const ramaBien = d.ramaPrincipal === "contenido";
+  const reglasPuestas = !d.reglas || (d.sinPoner !== undefined && d.sinPoner < d.reglas);
+  const pasos: (Omit<PasoPuesta, "estado"> & { hecho: boolean })[] = [
+    {
+      id: "revisar",
+      titulo: "Probar qué puede romper el cliente",
+      hecho: d.revisada,
+      texto: d.revisada ? `Hecho en una copia de la web${d.fallos === undefined ? "" : `: ${d.fallos} formas de romperla`}.` : "La web se añadió sin pruebas. Vuelve a añadirla con «Revisión completa» para saber qué reglas le hacen falta.",
+      boton: d.revisada ? { texto: "Ver los fallos", url: `/web/${d.id}/informe` } : { texto: "Añadirla otra vez", url: "/anadir" },
+    },
+    {
+      id: "reglas",
+      titulo: "Poner las reglas en su panel",
+      hecho: d.revisada && reglasPuestas,
+      texto: d.propuestaReglas ? ACEPTAR : "Con ellas, el panel no deja guardar los errores más típicos. Elige las que quieras.",
+      boton: d.propuestaReglas ? { texto: "Abrir la propuesta", url: d.propuestaReglas } : { texto: "Elegir las reglas", url: `/web/${d.id}/reglas` },
+    },
+    {
+      id: "guardian",
+      titulo: "Poner el Guardián",
+      hecho: d.instalado,
+      texto: d.propuestaGuardian ? ACEPTAR : "La app prepara una propuesta en GitHub. Lo que se ve en la web no cambia: se añaden el Guardián y dos botones en el panel del cliente (deshacer y volver a revisar).",
+      boton: d.propuestaGuardian ? { texto: "Abrir la propuesta", url: d.propuestaGuardian } : { texto: "Preparar la propuesta", url: `/web/${d.id}/guardian`, enviar: true },
+    },
+    {
+      id: "rama",
+      titulo: "Que el panel guarde donde mira el Guardián",
+      hecho: d.instalado && ramaBien,
+      texto:
+        d.instalado && d.ramaContenido === false
+          ? "El Guardián está creando la rama «contenido» en GitHub. Tarda un minuto; vuelve a abrir esta página. Si no sale, mira en «Actions» si se ha parado."
+          : `En los ajustes de GitHub, baja a «Default branch», pulsa el botón que hay a la derecha de «${d.ramaPrincipal}», elige «contenido» y pulsa «Update». Sin esto, lo que guarde el cliente se publica sin revisar.`,
+      boton: d.instalado && d.ramaContenido === false ? { texto: "Ver «Actions» en GitHub", url: `${github}/actions` } : { texto: "Abrir los ajustes de GitHub", url: `${github}/settings` },
+    },
+    {
+      id: "correo",
+      titulo: "Que al cliente le llegue un correo si algo no se publica",
+      hecho: d.correo === "sale",
+      texto:
+        d.correo === "falla"
+          ? "El último correo no salió. Casi siempre es la clave: revisa estos datos en GitHub y vuelve a probar."
+          : "En GitHub, pulsa «New repository secret» una vez por cada dato. Se marca como hecho cuando salga el primer correo.",
+      boton: { texto: "Abrir los datos en GitHub", url: `${github}/settings/secrets/actions` },
+    },
+    {
+      id: "prueba",
+      titulo: "Dar el panel al cliente y probarlo",
+      hecho: d.cambios > 0 && ramaBien,
+      texto: "Entra en el panel, cambia una frase y mira en «Historial» que se publica. Para ver uno frenado, borra una foto que se use: no se publica y llega el correo. Luego invita al cliente en «Collaborators» › «Invite collaborator».",
+      boton: { texto: "Abrir el panel", url: `https://app.pagescms.org/${d.repo}/contenido` },
+    },
+  ];
+  // toca el primero que falta; las reglas se pueden dejar para luego si el Guardián ya está puesto
+  const opcional = (p: (typeof pasos)[number]) => d.instalado && (p.id === "reglas" || p.id === "revisar");
+  const ahora = pasos.find((p) => !p.hecho && !opcional(p));
+  return pasos.map(({ hecho, ...p }) => ({ ...p, estado: hecho ? "hecho" : p.id === ahora?.id ? "ahora" : opcional({ ...p, hecho }) ? "opcional" : "luego" }));
+}

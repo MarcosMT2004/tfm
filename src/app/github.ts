@@ -148,6 +148,16 @@ export async function conMemoria<T>(clave: string, segundos: number, hacer: () =
   cargarMemoria();
   const porDetras = () => !sinInternet && void traer(clave, segundos, hacer).catch(() => {});
   const c = memoria.get(clave);
+  if (c && porReleer.delete(clave) && !sinInternet) {
+    // se espera a GitHub, pero poco: si tarda o se corta, vale lo de antes (si ha contestado que ya no está, no)
+    const viejo = Symbol();
+    const tope = new Promise<typeof viejo>((ok) => setTimeout(ok, ESPERA_RELEER, viejo).unref());
+    const nuevo = await Promise.race([traer(clave, segundos, hacer), tope]).catch((e) => {
+      if (!memoria.has(clave)) throw e;
+      return viejo;
+    });
+    if (nuevo !== viejo) return nuevo as T;
+  }
   if (c) {
     if (c.hasta <= Date.now() && !((fallos.get(clave)?.hasta ?? 0) > Date.now())) porDetras();
     if (!masViejo || c.leido < masViejo) masViejo = c.leido;
@@ -169,6 +179,16 @@ export function edadDeLoServido(): number {
   const edad = masViejo ? (Date.now() - masViejo) / 1000 : 0;
   masViejo = 0;
   return edad;
+}
+
+// Lo que hay que volver a leer antes de enseñarlo. Lo usa «Instalar el Guardián»: Marcos vuelve ahí justo después
+// de aceptar algo en GitHub, y con lo de hace cinco minutos parecía que no había servido (23-12).
+const porReleer = new Set<string>();
+const ESPERA_RELEER = 6000;
+export function releer(repo: string) {
+  cargarMemoria();
+  for (const k of memoria.keys()) if ((k.includes(`${repo}/`) && !k.endsWith("/jobs")) || k.endsWith(repo)) porReleer.add(k);
+  if (!sinInternet) for (const k of [...fallos.keys()]) if (k.includes(repo)) fallos.delete(k);
 }
 
 /**
@@ -610,6 +630,22 @@ export async function actualizacionesAbiertas(repo: string): Promise<{ numero: n
 export async function propuestaAbierta(repo: string, rama: string, huella: string): Promise<string | undefined> {
   const prs = (await pedirConCache(`/repos/${repo}/pulls?state=open&per_page=50`, 60)) as any[];
   return prs.find((p) => p.head?.ref === rama && String(p.body ?? "").includes(huella))?.html_url;
+}
+
+/**
+ * ¿Salió el correo al cliente? Se sabe por los pasos que dio GitHub en un cambio frenado. Si falla, el paso sale
+ * igual como bueno (el cambio ya está revisado): lo que lo cuenta es el aviso que va detrás.
+ */
+export function correoDeLosPasos(pasos: { name: string; conclusion: string | null }[]): "sale" | "falla" | "sin-poner" | undefined {
+  const correo = pasos.find((p) => p.name === "Correo al cliente")?.conclusion;
+  if (!correo) return undefined;
+  if (correo === "skipped") return "sin-poner";
+  return correo === "success" && pasos.find((p) => p.name === "Avisar si el correo no ha salido")?.conclusion !== "success" ? "sale" : "falla";
+}
+
+export async function estadoCorreo(repo: string, ejecucion: number) {
+  const j = await pedirConCache(`/repos/${repo}/actions/runs/${ejecucion}/jobs`, 86400); // ya ha terminado: no cambia
+  return correoDeLosPasos((j.jobs as any[]).flatMap((t) => t.steps ?? []));
 }
 
 /** Para programas fuera de la app (semáforo del móvil, ronda 6): leer y escribir en GitHub con el mismo token. */

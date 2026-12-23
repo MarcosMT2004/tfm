@@ -38,6 +38,8 @@ export interface Tarea {
   aviso?: string;
   /** A dónde ir al acabar, si no es la ficha de una web (Herramientas). */
   resultado?: { url: string; texto: string };
+  /** Si sale mal, a dónde volver para intentarlo otra vez (con el formulario ya relleno). */
+  volver?: string;
 }
 
 const CARPETA = "datos/tareas";

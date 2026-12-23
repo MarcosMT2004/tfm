@@ -1,9 +1,11 @@
 // Averigua cómo se genera una web a partir de sus archivos (lo usa «npm run preparar»).
-// Hay cinco tipos:
+// Antes que nada manda la orden escrita a mano en «Añadir web» y, si la web ya trae el Guardián, su .guardian.json.
+// Si no, hay seis tipos:
 //   - con «npm run build» (Astro, Eleventy…): se usa eso, con sus comprobaciones propias delante;
 //   - con Jekyll (tiene _config.yml): lo que GitHub Pages hace solo al subir cambios; sale en _site;
 //   - con un programa de Python (como Víctor, build/build.py): se usa ese programa;
 //   - con un programa suyo que solo se nombra en el flujo que la publica (.github/workflows): se usa ese;
+//   - con un build.mjs o build.js suelto, sin package.json (como las que crea esta app): se usa con Node;
 //   - de HTML ya hecho (como Tierra Llana): el panel guarda datos (JSON…) y la página los lee al abrirse.
 //     No hay nada que generar: se prueba la carpeta tal cual («construir» vacío).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -34,7 +36,12 @@ function programasDelFlujo(copia: string): string[] {
   return [...new Set(ordenes)];
 }
 
-export function comoSeGenera(copia: string): ComoSeGenera {
+export function comoSeGenera(copia: string, orden = ""): ComoSeGenera {
+  if (orden) return { construir: orden, nota: `Se genera con la orden que has escrito: «${orden}».` };
+  if (existsSync(join(copia, ".guardian.json"))) {
+    const suya = JSON.parse(readFileSync(join(copia, ".guardian.json"), "utf-8")).construir;
+    if (typeof suya === "string") return { construir: suya, nota: suya ? `Se genera como dice su .guardian.json: «${suya.replaceAll("{python}", "python")}».` : "La web no se genera (lo dice su .guardian.json): se prueba la carpeta tal cual." };
+  }
   const pkg = existsSync(join(copia, "package.json")) ? JSON.parse(readFileSync(join(copia, "package.json"), "utf-8")) : undefined;
   const scripts: Record<string, string> = pkg?.scripts ?? {};
   if (scripts.build) {
@@ -62,9 +69,10 @@ export function comoSeGenera(copia: string): ComoSeGenera {
       salida: ".",
       nota: "La web no se genera: es HTML ya hecho que lee lo del panel al abrirse. Se prueba la carpeta tal cual, en el navegador.",
     };
+  const js = ["build.mjs", "build.js", "scripts/build.mjs", "scripts/build.js"].find((f) => existsSync(join(copia, f)));
+  if (js) return { construir: `node ${js}`, nota: `Se genera con el programa «${js}».` };
   throw new Error(
-    "No sé cómo se genera esta web: no tiene «npm run build», ni un build.py, ni un index.html en la carpeta principal.\n" +
-      "Qué hacer: si la web se genera con otra orden, escríbela a mano en un archivo webs/<nombre>.json " +
-      "(copia webs/victorcorts-actual-d2e78eb.json y cambia «construir» y «salida»). Si la web está en una subcarpeta, prepara esa subcarpeta.",
+    "No sé cómo se genera esta web: no tiene «npm run build», ni un build.py o build.mjs, ni un index.html en la carpeta principal.\n" +
+      "Qué hacer: en «Añadir web», abre «Si la web es especial» y escribe la «Orden que genera la web» (por ejemplo, hugo). Si la web está dentro de una subcarpeta, añade esa subcarpeta en vez del repositorio.",
   );
 }

@@ -82,7 +82,7 @@ export function convertirMaqueta(v: Datos): string {
     "",
     html`${bloque("bien", `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`, `La web de ${nombre} ya existe`, "Con su panel, sus límites y el Guardián puestos. Todavía no está en internet.")}
       <h2>Lo que queda</h2>
-      <ol class="pasos-maqueta"><li><strong>Súbela a GitHub.</strong> Está en <code>${carpeta}</code>. El archivo LEEME.md de dentro explica los pasos, uno a uno.</li><li><strong>Conecta el panel y la publicación.</strong> Pages CMS y Cloudflare, también en LEEME.md.</li><li><strong>Añádela a la app</strong> para vigilarla y ver sus cambios.</li></ol>
+      <ol class="pasos-maqueta"><li><strong>Súbela a GitHub.</strong> Está en <code>${carpeta}</code>. El archivo LEEME.md de dentro explica los pasos, uno a uno.</li><li><strong>Publícala en Cloudflare.</strong> También está en LEEME.md.</li><li><strong>Añádela a la app.</strong> Ahí salen, uno a uno, los pasos que quedan: el panel, el correo al cliente y la prueba.</li></ol>
       <p class="acciones-herramienta"><a class="boton boton-principal" href="/anadir">Añadirla a la app</a> <a class="boton" href="/herramientas/material?${new URLSearchParams({ cliente: nombre }).toString()}">Pedirle el material</a> <a class="boton" href="${RUTA}?ver=${id}">Volver a la maqueta</a></p>`,
   );
 }

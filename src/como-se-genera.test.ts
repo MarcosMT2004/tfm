@@ -31,8 +31,21 @@ test("comoSeGenera: una web de HTML ya hecho (index.html, sin generador) no se g
   assert.match(r.nota, /no se genera/i);
 });
 
-test("comoSeGenera: si no hay ni generador ni index.html, el error explica qué hacer", () => {
-  assert.throws(() => comoSeGenera(web({ "README.md": "" })), /index\.html[\s\S]*webs\/.*\.json/);
+test("comoSeGenera: si no hay ni generador ni index.html, el error dice qué hacer en la app, sin mandar a editar archivos", () => {
+  assert.throws(() => comoSeGenera(web({ "README.md": "" })), /index\.html[\s\S]*Qué hacer: [\s\S]*«Orden que genera la web»/);
+});
+
+// 23-12: al poner el Guardián desde cero en una web con build.mjs (como las que crea la propia app), no se reconocía
+test("comoSeGenera: una web con un build.mjs suelto, sin package.json, se genera con Node", () => {
+  assert.equal(comoSeGenera(web({ "build.mjs": "" })).construir, "node build.mjs");
+  assert.equal(comoSeGenera(web({ "scripts/build.js": "" })).construir, "node scripts/build.js");
+  assert.equal(comoSeGenera(web({ "build.js": "", "index.html": "" })).construir, "", "con la página ya hecha, build.js suele ser otra cosa");
+});
+
+test("comoSeGenera: si la web ya trae .guardian.json, se genera como dice él; y la orden escrita a mano manda sobre todo", () => {
+  const d = web({ ".guardian.json": JSON.stringify({ construir: "node hacer.mjs" }), "build.mjs": "" });
+  assert.equal(comoSeGenera(d).construir, "node hacer.mjs");
+  assert.equal(comoSeGenera(d, "hugo").construir, "hugo");
 });
 
 test("comoSeGenera: una web de Jekyll (con _config.yml) se genera con Jekyll aunque tenga index.html, y sale en _site", () => {

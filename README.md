@@ -48,8 +48,8 @@ navegador. Tras actualizar el código, `abrir-guardian.cmd -Reiniciar`.
 | Pantalla | Qué enseña |
 |---|---|
 | **Webs** | Cada web con su estado y los fallos posibles, hoy y con reglas. Abajo, cómo funciona en tres pasos. |
-| **Ficha de una web** | Resumen, **Fallos posibles** (los del Cliente Torpe, en palabras normales), **Reglas del panel** (juntas por lo que evitan), **Historial** (cada cambio del cliente que revisó el Guardián en GitHub Actions: publicado o frenado y por qué, con el correo que le llegó) y **Guardián** (qué versión lleva y el botón de actualizar, o cómo instalarlo). |
-| **Añadir web** | Botón en Webs. Pegas el repositorio (o una carpeta del ordenador): copia la web en `webs-de-prueba/`, instala lo que necesita y pasa `npm run preparar`, con el progreso en directo. |
+| **Ficha de una web** | Resumen, **Fallos posibles** (los del Cliente Torpe, en palabras normales), **Reglas del panel** (juntas por lo que evitan), **Historial** (cada cambio del cliente que revisó el Guardián en GitHub Actions: publicado o frenado y por qué, con el correo que le llegó) y **Guardián** (los pasos para ponerlo, que se marcan solos con lo que se lee de GitHub (`puesta-en-marcha.ts`), o qué versión lleva y el botón de actualizar). |
+| **Añadir web** | Botón en Webs. Pegas el repositorio (o una carpeta del ordenador): copia la web en `webs-de-prueba/`, instala lo que necesita y pasa `npm run preparar`, con el progreso en directo. Si no sabe cómo se genera la web, lo dice y deja escribir la orden. |
 | **Probar** | Eliges un campo del panel, escribes un valor y ves qué diría el Guardián. Todo en una copia. |
 | **Resultados** | Los números de todas las webs juntos (para el capítulo de resultados). |
 

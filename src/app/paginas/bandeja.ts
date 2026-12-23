@@ -22,6 +22,8 @@ export function textoBoton(enlace: string): string {
   if (enlace.includes("?cambio=")) return "Ver el cambio";
   if (enlace.endsWith("/historial")) return "Ver el historial";
   if (enlace.endsWith("/reglas")) return "Elegir reglas";
+  if (enlace.endsWith("/instalar")) return "Seguir los pasos";
+  if (enlace.endsWith("#correo")) return "Ver los datos";
   if (enlace.endsWith("#tus-cambios")) return "Ver qué se rompe";
   if (enlace.startsWith("/herramientas/clientes")) return "Abrir el cliente";
   if (enlace === "/token") return "Cambiar el token";
@@ -99,7 +101,7 @@ export async function bandeja(): Promise<string> {
         <div><h1>Pendiente</h1><p class="subtitulo">Lo que necesita que hagas algo, en todas tus webs. Lo más urgente, arriba.</p></div>
         <form method="post" action="/actualizar"><button class="boton" type="submit">Actualizar</button></form>
       </div></div>
-      ${ps.length || aviso || vigilante.length || clientes.length ? "" : vacio("Nada pendiente", "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo.", undefined, "nada-pendiente")}
+      ${ps.length || aviso || vigilante.length || clientes.length ? "" : vacio("Nada pendiente", estados.length ? "Todas tus webs están protegidas y al día, y ningún cambio del cliente espera arreglo." : "Cuando añadas una web, aquí saldrá lo que necesite de ti.", undefined, "nada-pendiente")}
       ${ps.length || aviso || vigilante.length || clientes.length ? resumenPendiente([...ps, ...vigilante].filter((p) => p.urgencia === 1).length, [...ps, ...vigilante].filter((p) => p.urgencia === 2).length + (aviso ? 1 : 0), filasDeMejoras(ps.filter((p) => p.urgencia === 3)).length, estados.filter((e) => e.errorGitHub && !e.sinPermiso).map((e) => e.web.nombre), [...ps, ...vigilante].some((p) => p.urgencia === 1 && (p as { tono?: string }).tono !== "acento"), clientes.length) : ""}
       ${grupo("Para todas las webs", [
         ...vigilante.map((p) => filaPendiente({ tono: p.urgencia === 1 ? "mal" : "aviso", de: "El Guardián", ...p })),

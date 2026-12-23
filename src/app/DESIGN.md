@@ -223,6 +223,14 @@ Marcos pidió mejorar la interfaz. El estilo no cambia (mismo negro, mismo lima,
 - **Lo que recibe el cliente se enseña tal cual:** es el correo de verdad, el mismo código que lo manda.
 - **«Enséñalo» en móvil y tableta:** botones, móvil de la web y, debajo, el panel. Al pulsar un botón se tiene que ver lo que pasa sin bajar.
 
+## Poner el Guardián paso a paso (23-12-2026, ronda 22)
+
+- **Siempre se ve qué toca ahora.** «Instalar el Guardián» es una lista de seis pasos; el que toca va abierto y con borde lima, los hechos llevan su marca y los demás se pueden abrir igual. Se marca sola con lo que se lee de GitHub: nada de casillas que rellenar a mano.
+- **En la ficha, una web nueva no es un aviso:** sale «Ahora toca…» en lima, no en amarillo.
+- **Al volver de GitHub no se enseña lo de antes.** Esa página vuelve a leer; las propuestas llevan el botón «Ya la he aceptado».
+- **Si algo se para, se dice por qué y qué hacer**, con el formulario relleno para repetir. «Se ha parado» no es un motivo.
+- **Dos fotos iguales no se enseñan**, ni en la app ni en el correo.
+
 ## Imprimir
 El informe del mes tiene «Imprimir o guardar en PDF»: al imprimir se quita el menú, las pestañas y los botones.
 

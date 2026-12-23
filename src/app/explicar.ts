@@ -39,6 +39,7 @@ const QUE_HACE: Record<string, string> = {
   "sube-gigante": "sube una foto de 14.000 × 14.000 píxeles en",
   "sube-transparente": "sube un PNG con fondo transparente en",
   "sube-alargada": "sube una foto muy estrecha y alta en",
+  "sube-vertical": "sube una foto vertical del móvil en",
 };
 
 /** Los que no se entienden al quitar el nombre del campo. */

@@ -167,7 +167,7 @@ const RUTAS: Ruta[] = [
     return r.tarea ? { redirigir: `/tarea/${r.tarea.id}` } : { estado: 400, html: pagina({ titulo: "Repasar", cuerpo: fallo("No se puede repasar", r.error!, [`/web/${w.id}`, "Volver"]) }) };
   }],
   [/^\/web\/([\w-]+)\/instalar$/, "GET", conWeb((w) => (w.resultados ? instalarWeb(w) : undefined))],
-  [/^\/anadir$/, "GET", () => ({ html: formularioAnadir() })],
+  [/^\/anadir$/, "GET", (_m, _r, url) => ({ html: formularioAnadir(undefined, Object.fromEntries(url.searchParams)) })],
   [
     /^\/anadir$/,
     "POST",

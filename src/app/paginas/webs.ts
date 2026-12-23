@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, EstadoWeb, estadoWeb, frenadosAhora } from "../estado.js";
 import { explicarCausa, juntarFallos, leerReglas, reglaLegible, type Regla } from "../explicar.js";
-import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, historial, lanzarFlujo, leerArchivo, type Paso, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
+import { abrirPullRequest, archivosDeLaRaiz, arregloDeEjecucion, ErrorGitHub, historial, lanzarFlujo, leerArchivo, releer, type Paso, propuestaAbierta, problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
 import { avisoPublicada, semaforo, TONO_LUZ } from "../semaforo.js";
 import { estaAceptado, firmaAviso, separarAceptados } from "../aceptados.js";
 import { saludDeLaWeb } from "../salud.js";
@@ -29,6 +29,7 @@ import { leerRegresion } from "../repasar.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import { bloqueAviso, puerta, tira } from "../puerta.js";
 import { filaDePendiente, filaPendiente } from "./bandeja.js";
+import { DATOS_CORREO, pasosPuesta, type PasoPuesta } from "../puesta-en-marcha.js";
 import { apuntarPendientes, bloque, chip, crudo, cuando, cuantos, mayuscula, diaDe, duracion, fallo, fecha, html, Html, inicial, markdown, num, pagina, punto, ruta, type Tono, vacio } from "../vista.js";
 import { agruparAvisos } from "../aviso.js";
 import { ARCO_GRANDE, DIBUJO_PROBAR, ICONO_ORDEN } from "../iconos.js";
@@ -232,8 +233,8 @@ export function evolucion(cambios: Pick<Paso, "fecha">[], ahora = Date.now()): H
  * reglas faltan en el panel de hoy (leído de GitHub), se dice eso en vez de dar por puestas todas.
  */
 export function cifrasFallos(sinReglas: number, conReglas: number | undefined, reglas: number, sinPoner: number | undefined): [number | string, string][] {
+  if (conReglas === undefined) return [[sinReglas, reglas && sinPoner === 0 ? "formas de romper la web antes de poner las reglas, que ya están en su panel" : "formas de romper la web desde el panel, sin reglas"]];
   const salida: [number | string, string][] = [[sinReglas, "formas de romper la web desde el panel, sin reglas"]];
-  if (conReglas === undefined) return salida;
   if (sinPoner === undefined) salida.push([conReglas, `con las ${reglas} reglas propuestas`]);
   else if (sinPoner === 0) salida.push([conReglas, `formas de romper con las ${reglas} reglas, que ya están en su panel`]);
   else salida.push([`${reglas - sinPoner} de ${reglas}`, `reglas propuestas puestas en su panel (con todas, ${conReglas} ${conReglas === 1 ? "fallo" : "fallos"})`]);
@@ -271,7 +272,9 @@ export function bloqueFicha(salud: { que: string; valor: string; tono: Tono }[],
  * salen las mismas cosas que en Pendiente, con el mismo botón, y «Todo en orden» solo si no queda nada urgente.
  */
 export function porHacer(e: EstadoWeb, salud: { que: string; valor: string; tono: Tono }[], mirar: Html | string = ""): Html {
-  const ps = pendientes([e]);
+  const todo = pendientes([e]);
+  const ps = todo.filter((p) => !p.puesta); // poner el Guardián no es un aviso: es el paso que toca
+  const paso = todo.length > ps.length ? pasosPuesta(datosPuesta(e)).find((p) => p.estado === "ahora") : undefined;
   const urgentes = ps.filter((p) => p.urgencia < 3 && p.tono !== "acento").length;
   const visto = ps.filter((p) => p.tono === "acento").length; // esperan tu visto bueno: no hay nada roto
   const mejoras = ps.length - urgentes - visto;
@@ -281,7 +284,9 @@ export function porHacer(e: EstadoWeb, salud: { que: string; valor: string; tono
       ? bloque("marca", ICONO_ORDEN, `${cuantos(visto, "cambio espera", "cambios esperan")} tu visto bueno`, "No hay nada roto. Míralo y, si está bien, se publica con un clic.")
       : salud.length && e.repo?.guardianInstalado
         ? bloqueFicha(salud, mejoras, cambiosDelCliente(e.pasos).length > 0)
-        : "";
+        : paso
+          ? bloque("marca", ICONO_ORDEN, `Ahora toca: ${paso.titulo[0].toLowerCase()}${paso.titulo.slice(1)}`, html`Es el siguiente paso para que el Guardián cuide esta web. <a class="boton" href="/web/${e.web.id}/instalar">Seguir</a>`)
+          : "";
   return html`<section id="por-hacer" aria-label="Lo que tienes que hacer">${cabeza}${mirar}${ps.length ? html`<ul class="tareas">${ps.map((p) => filaDePendiente(p, true))}</ul>` : ""}</section>`;
 }
 
@@ -483,7 +488,7 @@ function detalleCambio(w: Web, p: Paso): Html {
       <p class="nota">${p.directo ? "El cliente guardó en la web publicada. " : p.estado === "sincronizado" ? html`Marcos cambió la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos && p.estado !== "sin-revisar" ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p></header>
       ${p.estado === "en-curso" ? html`<p>El Guardián lo está revisando. Suele tardar unos dos minutos; pulsa «Actualizar» para ver el resultado.</p>` : ""}
       ${puerta(p)}
-      ${r?.vistaPrevia !== undefined && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio${r.vistaPrevia ? ", con lo que cambia recuadrado en rojo" : ""}" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}
+      ${r?.vistaPrevia && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio, con lo que cambia recuadrado en rojo" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}
       ${siguen.map((a) => bloqueAviso(a, a.grave ? "" : botonAceptar(w, a, volver)))}
       ${aceptados.length ? html`<details class="aceptados"><summary class="nota">${cuantos(aceptados.length, "aviso leve que diste por bueno", "avisos leves que diste por buenos")}</summary>${aceptados.map((a) => html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-donde">${ruta(a.donde)}</p><p class="aviso-que">${mayuscula(a.que)}.</p></div><form method="post" action="/web/${w.id}/volver-a-avisar"><input type="hidden" name="firma" value="${firmaAviso(a)}"><input type="hidden" name="volver" value="${volver}"><button class="boton boton-pequeno" type="submit">Volver a avisar</button></form></div>`)}</details>` : ""}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
@@ -585,6 +590,8 @@ export function guardianPuesto(w: Web, e: EstadoWeb): Html {
 }
 
 export async function instalarWeb(w: Web): Promise<string> {
+  // aquí se vuelve de GitHub después de cada paso: se lee de nuevo, para no enseñar lo de hace cinco minutos
+  if (w.repo) releer(w.repo);
   const e = await estadoWeb(w);
   const puesto = !!e.repo?.guardianInstalado;
   const carpeta = join(w.resultados!, "instalar");
@@ -608,16 +615,63 @@ export async function instalarWeb(w: Web): Promise<string> {
           <ul>${archivos.map((a) => html`<li><code>${a}</code></li>`)}</ul>
         </div>
       </div>`;
+  const pasos = w.repo && e.repo ? pasosPuesta(datosPuesta(e, await propuestasDePuesta(w.repo))) : [];
+  const falta = pasos.some((p) => p.estado === "ahora");
   return ficha(
     e,
     "instalar",
     html`
-      ${w.repo && e.repo && !e.repo.guardianInstalado ? html`<section class="caja"><h2 style="margin-top:0">Instalar con un botón</h2><p>La app prepara una <em>pull request</em> en <code>${w.repo}</code> con estos archivos (sin tocar el panel). Tú la revisas y la aceptas en GitHub; después hay que crear la rama «contenido» y decirle a Pages CMS que guarde ahí.</p><form method="post" action="/web/${w.id}/guardian"><button class="boton boton-principal" type="submit">Proponer la instalación</button></form></section>` : ""}
-      ${puesto ? guardianPuesto(w, e) : ""}
-      ${puesto ? html`<details class="plegado"><summary>Cómo se instaló y archivos preparados</summary>${piezas}</details>` : piezas}`,
+      ${falta ? listaPuesta(pasos) : ""}
+      ${puesto && (!falta || e.alDia === false) ? guardianPuesto(w, e) : ""}
+      <details class="plegado"${falta || puesto ? "" : crudo(" open")}><summary>${puesto ? "Cómo se genera la web y archivos preparados" : falta ? "Ponerlo a mano, sin los botones" : "Archivos preparados"}</summary>${piezas}</details>`,
     `${puesto ? "Guardián" : "Instalar"} · ${w.nombre}`,
   );
 }
+
+/** Lo que se sabe de la web, para decidir qué paso toca (puesta-en-marcha.ts). */
+function datosPuesta(e: EstadoWeb, propuestas: { propuestaReglas?: string; propuestaGuardian?: string } = {}) {
+  return {
+    id: e.web.id,
+    repo: e.web.repo!,
+    revisada: !!e.resumen,
+    fallos: e.resumen?.rompenRealistas,
+    reglas: e.reglas,
+    sinPoner: e.reglasSinPoner,
+    instalado: !!e.repo?.guardianInstalado,
+    ramaContenido: e.repo?.ramaContenido,
+    ramaPrincipal: e.repo?.ramaPrincipal ?? "main",
+    correo: e.correo,
+    cambios: cambiosDelCliente(e.pasos).length,
+    ...propuestas,
+  };
+}
+
+/** Las propuestas que ya están hechas y esperan en GitHub: entonces lo que toca es aceptarlas, no hacer otra. */
+async function propuestasDePuesta(repo: string) {
+  const [propuestaReglas, propuestaGuardian] = await Promise.all(["guardian-reglas", "guardian-instalar"].map((r) => propuestaAbierta(repo, r, "").catch(() => undefined)));
+  return { propuestaReglas, propuestaGuardian };
+}
+
+/** La lista de pasos: el que toca, abierto y en lima; los hechos, con su marca; los demás se pueden abrir igual. */
+function listaPuesta(pasos: PasoPuesta[]): Html {
+  const hechos = pasos.filter((p) => p.estado === "hecho").length;
+  const boton = (p: PasoPuesta) => {
+    const clase = p.estado === "ahora" ? "boton boton-principal" : "boton";
+    if (!p.boton) return "";
+    return p.boton.enviar ? html`<form method="post" action="${p.boton.url}"><button class="${clase}" type="submit">${p.boton.texto}</button></form>` : html`<p><a class="${clase}" href="${p.boton.url}">${p.boton.texto}</a></p>`;
+  };
+  const datosCorreo = html`<dl class="datos-correo">${DATOS_CORREO.map(([n, q]) => html`<div><dt><code>${n}</code></dt><dd>${q}</dd></div>`)}</dl>
+    <p class="nota">La contraseña de aplicación se crea en <a href="https://myaccount.google.com/apppasswords">tu cuenta de Google</a>. Hace falta tener puesta la verificación en dos pasos.</p>`;
+  return html`<h2 class="titulo-puesta">Paso a paso <span>${hechos} de ${pasos.length} hechos</span></h2>
+    <ol class="puesta">${pasos.map(
+      (p, i) => html`<li class="puesta-${p.estado}" id="${p.id}"><details${p.estado === "ahora" ? crudo(" open") : ""}>
+        <summary><span class="puesta-numero" aria-hidden="true">${p.estado === "hecho" ? crudo(MARCA_HECHO) : i + 1}</span><strong>${p.titulo}</strong><span class="puesta-estado">${{ hecho: "Hecho", ahora: "Ahora", luego: "", opcional: "Cuando quieras" }[p.estado]}</span></summary>
+        <div><p>${p.texto}</p>${p.id === "correo" ? datosCorreo : ""}${boton(p)}</div>
+      </details></li>`,
+    )}</ol>`;
+}
+
+const MARCA_HECHO = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>`;
 
 /** Ronda 5, mejora 3: el arreglo de CSS que encontró el Cliente Torpe, listo para proponerlo. */
 function arregloCss(w: Web): Html {
@@ -875,14 +929,14 @@ export async function proponerGuardian(w: Web): Promise<string> {
         `- Versión de la herramienta: \`${v.huella}\` (${v.fecha})`,
         `- Archivos: ${archivos.size}`,
         panelNuevo ? "- En el panel del cliente salen dos botones: «Deshacer mi último cambio» y «Volver a revisar mi web»" : "",
-        instalado ? "" : "\nDespués de aceptarla: crear la rama `contenido` a partir de `main` y, en Pages CMS, guardar en `contenido`.",
+        instalado ? "" : "\nDespués de aceptarla, vuelve a la app: en «Instalar el Guardián» te dice el paso que sigue. La rama `contenido` se crea sola.",
         "",
         "Propuesta hecha desde la app del Guardián.",
       ].join("\n"),
       archivos,
       renovar: CARPETA_HERRAMIENTA,
     });
-    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Ya casi está: falta aceptarla.</strong> Abre la propuesta y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Hasta entonces la web no cambia.</p><p><a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a> <a class="boton" href="/pendiente">Volver a Pendiente</a></p></section>`;
+    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Ya casi está: falta aceptarla.</strong> Abre la propuesta y pulsa el botón verde «Merge pull request» y luego «Confirm merge». Hasta entonces la web no cambia.</p><p><a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a> ${instalado ? html`<a class="boton" href="/pendiente">Volver a Pendiente</a>` : html`<a class="boton" href="/web/${w.id}/instalar">Ya la he aceptado</a>`}</p></section>`;
   } catch (err: any) {
     const yaAlDia = err instanceof ErrorGitHub && err.estado === 200; // «No hay nada que cambiar»
     cuerpo = yaAlDia
@@ -1011,7 +1065,7 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
       archivos: new Map([[".pages.yml", Buffer.from(aplicarElegidas(panel.texto, reglas, elegidas))]]),
     });
     apuntarDecision(w.id, reglas, elegidas, yaPuestas); // cuando ya hay propuesta: un intento fallido no es una decisión
-    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.</strong> Revísala y acéptala en GitHub; el panel cambia cuando la aceptes.</p><p><a class="boton boton-principal" href="${url}">Abrir la pull request</a></p></section>`;
+    cuerpo = html`<section class="caja"><p>${punto("bien")}<strong>Propuesta lista con ${elegidas.length} ${elegidas.length === 1 ? "regla" : "reglas"}.</strong> Ábrela y pulsa el botón verde «Merge pull request» y luego «Confirm merge». El panel cambia al aceptarla.</p><p><a class="boton boton-principal" href="${url}">Abrir la propuesta en GitHub</a>${e.instalar && !e.repo?.guardianInstalado ? html` <a class="boton" href="/web/${w.id}/instalar">Ya la he aceptado</a>` : ""}</p></section>`;
   } catch (err: any) {
     cuerpo = noSePudoProponer(err, "No se ha podido preparar la propuesta", [`/web/${w.id}/reglas`, "Volver"]);
   }

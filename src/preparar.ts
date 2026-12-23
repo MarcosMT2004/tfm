@@ -1,7 +1,7 @@
 // Preparar una web nueva de una vez: averigua cómo se genera, pasa el Cliente Torpe y el buscador de
 // reglas, y deja en una carpeta todo lo que hay que poner en la web para tener el Guardián.
 //
-//   npm run preparar -- --copia webs-de-prueba/mi-web [--nombre "Web de Ana"] [--rapido]
+//   npm run preparar -- --copia webs-de-prueba/mi-web [--nombre "Web de Ana"] [--orden "hugo"] [--rapido]
 //
 // No toca la web original: trabaja sobre la copia, y lo que hay que instalar queda en
 // resultados/<carpeta>/instalar/.
@@ -11,6 +11,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { ConfigWeb } from "./cliente-torpe/config.js";
 import { leerPanel } from "./cliente-torpe/panel.js";
 import { comoSeGenera } from "./como-se-genera.js";
+import { DATOS_CORREO } from "./app/puesta-en-marcha.js";
 import { inferirPanel } from "./cliente-torpe/inferir-panel.js";
 import { ARCHIVO_VERSION, archivosHerramienta, assetsIgnoreConGuardian, versionLocal } from "./app/instalar.js";
 
@@ -40,7 +41,7 @@ function ficheros(dir: string): Set<string> {
 /** Averigua cómo se genera la web, probándolo en una copia aparte. */
 function averiguar(copia: string, nombre: string): { cfg: ConfigWeb; notas: string[] } {
   const notas: string[] = [];
-  const como = comoSeGenera(copia);
+  const como = comoSeGenera(copia, arg("orden"));
   const construir = como.construir;
   notas.push(como.nota);
   // sin panel: se crea a partir de los datos de la web (idea 6 de la ronda 4) y se prueba con ese
@@ -170,11 +171,13 @@ function main() {
     "",
     "## Pasos",
     "",
-    "1. Copiar estos archivos en la web y subirlos a `main`.",
-    "2. Crear la rama `contenido` a partir de `main`.",
-    "3. En Pages CMS, que el cliente trabaje en la rama `contenido`.",
-    "4. En los secretos del repositorio, para el correo: `CORREO_SERVIDOR`, `CORREO_USUARIO`, `CORREO_CLAVE`, `CORREO_CLIENTE` y `CORREO_COPIA`.",
-    "5. Hacer un cambio de prueba en Pages CMS y mirar que llega a `main`.",
+    "Lo más fácil es seguir la pestaña «Instalar el Guardián» de la app, que se marca sola. A mano:",
+    "",
+    "1. Copiar estos archivos en la web y subirlos a `main`. La rama `contenido` se crea sola al minuto.",
+    "2. En GitHub, Settings › Default branch: poner `contenido`. Pages CMS abre esa rama y el Guardián revisa lo que se guarda en ella.",
+    "3. En GitHub, Settings › Secrets and variables › Actions: los datos del correo.",
+    ...DATOS_CORREO.map(([n, q]) => `   - \`${n}\`: ${q}.`),
+    "4. Hacer un cambio de prueba en Pages CMS y mirar que llega a `main`.",
     "",
   ];
   if (!rapido) l.splice(4 + notas.length, 0, `- Informe del Cliente Torpe: \`../informe.md\`.`);

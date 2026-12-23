@@ -345,6 +345,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      # dos fotos iguales no dicen nada: el correo no las enseña y tampoco van sueltas como adjunto
+      - name: Quitar la foto que el correo no enseña
+        if: hashFiles('correo.html') != ''
+        run: grep -q 'cid:comparacion.png' correo.html || rm -f capturas/comparacion.png
+
       - name: Correo al cliente
         id: correo
         continue-on-error: true # el cambio ya está publicado o frenado: que falle el correo no lo cambia

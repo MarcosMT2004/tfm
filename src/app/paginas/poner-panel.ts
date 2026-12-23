@@ -81,9 +81,9 @@ export function paginaPanelHecho(id: string): string | undefined {
       }
       <section class="panel-hecho"><img src="/herramientas/panel/${id}/portada.jpg" alt="Portada de ${r.nombre}" width="1280" height="800">
       <div><h2>Cómo publicarla</h2><ol class="pasos-panel">
-        <li><strong>Sube la carpeta a GitHub</strong><span>Está en <code>${dirname(r.salida)}</code> y se llama <code>${carpeta}</code>. Repositorio privado, con dos ramas: <code>main</code> y <code>contenido</code> (esta, la principal).</span></li>
+        <li><strong>Sube la carpeta a GitHub</strong><span>Está en <code>${dirname(r.salida)}</code> y se llama <code>${carpeta}</code>. Repositorio privado, en la rama <code>main</code>. Las órdenes están en su LEEME.md.</span></li>
         <li><strong>Conéctala en Cloudflare</strong><span>Rama <code>main</code>, orden <code>node build.mjs</code> y carpeta <code>dist</code>.</span></li>
-        <li><strong>Ábrela en Pages CMS</strong><span>El panel ya sale hecho. El Guardián va dentro.</span></li>
+        <li><strong>Añádela a la app</strong><span>El panel y el Guardián van dentro. En <a href="/anadir">Añadir web</a> salen los pasos que quedan, uno a uno.</span></li>
       </ol></div></section>
       <h2>Lo que podrá cambiar el cliente</h2>
       <div class="muestra-panel">${r.panel.map((c) => html`<details${r.panel.indexOf(c) === 0 ? " open" : ""}><summary>${c.label}</summary><div>${(c.fields as any[]).map((a) => html`<section><h3>${a.label}</h3><div class="muestra-campos">${campo(a)}</div></section>`)}</div></details>`)}</div>

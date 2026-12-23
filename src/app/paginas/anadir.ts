@@ -39,7 +39,7 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
         <div class="campo">
           <label>Qué hacer</label>
           <div class="opciones">
-            <label class="opcion"><input type="radio" name="modo" value="completo" ${valores.modo !== "rapido" ? "checked" : ""}><div><strong>Revisión completa</strong><span>Busca fallos, propone reglas y prepara el Guardián. Entre 5 y 20 minutos.</span></div></label>
+            <label class="opcion"><input type="radio" name="modo" value="completo" ${valores.modo !== "rapido" ? "checked" : ""}><div><strong>Revisión completa</strong><span>Busca fallos, propone reglas y prepara el Guardián. De 1 a 20 minutos, según lo grande que sea.</span></div></label>
             <label class="opcion"><input type="radio" name="modo" value="rapido" ${valores.modo === "rapido" ? "checked" : ""}><div><strong>Solo preparar el Guardián</strong><span>Sin pruebas. Menos de un minuto.</span></div></label>
           </div>
         </div>
@@ -51,6 +51,13 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
             <option value="ajena" ${valores.tipo === "ajena" ? "selected" : ""}>Web ajena (experimento del TFM)</option>
           </select>
         </div>
+        <details class="plegado" ${valores.volver || valores.orden ? "open" : ""}><summary>Si la web es especial</summary>
+          <div class="campo">
+            <label for="orden">Orden que genera la web</label>
+            <input type="text" id="orden" name="orden" placeholder="hugo" value="${valores.orden ?? ""}" autocomplete="off" spellcheck="false">
+            <div class="ayuda">Déjalo vacío: la app la averigua sola. Solo hace falta si te dice que no sabe cómo se genera.</div>
+          </div>
+        </details>
         <div><button class="boton boton-principal" type="submit">Copiar y revisar</button></div>
       </form>
       ${
@@ -121,6 +128,7 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
   const copia = `webs-de-prueba/${id}`;
   const tipo = (["cliente", "prueba", "ajena"].includes(v.tipo) ? v.tipo : "cliente") as TipoWeb;
   const rapido = v.modo === "rapido";
+  const orden = (v.orden ?? "").trim();
 
   // Lo de abajo borra la copia de antes: si lo elegido es esa misma carpeta (o la contiene), se perdería
   if (local === resolve(copia)) return { error: "Esa carpeta ya es la copia de la app. Elige la carpeta original de la web o su repositorio." };
@@ -134,12 +142,13 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
     cpSync(local!, copia, { recursive: true, filter: (f) => !/[\\/](node_modules|\.git)([\\/]|$)/.test(f) });
   }
   pasos.push({ titulo: "Instalar lo que necesita la web", orden: process.execPath, args: [resolve("src/app/instalar-dependencias.mjs"), copia] });
-  pasos.push({ titulo: rapido ? "Preparar el Guardián" : "Cliente Torpe, reglas y Guardián", orden: process.execPath, args: [resolve("node_modules/tsx/dist/cli.mjs"), "src/preparar.ts", "--copia", copia, "--nombre", nombre, ...(rapido ? ["--rapido"] : [])] });
+  pasos.push({ titulo: rapido ? "Preparar el Guardián" : "Cliente Torpe, reglas y Guardián", orden: process.execPath, args: [resolve("node_modules/tsx/dist/cli.mjs"), "src/preparar.ts", "--copia", copia, "--nombre", nombre, ...(orden ? ["--orden", orden] : []), ...(rapido ? ["--rapido"] : [])] });
 
   const tarea = lanzar({
     titulo: `${rapido ? "Preparar" : "Revisar"} ${nombre}`,
     webId: id,
     pasos,
+    volver: `/anadir?${new URLSearchParams({ origen, nombre, tipo, modo: rapido ? "rapido" : "completo", orden, volver: "si" })}`,
     alAcabar: () => {
       const config = existsSync(`webs/${id}.preparado.json`) && yaEsta?.config !== `webs/${id}.json` ? `webs/${id}.preparado.json` : `webs/${id}.json`;
       guardarWeb({ id, nombre, tipo, repo, copia, config, resultados: `resultados/${id}`, anadida: yaEsta?.anadida ?? new Date().toISOString(), ...(yaEsta ? {} : { nota: local ? `Copiada de ${local}` : undefined }) });
@@ -153,12 +162,26 @@ const consola = (t: Tarea) => html`<div class="consola" ${t.estado === "en-curso
 /** Lo último que ha escrito la tarea que se pueda leer (sin líneas vacías ni títulos de paso). */
 export const ultimaLinea = (t: Pick<Tarea, "lineas">) => [...t.lineas].reverse().find((l) => l.trim() && !l.startsWith("== "))?.trim() ?? "";
 
+/** Por qué se ha parado: lo último que dijo el paso que falló y, si lo explica, qué hacer («Qué hacer: …»). */
+export function motivoDelFallo(t: Pick<Tarea, "lineas">): { que: string; hacer?: string } {
+  const paso = t.lineas.slice(t.lineas.findLastIndex((l) => l.startsWith("== ")) + 1).map((l) => l.trim());
+  const dicho = paso.filter((l) => l && !/^✗ «.*» ha fallado|^Se ha parado\.$/.test(l));
+  const i = dicho.findLastIndex((l) => l.startsWith("Qué hacer: "));
+  if (i > 0) {
+    const hacer = dicho[i].slice("Qué hacer: ".length);
+    return { que: dicho[i - 1], hacer: hacer[0].toUpperCase() + hacer.slice(1) };
+  }
+  return { que: dicho.at(-1) ?? paso.find((l) => l.startsWith("✗")) ?? "" };
+}
+
+const porQue = (m: { que: string; hacer?: string }): Html => (m.hacer ? html`<p>${m.que}</p><p><strong>Qué hacer.</strong> ${m.hacer}</p>` : html`<p>Lo último que dijo: <code>${m.que}</code></p>`);
+
 /** Al terminar, un bloque que se lee de un vistazo: listo y qué abrir, o qué ha fallado. */
 function bloqueFinal(t: Tarea): Html {
   if (t.estado === "bien" && !t.aviso)
     return html`<section class="detalle fin-tarea"><header class="detalle-cabeza detalle-bien"><h2>Listo</h2><p class="nota">Ha tardado ${duracion(Math.round(((t.fin ?? 0) - t.inicio) / 1000))}.</p></header><p><a class="boton boton-principal" href="${t.resultado?.url ?? `/web/${t.webId}`}">${t.resultado?.texto ?? "Ver la web"}</a></p></section>`;
   if (t.estado === "mal")
-    return html`<section class="detalle fin-tarea"><header class="detalle-cabeza detalle-mal"><h2>No ha terminado</h2><p class="nota">${t.pasos.length > 1 ? `Se paró en «${t.pasos[t.pasoActual]?.titulo ?? ""}». ` : ""}Tus webs publicadas no se han tocado.</p></header><p>Lo último que dijo: <code>${ultimaLinea(t)}</code></p></section>`;
+    return html`<section class="detalle fin-tarea"><header class="detalle-cabeza detalle-mal"><h2>No ha terminado</h2><p class="nota">${t.pasos.length > 1 ? `Se paró en «${t.pasos[t.pasoActual]?.titulo ?? ""}». ` : ""}Tus webs publicadas no se han tocado.</p></header>${porQue(motivoDelFallo(t))}${t.volver ? html`<p><a class="boton boton-principal" href="${t.volver}">Volver a intentarlo</a></p>` : ""}</section>`;
   return html``;
 }
 

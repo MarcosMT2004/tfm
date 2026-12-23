@@ -217,3 +217,8 @@ test("redirecciones: el parche solo lleva el archivo de redirecciones, y al publ
     r.fin();
   }
 });
+
+test("guardian.yml: si el correo no enseña la comparación (dos fotos iguales), tampoco va suelta como adjunto", () => {
+  const p = readFileSync("plantillas/guardian.yml", "utf-8");
+  assert.ok(p.indexOf("rm -f capturas/comparacion.png") > 0 && p.indexOf("rm -f capturas/comparacion.png") < p.indexOf("- name: Correo al cliente"));
+});

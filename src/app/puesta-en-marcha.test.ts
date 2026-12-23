@@ -1,0 +1,73 @@
+// Pruebas de «Instalar el Guardián» como lista de pasos (23-12, al ponerlo desde cero en una web nueva).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { pasosPuesta, type DatosPuesta } from "./puesta-en-marcha.js";
+import { correoDeLosPasos } from "./github.js";
+import { pendientes } from "./bandeja.js";
+import { explicarCausa } from "./explicar.js";
+import { FOTOS_RARAS } from "../cliente-torpe/imagenes.js";
+
+const nueva: DatosPuesta = { id: "taller", repo: "marcos/taller", revisada: true, reglas: 18, sinPoner: 18, instalado: false, ramaPrincipal: "main", cambios: 0 };
+const estados = (d: Partial<DatosPuesta>) => Object.fromEntries(pasosPuesta({ ...nueva, ...d }).map((p) => [p.id, p.estado]));
+
+test("pasosPuesta: siempre hay un solo «ahora», el primero que falta", () => {
+  assert.deepEqual(estados({}), { revisar: "hecho", reglas: "ahora", guardian: "luego", rama: "luego", correo: "luego", prueba: "luego" });
+  assert.equal(estados({ sinPoner: 0 }).guardian, "ahora");
+  assert.equal(estados({ sinPoner: 5 }).reglas, "hecho", "con elegir unas cuantas vale: no todas hacen falta");
+  assert.equal(estados({ sinPoner: 0, instalado: true }).rama, "ahora");
+  assert.equal(estados({ sinPoner: 0, instalado: true, ramaPrincipal: "contenido" }).correo, "ahora");
+});
+
+test("pasosPuesta: las reglas no paran a nadie: si el Guardián ya está, se sigue por lo que falta", () => {
+  const e = estados({ instalado: true });
+  assert.equal(e.reglas, "opcional");
+  assert.equal(e.rama, "ahora");
+});
+
+test("pasosPuesta: con la propuesta hecha, lo que toca es aceptarla en GitHub", () => {
+  const p = pasosPuesta({ ...nueva, propuestaReglas: "https://github.com/marcos/taller/pull/1" })[1];
+  assert.equal(p.boton?.url, "https://github.com/marcos/taller/pull/1");
+  assert.match(p.texto, /Merge pull request/);
+});
+
+test("pasosPuesta: todo hecho cuando el correo sale y el cliente ya ha guardado algo", () => {
+  assert.ok(Object.values(estados({ sinPoner: 0, instalado: true, ramaPrincipal: "contenido", correo: "sale", cambios: 2 })).every((x) => x === "hecho"));
+  assert.equal(estados({ sinPoner: 0, instalado: true, ramaPrincipal: "contenido", correo: "falla", cambios: 2 }).correo, "ahora");
+  // sin haber frenado nada todavía no se sabe si el correo está puesto: no se da por hecho ni se tapa la prueba
+  const e = estados({ sinPoner: 0, instalado: true, ramaPrincipal: "contenido", cambios: 1 });
+  assert.equal(e.correo, "ahora");
+  assert.equal(e.prueba, "hecho");
+});
+
+test("correoDeLosPasos: por los pasos de GitHub se sabe si el correo salió, falló o no está puesto", () => {
+  const paso = (name: string, conclusion: string) => ({ name, conclusion });
+  assert.equal(correoDeLosPasos([paso("Correo al cliente", "success"), paso("Avisar si el correo no ha salido", "skipped")]), "sale");
+  // con «continue-on-error», GitHub da el paso por bueno aunque falle: lo dice el aviso de detrás
+  assert.equal(correoDeLosPasos([paso("Correo al cliente", "success"), paso("Avisar si el correo no ha salido", "success")]), "falla");
+  assert.equal(correoDeLosPasos([paso("Correo al cliente", "failure")]), "falla");
+  assert.equal(correoDeLosPasos([paso("Correo al cliente", "skipped")]), "sin-poner");
+  assert.equal(correoDeLosPasos([paso("Otra cosa", "success")]), undefined);
+});
+
+const base = { web: { id: "taller", nombre: "Taller", tipo: "cliente", repo: "marcos/taller" }, pasos: [], reglas: 18, instalar: true, frase: "", detalle: "", tono: "neutro" } as any;
+const repo = (x: object) => ({ repo: "marcos/taller", url: "https://github.com/marcos/taller", privado: true, ramaPrincipal: "main", guardianInstalado: false, ramaContenido: false, ...x });
+
+test("Pendiente: una web de un cliente sin el Guardián sale (antes ponía «todas protegidas y al día»)", () => {
+  const ps = pendientes([{ ...base, repo: repo({}) }]);
+  assert.equal(ps.length, 1);
+  assert.match(ps[0].que, /Falta poner el Guardián/);
+  assert.equal(ps[0].enlace, "/web/taller/instalar");
+  assert.equal(pendientes([{ ...base, instalar: false, repo: repo({}) }]).length, 0, "sin los archivos preparados no se puede poner todavía");
+});
+
+test("Pendiente: si el correo al cliente no sale, se dice", () => {
+  const con = (correo: string) => pendientes([{ ...base, correo, repo: repo({ guardianInstalado: true, ramaContenido: true, ramaPrincipal: "contenido" }) }]);
+  assert.match(con("falla")[0].que, /correo/);
+  assert.equal(con("falla")[0].urgencia, 2);
+  assert.equal(con("sin-poner")[0].urgencia, 3);
+  assert.equal(con("sale").length, 0);
+});
+
+test("todas las fotos raras que prueba el Cliente Torpe tienen su frase (salía «Hace «sube-vertical»»)", () => {
+  for (const f of Object.keys(FOTOS_RARAS)) assert.doesNotMatch(explicarCausa({ cambio: `sube-${f.replace(/\..*/, "")}`, rotura: "se-sale", campos: ["foto"], tipoCampo: "image", realista: true, detalle: "" } as any).que, /«/, f);
+});

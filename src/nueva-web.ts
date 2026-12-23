@@ -36,13 +36,22 @@ export const LEEME = (nombre: string, id: string) => `# ${nombre}
 Web creada con \`npm run nueva-web\` (TFM: Cliente Torpe + Guardián). Ya trae el panel, el Guardián y el
 Guardián al revés. Lo que queda, una vez:
 
-1. **Repositorio:** crea \`${id}\` en GitHub (privado), sube esta carpeta a \`main\` y crea la rama
-   \`contenido\` desde \`main\`. Hazla la principal (Settings → Default branch): Pages CMS abre esa y el
-   cliente guarda ahí; el Guardián pasa a \`main\` solo lo que no rompe la web.
-2. **Panel:** en app.pagescms.org, añade el repositorio. Ya sale con los campos y sus límites (\`.pages.yml\`).
-3. **Publicar:** en Cloudflare, conecta el repositorio con la rama de producción \`main\` y la orden
+1. **Súbela a GitHub.** Crea el repositorio, privado y vacío, en
+   https://github.com/new?name=${id}&visibility=private y, dentro de esta carpeta:
+
+   \`\`\`
+   git init -b main
+   git add -A
+   git commit -m "Web de ${nombre.replace(/["`$\\]/g, "")}"
+   git remote add origin https://github.com/TU-USUARIO/${id}.git
+   git push -u origin main
+   \`\`\`
+
+   La rama \`contenido\`, donde guarda el cliente, se crea sola al minuto.
+2. **Publícala.** En Cloudflare, conecta el repositorio con la rama de producción \`main\` y la orden
    \`node build.mjs\` (se publica \`dist/\`, ver \`wrangler.jsonc\`).
-4. **Avisos por correo (opcional):** los secretos CORREO_* que explica \`.github/workflows/guardian.yml\`.
+3. **Añádela a la app del Guardián** («Añadir web»). En la pestaña «Guardián» salen los pasos que quedan, uno a
+   uno: que el panel guarde en \`contenido\`, el correo al cliente y la prueba.
 
 ## Día a día
 - **El cliente** edita en el panel. Si un cambio rompe la web, no se publica y le llega un aviso con lo que
