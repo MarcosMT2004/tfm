@@ -132,6 +132,9 @@ test("una página borrada que otra sigue enlazando", () => {
   const a = avisosDeEnlacesPerdidos([], html, (r) => r === "carta", new Set(["carta", "taller"]));
   assert.equal(a.length, 1); // «/nunca/» ya estaba rota antes
   assert.match(a[0].donde + a[0].que, /taller.*todavía la enlaza/);
+  // en una subcarpeta, un enlace que ya se dejaba «/blog» no quiere decir que la página haya desaparecido (24-12)
+  const sub = new Map([["index.html", '<a href="/blog/carta/">Carta</a><a href="/blog/taller/">Taller</a><a href="/taller/">x</a>']]);
+  assert.deepEqual(avisosDeEnlacesPerdidos([], sub, (r) => ["carta", "taller"].includes(r), new Set(["carta", "taller"])), []);
 });
 
 const campos = [{ name: "title", label: "Título", type: "string" }, { name: "date", type: "date" }, { name: "body", label: "Texto", type: "rich-text" }] as any[];
@@ -150,6 +153,9 @@ test("entrada nueva repetida, con el texto de otra o a medias", () => {
   assert.match(entrada({ ...hermanas[1].datos })[0].que, /igual que «noticia-2»/);
   assert.match(entrada({ ...hermanas[1].datos, date: "2026-09-01" })[0].que, /igual que «noticia-2»/);
   assert.match(entrada({ ...hermanas[1].datos, title: "Otra cosa" })[0].que, /mismo texto que «noticia-2»/);
+  // «Noticia 2 (copia)»: el nombre que le pone quien duplica, con un texto corto (24-12)
+  assert.match(entrada({ title: "Noticia 2 (copia)", date: "2026-09-01", body: "Corto." })[0].que, /copia de «noticia-2»/);
+  assert.deepEqual(entrada({ title: "Primera copia", date: "2026-09-01", body: "Corto." }), []);
   assert.match(entrada({ title: "Otra cosa", date: "2026-09-01", body: "" })[0].que, /«Texto».*en blanco/);
   assert.deepEqual(entrada({ title: "Otra cosa", date: "2026-09-01", body: texto100("Algo nuevo") }), []);
   // si las demás ya repiten el mismo texto, es la costumbre de esa web
@@ -251,4 +257,12 @@ test("letras escritas en código que se leen en la web", () => {
   const c = [{ etiqueta: "Inicio › Título", antes: "Café", despues: "Ma&ntilde;ana, caf&eacute; gratis" }];
   assert.match(avisosDeMarcasALaVista(c, "Hola Ma&ntilde;ana, caf&eacute; gratis")[0].que, /&ntilde;/);
   assert.deepEqual(avisosDeMarcasALaVista(c, "Hola Mañana, café gratis"), [], "la web las convierte: se lee bien");
+});
+
+test("las marcas de formato que ya estaban, o las de un ejemplo de código, no se dicen (24-12)", () => {
+  const c = (antes: string, despues: string) => [{ etiqueta: "Entrada › Texto", antes, despues }] as any;
+  const web = "# for j in range(9): suma";
+  assert.deepEqual(avisosDeMarcasALaVista(c("#  for j in  range(9):  suma", "#  for j in  range(9):  suma\nY más."), web), [], "estaba, con dos espacios");
+  assert.deepEqual(avisosDeMarcasALaVista(c("", "Mira:\n```py\n# for j in range(9): suma\n```"), web), []);
+  assert.equal(avisosDeMarcasALaVista(c("", "# for j in range(9): suma"), web).length, 1);
 });

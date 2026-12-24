@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { CampoPanel } from "../cliente-torpe/panel.js";
 import type { Aviso } from "./comprobaciones.js";
+import { sinEjemplos } from "./raros.js";
 
 interface CambioTexto {
   etiqueta: string;
@@ -176,7 +177,8 @@ export function avisosDeMarcasALaVista(cambios: CambioTexto[], textoDeLaWeb: str
   const web = liso(textoDeLaWeb);
   return cambios.flatMap((c) => {
     if (typeof c.despues !== "string") return [];
-    const m = [...c.despues.matchAll(MARCAS)].map((x) => liso(x[0])).find((x) => !String(c.antes ?? "").includes(x) && web.includes(x));
+    const suyo = liso(String(c.antes ?? ""));
+    const m = [...sinEjemplos(c.despues).matchAll(MARCAS)].map((x) => liso(x[0])).find((x) => !suyo.includes(x) && web.includes(x));
     if (m && /&[a-z\d#]+;$/i.test(m)) return [{ grave: false, donde: c.etiqueta, que: `tiene letras escritas en código, y así se van a leer: «${m.slice(0, 40)}»`, hacer: "vuelve a escribir esa palabra a mano, con su tilde o su signo" }];
     return m ? [{ grave: false, donde: c.etiqueta, que: `los signos de formato se van a leer tal cual en la web: «${m.slice(0, 40)}»`, hacer: "en este campo no se puede poner negrita, títulos ni enlaces: quita los asteriscos, almohadillas o corchetes" }] : [];
   });
@@ -242,7 +244,7 @@ export function avisosDeEnlacesPerdidos(cambios: CambioTexto[], paginas: Map<str
   for (const { pagina, href, ruta } of deDentro) {
     const limpia = `${ruta}/`.startsWith(subcarpeta) ? ruta.slice(subcarpeta.length) : ruta;
     const esta = ruta === "" || ((subcarpeta === "" || limpia !== ruta) && existe(limpia)); // en una subcarpeta, «/carta» a secas se sale de la web
-    if (!esta && antes.has(limpia)) huerfanas.set(limpia, pagina);
+    if (!esta && !existe(limpia) && antes.has(limpia)) huerfanas.set(limpia, pagina);
     suyos.set(href, (suyos.get(href) ?? false) || esta);
   }
   for (const [ruta, pagina] of huerfanas)
@@ -288,6 +290,10 @@ function nueva(e: EntradaMirada): Aviso[] {
   const avisos: Aviso[] = [];
   for (const c of cuentan) {
     const v = e.datos?.[c.name];
+    // el nombre que se le pone al duplicar: «Taller (copia)», «Workshop copy 2»
+    const sinCopia = typeof v === "string" ? v.replace(/[\s([-]+(?:copia|copy)\s*\d*[)\]]?\s*$/i, "") : v;
+    const original = sinCopia && sinCopia !== v && e.hermanas.find((h) => String(h.datos?.[c.name] ?? "").trim() === String(sinCopia).trim());
+    if (original) return [{ grave: false, donde: e.etiqueta, que: `«${nombre(c)}» dice que es una copia de «${original.nombre}»: «${liso(String(v)).slice(0, 60)}»`, hacer: "ponle su título y su texto, o bórrala si no la querías publicar" }];
     const suyos = e.hermanas.map((h) => h.datos?.[c.name]);
     if (vacio(v)) {
       if (e.hermanas.length >= 2 && suyos.every((x) => !vacio(x))) avisos.push({ grave: false, donde: e.etiqueta, que: `«${nombre(c)}» está en blanco, y las demás lo tienen todas relleno`, hacer: "rellénalo antes de publicarla" });
