@@ -51,7 +51,7 @@ export async function historialWeb(w: Web, filtro?: string, cambio?: string): Pr
           ? html`<div class="doble${pedido ? " doble-elegido" : ""}">
         <div class="doble-lista">
           <p class="nota">${!cambios.length && saltados ? "" : html`${cambios.length} ${cambios.length === 1 ? "cambio revisado" : "cambios revisados"}: ${cuantos(cambios.filter((p) => p.estado.startsWith("publicado")).length, "publicado", "publicados")} y ${cuantos(cambios.filter((p) => p.estado === "frenado").length, "frenado", "frenados")}. `}${saltados ? `${cuantos(saltados, "cambio se publicó", "cambios se publicaron")} sin revisar.` : ""}</p>
-          ${porDias(pasos).map(([dia, delDia]) => html`<h2 class="dia">${dia}</h2><ul>${delDia.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${punto(ESTADO_PASO[p.estado][1])}<span class="fila-que">${p.estado === "sincronizado" && !p.directo ? "Marcos cambió la web" : ruta(dondeCambio(p))}</span><span class="fila-estado"><span class="chip chip-${ESTADO_PASO[p.estado][1]}">${ESTADO_PASO[p.estado][0]}</span> · <span title="${fecha(p.fecha)}">${hora(p.fecha)}</span></span></a></li>`)}</ul>`)}
+          ${porDias(pasos).map(([dia, delDia]) => html`<h2 class="dia">${dia}</h2><ul>${delDia.map((p) => html`<li><a href="${base}?${filtro ? `ver=${filtro}&` : ""}cambio=${p.id}"${crudo(p === elegido ? ' aria-current="true"' : "")}>${punto(ESTADO_PASO[p.estado][1])}<span class="fila-que">${p.estado === "sincronizado" && !p.directo ? "Cambio tuyo en la web" : ruta(dondeCambio(p))}</span><span class="fila-estado"><span class="chip chip-${ESTADO_PASO[p.estado][1]}">${ESTADO_PASO[p.estado][0]}</span> · <span title="${fecha(p.fecha)}">${hora(p.fecha)}</span></span></a></li>`)}</ul>`)}
         </div>
         <div class="doble-detalle"><a class="doble-volver" href="${base}${filtro ? "?ver=" + filtro : ""}">← Todos los cambios</a>${cambio && !pedido ? html`<p class="nota cambio-no-esta" role="status">Ese cambio no está en el historial de esta web (puede ser de otra web o muy antiguo). Te enseño el último.</p>` : ""}${detalleCambio(w, elegido, e.pasos)}</div>
       </div>`
@@ -79,7 +79,7 @@ export async function correoWeb(w: Web, id: number): Promise<string | undefined>
     e,
     "historial",
     html`
-      <p class="subtitulo" style="margin-bottom:20px">Así le llega al cliente el aviso de este cambio${frenado ? " frenado" : ", que se publicó con algo raro"} (${fecha(p.fecha)}). El de verdad lleva además las capturas. Con copia oculta a Marcos. Solo se envía si la web tiene puestos los datos del correo en GitHub.</p>
+      <p class="subtitulo" style="margin-bottom:20px">Así le llega al cliente el aviso de este cambio${frenado ? " frenado" : ", que se publicó con algo raro"} (${fecha(p.fecha)}). El de verdad lleva además las capturas. Con copia oculta para ti. Solo se envía si la web tiene puestos los datos del correo en GitHub.</p>
       <div class="correo">
         <dl class="correo-cabeza"><dt>De</dt><dd>Tu web</dd><dt>Para</dt><dd>el cliente</dd><dt>Asunto</dt><dd><strong>${frenado ? "Tu último cambio en la web no se ha publicado" : "Tu cambio ya está en la web, pero mira esto"}</strong></dd></dl>
         <iframe class="correo-hoja" title="El correo" srcdoc="${correo}" sandbox></iframe>

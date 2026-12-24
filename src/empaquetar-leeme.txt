@@ -1,0 +1,25 @@
+GUARDIÁN
+Revisa los cambios que tus clientes hacen en su web antes de publicarlos.
+
+PARA EMPEZAR
+1. Descomprime esta carpeta donde quieras tenerla (no la abras desde dentro del .zip).
+2. Doble clic en «abrir-guardian»:
+     Windows   abrir-guardian.cmd
+     Mac       abrir-guardian.command
+     Linux     ./abrir-guardian.command  en una terminal
+   La primera vez se instala sola: baja unos 300 MB y tarda unos minutos.
+3. Se abre en tu navegador. La propia app te dice qué hacer: primero puedes probarla con una web de
+   ejemplo, y luego conectas tu GitHub y añades tu primera web.
+
+SI TU ORDENADOR NO DEJA ABRIRLO
+  Windows   «Windows protegió su PC»: Más información, Ejecutar de todas formas.
+  Mac       Ajustes del Sistema, Privacidad y seguridad, y abajo «Abrir igualmente».
+
+QUÉ NECESITAS
+  Windows 10 o más nuevo, Mac o Linux, con internet y 1 GB libre.
+  Node 20 o más nuevo. En Windows se instala solo si falta; en Mac y Linux se te abre la página.
+  Una cuenta de GitHub, con el código de tus webs. La clave que pide la app se crea en dos minutos.
+
+TUS DATOS
+  Todo se queda en este ordenador, en la carpeta «datos». La app solo habla con GitHub y con tus webs.
+  Para cambiar de ordenador: en Ajustes, «Llevar tus datos a otro ordenador».

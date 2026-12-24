@@ -21,6 +21,25 @@ function BuscarApp {
   return $p
 }
 
+# Node es el programa con el que funciona la app. Si falta, se instala con winget, que viene con Windows
+function HayNode {
+  $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User") + ";" + $env:Path
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { return $false }
+  return [int]((node -p "process.versions.node") -split "\.")[0] -ge 20
+}
+function PonerNode {
+  if (HayNode) { return }
+  Write-Host "Falta Node (version 20 o mas nueva), el programa gratuito con el que funciona la app."
+  if (Get-Command winget -ErrorAction SilentlyContinue) {
+    Read-Host "Pulsa Intro para instalarlo ahora (Windows pedira permiso) o cierra esta ventana"
+    winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements
+    if (HayNode) { return }
+  }
+  Write-Host "Bajalo de https://nodejs.org (el boton LTS), instalalo y vuelve a abrir este archivo."
+  Start-Process "https://nodejs.org/es/download"
+  exit 1
+}
+
 $app = BuscarApp
 if ($app -and $Reiniciar) {
   Stop-Process -Id $app.ProcessId -Force
@@ -29,9 +48,13 @@ if ($app -and $Reiniciar) {
 }
 
 if (-not $app) {
-  if (-not (Test-Path "node_modules")) {
-    Write-Host "Primera vez: instalando lo que necesita la app..."
-    npm install
+  PonerNode
+  # La marca se deja al acabar: si se corta a mitad, la proxima vez se termina
+  if (-not (Test-Path "node_modules\.lista")) {
+    Write-Host "Primera vez: instalando lo que necesita la app. Tarda unos minutos."
+    cmd /c "npm install --no-audit --no-fund && npx playwright install chromium --only-shell"
+    if ($LASTEXITCODE -ne 0) { Write-Host "No se ha podido instalar. Mira si tienes internet y vuelve a abrir este archivo."; exit 1 }
+    New-Item -ItemType File -Force "node_modules\.lista" | Out-Null
   }
   New-Item -ItemType Directory -Force "datos\cache" | Out-Null
   $node = (Get-Command node).Source

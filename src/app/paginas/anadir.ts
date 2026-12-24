@@ -23,7 +23,7 @@ export async function listaDeRepositorios(): Promise<string> {
     const resto = sinPanel ? html` ${sinPanel === 1 ? "Otro repositorio no tiene" : `Otros ${sinPanel} repositorios no tienen`} panel: ahí no hay nada que vigilar.` : "";
     if (!conPanel.length) return html`<p class="nota">No hay más webs con panel en tu GitHub.${resto}</p>`.toString();
     return html`<form method="post" action="/anadir/varias" class="repositorios">
-      <ul>${conPanel.map((r) => html`<li><label><input type="checkbox" name="r|${r.repo}" value="si"><span class="solo-lector">Añadir ${r.repo}</span></label><input type="text" name="n|${r.repo}" value="${r.nombre}" aria-label="Nombre para ${r.repo}" maxlength="60" autocomplete="off"><small>${r.repo}</small></li>`)}</ul>
+      <ul>${conPanel.map((r) => html`<li><label><input type="checkbox" name="r|${r.repo}" value="si"${crudo(conPanel.length === 1 ? " checked" : "")}><span class="solo-lector">Añadir ${r.repo}</span></label><input type="text" name="n|${r.repo}" value="${r.nombre}" aria-label="Nombre para ${r.repo}" maxlength="60" autocomplete="off"><small>${r.repo}</small></li>`)}</ul>
       <p class="acciones"><button class="boton boton-principal" type="submit">Añadir las marcadas</button><span class="nota">Se revisan de una en una; puedes seguir usando la app.${resto}</span></p>
     </form>`.toString();
   } catch (e) {
@@ -190,6 +190,8 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
     webId: id,
     pasos,
     volver: `/anadir?${new URLSearchParams({ origen, nombre, tipo, modo: rapido ? "rapido" : "completo", orden, volver: "si" })}`,
+    // una web nueva sigue sola por lo que toca; si hay más en fila, se queda aquí para verlas pasar
+    ...(yaEsta || enFila.length ? {} : { resultado: { url: `/web/${id}/instalar`, texto: "Ponerle el Guardián" } }),
     alAcabar: () => {
       const config = existsSync(`webs/${id}.preparado.json`) && yaEsta?.config !== `webs/${id}.json` ? `webs/${id}.preparado.json` : `webs/${id}.json`;
       guardarWeb({ id, nombre, tipo, repo, copia, config, resultados: `resultados/${id}`, anadida: yaEsta?.anadida ?? new Date().toISOString(), ...(yaEsta ? {} : { nota: local ? `Copiada de ${local}` : undefined }) });
@@ -234,9 +236,9 @@ export function paginaTarea(id: string): string | undefined {
   const esPrueba = !!t.aviso;
   return pagina({
     titulo: t.titulo,
-    seccion: esPrueba ? "probar" : t.resultado ? "herramientas" : "webs",
+    seccion: esPrueba ? "probar" : t.resultado && !t.volver?.startsWith("/anadir") ? "herramientas" : "webs",
     cuerpo: html`
-      <div class="banda"><div class="migas">${t.webId === "probar-demo" ? html`<a href="/herramientas/demo">Enséñalo</a>` : esPrueba ? html`<a href="/probar">Probar un cambio</a>` : t.resultado ? html`<a href="/herramientas">Herramientas</a>` : html`<a href="/anadir">Añadir web</a>`} / ${t.titulo}</div>
+      <div class="banda"><div class="migas">${t.webId === "probar-demo" ? html`<a href="/herramientas/demo">Enséñalo</a>` : esPrueba ? html`<a href="/probar">Probar un cambio</a>` : t.resultado && !t.volver?.startsWith("/anadir") ? html`<a href="/herramientas">Herramientas</a>` : html`<a href="/anadir">Añadir web</a>`} / ${t.titulo}</div>
       <div class="encabezado"><div>
         <h1>${t.titulo}</h1>
         <p class="subtitulo" data-estado-tarea>${t.estado === "en-curso" ? `En curso desde ${fecha(t.inicio)}. Puedes cerrar esta página: sigue en segundo plano.` : ""}</p>

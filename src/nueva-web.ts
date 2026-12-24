@@ -34,7 +34,7 @@ export function todos(dir: string, base = dir): string[] {
 
 export const LEEME = (nombre: string, id: string) => `# ${nombre}
 
-Web creada con \`npm run nueva-web\` (TFM: Cliente Torpe + Guardián). Ya trae el panel, el Guardián y el
+Web creada con \`npm run nueva-web\`. Ya trae el panel, el Guardián y el
 Guardián al revés. Lo que queda, una vez:
 
 1. **Súbela a GitHub.** Crea el repositorio, privado y vacío, en
@@ -60,7 +60,7 @@ Guardián al revés. Lo que queda, una vez:
 - **Tú** cambias el código en la rama \`codigo\` (\`git push origin HEAD:codigo\`). El flujo «Revisar mi
   cambio» genera la web con el contenido de hoy y, si no rompe el panel ni ninguna página, lo publica. En tu
   ordenador, antes de subir: \`npm run mi-cambio -- --web <esta carpeta>/.guardian.json --repo <esta carpeta>\`
-  desde la carpeta del TFM.
+  desde la carpeta de la app.
 - **Generar en local:** \`node build.mjs\` y abre \`dist/index.html\`.
 `;
 

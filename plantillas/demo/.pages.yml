@@ -1,5 +1,5 @@
 # Panel de la web de la demostración (un bar inventado). A propósito NO tiene límites: así son casi todos los
-# paneles (censo del TFM) y así se ve qué puede romper un cliente y qué hace el Guardián.
+# paneles y así se ve qué puede romper un cliente y qué hace el Guardián.
 media: { input: img/subidas, output: /img/subidas }
 content:
   - name: inicio

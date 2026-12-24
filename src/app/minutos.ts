@@ -3,8 +3,7 @@
 // 90 % sin darse cuenta (ejecuciones colgadas); ahora la app lo cuenta y avisa a partir del 80 %.
 // La cuenta es aproximada: se suma lo que dura cada ejecución, redondeado al minuto hacia arriba (GitHub
 // redondea cada trabajo, así que el gasto real puede ser algo mayor).
-import { execFileSync } from "node:child_process";
-import { pedirConCache } from "./github.js";
+import { pedirConCache, repoPropio } from "./github.js";
 
 export const MINUTOS_GRATIS = Number(process.env.GUARDIAN_MINUTOS ?? 2000);
 
@@ -36,16 +35,6 @@ async function delMes(repo: string, mes: string): Promise<Ejecucion[]> {
     if (d.workflow_runs.length < 100) break;
   }
   return todas;
-}
-
-/** El repositorio de esta herramienta (también gasta minutos con «Comprobar»), sacado de git. */
-function repoPropio(): string | undefined {
-  try {
-    const url = execFileSync("git", ["remote", "get-url", "origin"], { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    return url.match(/([\w.-]+\/[\w.-]+?)(\.git)?$/)?.[1];
-  } catch {
-    return undefined;
-  }
 }
 
 export interface Minutos { mes: string; total: number; porRepo: { repo: string; publico: boolean; total: number; porFlujo: Record<string, number> }[] }

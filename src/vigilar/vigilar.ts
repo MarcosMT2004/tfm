@@ -82,7 +82,7 @@ export function formularios(html: string, base: string): { accion?: string; meto
 
 async function pedirPagina(url: string): Promise<{ estado: number; html: string } | undefined> {
   try {
-    const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(SEGUNDOS * 1000), headers: { "User-Agent": "Vigilar (TFM Guardián)" } });
+    const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(SEGUNDOS * 1000), headers: { "User-Agent": "Vigilar (Guardián)" } });
     return { estado: r.status, html: r.ok ? await r.text() : "" };
   } catch {
     return undefined;

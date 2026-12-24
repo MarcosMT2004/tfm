@@ -43,7 +43,11 @@ npm run app          # abre http://localhost:4321
 ```
 
 En Windows, doble clic en `abrir-guardian.cmd`: la arranca sin ventana si no estaba en marcha y abre el
-navegador. Tras actualizar el código, `abrir-guardian.cmd -Reiniciar`.
+navegador. Tras actualizar el código, `abrir-guardian.cmd -Reiniciar`. En Mac y Linux, `abrir-guardian.command`. La
+primera vez instalan lo que falta (en Windows, también Node). No hace falta git.
+
+`npx tsx src/empaquetar.ts` prepara `dist/guardian.zip`: la app sola, para otra persona, sin las webs ni los datos de
+este repositorio. Si encuentra algo que no debería ir, no lo hace.
 
 | Pantalla | Qué enseña |
 |---|---|

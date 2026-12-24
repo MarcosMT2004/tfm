@@ -4,6 +4,7 @@
 //   github-conexion.ts    la clave, las preguntas y lo que se recuerda
 //   github-historial.ts   los cambios que pasaron por el Guardián
 //   github-propuestas.ts  escribir: siempre con una pull request
+import { execFileSync } from "node:child_process";
 import type { Vigilancia } from "../vigilar/vigilar.js";
 import { caducidadDelToken, conMemoria, enDireccion, ErrorGitHub, pedir, pedirConCache } from "./github-conexion.js";
 import { zipDelArtefacto } from "./github-historial.js";
@@ -64,8 +65,18 @@ export async function cabezaDeRama(repo: string, rama: string): Promise<{ sha: s
   return b ? { sha: b.commit.sha, mensaje: b.commit.commit.message, fecha: b.commit.commit.committer?.date ?? b.commit.commit.author?.date } : undefined;
 }
 
-/** Dónde corre la vigilancia diaria de las webs publicadas (segunda tanda, mejora 3): tfm es público. */
-const REPO_VIGILANCIA = process.env.GUARDIAN_REPO_VIGILANCIA ?? "MarcosMT2004/tfm";
+/** El repositorio de esta herramienta, sacado de git. Quien la tenga descargada en una carpeta suelta no tiene ninguno. */
+export function repoPropio(): string | undefined {
+  try {
+    const url = execFileSync("git", ["remote", "get-url", "origin"], { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return url.match(/([\w.-]+\/[\w.-]+?)(\.git)?$/)?.[1];
+  } catch {
+    return undefined;
+  }
+}
+
+/** Dónde corre la vigilancia diaria de las webs publicadas (segunda tanda, mejora 3): en el repositorio de la app, si lo tiene. */
+export const REPO_VIGILANCIA = process.env.GUARDIAN_REPO_VIGILANCIA ?? repoPropio();
 export interface InformeVigilancia {
   fecha: string;
   url: string; // la ejecución en GitHub
@@ -74,6 +85,7 @@ export interface InformeVigilancia {
 
 /** La última vigilancia terminada (o undefined si todavía no ha corrido ninguna). */
 export async function ultimaVigilancia(repo = REPO_VIGILANCIA): Promise<InformeVigilancia | undefined> {
+  if (!repo) return undefined;
   const runs = await pedirConCache(`/repos/${repo}/actions/workflows/vigilar.yml/runs?status=completed&per_page=1`, 600);
   const run = (runs.workflow_runs as any[])[0];
   if (!run) return undefined;
@@ -118,7 +130,7 @@ export async function ejecucionesDe(repo: string, flujo: string): Promise<Ejecuc
  * token que caduca). Si GitHub no responde, no se inventa nada: lista vacía.
  */
 export async function problemasDeLaVigilancia(ahora = new Date()): Promise<ProblemaVigilante[]> {
-  const [flujo, vigilancia] = await Promise.all([estadoFlujo(REPO_VIGILANCIA, "vigilar.yml").catch(() => undefined), ultimaVigilancia().catch(() => undefined)]);
+  const [flujo, vigilancia] = await Promise.all([REPO_VIGILANCIA ? estadoFlujo(REPO_VIGILANCIA, "vigilar.yml").catch(() => undefined) : undefined, ultimaVigilancia().catch(() => undefined)]);
   const caducaToken = caducidadDelToken();
   if (!flujo && !vigilancia && !caducaToken) return [];
   return problemasDelVigilante({ ahora, vigilancia, flujoVigilar: flujo?.estado, caducaToken, urlFlujo: flujo?.url });

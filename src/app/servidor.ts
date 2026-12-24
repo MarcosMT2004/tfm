@@ -19,7 +19,9 @@ import { avisos, tarea } from "./tareas.js";
 import { lineaReiniciar, vigilarCodigo } from "./version.js";
 import { fallo, html, lineaEdad, lineaSinInternet, pagina } from "./vista.js";
 import { revisarSiToca } from "./paginas/revision.js";
-import { paginaBloqueada, pruebaEnMarcha, valeEnPrueba } from "./paginas/usuarios.js";
+
+// el guion de la prueba con usuarios no va en la copia que se da a otra persona
+const usuarios = existsSync("src/usuarios/prueba.ts") ? await import("./paginas/usuarios.js") : undefined;
 
 const ESTATICO = join(dirname(fileURLToPath(import.meta.url)), "estatico");
 // Si se baja código nuevo con la app abierta, se avisa de que hay que reiniciarla (version.ts).
@@ -111,7 +113,7 @@ export function crearServidor() {
       // Un botón de la app solo vale pulsado desde la app: otra página abierta en el navegador no puede mandarle nada
       if (req.method === "POST" && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return void res.writeHead(403).end();
       // Mientras alguien hace la prueba con usuarios, sus clics no proponen ni apuntan nada de verdad
-      if (req.method === "POST" && !valeEnPrueba(url.pathname) && pruebaEnMarcha()) return void res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(paginaBloqueada(deDonde(req.headers.referer)));
+      if (req.method === "POST" && usuarios?.pruebaEnMarcha() && !usuarios.valeEnPrueba(url.pathname)) return void res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(usuarios.paginaBloqueada(deDonde(req.headers.referer)));
       const est = url.pathname.match(/^\/estatico\/((?:fuentes\/)?[\w-]+\.(css|js|woff2|svg))$/);
       if (est) {
         // pulido 12-12: antes, un archivo que no existe tiraba la app entera (fallaba tras escribir la cabecera)

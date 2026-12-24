@@ -10,6 +10,7 @@ import { Web } from "../registro.js";
 import { aplicarElegidas, apuntarDecision, panelDeLaCopia, reglaPuesta, reglasMedidas } from "../reglas-elegidas.js";
 import { agruparPorTipo, nombreEnElPanel, type TipoDeRegla } from "../reglas-por-tipo.js";
 import { aVerla, bloque, crudo, cuantos, html, Html } from "../vista.js";
+import { prepararPropuesta } from "./guardian.js";
 import { ficha, noSePudoProponer, salioBien } from "./ficha.js";
 
 /**
@@ -107,11 +108,14 @@ export async function proponerReglas(w: Web, elegidasTexto: string[]): Promise<s
   try {
     if (!w.repo || !panel.deLaWeb || !panel.texto) throw new Error("No se ha podido leer el panel (.pages.yml) de la web en GitHub.");
     if (!elegidas.length) throw new Error("No has elegido ninguna regla que falte en el panel.");
-    const url = await abrirPullRequest(w.repo, {
+    const nuevo = aplicarElegidas(panel.texto, reglas, elegidas);
+    const lista = elegidas.map((i) => `- **${nombreEnElPanel(panel.texto, reglas[i])}**: ${reglaLegible(reglas[i])} (${reglas[i].origen === "datos de la web" ? "de tu contenido" : "medida"}: ${reglas[i].porque})`);
+    // sin el Guardián todavía, va todo en una propuesta: así se acepta una vez y no dos
+    const url = !e.repo?.guardianInstalado && e.instalar ? await prepararPropuesta(w, e, { panel: nuevo, lista }) : await abrirPullRequest(w.repo, {
       rama: "guardian-reglas",
       titulo: `Panel: ${elegidas.length} ${elegidas.length === 1 ? "regla nueva" : "reglas nuevas"} para que el cliente no rompa la web`,
-      cuerpo: ["Reglas elegidas en la app del Guardián. Las «medidas» salen de un fallo que encontró el Cliente Torpe en una copia de la web; las «de tu contenido», de lo que ya tiene escrito la web:", "", ...elegidas.map((i) => `- **${nombreEnElPanel(panel.texto, reglas[i])}**: ${reglaLegible(reglas[i])} (${reglas[i].origen === "datos de la web" ? "de tu contenido" : "medida"}: ${reglas[i].porque})`)].join("\n"),
-      archivos: new Map([[".pages.yml", Buffer.from(aplicarElegidas(panel.texto, reglas, elegidas))]]),
+      cuerpo: ["Reglas elegidas en la app del Guardián. Las «medidas» salen de un fallo que encontró el Cliente Torpe en una copia de la web; las «de tu contenido», de lo que ya tiene escrito la web:", "", ...lista].join("\n"),
+      archivos: new Map([[".pages.yml", Buffer.from(nuevo)]]),
     });
     apuntarDecision(w.id, reglas, elegidas, yaPuestas); // cuando ya hay propuesta: un intento fallido no es una decisión
     return aVerla(w, url);

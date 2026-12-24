@@ -120,8 +120,8 @@ export function listaPuesta(pasos: PasoPuesta[], soloLoQueFalta = false): Html {
 
 const MARCA_HECHO = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>`;
 
-/** Prepara en GitHub la propuesta de instalar o poner al día el Guardián y devuelve su dirección. */
-async function prepararPropuesta(w: Web, e: EstadoWeb): Promise<string> {
+/** Prepara en GitHub la propuesta de instalar o poner al día el Guardián y devuelve su dirección. Con `reglas`, las lleva también: así se acepta todo de una vez. */
+export async function prepararPropuesta(w: Web, e: EstadoWeb, reglas?: { panel: string; lista: string[] }): Promise<string> {
   if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub apuntado.");
   const instalado = e.repo?.guardianInstalado;
   if (!instalado && !e.instalar) throw new Error("Primero hay que preparar la web (Añadir web) para tener sus archivos de instalación.");
@@ -134,13 +134,13 @@ async function prepararPropuesta(w: Web, e: EstadoWeb): Promise<string> {
   const ignorarNuevo = ignorar === undefined ? undefined : assetsIgnoreConGuardian(ignorar);
   if (ignorarNuevo) archivos.set(".assetsignore", Buffer.from(ignorarNuevo));
   // ronda 7: los botones del cliente en su panel (deshacer y volver a revisar), si todavía no los tiene
-  const panel = archivos.get(".pages.yml")?.toString("utf-8") ?? (await leerArchivo(w.repo, ".pages.yml", "main", true));
+  const panel = reglas?.panel ?? archivos.get(".pages.yml")?.toString("utf-8") ?? (await leerArchivo(w.repo, ".pages.yml", "main", true));
   const panelNuevo = panel && conBotones(panel);
-  if (panelNuevo) archivos.set(".pages.yml", Buffer.from(panelNuevo));
+  if (panelNuevo || reglas) archivos.set(".pages.yml", Buffer.from(panelNuevo || reglas!.panel));
   const v = versionLocal();
   return abrirPullRequest(w.repo, {
     rama: instalado ? "guardian-actualizar" : "guardian-instalar",
-    titulo: instalado ? `Guardián: poner al día (versión del ${v.fecha})` : "Guardián: revisar los cambios del panel antes de publicarlos",
+    titulo: instalado ? `Guardián: poner al día (versión del ${v.fecha})` : `Guardián: revisar los cambios del panel antes de publicarlos${reglas ? `, y ${reglas.lista.length} ${reglas.lista.length === 1 ? "regla" : "reglas"}` : ""}`,
     cuerpo: [
       instalado ? "Pone al día la copia del Guardián que lleva la web. Se conservan su flujo de publicar y sus paquetes." : "Instala el Guardián: revisa cada cambio del panel (rama `contenido`) antes de pasarlo a `main`.",
       "",
@@ -148,6 +148,7 @@ async function prepararPropuesta(w: Web, e: EstadoWeb): Promise<string> {
       `- Archivos: ${archivos.size}`,
       panelNuevo ? "- En el panel del cliente salen dos botones: «Deshacer mi último cambio» y «Volver a revisar mi web»" : "",
       instalado ? "" : "\nDespués de aceptarla, vuelve a la app: en «Instalar el Guardián» te dice el paso que sigue. La rama `contenido` se crea sola.",
+      ...(reglas ? ["", "Reglas elegidas para el panel:", "", ...reglas.lista] : []),
       "",
       "Propuesta hecha desde la app del Guardián.",
     ].join("\n"),

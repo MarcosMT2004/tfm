@@ -17,17 +17,23 @@ const nueva: DatosPuesta = { id: "taller", repo: "marcos/taller", revisada: true
 const estados = (d: Partial<DatosPuesta>) => Object.fromEntries(pasosPuesta({ ...nueva, ...d }).map((p) => [p.id, p.estado]));
 
 test("pasosPuesta: siempre hay un solo «ahora», el primero que falta", () => {
-  assert.deepEqual(estados({}), { revisar: "hecho", reglas: "ahora", guardian: "luego", rama: "luego", correo: "luego", prueba: "luego" });
+  assert.deepEqual(estados({}), { revisar: "hecho", reglas: "ahora", guardian: "luego", rama: "luego", prueba: "luego", correo: "luego" });
   assert.equal(estados({ sinPoner: 0 }).guardian, "ahora");
   assert.equal(estados({ sinPoner: 5 }).reglas, "hecho", "con elegir unas cuantas vale: no todas hacen falta");
   assert.equal(estados({ sinPoner: 0, instalado: true }).rama, "ahora");
-  assert.equal(estados({ sinPoner: 0, instalado: true, ramaPrincipal: "contenido" }).correo, "ahora");
+  assert.equal(estados({ sinPoner: 0, instalado: true, ramaPrincipal: "contenido" }).prueba, "ahora", "primero se ve funcionar; el correo, después");
 });
 
 test("pasosPuesta: las reglas no paran a nadie: si el Guardián ya está, se sigue por lo que falta", () => {
   const e = estados({ instalado: true });
   assert.equal(e.reglas, "opcional");
   assert.equal(e.rama, "ahora");
+});
+
+test("pasosPuesta: las reglas y el Guardián van en una sola propuesta: hecha esa, lo que toca es aceptarla", () => {
+  const ps = pasosPuesta({ ...nueva, propuestaGuardian: "https://github.com/marcos/taller/pull/1" });
+  assert.equal(ps.find((p) => p.estado === "ahora")?.id, "guardian");
+  assert.match(pasosPuesta(nueva)[1].texto, /misma propuesta/);
 });
 
 test("pasosPuesta: con la propuesta hecha, lo que toca es aceptarla en GitHub", () => {

@@ -1,6 +1,7 @@
 // Pantalla «Cifras»: los números de todas las webs juntos, tal como irían a la memoria del TFM
 // (capítulo de resultados): qué encuentra el Cliente Torpe, cuánto mejora el panel con las reglas
 // propuestas y qué hace el Guardián en GitHub Actions de verdad.
+import { existsSync } from "node:fs";
 import { cambiosDelCliente, estadoWeb } from "../estado.js";
 import { casosGuardian, mejoraConReglas } from "../medidas.js";
 import { leerWebs } from "../registro.js";
@@ -111,7 +112,7 @@ export async function cifras(): Promise<string> {
       </div>
 
       <div class="resultados-tres">
-      <section class="bloque"><h2>Prueba con usuarios</h2><p>¿Se entiende la app sin ayuda? Tareas, cronómetro y cuestionario, con la nota hecha.</p><p class="acciones-herramienta"><a class="boton" href="/cifras/usuarios">Abrir la prueba</a></p></section>
+      ${existsSync("src/usuarios/prueba.ts") ? html`<section class="bloque"><h2>Prueba con usuarios</h2><p>¿Se entiende la app sin ayuda? Tareas, cronómetro y cuestionario, con la nota hecha.</p><p class="acciones-herramienta"><a class="boton" href="/cifras/usuarios">Abrir la prueba</a></p></section>` : ""}
       ${ajenas.length ? html`<section class="bloque"><h2 id="experimento">Webs del experimento</h2>
       <p class="nota">Webs de otras personas (con licencia libre) en las que se probó el Cliente Torpe. No son clientes: el Guardián no las vigila.</p>
       <ul class="lista-simple">${ajenas.map((e) => html`<li><a href="/web/${e.web.id}">${e.web.nombre}</a>${e.web.repo ? html` <span class="nota">${e.web.repo}</span>` : ""}</li>`)}</ul></section>` : ""}

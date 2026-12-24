@@ -67,6 +67,11 @@ export function crearZip(archivos: Map<string, Buffer>): Buffer {
     entrada.writeUInt32LE(donde, 42);
     indice.push(entrada, nombre);
     cuerpo.push(Buffer.from([0x50, 0x4b, 3, 4]), comun, nombre, datos);
+    if (ruta.endsWith(".command")) {
+      // en Mac y Linux, para abrirlo con doble clic tiene que venir marcado como programa (permisos 755)
+      entrada.writeUInt16LE(0x0314, 4);
+      entrada.writeUInt32LE((0o100755 << 16) >>> 0, 38);
+    }
     donde += 30 + nombre.length + datos.length;
   }
   const dentro = Buffer.concat(indice);

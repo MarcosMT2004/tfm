@@ -58,8 +58,9 @@ import { resumenWeb } from "./paginas/resumen.js";
 import { informeParaObsidian, lanzarRevision, paginaRevision } from "./paginas/revision.js";
 import { paginaTiempo, proponerRecuperar } from "./paginas/tiempo.js";
 import { paginaToken, traerDatos } from "./paginas/token.js";
-import { apuntarPersona, borrarPersona, empezarPersona, paginaPersona, paginaUsuarios, tablasUsuarios } from "./paginas/usuarios.js";
 import { misWebs } from "./paginas/webs.js";
+
+const usuarios = existsSync("src/usuarios/prueba.ts") ? await import("./paginas/usuarios.js") : undefined;
 
 /** Un archivo para descargar. El tipo se sabe por el nombre. */
 export interface Archivo {
@@ -141,7 +142,7 @@ export const RUTAS: Ruta[] = [
   postWeb("/guardian", ({ w }) => proponerGuardian(w)),
   postWeb("/arreglo-css", ({ w }) => (w.resultados ? proponerArregloCss(w) : undefined)),
   postWeb("/repasar", ({ w }) => aLaTarea(repasar(w), (error) => noSePuede("Repasar", "No se puede repasar", error, [`/web/${w.id}`, "Volver"]).html)),
-  // ronda 6, mejora 4: el informe del mes en PDF, con la marca de Marcos (la misma que manda el flujo del día 1)
+  // ronda 6, mejora 4: el informe del mes en PDF, con la marca de quien lleva la web (la misma que manda el flujo del día 1)
   getWeb("/mensual", ({ w, v }) => mensualWeb(w, v.mes)),
   getWeb("/mensual.pdf", async ({ w, v }) => descargar(await informeMensualPdf(w, v.mes))),
   // la foto de la portada (miniatura.ts): solo la que ya esté hecha
@@ -327,25 +328,29 @@ export const RUTAS: Ruta[] = [
     return { redirigir: "/herramientas/revision" };
   }),
 
-  // ── La prueba con usuarios ──
-  get("/cifras/usuarios", () => paginaUsuarios()),
-  post("/cifras/usuarios", ({ v }) => {
-    const a = empezarPersona(v);
-    return a ? { redirigir: a } : undefined;
-  }),
-  get("/cifras/usuarios/resultados.md", () => descargar(tablasUsuarios())),
-  get("/cifras/usuarios/:persona", ({ p }) => paginaPersona(p.persona)),
-  post("/cifras/usuarios/:persona", ({ p, v }) => {
-    const a = apuntarPersona(p.persona, v);
-    return a ? { redirigir: a } : undefined;
-  }),
-  post("/cifras/usuarios/:persona/borrar", ({ p }) => ({ redirigir: borrarPersona(p.persona) })),
+  // ── La prueba con usuarios: solo en la copia que lleva su guion (la que se da a otra persona no lo lleva) ──
+  ...(usuarios ? [
+    get("/cifras/usuarios", () => usuarios.paginaUsuarios()),
+    post("/cifras/usuarios", ({ v }) => {
+      const a = usuarios.empezarPersona(v);
+      return a ? { redirigir: a } : undefined;
+    }),
+    get("/cifras/usuarios/resultados.md", () => descargar(usuarios.tablasUsuarios())),
+    get("/cifras/usuarios/:persona", ({ p }) => usuarios.paginaPersona(p.persona)),
+    post("/cifras/usuarios/:persona", ({ p, v }) => {
+      const a = usuarios.apuntarPersona(p.persona, v);
+      return a ? { redirigir: a } : undefined;
+    }),
+    post("/cifras/usuarios/:persona/borrar", ({ p }) => ({ redirigir: usuarios.borrarPersona(p.persona) })),
+  ] : []),
 
   // ── Ajustes ──
   get("/token", () => paginaToken()),
   post("/token", async ({ v }) => {
     const r = await guardarToken(v.token ?? "");
-    return r.error ? { estado: 400, html: paginaToken({ error: r.error }) } : paginaToken({ bien: `Guardado y comprobado${r.usuario ? ` (cuenta ${r.usuario})` : ""}. Ya se puede leer GitHub.` });
+    if (r.error) return { estado: 400, html: paginaToken({ error: r.error }) };
+    // la primera vez, sin webs: lo siguiente es añadir una, y su lista ya demuestra que la clave funciona
+    return !leerWebs().length ? { redirigir: "/anadir" } : paginaToken({ bien: `Guardado y comprobado${r.usuario ? ` (cuenta ${r.usuario})` : ""}. Ya se puede leer GitHub.` });
   }),
   get("/datos/mis-datos.zip", () => descargar({ datos: empaquetarDatos(), nombre: `guardian-mis-datos-${new Date().toLocaleDateString("sv-SE")}.zip` })),
   post("/datos/traer", ({ v }) => traerDatos(v), MIS_DATOS),

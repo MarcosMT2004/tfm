@@ -31,7 +31,7 @@ export type ProblemaVigilante = Omit<Pendiente, "web">;
  */
 export function problemasDelVigilante(o: { ahora: Date; vigilancia?: { fecha: string; url?: string }; flujoVigilar?: string; caducaToken?: Date; urlFlujo?: string }): ProblemaVigilante[] {
   const ps: ProblemaVigilante[] = [];
-  const enlace = o.urlFlujo ?? o.vigilancia?.url ?? "https://github.com/MarcosMT2004/tfm/actions/workflows/vigilar.yml";
+  const enlace = o.urlFlujo ?? o.vigilancia?.url ?? "https://github.com";
   if (o.flujoVigilar?.startsWith("disabled")) {
     const porque = o.flujoVigilar === "disabled_inactivity" ? "porque el repositorio lleva 60 días sin cambios" : "";
     ps.push({ urgencia: 1, que: `GitHub ha apagado la vigilancia diaria${porque ? ` ${porque}` : ""}: tus webs publicadas no se están mirando`, hacer: "Actívala en GitHub con el botón «Enable workflow»", enlace });

@@ -19,7 +19,7 @@ export function configDependabot(archivos: string[]): string {
   const raiz = new Set(archivos);
   const tipos = ["github-actions", ...(raiz.has("package.json") ? ["npm"] : []), ...(raiz.has("requirements.txt") ? ["pip"] : [])];
   const l = [
-    "# Dependabot (ronda 6, mejora 6 del TFM): una propuesta al mes con lo que se ha quedado viejo.",
+    "# Dependabot : una propuesta al mes con lo que se ha quedado viejo.",
     "# La prueba el flujo «Revisar mi cambio» y, si no rompe nada, el flujo «Actualizaciones» la une sola.",
     "version: 2",
     "updates:",

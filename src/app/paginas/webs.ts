@@ -2,7 +2,7 @@
 import type { Vigilancia } from "../../vigilar/vigilar.js";
 import { contarPendientes, pendientes } from "../bandeja.js";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, estadoWeb, EstadoWeb, frenadosAhora } from "../estado.js";
-import { problemasDeLaVigilancia, token, ultimaVigilancia } from "../github.js";
+import { problemasDeLaVigilancia, REPO_VIGILANCIA, token, ultimaVigilancia } from "../github.js";
 import { ARCO_GRANDE, ICONO_ORDEN } from "../iconos.js";
 import { pedirMiniatura } from "../miniatura.js";
 import { tira } from "../puerta.js";
@@ -73,7 +73,7 @@ export async function misWebs(): Promise<string> {
       ${gh.tipo === "algunas" && !frenadosAhora(estados).length && !caidas.length ? "" : avisoDeGitHub(gh)}
       ${vigilante.length ? html`<ul class="tareas">${vigilante.map((p) => filaPendiente({ tono: "mal", de: "El Guardián", ...p }))}</ul>` : ""}
       ${mias.length ? html`<section class="tarjetas" aria-label="Tus webs">${mias.map((e) => tarjetaWeb(e, vigilancia?.webs ?? [], pedirMiniatura(e.web.id, e.web.url ?? e.publicacion?.web) !== undefined))}</section>
-      <p class="nota tras-lista">${vigilancia ? html`Las webs publicadas se vigilan cada mañana; la última vez, ${cuando(vigilancia.fecha)}. <a href="${vigilancia.url}">Ver en GitHub</a>` : "La vigilancia diaria de las webs publicadas todavía no ha dejado ningún resultado."}</p>` : ""}
+      <p class="nota tras-lista">${vigilancia ? html`Las webs publicadas se vigilan cada mañana; la última vez, ${cuando(vigilancia.fecha)}. <a href="${vigilancia.url}">Ver en GitHub</a>` : REPO_VIGILANCIA ? "La vigilancia diaria de las webs publicadas todavía no ha dejado ningún resultado." : ""}</p>` : ""}
       ${bloqueHaHecho(mias)}
       ${recientes.length ? html`<h2>Últimos cambios</h2><ul class="lista-cambios">${recientes.map(({ e, p }) => filaCambio(e.web, p, e.web.nombre))}</ul>` : ""}
       ${ajenas ? html`<p class="nota tras-lista">Las ${ajenas} webs del experimento están en <a href="/cifras#experimento">Resultados</a>. ¿Primera vez? <a href="/como-funciona">Cómo funciona</a>.</p>` : html`<p class="nota tras-lista"><a href="/como-funciona">Cómo funciona</a></p>`}`,

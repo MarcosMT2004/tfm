@@ -63,7 +63,7 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       id: "reglas",
       titulo: "Poner las reglas en su panel",
       hecho: d.revisada && reglasPuestas,
-      texto: d.propuestaReglas ? ACEPTAR : "Con ellas, el panel no deja guardar los errores más típicos. Elige las que quieras.",
+      texto: d.propuestaReglas ? ACEPTAR : `Con ellas, el panel no deja guardar los errores más típicos. Elige las que quieras.${d.instalado ? "" : " El Guardián va en la misma propuesta y lo aceptas todo de una vez."}`,
       boton: d.propuestaReglas ? { texto: "Ver y aceptar", url: enlacePropuesta(d.id, d.propuestaReglas) } : { texto: "Elegir las reglas", url: `/web/${d.id}/reglas` },
     },
     {
@@ -84,25 +84,25 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       boton: d.instalado && d.ramaContenido === false ? { texto: "Ver «Actions» en GitHub", url: `${github}/actions` } : { texto: "Abrir los ajustes de GitHub", url: `${github}/settings` },
     },
     {
+      id: "prueba",
+      titulo: "Probarlo tú en el panel",
+      hecho: d.cambios > 0 && ramaBien,
+      texto: "Entra en el panel, cambia una frase, pulsa «Save» (guardar) y mira en «Historial» que se publica (unos 4 minutos). Para ver uno frenado, borra en «Medios» una foto que se use: no se publica. Luego pulsa «Deshacer mi último cambio» en el mismo panel.",
+      boton: { texto: "Abrir el panel", url: panelDe(d.repo) },
+    },
+    {
       id: "correo",
       titulo: "Que al cliente le llegue un correo si algo no se publica",
       hecho: d.correo === "sale",
       texto:
         d.correo === "falla"
           ? "El último correo no salió. Casi siempre es la clave: revisa estos datos en GitHub y vuelve a probar."
-          : "En GitHub, pulsa «New repository secret» una vez por cada dato: el nombre va en «Name», lo tuyo en «Secret» y se guarda con «Add secret». Se marca como hecho cuando salga el primer correo.",
+          : "En GitHub, pulsa «New repository secret» una vez por cada dato: el nombre va en «Name», lo tuyo en «Secret» y se guarda con «Add secret». Se marca como hecho cuando salga el primer correo. Después, invita al cliente en el panel: «Colaboradores» › «Invitar colaborador».",
       boton: { texto: "Abrir los datos en GitHub", url: `${github}/settings/secrets/actions` },
     },
-    {
-      id: "prueba",
-      titulo: "Dar el panel al cliente y probarlo",
-      hecho: d.cambios > 0 && ramaBien,
-      texto: "Entra en el panel, cambia una frase, pulsa «Save» (guardar) y mira en «Historial» que se publica (unos 4 minutos). Para ver uno frenado, borra en «Medios» una foto que se use: no se publica y llega el correo. Luego invita al cliente en «Colaboradores» › «Invitar colaborador».",
-      boton: { texto: "Abrir el panel", url: panelDe(d.repo) },
-    },
   ];
-  // toca el primero que falta; las reglas se pueden dejar para luego si el Guardián ya está puesto
-  const opcional = (p: (typeof pasos)[number]) => d.instalado && (p.id === "reglas" || p.id === "revisar");
+  // toca el primero que falta; las reglas se pueden dejar para luego si el Guardián ya está puesto o propuesto (con ellas o sin ellas)
+  const opcional = (p: (typeof pasos)[number]) => (d.instalado || !!d.propuestaGuardian) && (p.id === "reglas" || p.id === "revisar");
   const ahora = pasos.find((p) => !p.hecho && !opcional(p));
   return pasos.map(({ hecho, ...p }) => ({ ...p, estado: hecho ? "hecho" : p.id === ahora?.id ? "ahora" : opcional({ ...p, hecho }) ? "opcional" : "luego" }));
 }

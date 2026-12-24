@@ -21,7 +21,8 @@ import { leerConfig } from "../cliente-torpe/config.js";
 import { construir, servir } from "../cliente-torpe/detector.js";
 import { prepararFotosRaras } from "../cliente-torpe/imagenes.js";
 import { leerDatos } from "../cliente-torpe/datos.js";
-import { CASOS, WEBS, type WebDeComparar } from "./comparativa-casos.js";
+import { CASOS, type WebDeComparar } from "./comparativa-casos.js";
+import { WEBS } from "./comparativa-webs.js";
 import { type Fila, type Mirada, novedades, sinDatosPersonales } from "./comparativa-cuentas.js";
 import { arg } from "../argumentos.js";
 
