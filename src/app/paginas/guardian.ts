@@ -90,6 +90,7 @@ export function datosPuesta(e: EstadoWeb, propuestas: { propuestaReglas?: string
     ramaContenido: e.repo?.ramaContenido,
     ramaPrincipal: e.repo?.ramaPrincipal ?? "main",
     correo: e.correo,
+    alDia: e.alDia,
     cambios: guardadosEnElPanel(e.pasos),
     ...propuestas,
   };

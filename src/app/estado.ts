@@ -62,9 +62,13 @@ export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama =
 /**
  * El último cambio del cliente, si todavía cuenta: cuando deja la web como estaba (a mano o con «Deshacer»), el
  * Guardián no encuentra nada que publicar («sin-cambios») y lo que hubiera frenado o esperando ya no espera nada.
+ * Lo que sí se publicó sigue en la web (también da «sin-cambios» al volver a revisarla), así que cuenta igual.
  */
-export const loUltimo = (pasos: Paso[]): Paso | undefined =>
-  pasos.find((p) => p.rama === "contenido" && !["en-curso", "agrupado"].includes(p.estado))?.estado === "sin-cambios" ? undefined : cambiosDelCliente(pasos)[0];
+export const loUltimo = (pasos: Paso[]): Paso | undefined => {
+  const ultimo = cambiosDelCliente(pasos)[0];
+  return ultimo && !ultimo.estado.startsWith("publicado") && comoEstaba(pasos) ? undefined : ultimo;
+};
+const comoEstaba = (pasos: Paso[]) => pasos.find((p) => p.rama === "contenido" && !["en-curso", "agrupado"].includes(p.estado))?.estado === "sin-cambios";
 
 /** GitHub deja leer la web, pero no sus cambios (al token le falta «Actions» o hay un corte): no se sabe cómo está, que no es lo mismo que estar bien. */
 export const sinHistorial = (e: Pick<EstadoWeb, "repo" | "errorGitHub" | "pasos">) => !!e.repo?.guardianInstalado && !!e.errorGitHub && !e.pasos.length;

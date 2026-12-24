@@ -59,6 +59,8 @@ export function filaCambio(w: Web, p: Paso, nombre?: string): Html {
   return html`<li><a href="/web/${w.id}/historial?cambio=${p.id}">${etiqueta(p)}<span class="fila-que">${ruta(dondeCambio(p))}${nombre ? html` <span class="nota">en ${nombre}</span>` : ""}</span><span class="nota">${cuando(p.fecha)}</span></a></li>`;
 }
 
+const COMO_ESTABA = "Después se dejó la web como estaba: ya no hay nada que publicar.";
+
 /** El detalle de un cambio: qué pasó, qué hay que hacer y la puerta. */
 export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
   const hayOtroDespues = loUltimo(pasos)?.id !== p.id || revisandoOtro(pasos); // el visto bueno solo vale para lo último
@@ -80,8 +82,8 @@ export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
       ${siguen.map((a) => bloqueAviso(a, a.grave ? "" : botonAceptar(w, a, volver)))}
       ${aceptados.length ? html`<details class="aceptados"><summary class="nota">${cuantos(aceptados.length, "aviso leve que diste por bueno", "avisos leves que diste por buenos")}</summary>${aceptados.map((a) => html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-donde">${ruta(a.donde)}</p><p class="aviso-que">${mayuscula(a.que)}.</p></div><form method="post" action="/web/${w.id}/volver-a-avisar"><input type="hidden" name="firma" value="${firmaAviso(a)}"><input type="hidden" name="volver" value="${volver}"><button class="boton boton-pequeno" type="submit">Volver a avisar</button></form></div>`)}</details>` : ""}
       ${sueltos.length ? html`<ul>${sueltos.map((x) => html`<li>${x}</li>`)}</ul>` : ""}
-      ${p.estado === "esperando" && w.repo ? html`<section class="caja visto-bueno"><p><strong>Toca algo que quieres ver antes de publicar</strong></p><ul>${(r?.delicados ?? []).map((x) => html`<li>${x}</li>`)}</ul>${hayOtroDespues ? html`<p class="nota">El cliente ha guardado algo después. El visto bueno se da en el último cambio, que lo lleva todo junto.</p>` : html`<form method="post" action="/web/${w.id}/aprobar/${p.id}"><button class="boton boton-principal" type="submit">Dar el visto bueno y publicar</button> <span class="nota">El Guardián lo vuelve a revisar y, si sigue bien, lo publica. Si no te convence, usa «Deshacer…».</span></form>`}</section>` : ""}
-      ${r?.arreglo?.length && w.repo ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Ves cómo queda antes de aceptarlo.</span></form></section>` : ""}
+      ${p.estado === "esperando" && w.repo ? html`<section class="caja visto-bueno"><p><strong>Toca algo que quieres ver antes de publicar</strong></p><ul>${(r?.delicados ?? []).map((x) => html`<li>${x}</li>`)}</ul>${hayOtroDespues ? html`<p class="nota">${loUltimo(pasos) ? "El cliente ha guardado algo después. El visto bueno se da en el último cambio, que lo lleva todo junto." : COMO_ESTABA}</p>` : html`<form method="post" action="/web/${w.id}/aprobar/${p.id}"><button class="boton boton-principal" type="submit">Dar el visto bueno y publicar</button> <span class="nota">El Guardián lo vuelve a revisar y, si sigue bien, lo publica. Si no te convence, usa «Deshacer…».</span></form>`}</section>` : ""}
+      ${r?.arreglo?.length && w.repo && loUltimo(pasos) ? html`<section class="caja arreglo"><p><strong>Arreglo preparado</strong></p><ul>${r.arreglo.map((x) => html`<li>${x}</li>`)}</ul><form method="post" action="/web/${w.id}/arreglar/${p.id}"><button class="boton boton-principal" type="submit">Arreglar</button> <span class="nota">Ves cómo queda antes de aceptarlo.</span></form></section>` : ""}
       ${p.error ? html`<div class="aviso aviso-leve">${punto("aviso")}<div><p class="aviso-que">${mayuscula(p.error.que)}.</p><p><strong>Qué hacer:</strong> ${mayuscula(p.error.hacer)}.</p></div></div>` : textoSinAviso(p) ? html`<p class="nota">${textoSinAviso(p)}</p>` : ""}
       <div class="acciones">
         ${corregible ? html`<a class="boton${p.estado === "frenado" ? " boton-principal" : ""}" href="/web/${w.id}/corregir/${p.id}">Corregirlo yo</a>` : ""}
@@ -148,7 +150,8 @@ export async function aprobarCambio(w: Web, id: number): Promise<string> {
     if (e.errorGitHub && !p) throw new Error(e.errorGitHub);
     if (!w.repo || !p) throw new Error("Ese cambio no está en el historial de esta web.");
     if (p.estado !== "esperando") throw new Error("Ese cambio no está esperando tu visto bueno.");
-    if (ultimo?.id !== p.id || !p.sha || revisandoOtro(e.pasos)) throw new Error("El cliente ha guardado algo después: mira el último cambio, que es el que se publicaría.");
+    if (!ultimo) throw new Error(COMO_ESTABA);
+    if (ultimo.id !== p.id || !p.sha || revisandoOtro(e.pasos)) throw new Error("El cliente ha guardado algo después: mira el último cambio, que es el que se publicaría.");
     await lanzarFlujo(w.repo, "guardian.yml", "contenido", { aprobado: p.sha });
     cuerpo = salioBien("Visto bueno dado.", "El Guardián lo revisa otra vez y, si sigue bien, lo publica en un par de minutos.", html`<a class="boton boton-principal" href="/web/${w.id}/historial">Ver el historial</a> <a class="boton" href="https://github.com/${w.repo}/actions/workflows/guardian.yml">Ver en GitHub</a>`);
   } catch (err: any) {
@@ -178,7 +181,8 @@ export async function deshacerWeb(w: Web, hasta?: string): Promise<string> {
     cuerpo = html`<section class="caja">
       <h2>¿Qué quieres deshacer?</h2>
       <p>${ultimo ? html`El último cambio del cliente es del ${fecha(ultimo.fecha)}${ultimo.resultado?.cambios.length ? ":" : html`: «${dondeCambio(ultimo)}».`}` : e.errorGitHub ?? "No hay cambios del cliente en el historial reciente."} </p>
-      ${ultimo ? queVuelve(ultimo) : ""}
+      ${ultimo && loUltimo(e.pasos) ? queVuelve(ultimo) : ""}
+      ${ultimo && !loUltimo(e.pasos) ? html`<p><strong>Ese cambio ya no está: después se dejó la web como estaba.</strong> Si sigues, se deshace otra cosa que guardó el cliente, y puede ser algo que estaba bien.</p>` : ""}
       <form method="post" action="/web/${w.id}/deshacer" class="acciones">
         <button class="boton boton-principal" type="submit" name="hasta" value="ultimo">Deshacer el último cambio</button>
         <button class="boton" type="submit" name="hasta" value="ayer">Volver a como estaba ayer</button>

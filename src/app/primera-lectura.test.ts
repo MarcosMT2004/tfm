@@ -55,3 +55,9 @@ test("El correo: los flujos aceptan que falten el servidor y la copia", () => {
     assert.doesNotMatch(texto, /CORREO_SERVIDOR != ''/, "lo que dice si hay correo es la cuenta que envía");
   }
 });
+
+test("El correo: con un Guardián anterior, que necesita más datos, se dice que hay que actualizarlo antes", () => {
+  const texto = (alDia?: boolean) => pasosPuesta({ id: "x", repo: "a/b", revisada: true, reglas: 0, instalado: true, ramaContenido: true, ramaPrincipal: "contenido", cambios: 1, alDia }).find((p) => p.id === "correo")!.texto;
+  assert.match(texto(false), /^Antes, actualiza el Guardián/);
+  for (const alDia of [true, undefined]) assert.match(texto(alDia), /^Son tres datos/);
+});

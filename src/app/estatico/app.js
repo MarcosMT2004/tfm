@@ -193,18 +193,19 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => (b.textContent = fin), 1200); // por si la pestaña está oculta y no hay fotogramas
     }
   // al enviar un formulario, el botón enseña que está trabajando y no se puede pulsar dos veces
-  for (const f of document.querySelectorAll("form"))
-    f.addEventListener("submit", (e) => {
-      const b = e.submitter ?? f.querySelector("button[type=submit]"); // el que se ha pulsado, si hay varios
-      if (descarga(b)) return;
-      if (b?.ariaBusy === "true") return e.preventDefault();
-      if (b) {
-        b.ariaBusy = "true";
-        document.documentElement.classList.add("trabajando");
-        if (f.dataset.espera) b.setAttribute("aria-label", f.dataset.espera);
-      }
-      if (f.getAttribute("action") === "/actualizar") sessionStorage.setItem("actualizado", "1");
-    });
+  // (se escucha en la página entera: los formularios que llegan al ponerse al día también cuentan)
+  document.addEventListener("submit", (e) => {
+    const f = e.target;
+    const b = e.submitter ?? f.querySelector("button[type=submit]"); // el que se ha pulsado, si hay varios
+    if (descarga(b)) return;
+    if (b?.ariaBusy === "true") return e.preventDefault();
+    if (b) {
+      b.ariaBusy = "true";
+      document.documentElement.classList.add("trabajando");
+      if (f.dataset.espera) b.setAttribute("aria-label", f.dataset.espera);
+    }
+    if (f.getAttribute("action") === "/actualizar") sessionStorage.setItem("actualizado", "1");
+  });
   if (sessionStorage.getItem("actualizado")) {
     sessionStorage.removeItem("actualizado");
     if (!document.querySelector(".error, .estado-error")) aviso("Actualizado");
@@ -300,7 +301,7 @@ document.addEventListener("click", (e) => {
 // Se pide permiso con un botón (nunca solo); /novedades se mira cada minuto (más arriba).
 (() => {
   if (!("Notification" in window)) return;
-  addEventListener("DOMContentLoaded", () => {
+  const ofrecer = () => {
     const sitio = document.querySelector("[data-avisos]");
     if (!sitio || Notification.permission !== "default") return;
     const b = document.createElement("button");
@@ -312,7 +313,9 @@ document.addEventListener("click", (e) => {
       b.replaceWith(Object.assign(document.createElement("span"), { className: "nota", textContent: r === "granted" ? "Listo: te avisará aunque la pestaña esté detrás." : "Sin permiso: solo verás el aviso en la pestaña." }));
     });
     sitio.append(b);
-  });
+  };
+  addEventListener("DOMContentLoaded", ofrecer);
+  addEventListener("puesta-al-dia", ofrecer);
 })();
 
 // Ronda 5, mejora 9: imprimir (o guardar en PDF) el informe del mes para el cliente
@@ -331,6 +334,7 @@ document.addEventListener("click", (e) => {
     if (banda && pestanas) banda.style.top = `${arriba + pestanas.offsetHeight - banda.offsetHeight}px`;
   };
   addEventListener("DOMContentLoaded", ajustar);
+  addEventListener("puesta-al-dia", ajustar);
   addEventListener("resize", ajustar);
 })();
 
@@ -363,19 +367,22 @@ setInterval(() => {
 // Lo que cambia solo mientras se mira (una propuesta que GitHub está probando): se vuelve a leer cada pocos segundos y
 // solo se toca la pantalla si algo es distinto. Lo que la persona haya desmarcado se respeta.
 {
-  /** Vuelve a leer esta pantalla y, si algo es distinto, lo cambia. Dice si ha cambiado. */
+  /** Vuelve a leer esta pantalla y, si algo es distinto, lo cambia. */
   const releer = async (sigueValiendo = () => true) => {
     const r = await fetch(location.pathname + location.search).then((x) => (x.ok ? x.text() : "")).catch(() => "");
     const pagina = new DOMParser().parseFromString(r, "text/html");
     const main = document.querySelector("main"), nuevo = pagina.querySelector("main");
-    const sinHora = (m) => m.textContent.replace(/hace \d+ \w+|ahora mismo/g, "").replace(/\s+/g, " ");
-    if (!nuevo || !sigueValiendo() || sinHora(nuevo) === sinHora(main)) return false;
+    // sin las horas ni el botón de los avisos, que lo pone el navegador: no son novedades
+    const sinHora = (m) => [...m.querySelectorAll("[data-avisos]")].reduce((t, x) => (x.textContent ? t.replace(x.textContent, "") : t), m.textContent).replace(/hace \d+ \w+|ahora mismo/g, "").replace(/\s+/g, " ");
+    if (!nuevo || !sigueValiendo() || sinHora(nuevo) === sinHora(main)) return;
     const quitadas = [...main.querySelectorAll("input[type=checkbox]:not(:checked, :disabled)")].map((c) => c.name);
+    const abiertos = [...main.querySelectorAll("details[id][open]")].map((d) => d.id);
     main.replaceChildren(...nuevo.childNodes);
+    for (const id of abiertos) main.querySelector(`#${CSS.escape(id)}`)?.setAttribute("open", "");
     for (const c of main.querySelectorAll("input[type=checkbox]")) if (quitadas.includes(c.name)) c.checked = false;
     // el menú también dice cómo está cada web
     for (const q of [".menu", ".lateral-webs"]) document.querySelector(q)?.replaceChildren(...(pagina.querySelector(q)?.childNodes ?? []));
-    return true;
+    dispatchEvent(new Event("puesta-al-dia")); // lo que se prepara al abrir una pantalla se prepara otra vez
   };
   const alDia = async () => {
     const viejo = document.querySelector("[data-al-dia]");
@@ -388,7 +395,7 @@ setInterval(() => {
   let usando = false;
   for (const que of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(que, () => (usando = true), { passive: true, once: true });
   if (/^\/(pendiente|web\/[\w-]+)?$/.test(location.pathname))
-    setTimeout(async () => !usando && !document.hidden && (await releer(() => !usando)) && dispatchEvent(new Event("puesta-al-dia")), 2000);
+    setTimeout(() => !usando && !document.hidden && releer(() => !usando), 2000);
   addEventListener("DOMContentLoaded", () => setTimeout(alDia, (document.querySelector("[data-al-dia]")?.dataset.alDia ?? 0) * 1000));
 }
 

@@ -21,6 +21,7 @@ export interface DatosPuesta {
   ramaContenido?: boolean;
   ramaPrincipal: string;
   correo?: "sale" | "falla" | "sin-poner"; // undefined: todavía no se ha frenado nada y no se sabe
+  alDia?: boolean; // ¿lleva la versión de hoy del Guardián?
   cambios: number; // cambios guardados desde el panel y ya revisados
 }
 
@@ -100,7 +101,8 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       texto:
         d.correo === "falla"
           ? "El último correo no salió. Casi siempre es la clave: revisa estos datos en GitHub y vuelve a probar."
-          : "Son tres datos que se guardan en GitHub, cifrados. Por cada uno: copia el nombre y pégalo en «Name», escribe lo tuyo en «Secret» y pulsa «Add secret». Se marca como hecho cuando salga el primer correo. Después, invita al cliente en el panel: «Colaboradores» › «Invitar colaborador».",
+          : (d.alDia === false ? "Antes, actualiza el Guardián de esta web (el botón está debajo de los pasos): con el que lleva ahora, tres datos pueden no bastar y el correo no saldría. " : "") +
+            "Son tres datos que se guardan en GitHub, cifrados. Por cada uno: copia el nombre y pégalo en «Name», escribe lo tuyo en «Secret» y pulsa «Add secret». Se marca como hecho cuando salga el primer correo. Después, invita al cliente en el panel: «Colaboradores» › «Invitar colaborador».",
       boton: { texto: "Añadir un dato en GitHub", url: `${github}/settings/secrets/actions/new` },
     },
   ];

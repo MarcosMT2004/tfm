@@ -199,3 +199,36 @@ test("navegador: lo primero que se ve es lo guardado; si GitHub trae algo nuevo,
     }
   });
 });
+
+test("navegador: al ponerse al día sola, la pantalla no pierde lo que se prepara al abrirla", async () => {
+  await conApp(async (base, b) => {
+    const page = await b.newPage({ viewport: PANTALLAS.ordenador });
+    let nuevo = false, veces = 0;
+    await page.addInitScript('Object.defineProperty(Notification, "permission", { value: "default" })');
+    await page.route(base + "/", async (r) => {
+      const x = await r.fetch();
+      // GitHub no contesta en estas pruebas y la portada sale sin el bloque de los avisos: se pone aquí
+      const extra = '<span data-avisos></span><form method="post" action="/no-va"><button type="submit" id="uno">Uno</button></form><details id="plegado"><summary>Plegado</summary>x</details>';
+      veces++;
+      await r.fulfill({ response: x, body: (await x.text()).replace(/<h1>[^<]*/, `<h1>${nuevo ? "Nuevo" : "Igual"}`).replace("</main>", extra + "</main>") });
+    });
+    const boton = page.getByRole("button", { name: "Avisarme si se frena algo" });
+    // sin novedades no se toca nada: el botón de los avisos lo pone el navegador y no es una novedad
+    await page.goto(base + "/");
+    await page.evaluate(() => ((document.querySelector("h1") as any).marca = 1));
+    await page.waitForTimeout(3000);
+    assert.equal(veces, 2);
+    assert.equal(await page.evaluate(() => (document.querySelector("h1") as any).marca), 1, "la pantalla no se ha cambiado por otra igual");
+    assert.equal(await boton.count(), 1);
+    // con novedades, el botón y el seguro contra pulsar dos veces siguen ahí
+    await page.goto(base + "/");
+    await page.evaluate(() => ((document.querySelector("#plegado") as HTMLDetailsElement).open = true));
+    nuevo = true;
+    await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Nuevo", undefined, { timeout: 8000 });
+    assert.equal(await boton.count(), 1);
+    assert.ok(await page.evaluate(() => (document.querySelector("#plegado") as HTMLDetailsElement).open), "lo que estaba abierto sigue abierto");
+    await page.evaluate(() => addEventListener("submit", (e) => e.preventDefault()));
+    await page.locator("#uno").click();
+    assert.equal(await page.locator("#uno").getAttribute("aria-busy"), "true");
+  });
+});
