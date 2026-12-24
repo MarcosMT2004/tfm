@@ -66,7 +66,7 @@ export async function cifras(): Promise<string> {
       ${
         comparaciones.length
           ? html`<section class="bloque"><h2>Encuentra más fallos que probando al azar</h2>
-      <p class="nota">El Cliente Torpe es la herramienta que hace las pruebas: elige cada cambio según el tipo de campo. Con el mismo número de pruebas al azar se encuentran menos fallos distintos.</p>
+      <p class="nota">El Cliente Torpe es la herramienta que hace las pruebas: elige cada cambio según el tipo de campo. Con el mismo número de pruebas al azar se encuentran menos fallos distintos. Contra un azar más listo, que también sabe el tipo de cada campo, en otras 7 webs: 74 fallos distintos frente a 41, y 39 graves frente a 4 (en 3 de esas webs empatan).</p>
       <div class="barras">${comparaciones.map(
         (c) => html`<div class="barra-grupo">
           <h3>${c.web}: fallos distintos en ${c.pruebas} pruebas</h3>

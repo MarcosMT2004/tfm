@@ -354,3 +354,6 @@ Mismo número de pruebas que el Cliente Torpe, mismo banco y mismo detector; cad
 cualquiera en un campo cualquiera. Se cuentan como realistas solo los valores que el control del panel
 puede guardar (las mismas reglas que el Cliente Torpe). Los números salen también en la pantalla
 «Cifras» de la app.
+
+Con `--con-tipos`, el azar sabe qué es cada campo y hace los mismos cambios posibles: es la comparación más justa. En 7 webs, 74
+fallos distintos frente a 41 y 39 graves frente a 4 (`resultados/webs-nuevas/azar-con-tipos/`).
