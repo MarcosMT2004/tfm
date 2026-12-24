@@ -256,6 +256,10 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
     const mirarUna = async (i: number) => {
       const pagina = paginas[i], problemas = porPagina[i];
       const page = await ctx.newPage();
+      // Si un programa de fuera no carga (la red falla un momento), la página se queja de que le falta («hljs is
+      // not defined»). Eso no lo ha hecho el cliente: esos errores se quitan al final (blogfolio_v2, 24-12)
+      let faltaAlgoDeFuera = false;
+      page.on("requestfailed", (r) => { if (r.resourceType() === "script" && !r.url().startsWith(url)) faltaAlgoDeFuera = true; });
       page.on("pageerror", (e) => problemas.push({ tipo: "error-js", // sin «http://127.0.0.1:43403»: el puerto cambia en cada prueba y el mismo error parecería otro
         firma: `error-js: ${tipoDePagina(pagina)}: ${e.message.split("\n")[0].replaceAll(url, "").slice(0, 90)}`, detalle: e.message.slice(0, 300) }));
       // lo que la página pide al abrirse (fotos o datos que pone el JavaScript, como en Tierra Llana) y no existe:
@@ -288,6 +292,7 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
         problemas.push({ tipo: "no-carga", firma: `no-carga: ${tipoDePagina(pagina)}`, detalle: String(e.message).slice(0, 200) });
       }
       await page.close();
+      if (faltaAlgoDeFuera) porPagina[i] = problemas.filter((p) => p.tipo !== "error-js" || !/is not defined/.test(p.detalle));
     };
     await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, paginas.length) }, async () => {
       while (siguiente < paginas.length) await mirarUna(siguiente++);

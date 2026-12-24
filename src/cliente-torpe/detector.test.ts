@@ -163,6 +163,18 @@ test("mirarEnNavegador: el mismo error de JavaScript es el mismo aunque cambie e
   assert.equal(firmas[0], firmas[1]);
 });
 
+test("mirarEnNavegador: si no carga un programa de fuera (la red falla), lo que falta por él no es un error del cliente (webs nuevas, 24-12)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "red-"));
+  writeFileSync(join(dir, "index.html"), `<script src="http://no-existe.invalid/hljs.js"></script><script>hljs.highlightAll()</script><script>throw new Error("fallo propio")</script>`);
+  writeFileSync(join(dir, "otra.html"), `<script>galeria.abrir()</script>`);
+  const s = await servir(dir);
+  const browser = await chromium.launch();
+  try {
+    const ps = await mirarEnNavegador(browser, s.url, ["index.html", "otra.html"]);
+    assert.deepEqual([...new Set(ps.filter((p) => p.tipo === "error-js").map((p) => p.detalle))], ["fallo propio", "galeria is not defined"]);
+  } finally { await browser.close(); s.server.close(); }
+});
+
 test("mirarEnNavegador: un adorno que ya se sale no tapa al texto que se sale (Tierra Llana, 23-12)", async () => {
   const dir = mkdtempSync(join(tmpdir(), "torpe-adorno-"));
   const punto = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
