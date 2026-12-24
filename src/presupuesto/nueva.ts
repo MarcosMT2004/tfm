@@ -30,13 +30,13 @@ export interface Tarifas {
 const ARCHIVO = process.env.TARIFAS ?? join("datos", "tarifas.json");
 
 /** Lo que lleva cualquiera, sea del tipo que sea. */
-const SIEMPRE = ["Diseño hecho para tu negocio, no una plantilla", "Se ve bien en el móvil", "Un panel para que cambies tú los textos y las fotos", "Preparada para salir en Google", "Aviso legal, privacidad y cookies"];
+const SIEMPRE = ["Diseño con tus colores, tus fotos y tus textos", "Se ve bien en el móvil", "Un panel para que cambies tú los textos y las fotos", "Preparada para salir en Google", "Aviso legal, privacidad y cookies"];
 
 export const DE_SERIE: Tarifas = {
   tipos: [
     { nombre: "Una página", incluye: ["Todo en una sola página", "Contacto, mapa y botón de WhatsApp"], precio: 0 },
     { nombre: "Web básica", incluye: ["Inicio, servicios, galería y contacto", "Mapa y botón de WhatsApp"], precio: 0 },
-    { nombre: "Restaurante", incluye: ["La carta con sus precios, y en PDF con código QR", "Reservas por WhatsApp o formulario", "Horarios y mapa"], precio: 0 },
+    { nombre: "Restaurante", incluye: ["La carta con sus precios, y en PDF con código QR", "Reservas por WhatsApp o por teléfono", "Horarios y mapa"], precio: 0 },
     { nombre: "Estética y belleza", incluye: ["Tratamientos con sus precios", "Galería de trabajos", "Citas y enlace a Instagram"], precio: 0 },
     { nombre: "Tienda o reservas", incluye: ["Catálogo", "Pagos o reservas en la propia web", "Panel para gestionar los pedidos"], precio: 0 },
   ],
@@ -106,7 +106,7 @@ export function htmlDeWebNueva(d: WebNueva): string {
 <ul class="partidas">${partidas.map((p, i) => `<li><div><h3>${esc(mayuscula(p.que))}</h3></div><b>${euros(lineas[i])}</b></li>`).join("")}</ul>
 <div class="total">${d.iva ? `<span>Sin IVA</span><span>${euros(c.base)}</span><span>IVA (${d.iva} %)</span><span>${euros(c.iva)}</span>` : ""}<strong>Total</strong><b>${euros(c.total)}</b></div>
 ${d.aCuenta > 0 && d.aCuenta < 100 ? `<div class="pagos"><div>${d.aCuenta} % al empezar<b>${euros(primero)}</b></div><div>El resto, al entregarla<b>${euros(segundo)}</b></div></div>` : ""}
-${cadaMes(d.cuota)}
+${cadaMes(d.cuota, true)}
 <div class="firma"><p>Este precio vale hasta el ${dia(hasta)}.${d.iva ? (d.cuota ? " La cuota va sin IVA." : "") : " No incluye IVA."}</p><div>Conforme</div></div>
 </main></body></html>`;
 }

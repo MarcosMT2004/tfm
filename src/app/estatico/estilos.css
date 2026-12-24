@@ -1700,12 +1700,12 @@ input[type=checkbox]:disabled { opacity: .45; cursor: default; }
 
 /* Un cambio que se está revisando: la bola va hacia la puerta (es lo único que se mueve en bucle: está pasando ahora) */
 .en-camino { display: flex; align-items: center; gap: 18px; margin: 14px 0; padding: 14px 18px; border-radius: 12px; background: var(--alto); } .en-camino p { margin: 0; color: var(--suave); }
-.camino { position: relative; flex: none; width: 88px; height: 34px; border-right: 2px solid var(--neon); } .camino i { position: absolute; top: 12px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--neon); }
+.en-camino .camino { position: relative; flex: none; width: 88px; height: 34px; border-right: 2px solid var(--neon); } .en-camino .camino i { position: absolute; top: 12px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--neon); }
 
 @media (prefers-reduced-motion: no-preference) {
   input[type=checkbox] { transition: background-color .15s, border-color .15s, transform .3s var(--muelle); } input[type=checkbox]::before { transition: scale .28s var(--muelle); }
   input[type=checkbox]:active { transform: scale(.88); }
-  .camino i { animation: ir-a-la-puerta 2.4s cubic-bezier(.45, 0, .3, 1) infinite; }
+  .en-camino .camino i { animation: ir-a-la-puerta 2.4s cubic-bezier(.45, 0, .3, 1) infinite; }
   @keyframes ir-a-la-puerta { 0% { transform: none; opacity: 0; } 15% { opacity: 1; } 70%, 85% { transform: translateX(68px); opacity: 1; } 100% { transform: translateX(68px); opacity: 0; } }
 
   /* Tarjeta de una web: la portada se acerca un poco y la tira de cambios se levanta en ola */

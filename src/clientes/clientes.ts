@@ -50,11 +50,14 @@ export function pasarA(c: Cliente, fase: number, hoy: string, trato?: { centimos
     const [primero, segundo] = plazos(trato.centimos, trato.aCuenta);
     pagos = [...(primero ? [{ que: "Al empezar", centimos: primero, vence: hoy }] : []), ...(segundo ? [{ que: "Al entregarla", centimos: segundo }] : [])];
   }
-  if (fase === PUBLICADA) pagos = pagos.map((p) => (p.vence ? p : { ...p, vence: hoy })); // al entregarla toca el resto
+  if (fase === PUBLICADA) pagos = pagos.map((p) => (p.vence ? p : { ...p, vence: hoy })); // si se publicó sin pedirlo, toca ya
   // la cuota que se presupuestó empieza el mes después de publicarla
   const cuota = c.cuota ?? (fase === PUBLICADA && c.presupuesto?.cuota ? { centimos: c.presupuesto.cuota, desde: mesSiguiente(hoy), pagadas: [] } : undefined);
   return { ...c, fase, pagos, siguiente: sig[fase], ...(cuota ? { cuota } : {}) };
 }
+
+/** La web está lista y el cliente la ha visto: el pago que queda ya se puede pedir, sin esperar a publicarla. */
+export const yaSeCobra = (c: Cliente, i: number, hoy: string): Cliente => ({ ...c, pagos: c.pagos.map((p, n) => (n !== i || p.vence ? p : { ...p, vence: hoy })) });
 
 /** Los meses de cuota que ya tocan y no están pagados. */
 export function cuotasPendientes(c: Cliente, hoy: string): string[] {

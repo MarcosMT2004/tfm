@@ -30,6 +30,7 @@ test("crearWeb: deja la web con panel, Guardián (los tres flujos), herramienta 
   const titulo = panel.campos.find((c) => c.ruta.join(".") === "titulo")!;
   assert.equal(titulo.def.required, true);
   assert.equal(titulo.def.options?.maxlength, 40);
+  for (const f of panel.campos.filter((c) => c.def.type === "image")) assert.equal(f.def.options?.maxsize, "20MB", `${f.ruta.join(".")}: Cloudflare no publica archivos de más de 25 MB`);
 });
 
 test("crearWeb: no pisa una carpeta que ya tiene cosas", () => {
@@ -54,4 +55,37 @@ test("crearWeb: la web se genera, escapa lo que pega el cliente y para con un me
   assert.ok(!readFileSync(join(d, "dist/index.html"), "utf-8").includes("javascript:"));
   writeFileSync(join(d, "datos/inicio.json"), JSON.stringify({ ...datos, presentacion: "" }));
   assert.throws(() => execFileSync(process.execPath, ["build.mjs"], { cwd: d, stdio: "pipe" }), /Falta «presentacion»/);
+});
+
+test("la web nueva trae lo que pide Google y WhatsApp en cuanto se escribe su dirección", () => {
+  const d = join(mkdtempSync(join(tmpdir(), "nueva-seo-")), "web");
+  crearWeb("Panadería Luna", d, ".");
+  const generar = () => execFileSync(process.execPath, ["build.mjs"], { cwd: d });
+  const lee = (f: string) => readFileSync(join(d, "dist", f), "utf-8");
+  generar();
+  assert.doesNotMatch(lee("index.html"), /og:image/, "sin dirección no se puede: WhatsApp quiere la foto con la dirección entera");
+  assert.ok(!existsSync(join(d, "dist/sitemap.xml")));
+  const diseno = JSON.parse(readFileSync(join(d, "diseno.json"), "utf-8"));
+  writeFileSync(join(d, "diseno.json"), JSON.stringify({ ...diseno, web: "https://panaderialuna.example/" }));
+  generar();
+  assert.match(lee("index.html"), /property="og:image" content="https:\/\/panaderialuna\.example\/img\/subidas\/portada\.jpg"/);
+  const negocio = JSON.parse(lee("index.html").match(/ld\+json">(.*?)<\/script>/)![1]);
+  assert.equal(negocio["@type"], "LocalBusiness");
+  assert.equal(negocio.name, "Panadería Luna");
+  assert.match(lee("sitemap.xml"), /<loc>https:\/\/panaderialuna\.example\/<\/loc>/);
+  assert.match(lee("robots.txt"), /Sitemap: https:\/\/panaderialuna\.example\/sitemap\.xml/);
+});
+
+test("las páginas legales que se dejan en legal/ salen con el diseño de la web y enlazadas en el pie", () => {
+  const d = join(mkdtempSync(join(tmpdir(), "nueva-legal-")), "web");
+  crearWeb("Panadería Luna", d, ".");
+  execFileSync(process.execPath, ["build.mjs"], { cwd: d });
+  assert.doesNotMatch(readFileSync(join(d, "dist/index.html"), "utf-8"), /Aviso legal/);
+  writeFileSync(join(d, "legal/aviso-legal.html"), "<h1>Aviso legal</h1><p>Titular: Luna</p>");
+  execFileSync(process.execPath, ["build.mjs"], { cwd: d });
+  assert.match(readFileSync(join(d, "dist/index.html"), "utf-8"), /<footer>[^]*<a href="\/aviso-legal\/">Aviso legal<\/a>/);
+  const legal = readFileSync(join(d, "dist/aviso-legal/index.html"), "utf-8");
+  assert.match(legal, /<title>Aviso legal · Panadería Luna<\/title>[^]*estilo\.css[^]*Titular: Luna/);
+  writeFileSync(join(d, "legal/aviso-legal.html"), "<h1>Aviso legal</h1><mark>[FALTA: el NIF]</mark>");
+  assert.throws(() => execFileSync(process.execPath, ["build.mjs"], { cwd: d, stdio: "pipe" }), /aviso-legal\.html.*FALTA: el NIF/);
 });

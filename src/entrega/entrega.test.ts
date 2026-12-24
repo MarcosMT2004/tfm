@@ -35,3 +35,19 @@ test("guía: enlaza el panel, enseña los campos con su foto y escapa lo que vie
   assert.match(h, /como mucho 40 letras/);
   assert.doesNotMatch(htmlDeLaGuia({ nombre: "x", panel: "p", botones: false, marca: {}, carpeta, secciones: [] }), /Deshacer mi último/);
 });
+
+test("lista: no pregunta por el formulario si la web no tiene ninguno", () => {
+  const con = (formularios: number) => listaDeEntrega({ repo, alDia: true, examen: { ...examen([]), visita: { paginas: [{ formularios }] } } as any, hechas: [] }).some((p) => p.id === "formulario");
+  assert.deepEqual([con(0), con(1)], [false, true]);
+});
+
+test("lista: si algo de la web no cabe en su panel, se dice: el cliente no podría guardar nada", () => {
+  const l = listaDeEntrega({ repo, alDia: true, examen: examen([]), hechas: [], noCaben: ["Portada › La carta: hay 12 y caben 6", "Portada › Lema: tiene 95 letras y caben 90"] });
+  assert.match(l[0].que, /2 cosas que no caben en su panel/);
+  assert.match(l[0].hacer!, /La carta: hay 12 y caben 6/);
+});
+
+test("lista: el correo al cliente se comprueba solo si ya se sabe; si no, queda por mirar", () => {
+  const con = (correo?: "sale" | "sin-poner") => listaDeEntrega({ repo, alDia: true, examen: examen([]), hechas: [], correo, instalar: "/x" }).filter((p) => p.id.startsWith("correo")).map((p) => p.estado);
+  assert.deepEqual([con("sale"), con("sin-poner"), con()], [["bien"], ["mal"], ["tuya"]]);
+});

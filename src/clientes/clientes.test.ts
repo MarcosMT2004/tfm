@@ -1,7 +1,7 @@
 // «Clientes y cobros» (ronda 14, función 2).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cuentasDe, cuotasPendientes, EN_MARCHA, loQueToca, MAQUETA, nuevoCliente, pasarA, PERDIDO, proximaRenovacion, PUBLICADA } from "./clientes.js";
+import { cuentasDe, cuotasPendientes, EN_MARCHA, loQueToca, MAQUETA, nuevoCliente, pasarA, PERDIDO, proximaRenovacion, PUBLICADA, yaSeCobra } from "./clientes.js";
 
 const HOY = "2026-12-22";
 const bar = () => nuevoCliente("Bar Olmo", [], HOY);
@@ -38,4 +38,11 @@ test("el dominio avisa 30 días antes, cada año", () => {
   assert.match(loQueToca([c], HOY)[0].que, /10 de enero/);
   assert.deepEqual(loQueToca([c], "2026-11-01"), []);
   assert.equal(proximaRenovacion({ ...c, renueva: "2024-02-29" }, HOY), "2027-02-28");
+});
+
+test("el segundo pago se pide antes de publicar: se marca que la web está lista y ya sale por cobrar", () => {
+  const c = pasarA(bar(), EN_MARCHA, HOY, { centimos: 45001, aCuenta: 50 });
+  assert.equal(cuentasDe([yaSeCobra(c, 1, "2027-01-15")], "2027-01-15").deben, 45001);
+  assert.match(loQueToca([yaSeCobra(c, 1, "2027-01-15")], "2027-01-15").map((t) => t.que).join(), /al entregarla/);
+  assert.equal(yaSeCobra(c, 0, "2027-01-15").pagos[0].vence, HOY, "el que ya tocaba no cambia de fecha");
 });

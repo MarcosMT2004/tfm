@@ -2,7 +2,7 @@
 // correos: solo el nombre, en qué punto está, las fechas y el dinero. Lo que toca hoy sale también en Pendiente.
 import { guardarJson, leerJson } from "../guardar.js";
 import { join } from "node:path";
-import { cuentasDe, cuotasCobradas, cuotasPendientes, EN_MARCHA, eur, FASES, loQueToca, MAQUETA, NOMBRE_MES, nuevoCliente, pasarA, PERDIDO, POR_HABLAR, PRESUPUESTO, proximaRenovacion, PUBLICADA, type Cliente } from "../../clientes/clientes.js";
+import { cuentasDe, cuotasCobradas, cuotasPendientes, EN_MARCHA, eur, FASES, loQueToca, MAQUETA, NOMBRE_MES, nuevoCliente, pasarA, PERDIDO, POR_HABLAR, PRESUPUESTO, proximaRenovacion, PUBLICADA, yaSeCobra, type Cliente } from "../../clientes/clientes.js";
 import { leerNumero } from "../../presupuesto/presupuesto.js";
 import { leerTarifas } from "../../presupuesto/nueva.js";
 import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
@@ -46,7 +46,7 @@ const AYUDA: Record<number, [ruta: string, texto: string][]> = {
   [POR_HABLAR]: [["maqueta", "Hacerle la maqueta"]],
   [MAQUETA]: [["nueva", "Hacerle el presupuesto"]],
   [PRESUPUESTO]: [["nueva?hoja=encargo", "Sacar la hoja de encargo"]],
-  [EN_MARCHA]: [["material", "Pedirle el material"]],
+  [EN_MARCHA]: [["material", "Pedirle el material"], ["maqueta", "Hacer su web"]],
   [PUBLICADA]: [["resenas", "Cartel para pedir reseñas"]],
 };
 
@@ -59,7 +59,7 @@ function tarjeta(c: Cliente, hoy: string, abierta: boolean): Html {
   const p = c.presupuesto;
   const conNombre = (r: string) => `/herramientas/${r}${r.includes("?") ? "&" : "?"}${new URLSearchParams({ cliente: c.nombre }).toString()}`;
   // la hoja de encargo es para webs nuevas; un arreglo va solo con su presupuesto
-  const ayudas = (AYUDA[c.fase] ?? []).filter(([r]) => !(r.includes("encargo") && p && p.pantalla !== "nueva"));
+  const ayudas = (AYUDA[c.fase] ?? []).filter(([r]) => !(/encargo|maqueta/.test(r) && p && p.pantalla !== "nueva"));
   return html`<details class="bloque cliente${c.fase === PERDIDO ? " cliente-fuera" : ""}" id="${c.id}"${crudo(abierta ? " open" : "")}>
     <summary>${inicial(c.nombre)}<h2>${c.nombre}</h2><span class="cliente-resumen">${FASES[c.fase]}${c.fase !== PERDIDO && c.siguiente ? ` · ${c.siguiente.que}, el ${dia(c.siguiente.fecha)}` : ""}</span>${deben ? html`<b class="cliente-debe">${eur(deben)}<small> por cobrar</small></b>` : ""}</summary>
     <form method="post" action="${a("fase")}"><ol class="camino" aria-label="En qué punto está ${c.nombre}">${FASES.slice(0, PERDIDO).map((f, i) => html`<li${crudo(i < c.fase && c.fase !== PERDIDO ? ' class="pasado"' : "")}><button type="submit" name="fase" value="${i}"${crudo(i === c.fase ? ' aria-current="step"' : "")}><i aria-hidden="true"></i>${f}</button></li>`)}</ol></form>
@@ -76,7 +76,7 @@ function tarjeta(c: Cliente, hoy: string, abierta: boolean): Html {
         ${p ? html`<p class="cliente-presupuesto">Presupuesto de <strong>${eur(p.centimos)}</strong>${p.cuota ? ` y ${eur(p.cuota)} al mes` : ""}, del ${dia(p.fecha)}. <a href="${conNombre(p.pantalla)}">Verlo</a></p>` : ""}
         ${
           c.pagos.length
-            ? html`<ul class="pagos-cliente">${c.pagos.map((p, i) => html`<li${crudo(p.pagado ? ' class="pagado"' : "")}><span>${p.que}<small>${p.pagado ? `Pagado el ${dia(p.pagado)}` : p.vence ? "Ya se puede cobrar" : "Todavía no toca"}</small></span><b>${eur(p.centimos)}</b><form method="post" action="${a(`pago/${i}`)}"><button class="boton" type="submit" aria-label="${p.pagado ? "Deshacer el pago" : "Marcar como pagado"}: ${p.que}, ${c.nombre}">${p.pagado ? "Deshacer" : "Pagado"}</button></form></li>`)}</ul>`
+            ? html`<ul class="pagos-cliente">${c.pagos.map((p, i) => html`<li${crudo(p.pagado ? ' class="pagado"' : "")}><span>${p.que}<small>${p.pagado ? `Pagado el ${dia(p.pagado)}` : p.vence ? "Ya se puede cobrar" : "Todavía no toca"}</small></span><b>${eur(p.centimos)}</b>${!p.pagado && !p.vence ? html`<form method="post" action="${a(`cobrar/${i}`)}"><button class="boton" type="submit">Ya está lista: cobrarlo</button></form>` : ""}<form method="post" action="${a(`pago/${i}`)}"><button class="boton" type="submit" aria-label="${p.pagado ? "Deshacer el pago" : "Marcar como pagado"}: ${p.que}, ${c.nombre}">${p.pagado ? "Deshacer" : "Pagado"}</button></form></li>`)}</ul>`
             : c.fase >= PRESUPUESTO
               ? html`<form class="cliente-linea" method="post" action="${a("trato")}"><label>Precio (€)<input type="text" inputmode="decimal" name="precio" required maxlength="9" value="${p ? eur(p.centimos).replace(" €", "") : ""}"></label><label>Al empezar (%)<input type="text" inputmode="decimal" name="aCuenta" value="${p?.aCuenta ?? leerTarifas().aCuenta}" maxlength="3"></label><button class="boton boton-principal" type="submit">Ha dicho que sí</button></form>`
               : html`<p class="nota">Cuando tenga el presupuesto, aquí apuntas el precio.</p>`
@@ -105,7 +105,7 @@ export function paginaClientes(): string {
         ? bloque(toca.length ? "marca" : "bien", toca.length ? ICONOS_MENU.pendiente : `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`, toca.length ? `${mayuscula(cuantos(toca.length, "cosa", "cosas"))} para hoy` : "Hoy no toca nada", toca.length ? `${toca[0].nombre}: ${toca[0].que.charAt(0).toLowerCase()}${toca[0].que.slice(1)}.` : "Cuando toque algo, sale aquí y en Pendiente.", [[eur(cuentas.deben), "te deben"], [eur(cuentas.alMes), "cada mes"], [eur(cuentas.cobrado), `cobrado en ${hoy.slice(0, 4)}`]])
         : ""
     }${nuevo}${cs.length ? cs.map((c) => tarjeta(c, hoy, cs.length < 3 || toca.some((t) => t.id === c.id))) : vacio("Todavía no hay nadie", "Apunta el primer negocio con el que quieras hablar. La app te va recordando el siguiente paso, hasta que cobres.", undefined, "nada-pendiente")}
-    <p class="nota nota-clientes">Solo están en este ordenador: puedes <a href="/token#otro-ordenador">llevarlas a otro</a>. Son cuentas para ti, no facturas. Para facturar hace falta un programa adaptado a Veri*Factu.</p>`,
+    <p class="nota nota-clientes">Solo están en este ordenador: puedes <a href="/token#otro-ordenador">llevarlas a otro</a>. Son cuentas para ti, no facturas: si te retienen IRPF, a tu banco llega menos de lo que pone aquí. Para facturar hace falta un programa adaptado a Veri*Factu.</p>`,
   );
 }
 
@@ -137,6 +137,7 @@ export function cambiarCliente(id: string, que: string, v: Record<string, string
         return [!con.pagos.length ? c : c.fase === PUBLICADA ? pasarA(con, PUBLICADA, hoy) : con];
       }
       case "pago": return [{ ...c, pagos: c.pagos.map((p, i) => (i !== Number(n) ? p : { ...p, pagado: p.pagado ? undefined : hoy })) }];
+      case "cobrar": return [yaSeCobra(c, Number(n), hoy)];
       case "cuotas": {
         if (!c.cuota) return [c];
         const cuota = { ...c.cuota, pagadas: [...c.cuota.pagadas, ...cuotasPendientes(c, hoy)].sort() };

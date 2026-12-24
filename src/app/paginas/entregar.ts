@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { A_MANO, listaDeEntrega } from "../../entrega/lista.js";
 import type { Examen } from "../../examen/puntuar.js";
+import { fallosDelPanel } from "../../limites-panel.js";
 import { estadoWeb } from "../estado.js";
 import { leerArchivo } from "../github.js";
 import { guardarJson, leerJson } from "../guardar.js";
@@ -33,7 +34,8 @@ export async function paginaEntrega(id?: string): Promise<string> {
     const e = await estadoWeb(w, false);
     const f = join(carpetaEntrega(w.id), "examen.json");
     const examen: Examen | undefined = existsSync(f) ? JSON.parse(readFileSync(f, "utf-8")) : undefined;
-    const lista = listaDeEntrega({ repo: e.repo, alDia: e.alDia, examen, hechas: leerHechas()[w.id] ?? [], instalar: `/web/${w.id}/instalar` });
+    const conPanel = w.copia && existsSync(join(w.copia, ".pages.yml"));
+    const lista = listaDeEntrega({ repo: e.repo, alDia: e.alDia, correo: e.correo, examen, ...(conPanel ? { noCaben: fallosDelPanel(w.copia!, ".pages.yml") } : {}), hechas: leerHechas()[w.id] ?? [], instalar: `/web/${w.id}/instalar` });
     const faltan = lista.filter((p) => p.estado === "mal").length;
     const tuyas = lista.filter((p) => p.estado === "tuya").length;
     const guia = existsSync(join(carpetaEntrega(w.id), "guia.pdf"));

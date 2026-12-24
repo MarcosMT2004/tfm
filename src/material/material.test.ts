@@ -41,3 +41,8 @@ test("dos clientes con el mismo nombre no se pisan, y marcar dos veces lo deja c
   assert.notEqual(e.id, "bar-olmo");
   assert.deepEqual(cambiarCosa(cambiarCosa(e, 1, DIA0), 1, DIA0), e);
 });
+
+test("se pide lo que hace falta para dar el panel, y el primer mensaje dice cuándo empieza a contar el plazo", () => {
+  for (const [tipo, cosas] of Object.entries(LISTAS)) for (const x of [/redes/i, /correo con el que entrarás en tu panel/, /permiso/i]) assert.ok(cosas.some((c) => x.test(c)), `${tipo}: ${x}`);
+  assert.match(mensaje(nuevoEncargo("Bar Olmo", "Restaurante", [], DIA0)), /El plazo empieza a contar cuando lo tenga todo/);
+});

@@ -27,6 +27,21 @@ test("clientes: de apuntarlo a cobrar, y lo de hoy se marca desde Pendiente", as
   const antes = JSON.stringify(leerClientes());
   for (const [q, v] of [["fase", { fase: "99" }], ["siguiente", { que: "x", fecha: "ayer" }], ["pago/7", {}]] as const) cambiarCliente("bar-olmo", q, v as Record<string, string>);
   assert.equal(JSON.stringify(leerClientes()), antes);
+  // el segundo pago, cuando la web está lista y antes de publicarla
+  assert.match(paginaClientes(), /Hacer su web[^]*Ya está lista: cobrarlo/);
+  const { RUTAS } = await import("./rutas.js");
+  for (const [, a] of paginaClientes().matchAll(/action="([^"]+)"/g)) assert.ok(RUTAS.some((r) => r.metodo === "POST" && r.patron.test(a)), `el botón lleva a una dirección que no existe: ${a}`);
+  cambiarCliente("bar-olmo", "cobrar/1", {});
+  assert.equal(pendientesDeClientes().length, 2);
+  // el camino de cinco puntos ocupa la ficha: otra pieza con el mismo nombre lo dejaba en 88 píxeles, con las letras encima
+  const b = await (await import("playwright")).chromium.launch();
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    await p.setContent(`<style>${readFileSync("src/app/estatico/estilos.css", "utf-8")}</style>${paginaClientes()}`);
+    assert.ok((await p.locator("ol.camino").boundingBox())!.width > 600);
+  } finally {
+    await b.close();
+  }
   cambiarCliente("bar-olmo", "quitar", {});
   assert.deepEqual(leerClientes(), []);
 });
@@ -40,6 +55,8 @@ test("maqueta: guarda la foto, se descarga entera en un archivo, se convierte en
   assert.equal(a.nombre, "taller-penas.html");
   assert.match(a.datos.toString(), /src="data:image\/jpeg;base64,/);
   assert.match(paginaMaqueta({ ver: "taller-penas" }), /value="Taller Peñas"/);
+  assert.match(paginaMaqueta({ cliente: "Taller Peñas" }), new RegExp(`value="${id}"`), "desde la ficha del cliente se abre la que ya se le hizo");
+  assert.match(convertirMaqueta({ ...v, servicios: "Una reparación con un nombre larguísimo que no cabe de ninguna manera, 9 €" }), /role="alert">Esto no cabe en su panel/);
   assert.match(convertirMaqueta(v), /La web de Taller Peñas ya existe/);
   assert.ok(existsSync(join(d, "web-taller-penas", "img/subidas/foto-1.jpg")));
   assert.match(convertirMaqueta(v), /Ya hay una carpeta/);
@@ -55,4 +72,12 @@ test("reseñas y encargo: sin un enlace bueno no hay cartel, y el presupuesto se
   assert.ok("html" in r && r.estado === 400);
   assert.match(r.html, /empiece por https/);
   assert.match(paginaNueva("Bar Olmo", "encargo"), /value="encargo" checked/);
+});
+
+test("lo que falta del cliente: sale elegida la web de su presupuesto", async () => {
+  const { apuntarPresupuesto } = await import("./paginas/clientes.js");
+  const { paginaMaterial } = await import("./paginas/material.js");
+  apuntarPresupuesto("Casa Retama", { centimos: 83490, aCuenta: 50, cuota: 3000, pantalla: "nueva", valores: { tipo: "2" } });
+  assert.match(paginaMaterial("Casa Retama"), /<option selected>Restaurante/);
+  assert.doesNotMatch(paginaMaterial("Otro"), /<option selected>/);
 });

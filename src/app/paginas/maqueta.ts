@@ -15,7 +15,7 @@ import { pantalla } from "./comun.js";
 type Datos = Record<string, string>;
 const RUTA = "/herramientas/maqueta";
 const CARPETA = () => process.env.MAQUETAS ?? join("datos", "maquetas");
-const CAMPOS = ["nombre", "sector", "lugar", "color", "estilo", "frase", "presentacion", "servicios", "direccion", "horario", "telefono", "fotos"];
+const CAMPOS = ["nombre", "sector", "lugar", "color", "estilo", "frase", "presentacion", "servicios", "direccion", "horario", "telefono", "whatsapp", "instagram", "fotos"];
 
 const archivoFoto = (id: string) => join(CARPETA(), "fotos", `${id}.jpg`);
 const fotosDe = (v: Datos) => (v.fotos ?? "").split(",").filter((id) => /^[0-9a-f]{16}$/.test(id) && existsSync(archivoFoto(id))).slice(0, 6);
@@ -76,13 +76,17 @@ export function convertirMaqueta(v: Datos): string {
   guardar(v);
   const carpeta = resolve(process.env.WEBS_NUEVAS ?? "..", `web-${id}`);
   if (existsSync(carpeta)) return paginaMaqueta(v, `Ya hay una carpeta ${carpeta}. No se ha tocado: si quieres empezar de nuevo, bórrala o cámbiale el nombre`);
-  crearDesdeMaqueta(maquetaDe(v, fotosDe(v)), fotosDe(v).map((f) => readFileSync(archivoFoto(f))), carpeta);
+  try {
+    crearDesdeMaqueta(maquetaDe(v, fotosDe(v)), fotosDe(v).map((f) => readFileSync(archivoFoto(f))), carpeta);
+  } catch (e) {
+    return paginaMaqueta(v, (e as Error).message);
+  }
   return pantalla(
     "Así quedaría tu web",
     "",
     html`${bloque("bien", `<svg viewBox="0 0 16 16" fill="currentColor">${DIBUJOS_ESTADO.bien}</svg>`, `La web de ${nombre} ya existe`, "Con su panel, sus límites y el Guardián puestos. Todavía no está en internet.")}
       <h2>Lo que queda</h2>
-      <ol class="pasos-maqueta"><li><strong>Súbela a GitHub.</strong> Está en <code>${carpeta}</code>. El archivo LEEME.md de dentro explica los pasos, uno a uno.</li><li><strong>Publícala en Cloudflare.</strong> También está en LEEME.md.</li><li><strong>Añádela a la app.</strong> Ahí salen, uno a uno, los pasos que quedan: el panel, el correo al cliente y la prueba.</li></ol>
+      <ol class="pasos-maqueta"><li><strong>Súbela a GitHub.</strong> Está en <code>${carpeta}</code>. El archivo LEEME.md de dentro explica los pasos, uno a uno.</li><li><strong>Publícala en Cloudflare.</strong> También está en LEEME.md, con lo que falta para que salga su foto al mandarla por WhatsApp.</li><li><strong>Ponle las páginas legales.</strong> Se descargan de <a href="/herramientas/legal">Páginas legales</a> y se dejan en su carpeta <code>legal</code>.</li><li><strong>Añádela a la app.</strong> Ahí salen, uno a uno, los pasos que quedan: el panel, el correo al cliente y la prueba.</li></ol>
       <p class="acciones-herramienta"><a class="boton boton-principal" href="/anadir">Añadirla a la app</a> <a class="boton" href="/herramientas/material?${new URLSearchParams({ cliente: nombre }).toString()}">Pedirle el material</a> <a class="boton" href="${RUTA}?ver=${id}">Volver a la maqueta</a></p>`,
   );
 }
@@ -100,7 +104,8 @@ export function borrarMaqueta(id: string): string {
 
 export function paginaMaqueta(de: Datos = {}, error = ""): string {
   const todas = guardadas();
-  const abierta = todas.find((m) => m.id === de.ver)?.v;
+  // desde la ficha de un cliente se abre la que ya se le hizo, si la hay
+  const abierta = todas.find((m) => m.id === (de.ver ?? (de.cliente && idDe(de.cliente))))?.v;
   const v: Datos = { sector: "bar", ...abierta, ...(de.cliente ? { nombre: de.cliente } : {}), ...Object.fromEntries(CAMPOS.filter((k) => de[k]).map((k) => [k, de[k]])) };
   const s = SECTORES[v.sector] ?? SECTORES.otro;
   v.estilo ||= s.estilo;
@@ -119,11 +124,13 @@ export function paginaMaqueta(de: Datos = {}, error = ""): string {
         <div class="columnas-carta"><div class="campo"><label for="sector">A qué se dedica</label><select id="sector" name="sector">${Object.entries(SECTORES).map(([k, x]) => html`<option value="${k}" data-estilo="${x.estilo}" data-color="${x.color}"${crudo(k === v.sector ? " selected" : "")}>${x.nombre}</option>`)}</select></div>${campo("lugar", "Pueblo", "Segorbe", 40)}</div>
         <div class="campo"><span class="rotulo-fotos" id="rotulo-fotos">Fotos</span><label class="soltar"><input type="file" accept="image/*" multiple aria-labelledby="rotulo-fotos"><span>Suéltalas aquí o pulsa para elegirlas. La primera es la portada.</span></label><input type="hidden" name="fotos" value="${fotos.join(",")}"><ul class="fotos-maqueta">${fotos.map((f) => html`<li><button type="button" data-foto="${f}" aria-label="Quitar esta foto"><img src="${RUTA}/foto/${f}.jpg" alt=""></button></li>`)}</ul></div>
         <fieldset class="estilos-maqueta"><legend>Estilo</legend>${Object.entries(NOMBRES_ESTILO).map(([k, t]) => html`<label class="de-${k}"><input type="radio" name="estilo" value="${k}"${crudo(k === v.estilo ? " checked" : "")}><span>${t}</span></label>`)}<label class="color-maqueta"><span>Color</span><input type="color" name="color" value="${v.color}"></label></fieldset>
-        <details${crudo(["frase", "presentacion", "servicios", "direccion", "horario", "telefono"].some((k) => v[k]) ? " open" : "")}><summary>Sus textos, si los tienes</summary><div class="mas-maqueta">
+        <details${crudo(["frase", "presentacion", "servicios", "direccion", "horario", "telefono", "instagram"].some((k) => v[k]) ? " open" : "")}><summary>Sus textos, si los tienes</summary><div class="mas-maqueta">
           ${campo("frase", "Frase de la portada", "Bar en Segorbe", 90)}
           ${largo("presentacion", "Presentación", s.presentacion, 3, 600)}
-          ${largo("servicios", `Uno por línea, con el precio detrás si quieres`, s.servicios.slice(0, 3).map((x) => x.filter(Boolean).join(", ")).join("\n"), 5, 1500)}
+          ${largo("servicios", "Servicios o carta: uno por línea, con el precio detrás. Puedes pegarla entera, con sus apartados", s.servicios.slice(0, 3).map((x) => x.filter(Boolean).join(", ")).join("\n"), 8, 5000)}
           <div class="columnas-carta">${campo("telefono", "Teléfono", "", 20)}${campo("direccion", "Dirección", "Calle Mayor, 4", 120)}</div>
+          <label class="casilla"><input type="checkbox" name="whatsapp" value="si"${crudo(v.whatsapp ? " checked" : "")}><span>El botón abre su WhatsApp, en vez de llamar</span></label>
+          ${campo("instagram", "Instagram", "@casaremedios", 80)}
           ${largo("horario", "Horario", "De martes a domingo, 9:00 a 23:00", 2, 200)}
         </div></details>
         <div class="acciones-maqueta"><button class="boton boton-principal" type="submit" data-descarga>Descargar la imagen</button><button class="boton" type="submit" formaction="${RUTA}/archivo" data-descarga>Descargar la web en un archivo</button></div>

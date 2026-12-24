@@ -20,3 +20,19 @@ test("sin cliente, sin marca, de un solo pago o con cuota, las frases siguen ten
   assert.match(e, /30,00 € al mes/);
   assert.doesNotMatch(e.slice(e.indexOf("<main")), /undefined|NaN|Además:/); // (sin las letras de arriba, que son un texto al azar)
 });
+
+test("el panel va con la web: no parece que se pierda al dejar la cuota", () => {
+  const e = htmlDelEncargo({ ...d, cuota: 30 }), p = htmlDeWebNueva({ ...d, cuota: 30 });
+  assert.doesNotMatch(e, /al mes por el panel/);
+  assert.equal(p.match(/Un panel para que cambies tú/g)?.length, 1);
+});
+
+test("dice por cuánto tiempo y dónde es suya (si no, la ley lo deja en cinco años y en España) y qué pasa con la retención", () => {
+  const e = htmlDelEncargo(d);
+  assert.match(e, /en exclusiva, para cualquier país y por todo el tiempo que permite la ley/);
+  assert.match(e, /retención de IRPF/);
+});
+
+test("no promete un diseño a medida: sale de un diseño ya hecho, con lo suyo", () => {
+  assert.doesNotMatch(htmlDelEncargo(d) + htmlDeWebNueva(d), /no una plantilla/);
+});

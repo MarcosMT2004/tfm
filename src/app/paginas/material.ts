@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { cambiarCosa, diasEsperando, faltan, LISTAS, mensaje, nuevoEncargo, porOrden, type Encargo } from "../../material/material.js";
 import { DIBUJOS_ESTADO, ICONOS_MENU } from "../iconos.js";
 import { bloque, crudo, cuantos, html, inicial, mayuscula, vacio, type Html } from "../vista.js";
+import { clienteLlamado } from "./clientes.js";
+import { leerTarifas } from "../../presupuesto/nueva.js";
 import { pantalla } from "./comun.js";
 
 const ARCHIVO = () => process.env.MATERIAL ?? join("datos", "material.json");
@@ -39,7 +41,9 @@ function tarjeta(e: Encargo): Html {
 export function paginaMaterial(cliente = ""): string {
   const es = porOrden(leer());
   const pendientes = es.filter((e) => faltan(e).length);
-  const nuevo = html`<form class="formulario material-nuevo" method="post" action="${RUTA}"><div class="campo"><label for="nombre">Cliente</label><input type="text" id="nombre" name="nombre" required maxlength="60" placeholder="Bar Pepe" value="${cliente}" list="clientes" autocomplete="off"></div><div class="campo"><label for="tipo">Qué web es</label><select id="tipo" name="tipo">${Object.keys(LISTAS).map((t) => html`<option>${t}</option>`)}</select></div><button class="boton${crudo(es.length ? "" : " boton-principal")}" type="submit">Añadir</button></form>`;
+  // la web que se le presupuestó sale ya elegida
+  const p = clienteLlamado(cliente)?.presupuesto, tipo = p?.pantalla === "nueva" ? leerTarifas().tipos[Number(p.valores.tipo)]?.nombre : undefined;
+  const nuevo = html`<form class="formulario material-nuevo" method="post" action="${RUTA}"><div class="campo"><label for="nombre">Cliente</label><input type="text" id="nombre" name="nombre" required maxlength="60" placeholder="Bar Pepe" value="${cliente}" list="clientes" autocomplete="off"></div><div class="campo"><label for="tipo">Qué web es</label><select id="tipo" name="tipo">${Object.keys(LISTAS).map((t) => html`<option${crudo(t === tipo ? " selected" : "")}>${t}</option>`)}</select></div><button class="boton${crudo(es.length ? "" : " boton-principal")}" type="submit">Añadir</button></form>`;
   return pantalla(
     "Lo que falta del cliente",
     "Marca lo que te va llegando. El mensaje se escribe solo, con lo que todavía falta.",

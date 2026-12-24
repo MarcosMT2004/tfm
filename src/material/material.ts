@@ -19,12 +19,12 @@ export interface Encargo {
   cosas: Cosa[];
 }
 
-const FOTOS = "Fotos originales (por correo o Drive: WhatsApp les quita calidad)";
-const DE_TODAS = ["El logo en buena calidad", "Teléfono, correo, dirección y horario", "Datos para el aviso legal: nombre o empresa, NIF y domicilio", "Si ya tienes dominio, dónde lo compraste"];
+const FOTOS = "Fotos originales (por correo o Drive: WhatsApp les quita calidad), con permiso de quien salga en ellas";
+const DE_TODAS = ["El logo en buena calidad", "Teléfono, correo, dirección y horario", "Tus redes, si quieres que salgan en la web", "El correo con el que entrarás en tu panel: ahí te avisará si un cambio no se puede publicar", "Datos para el aviso legal: nombre o empresa, NIF y domicilio", "Si ya tienes dominio, dónde lo compraste"];
 export const LISTAS: Record<string, string[]> = {
   "Web básica": [FOTOS, "Qué haces, contado con tus palabras", "Tus servicios, con sus precios si quieres ponerlos", ...DE_TODAS],
   "Una página": [FOTOS, "Qué haces, contado con tus palabras", ...DE_TODAS],
-  Restaurante: ["La carta con precios y alérgenos", FOTOS, "La historia del local, en unas líneas", "Cómo quieres que reserven: teléfono, WhatsApp o formulario", ...DE_TODAS],
+  Restaurante: ["La carta con precios y alérgenos", FOTOS, "La historia del local, en unas líneas", "Cómo quieres que reserven: por WhatsApp o por teléfono", ...DE_TODAS],
   "Estética y belleza": ["Los tratamientos, con precio y duración", FOTOS, "Permiso por escrito de las personas que salen en las fotos", "Cómo quieres que pidan cita", ...DE_TODAS],
   "Tienda o reservas": ["Los productos, con precio, medidas y una foto de cada uno", FOTOS, "Zonas de envío, plazos y portes", "Cómo quieres cobrar", "Cómo son las devoluciones", ...DE_TODAS],
 };
@@ -54,7 +54,7 @@ export function mensaje(e: Encargo): string {
   const quedan = faltan(e), llegaron = e.cosas.filter((c) => c.llego);
   const lista = quedan.map((c) => `- ${c.que}`).join("\n");
   if (!quedan.length) return "Hola:\n\nYa lo tengo todo para tu web. ¡Gracias! En cuanto haya algo que ver, te lo enseño.";
-  if (!e.pedido && !llegaron.length) return `Hola:\n\nPara hacer tu web necesito esto:\n\n${lista}\n\nMándamelo como te sea más fácil y según lo vayas teniendo: no hace falta que venga todo junto. Si algo no lo tienes, dímelo y lo vemos.`;
+  if (!e.pedido && !llegaron.length) return `Hola:\n\nPara hacer tu web necesito esto:\n\n${lista}\n\nMándamelo como te sea más fácil y según lo vayas teniendo: no hace falta que venga todo junto. Si algo no lo tienes, dímelo y lo vemos. El plazo empieza a contar cuando lo tenga todo.`;
   const gracias = llegaron.length ? "Gracias por lo que me has mandado. " : "";
   if (quedan.length === 1) return `Hola:\n\n${gracias}Para seguir con tu web solo me falta una cosa: ${enMinuscula(quedan[0].que)}.\n\nSi te lía, dímelo y lo vemos.`;
   return `Hola:\n\n${gracias}Para seguir con tu web me falta esto:\n\n${lista}\n\nVe mandándomelo según lo tengas. Si algo te lía, dímelo y lo vemos.`;

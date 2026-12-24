@@ -1,0 +1,7 @@
+Deja aquí las páginas legales, tal como se descargan de «Páginas legales» en la app del Guardián:
+
+  aviso-legal.html
+  privacidad.html
+  cookies.html
+
+Al generar la web salen con su diseño y con un enlace en el pie de la página.

@@ -71,7 +71,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .partidas h3 { font-size: 12pt; margin: 0 0 1mm; } .partidas p { margin: 0; color: #444a54; }
 .partidas b { text-align: right; font-size: 12pt; font-variant-numeric: tabular-nums; }
 .incluye { columns: 2; column-gap: 10mm; margin-bottom: 9mm; } .incluye li { position: relative; padding: 1mm 0 1mm 7mm; break-inside: avoid; } .incluye li::before { content: ""; position: absolute; left: 0; top: 2.6mm; width: 3.4mm; height: 1.7mm; border: solid ${color}; border-width: 0 0 .7mm .7mm; rotate: -45deg; }
-.nueva .partidas li { padding: 2.6mm 0; } .nueva .incluye, .nueva .pagos { margin-bottom: 7mm; } .nueva .total { margin-bottom: 6mm; } .nueva .mes { padding: 5mm 7mm; } .nueva .mes ul { columns: 2; column-gap: 8mm; } .nueva .mes li { break-inside: avoid; } .nueva .firma { margin-top: 5mm; } .nueva .firma div { margin-top: 9mm; }
+.portada:has(+ .nueva) { padding: 9mm 16mm 7mm; } .portada:has(+ .nueva) h1 { font-size: 28pt; margin: 4mm 0 2mm; } main.nueva { padding-top: 6mm; } .nueva h2 { font-size: 15pt; margin-bottom: 2mm; }
+.nueva .partidas li { padding: 2.6mm 0; } .nueva .incluye, .nueva .pagos { margin-bottom: 5mm; } .nueva .total { margin: 2mm 0 5mm auto; } .nueva .mes { padding: 4mm 6mm; gap: 2mm 8mm; } .nueva .pagos div { padding: 3mm 5mm; } .nueva .mes ul { columns: 2; column-gap: 8mm; } .nueva .mes li { break-inside: avoid; } .nueva .firma { margin-top: 5mm; } .nueva .firma div { margin-top: 9mm; }
 .pagos { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-bottom: 9mm; break-inside: avoid; } .pagos div { padding: 5mm 6mm; border: 1px solid #dde1e6; border-radius: 3mm; } .pagos b { display: block; font: 700 15pt/1.2 "Bricolage Grotesque", sans-serif; }
 .total { display: grid; grid-template-columns: 1fr auto; gap: 1.5mm 10mm; margin: 4mm 0 10mm auto; width: 82mm; padding-top: 4mm; border-top: .8mm solid ${color}; break-inside: avoid; text-align: right; font-variant-numeric: tabular-nums; }
 .total span:nth-child(odd) { text-align: left; } .total b { font-size: 22pt; color: ${color}; } .total strong { text-align: left; align-self: end; font-size: 12pt; }
@@ -80,8 +81,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .firma { display: grid; grid-template-columns: 1fr 70mm; gap: 12mm; align-items: end; margin-top: 7mm; break-inside: avoid; } .firma p { margin: 0; color: #444a54; } .firma div { border-top: 1px solid #1b1d21; padding-top: 2mm; margin-top: 12mm; }
 </style></head><body>`;
 
-/** Lo que se cobra cada mes, si lo hay. */
-export const cadaMes = (cuota: number) => (cuota ? `<section class="mes"><h2>Cada mes, si quieres</h2><b>${euros(Math.round(cuota * 100))}</b><ul>${CADA_MES.map((x) => `<li>${x}</li>`).join("")}</ul></section>` : "");
+/** Lo que se cobra cada mes, si lo hay. En una web nueva el panel ya va en el precio (`conPanel`): repetirlo aquí parecía que se perdía sin cuota. */
+export const cadaMes = (cuota: number, conPanel = false) => (cuota ? `<section class="mes"><h2>Cada mes, si quieres</h2><b>${euros(Math.round(cuota * 100))}</b><ul>${CADA_MES.slice(conPanel ? 1 : 0).map((x) => `<li>${x}</li>`).join("")}</ul></section>` : "");
 export const colorBueno = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#00463c");
 
 export function htmlDelPresupuesto(d: Presupuesto): string {

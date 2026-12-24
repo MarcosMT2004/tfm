@@ -471,10 +471,10 @@ addEventListener("submit", async (e) => {
     }));
     f.fotos.dispatchEvent(new Event("input", { bubbles: true })); // rehace la vista previa
   };
-  /** Una foto de móvil pesa 5 MB; para una web sobran 1.600 píxeles de lado. */
-  const reducir = async (archivo) => {
+  /** Una foto de móvil pesa 5 MB; para la portada sobran 1.600 píxeles de lado y para las demás, 1.000. */
+  const reducir = async (archivo, lado) => {
     const foto = await createImageBitmap(archivo, { imageOrientation: "from-image" });
-    const escala = Math.min(1, 1600 / Math.max(foto.width, foto.height));
+    const escala = Math.min(1, lado / Math.max(foto.width, foto.height));
     const c = document.createElement("canvas");
     c.width = Math.round(foto.width * escala);
     c.height = Math.round(foto.height * escala);
@@ -489,7 +489,7 @@ addEventListener("submit", async (e) => {
       if (f.fotos.value.split(",").filter(Boolean).length >= 6) break;
       texto.textContent = `Preparando la foto ${n + 1} de ${archivos.length}…`;
       try {
-        const r = await fetch(RUTA, { method: "POST", body: new URLSearchParams({ foto: await reducir(a) }) });
+        const r = await fetch(RUTA, { method: "POST", body: new URLSearchParams({ foto: await reducir(a, f.fotos.value ? 1000 : 1600) }) });
         const { id } = await r.json();
         if (!id) throw new Error();
         const ids = f.fotos.value.split(",").filter(Boolean);

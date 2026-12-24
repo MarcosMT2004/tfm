@@ -41,6 +41,7 @@ content:
         label: Foto de portada
         type: image
         required: true
+        options: { maxsize: 20MB } # Cloudflare no publica archivos de más de 25
       - name: foto_alt
         label: Qué se ve en la foto (ayuda a Google y a personas ciegas)
         type: string
@@ -48,13 +49,13 @@ content:
       - name: servicios
         label: Servicios
         type: object
-        list: { min: 1, max: 6 }
+        list: { min: 1, max: 80 }
         fields:
           - name: nombre
-            label: Nombre del servicio
+            label: Nombre
             type: string
             required: true
-            options: { maxlength: 40 }
+            options: { maxlength: 60 }
             pattern: { regex: "^(?![\\s\\S]*\\S{21})[^<>]*$", message: "Sin palabras de más de 20 letras seguidas ni signos < >" }
           - name: descripcion
             label: Descripción
@@ -64,8 +65,13 @@ content:
           - name: precio
             label: Precio (si quieres que salga; por ejemplo, 12 €)
             type: string
-            options: { maxlength: 14 }
+            options: { maxlength: 20 }
             pattern: { regex: "^[^<>]*$", message: "Sin signos < >" }
+          - name: apartado
+            label: Apartado, si quieres agruparlos (por ejemplo, Postres)
+            type: string
+            options: { maxlength: 40 }
+            pattern: { regex: "^(?![\\s\\S]*\\S{21})[^<>]*$", message: "Sin palabras de más de 20 letras seguidas ni signos < >" }
       - name: galeria
         label: Más fotos (hasta 5)
         type: object
@@ -75,6 +81,7 @@ content:
             label: Foto
             type: image
             required: true
+            options: { maxsize: 20MB }
           - name: alt
             label: Qué se ve en la foto
             type: string
@@ -104,3 +111,13 @@ content:
         type: string
         required: true
         pattern: { regex: "^(https://|mailto:|tel:)\\S+$", message: "Tiene que empezar por https://, mailto: o tel:" }
+      - name: boton
+        label: Qué pone en el botón
+        type: string
+        options: { maxlength: 24 }
+        pattern: { regex: "^[^<>]*$", message: "Sin signos < >" }
+      - name: instagram
+        label: Instagram (la dirección entera; vacío, no sale)
+        type: string
+        options: { maxlength: 80 }
+        pattern: { regex: "^(https://(www\\.)?instagram\\.com/\\S+)?$", message: "Tiene que empezar por https://www.instagram.com/" }

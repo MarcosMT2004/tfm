@@ -1,9 +1,11 @@
 // «Así quedaría tu web» (ronda 14, función 1). Con el nombre de un negocio, a qué se dedica y unas fotos sale la
 // portada de su web, para enseñársela antes de que diga que sí. No es un dibujo: usa el mismo diseño que las webs
 // nuevas (plantillas/web-nueva/diseno.mjs), así que si dice que sí se convierte en su web, con panel y Guardián.
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, cpSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { crearWeb } from "../nueva-web.js";
+import { fallosDelPanel } from "../limites-panel.js";
+import { crearWeb, todos } from "../nueva-web.js";
 import { ESTILOS, pagina, type DatosDeWeb } from "../../plantillas/web-nueva/diseno.mjs";
 
 export interface Sector {
@@ -35,15 +37,74 @@ export interface Maqueta {
   diseno: { estilo: string; color: string; dibujo: string };
 }
 
+const N = String.raw`\d[\d.]*(?:,\d+)?`;
+const EUROS = String.raw`(?:desde\s+)?${N}\s*(?:€|euros?\b)(?:\s*(?:\/|por|el|la)\s*[a-záéíóúñ]+)?`;
+/** Con «€» detrás se sabe que es el precio, lo separe lo que lo separe. Pueden ser dos: media y entera. */
+const CON_EURO = new RegExp(String.raw`^(.+?)[\s.,:;–—-]+(${EUROS}(?:\s*[\/y-]\s*${EUROS})?|(?:desde\s+)?${N}(?:\s*[\/-]\s*${EUROS}))$`, "i");
+/** Sin «€», solo si va separado del nombre («Color - 38») o lleva céntimos («Tabla de quesos 14,50»). */
+const SIN_EURO = new RegExp(String.raw`^(.+?)(?:\s*(?:,(?=\s)|(?<!\d),|[:;–—]|\s-|\.{2,})\s*|\s{2,})((?:desde\s+)?${N})$|^(.+?)\s+(\d+[.,]\d{2})$`, "i");
+
+export interface Servicio {
+  nombre: string;
+  precio?: string;
+  apartado?: string;
+}
+
+/** Una línea: «Corte de pelo, 15 €», «Margarita 9,50 €», «Quesos … 14,50». Sin precio claro, todo es el nombre. */
+function unServicio(linea: string): Servicio {
+  const l = linea.replace(/^[•·*–-]\s+/, "").replace(/(\d)['’´](\d\d)(?!\d)/g, "$1,$2");
+  const con = l.match(CON_EURO), sin = con ? null : l.match(SIN_EURO);
+  const nombre = con?.[1] ?? sin?.[1] ?? sin?.[3], precio = con?.[2] ?? sin?.[2] ?? sin?.[4];
+  // «Ribera, 2019» es una añada, no un precio
+  if (!nombre || !precio || (sin && /^(19|20)\d\d$/.test(precio))) return { nombre: l };
+  return { nombre, precio: con ? precio.replace(/\s*(?:€|euros?\b)/gi, " €").replace(/€\s*\/\s*(?=[a-z])/gi, "€/") : `${precio} €` };
+}
+
+/**
+ * Lo que se pega en la casilla de servicios: uno por línea, con su precio. Una carta trae además títulos («ENTRANTES»,
+ * «Postres:»): no son platos, son el apartado de los que van debajo.
+ */
+export function leerServicios(texto: string): Servicio[] {
+  const lineas = texto.replace(/\r\n?/g, "\n").trim().split("\n").map((l) => l.trim());
+  const leidas = lineas.map((l) => (l ? unServicio(l) : undefined));
+  const conHuecos = lineas.includes("");
+  const puede = (i: number) => {
+    const l = lineas[i], s = leidas[i];
+    if (!s || s.precio) return false;
+    return /:$/.test(l) || (/\p{L}{2}/u.test(l) && l === l.toUpperCase()) || (conHuecos && !lineas[i - 1] && !!leidas[i + 1]?.precio);
+  };
+  const salida: Servicio[] = [];
+  let apartado: string | undefined;
+  leidas.forEach((s, i) => {
+    if (!s) return;
+    // un título lleva algo debajo que no es otro título
+    const debajo = leidas.findIndex((x, k) => k > i && !!x);
+    if (puede(i) && debajo > 0 && !puede(debajo)) {
+      const t = s.nombre.replace(/\s*:$/, "");
+      apartado = t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t;
+    } else salida.push(apartado ? { ...s, apartado } : s);
+  });
+  return salida;
+}
+
+/** «@casaretama», «instagram.com/casaretama» o la dirección entera, siempre como la dirección entera. */
+const instagramDe = (t: string) => {
+  const usuario = t.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "");
+  return /^[\w.]{1,30}$/.test(usuario) ? `https://www.instagram.com/${usuario}` : "";
+};
+
+/** A dónde lleva el botón: a llamar o, si se pide, a su WhatsApp (que quiere el número con el 34 delante). */
+function enlaceDe(telefono: string, whatsapp: boolean): string {
+  const n = telefono.replace(/[^\d+]/g, "");
+  if (!n) return "";
+  return whatsapp ? `https://wa.me/${n.startsWith("+") ? n.slice(1) : n.length === 9 ? `34${n}` : n}` : `tel:${n}`;
+}
+
 /** Lo escrito en la pantalla. Lo que se deja en blanco sale con el ejemplo de su sector. */
 export function maquetaDe(v: Record<string, string>, fotos: string[] = []): Maqueta {
   const s = SECTORES[v.sector] ?? SECTORES.otro;
-  const corto = (k: string, n: number) => (v[k] ?? "").trim().slice(0, n);
-  // «Corte de pelo, 15 €»: el precio es lo que va detrás de la última coma o de un guion, si lleva cifras
-  const servicios = corto("servicios", 1500).split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 12).map((l) => {
-    const m = l.match(/^(.*?)\s*(?:[,:;–—]|\s-)\s*((?:desde\s+)?\d[\d.,]*\s*(?:€|euros?)?)$/i);
-    return m ? { nombre: m[1], precio: /[€]|euro/i.test(m[2]) ? m[2] : `${m[2]} €` } : { nombre: l };
-  });
+  const corto = (k: string, n: number) => (v[k] ?? "").replace(/\r\n?/g, "\n").trim().slice(0, n);
+  const servicios = leerServicios(v.servicios ?? "");
   const lugar = corto("lugar", 40), telefono = corto("telefono", 20).replace(/[^\d+ ]/g, "").trim();
   const [portada, ...resto] = fotos;
   return {
@@ -60,6 +121,8 @@ export function maquetaDe(v: Record<string, string>, fotos: string[] = []): Maqu
       horario: corto("horario", 200),
       telefono,
       boton: s.boton,
+      enlace_contacto: enlaceDe(telefono, !!v.whatsapp),
+      instagram: instagramDe(v.instagram ?? ""),
     },
   };
 }
@@ -70,23 +133,36 @@ const estilosDentro = (raiz = RAIZ): string => readFileSync(join(raiz, "css", "e
 
 export const htmlDeLaMaqueta = (m: Maqueta, boceto = "Boceto. Los textos, los precios y las fotos se cambian por los tuyos."): string => pagina(m.datos, { ...m.diseno, boceto, estilos: estilosDentro() });
 
-/** «Ha dicho que sí»: la maqueta, convertida en su web, con el panel y el Guardián puestos (nueva-web.ts). */
+/**
+ * «Ha dicho que sí»: la maqueta, convertida en su web, con el panel y el Guardián puestos (nueva-web.ts). Se hace
+ * aparte y solo se deja en su sitio si todo cabe en su panel: si no, el cliente no podría guardar nada.
+ */
 export function crearDesdeMaqueta(m: Maqueta, fotos: Buffer[], carpeta: string, raiz = "."): string[] {
-  const archivos = crearWeb(m.datos.titulo, carpeta, raiz);
-  const deSerie = JSON.parse(readFileSync(join(carpeta, "datos/inicio.json"), "utf-8"));
-  const rutas = fotos.map((f, i) => {
-    writeFileSync(join(carpeta, "img/subidas", `foto-${i + 1}.jpg`), f);
-    return `/img/subidas/foto-${i + 1}.jpg`;
-  });
-  const tel = (m.datos.telefono ?? "").replace(/[^\d+]/g, "");
-  const datos = {
-    ...m.datos,
-    foto: rutas[0] ?? deSerie.foto,
-    foto_alt: `${m.datos.titulo}, ${m.datos.lema}`.replace(/, $/, ""),
-    galeria: rutas.slice(1).map((foto) => ({ foto, alt: "" })),
-    enlace_contacto: tel ? `tel:${tel}` : deSerie.enlace_contacto,
-  };
-  writeFileSync(join(carpeta, "datos/inicio.json"), JSON.stringify(datos, null, 2) + "\n");
-  writeFileSync(join(carpeta, "diseno.json"), JSON.stringify(m.diseno, null, 2) + "\n");
-  return archivos;
+  const aparte = mkdtempSync(join(tmpdir(), "web-"));
+  try {
+    crearWeb(m.datos.titulo, aparte, raiz);
+    const deSerie = JSON.parse(readFileSync(join(aparte, "datos/inicio.json"), "utf-8"));
+    const rutas = fotos.map((f, i) => {
+      writeFileSync(join(aparte, "img/subidas", `foto-${i + 1}.jpg`), f);
+      return `/img/subidas/foto-${i + 1}.jpg`;
+    });
+    const datos = {
+      ...m.datos,
+      foto: rutas[0] ?? deSerie.foto,
+      foto_alt: `${m.datos.titulo}, ${m.datos.lema}`.replace(/, $/, "").slice(0, 120),
+      galeria: rutas.slice(1).map((foto) => ({ foto, alt: "" })),
+      enlace_contacto: m.datos.enlace_contacto || deSerie.enlace_contacto,
+    };
+    writeFileSync(join(aparte, "datos/inicio.json"), JSON.stringify(datos, null, 2) + "\n");
+    writeFileSync(join(aparte, "diseno.json"), JSON.stringify({ ...m.diseno, web: "" }, null, 2) + "\n");
+    // en el panel la lista se llama como en la web: «La carta», no «Servicios»
+    const panel = join(aparte, ".pages.yml");
+    writeFileSync(panel, readFileSync(panel, "utf-8").replace("label: Servicios\n", `label: ${m.datos.servicios_titulo}\n`));
+    const fallos = fallosDelPanel(aparte, ".pages.yml");
+    if (fallos.length) throw new Error(`Esto no cabe en su panel. ${fallos.slice(0, 5).map((f) => f.replace(/^Portada › /, "")).join(". ")}${fallos.length > 5 ? `. Y ${fallos.length - 5} más` : ""}`);
+    cpSync(aparte, carpeta, { recursive: true });
+    return todos(carpeta);
+  } finally {
+    rmSync(aparte, { recursive: true, force: true });
+  }
 }

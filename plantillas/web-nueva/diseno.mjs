@@ -42,13 +42,44 @@ const dibujo = (tipo, clase, n) =>
 const seguro = (u) => (/^\s*(https?:|tel:|mailto:|sms:|[^:]*$|[/#.?])/i.test(u) ? u : "#contacto");
 const soloNumero = (t) => String(t ?? "").replace(/[^\d+]/g, "");
 
+/** Los datos del negocio como los lee Google (JSON-LD). El «<» se escapa para que un texto no pueda cerrar la etiqueta. */
+const paraGoogle = (d, web) =>
+  JSON.stringify({ "@context": "https://schema.org", "@type": "LocalBusiness", name: d.titulo, description: d.presentacion || d.lema, telephone: d.telefono || undefined, address: d.direccion || undefined, url: web || undefined, image: web && d.foto ? web + d.foto : undefined, sameAs: d.instagram ? [d.instagram] : undefined }).replace(/</g, "\\u003c");
+
+/** Lo que comparten todas las páginas: la cabecera del documento y el pie. */
+function hoja(datos, opciones, { titulo, descripcion, cabeza = "", letras = 6, cuerpo }) {
+  const c = colores(opciones.color);
+  const estilo = ESTILOS.includes(opciones.estilo) ? opciones.estilo : "cartel";
+  const legales = (opciones.legales ?? []).map(([ruta, nombre]) => `<a href="/${ruta}/">${esc(nombre)}</a>`).join("");
+  return `<!doctype html>
+<html lang="es" data-estilo="${estilo}" style="--marca:${c.marca};--encima:${c.encima};--marca-texto:${c.texto};--letras:${letras}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(titulo)}</title>
+  <meta name="description" content="${esc(descripcion)}">
+  <meta name="theme-color" content="${c.marca}">${opciones.boceto ? '\n  <meta name="robots" content="noindex">' : ""}${cabeza}
+  ${opciones.estilos ? `<style>${opciones.estilos}</style>` : '<link rel="stylesheet" href="/css/estilo.css">'}
+</head>
+<body>
+  ${opciones.boceto ? `<p class="boceto">${esc(opciones.boceto)}</p>` : ""}
+${cuerpo}
+  <footer><span>© ${new Date().getFullYear()} ${esc(datos.titulo)}</span>${legales ? `<span class="legales">${legales}</span>` : ""}</footer>
+</body>
+</html>
+`;
+}
+
+/** Aviso legal, privacidad o cookies: el texto que da la app, con la letra y los colores de la web. */
+export const paginaLegal = (datos, titulo, contenido, opciones = {}) =>
+  hoja(datos, opciones, { titulo: `${titulo} · ${datos.titulo}`, descripcion: `${titulo} de ${datos.titulo}`, cuerpo: `  <main class="legal"><p><a href="/">Volver a la portada</a></p>\n${contenido}</main>` });
+
 /**
  * La página entera. `opciones`: { estilo, color, dibujo } (diseno.json; no salen en el panel del cliente),
- * `estilos` (el CSS dentro de la página, para la maqueta) y `boceto` (la franja que avisa de que es un ejemplo).
+ * `estilos` (el CSS dentro de la página, para la maqueta), `boceto` (la franja que avisa de que es un ejemplo), `web` (la
+ * dirección publicada) y `legales` (las páginas del pie).
  */
 export function pagina(datos, opciones = {}) {
-  const estilo = ESTILOS.includes(opciones.estilo) ? opciones.estilo : "cartel";
-  const c = colores(opciones.color);
   const servicios = datos.servicios ?? [], galeria = (datos.galeria ?? []).filter((f) => f?.foto);
   const conPrecios = servicios.some((s) => s.precio);
   // la palabra más larga del nombre decide el tamaño del título: «Peluquería» cabe entera también en un móvil
@@ -59,19 +90,32 @@ export function pagina(datos, opciones = {}) {
   const apartado = datos.servicios_titulo || "Servicios";
   const foto = (f, alt, clase, n) => (f ? `<img class="${clase}" src="${esc(f)}" alt="${esc(alt)}">` : dibujo(opciones.dibujo, clase, n));
   const mapa = datos.direccion ? `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(`${datos.titulo}, ${datos.direccion}`)}` : "";
-  return `<!doctype html>
-<html lang="es" data-estilo="${estilo}" style="--marca:${c.marca};--encima:${c.encima};--marca-texto:${c.texto};--letras:${letras}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(datos.titulo)}${datos.lema ? ` · ${esc(datos.lema)}` : ""}</title>
-  <meta name="description" content="${esc(datos.presentacion || datos.lema)}">
-  <meta name="theme-color" content="${c.marca}">${opciones.boceto ? '\n  <meta name="robots" content="noindex">' : ""}
-  ${opciones.estilos ? `<style>${opciones.estilos}</style>` : '<link rel="stylesheet" href="/css/estilo.css">'}
-</head>
-<body>
-  ${opciones.boceto ? `<p class="boceto">${esc(opciones.boceto)}</p>` : ""}
-  <header class="portada">
+  // la carta va por apartados, en el orden en que salen; los que no tienen, los primeros. «postres» y «Postres» es el mismo
+  const grupos = new Map([["", { titulo: "", suyos: [] }]]);
+  for (const s of servicios) {
+    const titulo = String(s.apartado ?? "").trim(), clave = titulo.toLowerCase();
+    if (!grupos.has(clave)) grupos.set(clave, { titulo, suyos: [] });
+    grupos.get(clave).suyos.push(s);
+  }
+  const h = grupos.size > 1 ? "h4" : "h3";
+  const lista = (suyos) => `<ul>
+        ${suyos.map((s) => `<li><${h}>${esc(s.nombre)}</${h}>${s.precio ? `<b>${esc(s.precio)}</b>` : ""}${s.descripcion ? `<p>${esc(s.descripcion)}</p>` : ""}</li>`).join("\n        ")}
+      </ul>`;
+  const web = /^https?:\/\//.test(opciones.web ?? "") ? opciones.web.replace(/\/+$/, "") : "";
+  // la foto que sale al mandar la web por WhatsApp; tiene que llevar la dirección entera
+  const cabeza = opciones.boceto ? "" : `
+  <meta property="og:title" content="${esc(datos.titulo)}">
+  <meta property="og:description" content="${esc(datos.lema || datos.presentacion)}">${web ? `
+  <meta property="og:url" content="${esc(web)}/">
+  <meta property="og:image" content="${esc(web + datos.foto)}">
+  <link rel="canonical" href="${esc(web)}/">` : ""}
+  <script type="application/ld+json">${paraGoogle(datos, web)}</script>`;
+  return hoja(datos, opciones, {
+    titulo: `${datos.titulo}${datos.lema ? ` · ${datos.lema}` : ""}`,
+    descripcion: datos.presentacion || datos.lema,
+    cabeza,
+    letras,
+    cuerpo: `  <header class="portada">
     <nav class="barra" aria-label="Principal"><a class="nombre" href="#inicio">${esc(datos.titulo)}</a><span class="enlaces">${servicios.length ? `<a href="#servicios">${esc(apartado)}</a>` : ""}${galeria.length ? '<a href="#fotos">Fotos</a>' : ""}<a href="#contacto">Dónde estamos</a></span></nav>
     <div class="portada__texto" id="inicio">
       <h1>${esc(datos.titulo)}</h1>
@@ -86,9 +130,7 @@ export function pagina(datos, opciones = {}) {
       servicios.length
         ? `<section class="servicios${conPrecios ? " con-precios" : ""}" id="servicios">
       <h2>${esc(apartado)}</h2>
-      <ul>
-        ${servicios.map((s) => `<li><h3>${esc(s.nombre)}</h3>${s.precio ? `<b>${esc(s.precio)}</b>` : ""}${s.descripcion ? `<p>${esc(s.descripcion)}</p>` : ""}</li>`).join("\n        ")}
-      </ul>
+      <div class="grupos">${[...grupos.values()].filter((g) => g.suyos.length).map((g) => `${g.titulo ? `<h3 class="grupo">${esc(g.titulo)}</h3>` : ""}${lista(g.suyos)}`).join("\n      ")}</div>
     </section>`
         : ""
     }
@@ -99,11 +141,9 @@ export function pagina(datos, opciones = {}) {
         ${datos.direccion ? `<div><dt>Dirección</dt><dd>${esc(datos.direccion)}<br><a href="${mapa}">Cómo llegar</a></dd></div>` : ""}
         ${datos.horario ? `<div><dt>Horario</dt><dd>${esc(datos.horario).replace(/\n/g, "<br>")}</dd></div>` : ""}
         ${datos.telefono ? `<div><dt>Teléfono</dt><dd><a href="tel:${tel}">${esc(datos.telefono)}</a></dd></div>` : ""}
+        ${/^https:\/\/(www\.)?instagram\.com\//.test(datos.instagram ?? "") ? `<div><dt>Instagram</dt><dd><a href="${esc(datos.instagram)}">@${esc(datos.instagram.replace(/^.*instagram\.com\//, "").replace(/[/?].*$/, ""))}</a></dd></div>` : ""}
       </dl>
     </section>
-  </main>
-  <footer>© ${new Date().getFullYear()} ${esc(datos.titulo)}</footer>
-</body>
-</html>
-`;
+  </main>`,
+  });
 }

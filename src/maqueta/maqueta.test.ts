@@ -7,7 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { colores, contraste, ESTILOS } from "../../plantillas/web-nueva/diseno.mjs";
-import { crearDesdeMaqueta, htmlDeLaMaqueta, maquetaDe, SECTORES } from "./maqueta.js";
+import { fallosDelPanel } from "../limites-panel.js";
+import { crearDesdeMaqueta, htmlDeLaMaqueta, leerServicios, maquetaDe, SECTORES } from "./maqueta.js";
 
 test("con solo el nombre y el pueblo sale una maqueta entera, con ejemplos de su sector y avisando de que lo son", () => {
   const m = maquetaDe({ sector: "bar", nombre: "Casa Remedios", lugar: "Segorbe" });
@@ -60,4 +61,78 @@ test("si dice que sí, la maqueta pasa a ser su web: mismos textos y diseño, co
   assert.match(h, /src="\/img\/subidas\/foto-2\.jpg"/);
   assert.doesNotMatch(h, /class="boceto"/);
   for (const f of ["dist/fuentes/marcellus.woff2", ".pages.yml", ".github/workflows/guardian.yml"]) assert.ok(existsSync(join(d, f)), f);
+});
+
+// Lo que salió en el ensayo de un encargo entero (24-12): una carta como la manda un restaurante, copiada tal cual
+const CARTA = `ENTRANTES
+Croquetas de jamón (6 uds.)   8,50€
+Ensalada de tomate y ventresca - 11 €
+Tabla de quesos de la zona 14,50
+Pan de ajo con queso: 5€
+PIZZAS
+Margarita 9,50 €
+Cuatro quesos 12€
+Picante con sobrasada y miel ... 12,50 €
+BRASA
+Chuletón de vaca madurada (precio por kilo) 48 €/kg
+Verduras a la brasa 10 €
+POSTRES
+Tarta de queso casera 5,50 €`;
+
+test("la carta copiada de un mensaje sale con sus precios y sus apartados", () => {
+  const s = leerServicios(CARTA);
+  assert.deepEqual(s.map((x) => `${x.apartado}|${x.nombre}|${x.precio}`), [
+    "Entrantes|Croquetas de jamón (6 uds.)|8,50 €",
+    "Entrantes|Ensalada de tomate y ventresca|11 €",
+    "Entrantes|Tabla de quesos de la zona|14,50 €",
+    "Entrantes|Pan de ajo con queso|5 €",
+    "Pizzas|Margarita|9,50 €",
+    "Pizzas|Cuatro quesos|12 €",
+    "Pizzas|Picante con sobrasada y miel|12,50 €",
+    "Brasa|Chuletón de vaca madurada (precio por kilo)|48 €/kg",
+    "Brasa|Verduras a la brasa|10 €",
+    "Postres|Tarta de queso casera|5,50 €",
+  ]);
+});
+
+test("un número que no es el precio se queda en el nombre", () => {
+  const uno = (t: string) => leerServicios(t).map((x) => [x.nombre, x.precio]);
+  assert.deepEqual(uno("Corte,15\nCerveza 1,5"), [["Corte", "15 €"], ["Cerveza 1,5", undefined]]);
+  assert.deepEqual(uno("Menú 2 personas 30 €"), [["Menú 2 personas", "30 €"]]);
+  assert.deepEqual(uno("Coca-Cola 33 cl 2 €"), [["Coca-Cola 33 cl", "2 €"]]);
+  assert.deepEqual(uno("Ribera, 2019"), [["Ribera, 2019", undefined]]);
+  assert.deepEqual(uno("Ribera 2019 15 €"), [["Ribera 2019", "15 €"]]);
+  assert.deepEqual(uno("Croquetas 5 € / 8,50 €"), [["Croquetas", "5 € / 8,50 €"]]);
+  assert.deepEqual(uno("• Flan 4'50€"), [["Flan", "4,50 €"]]);
+  assert.deepEqual(uno("Cocina completa desde 1.250,00 euros"), [["Cocina completa", "desde 1.250,00 €"]]);
+  assert.deepEqual(uno("REVISIÓN\nFRENOS"), [["REVISIÓN", undefined], ["FRENOS", undefined]], "si todo va en mayúsculas no hay títulos");
+});
+
+test("un título en minúsculas se reconoce si va detrás de una línea en blanco o acaba en dos puntos", () => {
+  assert.deepEqual(leerServicios("Entrantes\nCroquetas 8 €\n\nPostres\nFlan 4 €").map((x) => x.apartado), ["Entrantes", "Postres"]);
+  assert.deepEqual(leerServicios("Bebidas:\nAgua 2 €").map((x) => x.apartado), ["Bebidas"]);
+});
+
+test("la carta entera cabe: no se pierde ninguna línea y la web sale agrupada", () => {
+  const larga = Array.from({ length: 45 }, (_, i) => `Plato número ${i + 1} ${i + 1} €`).join("\n");
+  assert.equal(maquetaDe({ sector: "bar", nombre: "x", servicios: larga }).datos.servicios?.length, 45);
+  const h = htmlDeLaMaqueta(maquetaDe({ sector: "bar", nombre: "Casa Retama", servicios: CARTA }));
+  assert.match(h, /<h3 class="grupo">Pizzas<\/h3>[^]*Margarita[^]*<h3 class="grupo">Brasa/);
+});
+
+test("la web convertida cumple los límites de su propio panel: el cliente puede guardar desde el primer día", () => {
+  const d = join(mkdtempSync(join(tmpdir(), "maqueta-")), "web");
+  crearDesdeMaqueta(maquetaDe({ sector: "bar", nombre: "Casa Retama", telefono: "600 000 000", whatsapp: "si", instagram: "@casaretama", servicios: CARTA, horario: "Lunes cerrado\r\nMartes a domingo" }), [], d);
+  assert.deepEqual(fallosDelPanel(d, ".pages.yml"), []);
+  const datos = JSON.parse(readFileSync(join(d, "datos/inicio.json"), "utf-8"));
+  assert.equal(datos.enlace_contacto, "https://wa.me/34600000000");
+  assert.equal(datos.instagram, "https://www.instagram.com/casaretama");
+  assert.equal(datos.horario, "Lunes cerrado\nMartes a domingo");
+  assert.match(readFileSync(join(d, ".pages.yml"), "utf-8"), /name: servicios\n\s+label: La carta\n/);
+});
+
+test("si algo no cabe en el panel, se dice qué es en vez de crear una web que no se puede guardar", () => {
+  const d = join(mkdtempSync(join(tmpdir(), "maqueta-")), "web");
+  assert.throws(() => crearDesdeMaqueta(maquetaDe({ sector: "bar", nombre: "x", servicios: `${"Plato larguísimo ".repeat(6)} 9 €` }), [], d), /La carta.*caben 60/);
+  assert.ok(!existsSync(d), "no deja la web a medias");
 });

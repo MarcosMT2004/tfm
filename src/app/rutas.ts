@@ -93,7 +93,7 @@ const TROZOS: Record<string, string> = {
   cual: "antes|despues",
   hecho: "aceptar|descartar",
   material: "cosa|pedido|quitar",
-  cliente: "fase|hecho|siguiente|trato|pago/\\d|cuotas|cuotas-no|fijo|quitar",
+  cliente: "fase|hecho|siguiente|trato|pago/\\d|cobrar/\\d|cuotas|cuotas-no|fijo|quitar",
 };
 const patronDe = (ruta: string) => new RegExp(`^${ruta.replaceAll(".", "\\.").replace(/:(\w+)/g, (_, nombre) => `(?<${nombre}>${TROZOS[nombre] ?? "[\\w-]+"})`)}$`);
 

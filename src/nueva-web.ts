@@ -51,8 +51,12 @@ Guardián al revés. Lo que queda, una vez:
    La rama \`contenido\`, donde guarda el cliente, se crea sola al minuto.
 2. **Publícala.** En Cloudflare, conecta el repositorio con la rama de producción \`main\` y la orden
    \`node build.mjs\` (se publica \`dist/\`, ver \`wrangler.jsonc\`).
+   Cuando sepas su dirección, escríbela en \`diseno.json\`, en \`"web"\` (con https://): hace falta para que salga
+   la foto al mandar la web por WhatsApp y para el mapa que lee Google.
 3. **Añádela a la app del Guardián** («Añadir web»). En la pestaña «Guardián» salen los pasos que quedan, uno a
    uno: que el panel guarde en \`contenido\`, el correo al cliente y la prueba.
+4. **Las páginas legales.** Descárgalas en la app (Herramientas › Páginas legales) y déjalas en la carpeta
+   \`legal/\`: salen con el diseño de la web y enlazadas en el pie.
 
 ## Día a día
 - **El cliente** edita en el panel. Si un cambio rompe la web, no se publica y le llega un aviso con lo que
