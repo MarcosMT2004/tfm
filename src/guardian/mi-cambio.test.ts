@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { archivosDeCodigo, camposQueYaNoSeVen, mensajeDeCodigo, ocultosNuevos, paginasQueDesaparecen, reglasDelPanel, revisarPanel } from "./mi-cambio.js";
+import { archivosDeCodigo, camposQueYaNoSeVen, limitesQueNoCaben, mensajeDeCodigo, ocultosNuevos, paginasQueDesaparecen, reglasDelPanel, revisarPanel } from "./mi-cambio.js";
 import { leerPanel } from "../cliente-torpe/panel.js";
 
 /** Una web mínima en una carpeta temporal: panel + datos. */
@@ -124,4 +124,18 @@ test("mensajeDeCodigo: si solo cambia contenido, no es un cambio de código", ()
 // 2026-12-16, PR de guardian-prueba: añadir mi-cambio.yml contaba como cambio de la web y la generaba entera.
 test("archivosDeCodigo: los flujos de GitHub (.github/) no son código de la web", () => {
   assert.deepEqual(archivosDeCodigo([".github/workflows/mi-cambio.yml", "css/estilo.css"], [], []), ["css/estilo.css"]);
+});
+
+test("limitesQueNoCaben: el código baja un límite por debajo de lo que ya hay escrito y el cliente no podría guardar", () => {
+  const web = (max: number, letras = 20) => {
+    const d = mkdtempSync(join(tmpdir(), "cabe-"));
+    writeFileSync(join(d, ".pages.yml"), `content:\n  - name: carta\n    label: Carta\n    type: file\n    path: carta.json\n    fields:\n      - { name: nombre, label: Nombre, type: string, options: { maxlength: ${letras} } }\n      - { name: platos, label: Platos, type: string, list: { max: ${max} } }\n`);
+    writeFileSync(join(d, "carta.json"), JSON.stringify({ nombre: "Casa Paca, la de siempre", platos: ["Sopa", "Pan", "Flan"] }));
+    return d;
+  };
+  const avisos = limitesQueNoCaben(web(6), web(2), ".pages.yml"); // el nombre ya no cabía antes: no lo trae este cambio
+  assert.equal(avisos.length, 1);
+  assert.ok(avisos[0].grave);
+  assert.match(avisos[0].que, /Platos: hay 3 y caben 2.*no podrá guardar/);
+  assert.deepEqual(limitesQueNoCaben(web(2), web(6), ".pages.yml"), []);
 });

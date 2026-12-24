@@ -33,6 +33,7 @@ import type { Aviso } from "./comprobaciones.js";
 import { explicarError } from "./errores.js";
 import { GRAVES } from "./mensaje.js";
 import { frase, limitesDeReglas, loTraeTuCambio, reglaNueva, revisarLimites, rompeCon } from "./codigo.js";
+import { fallosDelPanel } from "../limites-panel.js";
 import { textoPintado } from "./texto-pintado.js";
 
 const limpia = (p: string) => String(p).replace(/^\/+|\/+$/g, "");
@@ -81,6 +82,14 @@ export function ocultosNuevos(antes: DatoSinCampo[], despues: DatoSinCampo[], me
       que: `el dato «${d.clave}» (${d.archivos.slice(0, 2).join(", ")}${d.archivos.length > 2 ? "…" : ""}) no está en el panel: Pages CMS lo borrará la primera vez que el cliente guarde esa sección`,
       hacer: `añade «${d.clave.split(".").pop()!.replace("[]", "")}» a los campos del panel, o pon «settings: content: merge: true»`,
     }));
+}
+
+/** Lo que ya hay escrito y no cabe en el panel nuevo: Pages CMS comprueba la pantalla entera y el cliente no podría guardar nada. */
+export function limitesQueNoCaben(antes: string, despues: string, archivoPanel: string): Aviso[] {
+  const sitio = (f: string) => f.split(": ")[0]; // «Carta › Platos: hay 3 y caben 2»
+  const ya = new Set(existsSync(join(antes, archivoPanel)) ? fallosDelPanel(antes, archivoPanel).map(sitio) : []);
+  return fallosDelPanel(despues, archivoPanel).filter((f) => !ya.has(sitio(f)))
+    .map((f) => ({ grave: true, donde: "Panel", que: `${f}. El cliente no podrá guardar nada en esa pantalla`, hacer: "sube el límite del panel o acorta lo que ya hay escrito" }));
 }
 
 /** Campos del panel cuyo texto salía en la web con el código viejo y ya no sale con el nuevo. */
@@ -223,6 +232,7 @@ async function main() {
     if (!avisos.some((a) => a.grave)) {
       try {
         avisos.push(...ocultosNuevos(existsSync(join(antes, cfg.panel)) ? datosSinCampo(antes, cfg.panel) : [], datosSinCampo(despues, cfg.panel), guardaTodo(despues, cfg.panel)));
+        avisos.push(...limitesQueNoCaben(antes, despues, cfg.panel));
       } catch {
         /* datos que no se pueden leer: el generador lo dirá */
       }
