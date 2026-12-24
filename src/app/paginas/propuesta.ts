@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { cambioCorto, diferencias } from "../../guardian/cambios.js";
 import { enClaro, estadoWeb } from "../estado.js";
-import { aceptarPropuesta, descartarPropuesta, ErrorGitHub, leerArchivo, leerPropuesta, pedirGitHub, propuestasDeLaApp, type Propuesta } from "../github.js";
+import { aceptarPropuesta, archivosDePropuesta, descartarPropuesta, ErrorGitHub, leerArchivo, leerPropuesta, propuestasDeLaApp, type Propuesta } from "../github.js";
 import { ICONO_ORDEN, ICONOS_MENU } from "../iconos.js";
 import { leerWebs, type Web } from "../registro.js";
 import { bloque, crudo, cuantos, cuando, fallo, html, type Html, inicial, markdown, pagina, punto, ruta, vacio, type Tono } from "../vista.js";
@@ -39,10 +39,11 @@ export function agrupar(archivos: string[]): Cambios["grupos"] {
 
 /** Qué cambia: los textos del panel, campo a campo, y los demás archivos por grupos. */
 async function queCambia(repo: string, p: Propuesta): Promise<Cambios> {
-  const archivos = ((await pedirGitHub(`/repos/${repo}/pulls/${p.numero}/files?per_page=100`)) as any[]).map((f) => f.filename as string);
+  const archivos = await archivosDePropuesta(repo, p.numero);
   const datos = archivos.filter((a) => DATOS.test(a) && !a.startsWith(".")).slice(0, 20);
   const carpeta = mkdtempSync(join(tmpdir(), "propuesta-"));
   let textos: Cambios["textos"] = [];
+  const contados = new Set<string>(); // los que ya se enseñan campo a campo; los demás salen por su nombre
   try {
     // se compara igual que el Guardián: las dos versiones en una carpeta temporal, con el panel de la propuesta
     if (datos.length)
@@ -58,15 +59,16 @@ async function queCambia(repo: string, p: Propuesta): Promise<Cambios> {
       );
     if (datos.length)
       textos = diferencias(join(carpeta, "antes"), join(carpeta, "despues"), ".pages.yml").cambios.map((c) => {
+        contados.add(c.archivo);
         const [antes, despues] = cambioCorto(c.antes, c.despues);
         return { campo: c.etiqueta, antes, despues };
       });
   } catch {
-    textos = []; // un archivo que no se entiende: se enseña su nombre
+    contados.clear(); // un archivo que no se entiende: se enseña su nombre
   } finally {
     rmSync(carpeta, { recursive: true, force: true });
   }
-  return { textos, grupos: agrupar(archivos.filter((a) => !textos.length || !datos.includes(a))) };
+  return { textos, grupos: agrupar(archivos.filter((a) => !contados.has(a))) };
 }
 
 const COMO: Record<Propuesta["como"], [Tono, string]> = {
@@ -106,12 +108,11 @@ const pintarCambios = (c: Cambios): Html => html`
   ${c.textos.length ? html`<h2>Qué cambia</h2><dl class="que-vuelve">${c.textos.slice(0, 30).map((t) => html`<div><dt>${ruta(t.campo)}</dt><dd><span class="antes">${t.antes}</span><span class="nota">pasa a</span><strong>${t.despues}</strong></dd></div>`)}</dl>${c.textos.length > 30 ? html`<p class="nota">Y ${c.textos.length - 30} más.</p>` : ""}` : ""}
   ${c.grupos.length ? html`<h2>${c.textos.length ? "También toca" : "Qué toca"}</h2><ul class="grupos-propuesta">${c.grupos.map((g) => html`<li><details><summary>${g.que} <span class="nota">${cuantos(g.archivos.length, "archivo", "archivos")}</span></summary><ul>${g.archivos.map((a) => html`<li><code>${a}</code></li>`)}</ul></details></li>`)}</ul>` : ""}`;
 
-export async function paginaPropuesta(w: Web, numero: number, hecho?: () => Promise<unknown>): Promise<{ html: string; estado?: number } | undefined> {
+export async function paginaPropuesta(w: Web, numero: number, hecho?: () => Promise<Propuesta>): Promise<{ html: string; estado?: number } | undefined> {
   if (!w.repo) return undefined;
   const titulo = `Propuesta · ${w.nombre}`;
   try {
-    await hecho?.();
-    const p = await leerPropuesta(w.repo, numero);
+    const p = hecho ? await hecho() : await leerPropuesta(w.repo, numero);
     const cambios = ["aceptada", "descartada"].includes(p.como) ? undefined : await queCambia(w.repo, p);
     // lo que explica la propuesta, sin lo que solo tiene sentido dentro de GitHub
     const texto = p.cuerpo.replace(/^(Propuesta hecha desde la app del Guardián\.|Al aceptarla, el Guardián revisa la web.*)$/gm, "").trim();

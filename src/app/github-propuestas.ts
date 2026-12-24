@@ -142,8 +142,21 @@ export async function leerPropuesta(repo: string, numero: number): Promise<Propu
   // «Revisar mi cambio» prueba en GitHub cada propuesta para main. De cada flujo cuenta la última vez que pasó.
   const { workflow_runs } = await pedir(`/repos/${repo}/actions/runs?head_sha=${p.head.sha}&per_page=30`);
   const ultimas = (workflow_runs as any[]).filter((r, i, todas) => todas.findIndex((x) => x.workflow_id === r.workflow_id) === i);
-  if (ultimas.some((r) => ["failure", "timed_out"].includes(r.conclusion))) return propuesta(p, "falla");
-  return propuesta(p, ultimas.some((r) => r.status !== "completed") ? "comprobando" : "lista");
+  // si se cayó, se paró o ni arrancó, no está probada
+  if (ultimas.some((r) => r.status === "completed" && !["success", "skipped", "neutral"].includes(r.conclusion))) return propuesta(p, "falla");
+  // recién hecha, GitHub tarda unos segundos en empezar: sin esperar, salía «lista» sin que nadie la hubiera probado
+  const porEmpezar = !ultimas.length && p.base.ref === "main" && Date.now() - Date.parse(p.updated_at) < 60_000;
+  return propuesta(p, porEmpezar || ultimas.some((r) => r.status !== "completed") ? "comprobando" : "lista");
+}
+
+/** Los archivos que toca. GitHub los da de 100 en 100, y la copia del Guardián lleva más. */
+export async function archivosDePropuesta(repo: string, numero: number): Promise<string[]> {
+  const salida: string[] = [];
+  for (let pagina = 1; ; pagina++) {
+    const trozo = (await pedir(`/repos/${repo}/pulls/${numero}/files?per_page=100&page=${pagina}`)) as any[];
+    salida.push(...trozo.map((f) => f.filename as string));
+    if (trozo.length < 100) return salida;
+  }
 }
 
 const borrarRama = (repo: string, rama: string) => enviar(`/repos/${repo}/git/refs/heads/${rama}`, "DELETE").catch(() => undefined); // si no se deja, sale en «ramas viejas»
@@ -167,10 +180,11 @@ export async function aceptarPropuesta(repo: string, numero: number, sha: string
 }
 
 /** Cierra una propuesta sin aceptarla. En GitHub queda su historia. */
-export async function descartarPropuesta(repo: string, numero: number): Promise<void> {
+export async function descartarPropuesta(repo: string, numero: number): Promise<Propuesta> {
   const p = await leerPropuesta(repo, numero);
   if (p.como === "aceptada") throw new Error("Esa propuesta ya se aceptó.");
   if (p.como !== "descartada") await enviar(`/repos/${repo}/pulls/${numero}`, "PATCH", { state: "closed" });
   await borrarRama(repo, p.rama);
   olvidarLoLeido(repo);
+  return { ...p, como: "descartada" };
 }

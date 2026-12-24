@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crearZip } from "./app/zip.js";
@@ -36,3 +36,19 @@ test("el .zip deja el arranque de Mac y Linux listo para el doble clic", () => {
 });
 
 test("en el paquete no queda nada de Marcos", () => assert.deepEqual(loMio(archivosDelPaquete()), []));
+
+test("lo que haya suelto en las carpetas y no esté en git no entra en el paquete", () => {
+  const f = "plantillas/demo/notas-sueltas.txt";
+  writeFileSync(f, "algo mío");
+  try {
+    assert.ok(!archivosDelPaquete().has(f));
+  } finally {
+    rmSync(f);
+  }
+});
+
+test("si hubiera una clave o una contraseña, no se hace el paquete", () => {
+  const m = (t: string) => loMio(new Map([["x.ts", Buffer.from(t)]])).length;
+  for (const t of [`ghp_${"a".repeat(36)}`, `github_pat_${"A1".repeat(20)}`, "-----BEGIN PRIVATE KEY-----", `sk-ant-${"x".repeat(30)}`, `AKIA${"A".repeat(16)}`]) assert.equal(m(t), 1, t);
+  assert.equal(m("empieza por «github_pat_» o «ghp_»"), 0);
+});

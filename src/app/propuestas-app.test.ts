@@ -86,3 +86,55 @@ test("descartarPropuesta: la cierra y borra su rama", async () => {
   await descartarPropuesta("yo/g", 7);
   assert.deepEqual(mandado, [{ que: "PATCH /repos/yo/g/pulls/7", cuerpo: { state: "closed" } }, { que: "DELETE /repos/yo/g/git/refs/heads/guardian-reglas", cuerpo: undefined }]);
 });
+
+// Revisión del 24-12
+test("leerPropuesta: recién hecha o recién cambiada, se espera a que GitHub empiece a probarla", async () => {
+  const con = async (x: object, runs: object[] = []) => {
+    dice = { "GET /repos/yo/h/pulls/7": pr("yo/h", x), "GET /repos/yo/h/actions/runs": { workflow_runs: runs } };
+    return (await leerPropuesta("yo/h", 7)).como;
+  };
+  const ahora = new Date().toISOString();
+  assert.equal(await con({ updated_at: ahora }), "comprobando", "salía «lista» y se podía aceptar sin probar");
+  assert.equal(await con({ updated_at: ahora, base: { ref: "contenido" } }), "lista", "a «contenido» la revisa el Guardián después");
+  assert.equal(await con({ updated_at: "2026-12-23T20:00:00Z" }), "lista");
+  // si la prueba ni llega a arrancar o alguien la para, no está probada
+  for (const conclusion of ["startup_failure", "cancelled", "action_required"]) assert.equal(await con({}, [{ workflow_id: 1, status: "completed", conclusion }]), "falla", conclusion);
+  for (const conclusion of ["skipped", "neutral"]) assert.equal(await con({}, [{ workflow_id: 1, status: "completed", conclusion }]), "lista", conclusion);
+});
+
+test("la propuesta enseña todo lo que toca: más de 100 archivos, y los datos que cambian sin ser un campo del panel", async () => {
+  const { paginaPropuesta } = await import("./paginas/propuesta.js");
+  const f = (n: number) => ({ filename: `.guardian/herramienta/src/a${n}.ts` });
+  const b64 = (t: string) => ({ content: Buffer.from(t).toString("base64"), encoding: "base64" });
+  const PANEL = "content:\n  - { name: a, label: Uno, type: file, path: datos/a.json, fields: [{ name: t, label: Título, type: string }] }\n";
+  dice = {
+    "GET /repos/yo/i/pulls/7/files?per_page=100&page=1": Array.from({ length: 100 }, (_, i) => f(i)),
+    "GET /repos/yo/i/pulls/7/files?per_page=100&page=2": [f(100), { filename: "datos/a.json" }, { filename: "datos/oculto.json" }],
+    "GET /repos/yo/i/pulls/7": pr("yo/i"), "GET /repos/yo/i/actions/runs": { workflow_runs: [] },
+    "GET /repos/yo/i/contents/.pages.yml": b64(PANEL),
+    "GET /repos/yo/i/contents/datos/a.json?ref=main": b64('{"t":"Antes"}'), "GET /repos/yo/i/contents/datos/a.json?ref=abc": b64('{"t":"Después"}'),
+    "GET /repos/yo/i/contents/datos/oculto.json": b64('{"x":1}'),
+  };
+  const { html } = (await paginaPropuesta({ id: "i", nombre: "I", tipo: "cliente", repo: "yo/i" }, 7))!;
+  assert.match(html, /101 archivos/);
+  assert.match(html, /<strong>«Después»<\/strong>/);
+  assert.match(html, /datos\/oculto\.json/, "no se veía en ningún sitio");
+  assert.doesNotMatch(html, /<code>datos\/a\.json/, "ese ya se cuenta campo a campo");
+});
+
+test("aceptar: si después GitHub se corta, no se dice que ha fallado", async () => {
+  const { aceptarUna } = await import("./paginas/propuesta.js");
+  let leida = 0;
+  dice = { get "GET /repos/yo/j/pulls/7"() { return leida++ ? new Response("", { status: 503 }) : pr("yo/j"); }, "PUT /repos/yo/j/pulls/7/merge": { merged: true }, "GET /repos/yo/j/actions/runs": { workflow_runs: [] } };
+  const r = (await aceptarUna({ id: "j", nombre: "J", tipo: "cliente", repo: "yo/j" }, 7, "abc"))!;
+  assert.equal(r.estado, undefined);
+  assert.match(r.html, /Aceptada/);
+});
+
+test("recargar después de aceptar no lleva a «Esta página no existe» (la pantalla que se pone al día sola lo hacía a los 20 segundos)", async () => {
+  const { RUTAS } = await import("./rutas.js");
+  const ir = (de: string) => { const r = RUTAS.find((x) => x.metodo === "GET" && x.patron.test(de)); return r?.contestar({ p: { ...de.match(r.patron)!.groups }, v: {}, url: new URL(`http://localhost${de}`), req: {} as any }); };
+  assert.deepEqual(ir("/propuestas/aceptar"), { redirigir: "/propuestas" });
+  assert.deepEqual(ir("/web/a/propuesta/7/aceptar"), { redirigir: "/web/a/propuesta/7" });
+  assert.deepEqual(ir("/web/a/propuesta/7/descartar"), { redirigir: "/web/a/propuesta/7" });
+});

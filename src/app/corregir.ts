@@ -29,8 +29,11 @@ export const textoDeValor = (v: unknown): string => (v === undefined || v === nu
 export function leerValor(texto: string, def: CampoPanel | undefined): { valor?: unknown; error?: string } {
   if (!texto.trim()) return def?.required ? { error: "no puede quedarse vacío" } : { valor: def?.type === "string" || def?.type === "text" ? "" : undefined };
   if (def?.type === "number") {
-    const n = Number(texto.trim().replace(",", "."));
-    return Number.isNaN(n) ? { error: "tiene que ser un número" } : { valor: n };
+    const escrito = texto.trim();
+    // «1.200» son mil doscientos para quien lo escribe y 1,2 para el ordenador: se pregunta
+    if (/^[1-9]\d{0,2}\.\d{3}$/.test(escrito)) return { error: `no se sabe si es ${escrito.replace(".", "")} o ${String(Number(escrito)).replace(".", ",")}: escríbelo sin punto` };
+    const n = Number(escrito.replace(",", "."));
+    return !Number.isFinite(n) ? { error: "tiene que ser un número" } : { valor: n };
   }
   if (def?.type === "boolean") return { valor: /^(sí|si|true|1)$/i.test(texto.trim()) };
   if (def?.type === "string") texto = texto.replace(/\s*\n\s*/g, " ").trim(); // en el panel es una sola línea

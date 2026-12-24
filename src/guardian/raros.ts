@@ -12,11 +12,11 @@ const sinEjemplos = (t: string) => t.replace(/```[\s\S]*?(?:```|$)|`[^`\n]*`|<(p
 // «(la carta)[https://…]», «[la carta]((https://…», «[la carta](://…», «[la carta](https://… y ya», «[la carta]()»
 const ENLACES_A_MEDIAS = [
   /\([^()\n]{2,80}\)\[(?:https?:|\/)[^\]\n]*\]/,
-  /\[[^\]\n]+\]\(\s*\([^\s)]*/,
-  /\[[^\]\n]+\]\((?::?\/\/|https?:(?!\/\/)|https?:\/\/https?:)[^\s)]*/,
-  /\[[^\]\n]+\]\(https?:\/\/[^\s()]+[ \t]+(?!["'(])[^\s)]+/,
-  /\[[^\]\n]+\]\(\s*\)/,
-  /\[[^\]\n]+\][ \t]+\(https?:[^\s)]*\)/,
+  /\[[^[\]\n]{1,200}\]\(\s*\([^\s)]*/,
+  /\[[^[\]\n]{1,200}\]\((?::?\/\/|https?:(?!\/\/)|https?:\/\/https?:)[^\s)]*/,
+  /\[[^[\]\n]{1,200}\]\(https?:\/\/[^\s()]+[ \t]+(?!["'(])[^\s)]+/,
+  /\[[^[\]\n]{1,200}\]\(\s*\)/,
+  /\[[^[\]\n]{1,200}\][ \t]+\(https?:[^\s)]*\)/,
 ];
 const DOS_VECES = /(?<![\p{L}\d'’-])(the|a|an|to|of|in|is|and|for|with|it|we|de|la|el|los|las|en|que|con|por|para|un|una|y|del|al|se|su)(?: +\1(?![\p{L}\d'’-]))+/giu; // tres o más es una canción («la la la»)
 /** Restos de un programa, por clases: si la web ya usa esa clase de signos (una de informática, o con fórmulas), es normal en ella. */
@@ -61,7 +61,12 @@ export function avisosDeCosasRaras(cambios: { etiqueta: string; antes: unknown; 
     const sinUrl = texto.replace(/\S*[/@]\S*/g, " ");
     const signo = SIGNOS_RAROS.filter((re) => !re.test(suyo) && !re.test(webPublicada)).map((re) => sinUrl.match(re)?.[0]).find(Boolean);
     if (signo) return di(`lleva unos signos que parecen restos de un programa: «${signo}»`, "vuelve a escribir ese trozo a mano");
-    const dos = [...texto.matchAll(DOS_VECES)].map((m) => m[0]).find((x) => x.split(/ +/).length === 2 && !suyo.includes(x));
+    const dos = [...texto.matchAll(DOS_VECES)].find((m) => {
+      const [una, otra, ...mas] = m[0].split(/ +/);
+      // «a A Coruña», «de De la Vega», «Plan A a partir de hoy»: con mayúscula en medio de la frase es un nombre
+      const nombre = /^\p{Lu}/u.test(otra) || (/^\p{Lu}/u.test(una) && !/(?:^|[.:!?¿¡\n"«(])\s*$/.test(texto.slice(0, m.index)));
+      return !mas.length && !nombre && !suyo.includes(m[0]);
+    })?.[0];
     if (dos) return di(`hay una palabra repetida: «${dos}»`, "borra una de las dos");
 
     if (!veces) {

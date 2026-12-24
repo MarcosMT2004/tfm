@@ -366,7 +366,7 @@ setInterval(() => {
     const viejo = document.querySelector("[data-al-dia]");
     if (!viejo) return;
     if (!document.hidden && !document.querySelector("[aria-busy=true]")) {
-      const r = await fetch(location.pathname + location.search).then((x) => x.text()).catch(() => "");
+      const r = await fetch(location.pathname + location.search).then((x) => (x.ok ? x.text() : "")).catch(() => "");
       const main = document.querySelector("main"), nuevo = new DOMParser().parseFromString(r, "text/html").querySelector("main");
       const sinHora = (m) => m.textContent.replace(/hace \d+ \w+|ahora mismo/g, "").replace(/\s+/g, " ");
       if (nuevo && sinHora(nuevo) !== sinHora(main)) {
@@ -383,7 +383,7 @@ setInterval(() => {
 // Un trozo de pantalla que tarda (preguntar a GitHub por cada repositorio): la pantalla sale ya y esto llega después.
 addEventListener("DOMContentLoaded", async () => {
   const sitio = document.querySelector("[data-cargar]");
-  if (sitio) sitio.innerHTML = await fetch(sitio.dataset.cargar).then((r) => r.text()).catch(() => "");
+  if (sitio) sitio.innerHTML = await fetch(sitio.dataset.cargar).then((r) => (r.ok ? r.text() : "")).catch(() => "");
 });
 
 // Cronómetro de la prueba con usuarios: cuenta desde la hora que guardó la app, así aguanta una recarga.

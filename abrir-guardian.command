@@ -15,7 +15,7 @@ if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split("."
 fi
 if [ ! -f node_modules/.lista ]; then
   echo "Primera vez: instalando lo que necesita la app. Tarda unos minutos."
-  npm install --no-audit --no-fund && npx playwright install chromium --only-shell || { echo "No se ha podido instalar. Mira si tienes internet y vuelve a abrir este archivo."; exit 1; }
+  npm ci --no-audit --no-fund && npx playwright install chromium --only-shell || { echo "No se ha podido instalar. Mira si tienes internet y vuelve a abrir este archivo."; exit 1; }
   touch node_modules/.lista
 fi
 mkdir -p datos/cache

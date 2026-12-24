@@ -72,3 +72,13 @@ test("aplicarCorrecciones: si el cliente ha guardado otra cosa mientras tanto, n
   assert.match(r.errores[k], /caben 20/);
   assert.equal(r.archivos.size, 0);
 });
+
+test("leerValor: «1.200» no se guarda como 1,2 euros: se pregunta", () => {
+  const n = (t: string) => leerValor(t, { type: "number" } as any);
+  assert.match(n("1.200").error!, /1200 o 1,2/);
+  assert.match(n("12.000.000").error!, /número/);
+  assert.deepEqual(n("1200"), { valor: 1200 });
+  assert.deepEqual(n("12.50"), { valor: 12.5 });
+  assert.deepEqual(n("0.125"), { valor: 0.125 });
+  assert.match(n("Infinity").error!, /número/);
+});

@@ -52,7 +52,7 @@ if (-not $app) {
   # La marca se deja al acabar: si se corta a mitad, la proxima vez se termina
   if (-not (Test-Path "node_modules\.lista")) {
     Write-Host "Primera vez: instalando lo que necesita la app. Tarda unos minutos."
-    cmd /c "npm install --no-audit --no-fund && npx playwright install chromium --only-shell"
+    cmd /c "npm ci --no-audit --no-fund && npx playwright install chromium --only-shell"
     if ($LASTEXITCODE -ne 0) { Write-Host "No se ha podido instalar. Mira si tienes internet y vuelve a abrir este archivo."; exit 1 }
     New-Item -ItemType File -Force "node_modules\.lista" | Out-Null
   }

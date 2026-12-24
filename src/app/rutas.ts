@@ -91,6 +91,7 @@ const TROZOS: Record<string, string> = {
   persona: "P\\d+",
   huella: "[0-9a-f]{16}",
   cual: "antes|despues",
+  hecho: "aceptar|descartar",
   material: "cosa|pedido|quitar",
   cliente: "fase|hecho|siguiente|trato|pago/\\d|cuotas|cuotas-no|fijo|quitar",
 };
@@ -161,9 +162,11 @@ export const RUTAS: Ruta[] = [
   // ── Lo que ha preparado la app: verlo y aceptarlo sin entrar en GitHub ──
   get("/propuestas", () => paginaPropuestas()),
   post("/propuestas/aceptar", ({ v }) => aceptarVarias(v)),
+  get("/propuestas/aceptar", () => ({ redirigir: "/propuestas" })), // al recargar después de aceptar
   getWeb("/propuesta/:n", ({ w, p }) => paginaPropuesta(w, Number(p.n))),
   postWeb("/propuesta/:n/aceptar", ({ w, p, v }) => aceptarUna(w, Number(p.n), v.sha ?? "")),
   postWeb("/propuesta/:n/descartar", ({ w, p }) => descartarUna(w, Number(p.n))),
+  get("/web/:web/propuesta/:n/:hecho", ({ p }) => ({ redirigir: `/web/${p.web}/propuesta/${p.n}` })), // lo mismo
   post("/guardian/actualizar", () => actualizarGuardianes()),
 
   // ── Un cambio del cliente ──

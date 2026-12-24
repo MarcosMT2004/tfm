@@ -6,6 +6,7 @@ import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import type { Resultado } from "../../guardian/resultado.js";
 import { basename, resolve, sep } from "node:path";
 import { token } from "../github.js";
+import { crearFila } from "../en-fila.js";
 import { enClaro } from "../estado.js";
 import { repositoriosPorAnadir } from "../repositorios.js";
 import { guardarWeb, idDesde, leerWebs, leerOrigen, TipoWeb } from "../registro.js";
@@ -31,25 +32,12 @@ export async function listaDeRepositorios(): Promise<string> {
   }
 }
 
-// Varias de una vez, en fila: cada revisión abre navegadores y dos a la vez se estorbarían
-const enFila: Record<string, string>[] = [];
-let trabajando = false;
-
-function siguiente(): Tarea | undefined {
-  const v = enFila.shift();
-  trabajando = !!v;
-  if (!v) return undefined;
-  const { tarea: t } = anadir(v);
-  if (!t) return siguiente(); // esa ya se estaba revisando
-  avisos.once(`fin:${t.id}`, () => void siguiente());
-  return t;
-}
+const fila = crearFila((v: Record<string, string> & { origen: string }) => anadir(v).tarea, (t, seguir) => void avisos.once(`fin:${t.id}`, seguir));
 
 export function anadirVarias(v: Record<string, string>): { tarea?: Tarea; error?: string } {
   const repos = Object.keys(v).filter((k) => k.startsWith("r|")).map((k) => k.slice(2));
   if (!repos.length) return { error: "Marca al menos una web de la lista." };
-  enFila.push(...repos.map((origen) => ({ origen, nombre: v[`n|${origen}`] ?? "", tipo: "cliente", modo: "completo" })));
-  const t = trabajando ? todas().find((x) => x.estado === "en-curso") : siguiente();
+  const t = fila.poner(repos.map((origen) => ({ origen, nombre: v[`n|${origen}`] ?? "", tipo: "cliente", modo: "completo" })));
   return t ? { tarea: t } : { error: "Esas webs ya se están revisando." };
 }
 
@@ -63,7 +51,7 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
         <h1>Añadir web</h1>
         <p class="subtitulo">Se prueba en una copia, en este ordenador. La web publicada no se toca.</p>
       </div></div></div>
-      ${enFila.length ? html`<p class="aviso-caja">Después: ${enFila.map((x) => x.nombre || x.origen).join(", ")}.</p>` : ""}
+      ${fila.esperan.length ? html`<p class="aviso-caja">Después: ${fila.esperan.map((x) => x.nombre || x.origen).join(", ")}.</p>` : ""}
       ${token() ? html`<h2>Tus webs en GitHub</h2><div data-cargar="/anadir/repositorios"><p class="nota">Buscando las que tienen panel…</p></div>` : html`<p class="alerta-suave alerta-linea">${punto("acento")}<span><strong>Con GitHub conectado las eliges de una lista.</strong> Se tarda dos minutos.</span> <a class="boton" href="/token">Conectar</a></p>`}
       <details class="plegado escribir-cual"${crudo(token() && !error && !valores.origen ? "" : " open")}><summary>${token() ? "O escribe cuál" : "Escribe cuál"}</summary>
       <form class="formulario" method="post" action="/anadir" data-espera="Empezando…">
@@ -191,7 +179,7 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
     pasos,
     volver: `/anadir?${new URLSearchParams({ origen, nombre, tipo, modo: rapido ? "rapido" : "completo", orden, volver: "si" })}`,
     // una web nueva sigue sola por lo que toca; si hay más en fila, se queda aquí para verlas pasar
-    ...(yaEsta || enFila.length ? {} : { resultado: { url: `/web/${id}/instalar`, texto: "Ponerle el Guardián" } }),
+    ...(yaEsta || fila.esperan.length ? {} : { resultado: { url: `/web/${id}/instalar`, texto: "Ponerle el Guardián" } }),
     alAcabar: () => {
       const config = existsSync(`webs/${id}.preparado.json`) && yaEsta?.config !== `webs/${id}.json` ? `webs/${id}.preparado.json` : `webs/${id}.json`;
       guardarWeb({ id, nombre, tipo, repo, copia, config, resultados: `resultados/${id}`, anadida: yaEsta?.anadida ?? new Date().toISOString(), ...(yaEsta ? {} : { nota: local ? `Copiada de ${local}` : undefined }) });

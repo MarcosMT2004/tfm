@@ -4,6 +4,7 @@
 // resultados de Marcos, y sin comentarios, porque algunos hablan de sus clientes. Antes de escribir el .zip se busca
 // si queda algo suyo; si queda, no se hace. No publica nada: deja el archivo en este ordenador.
 import { transformSync } from "esbuild";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -12,8 +13,9 @@ import { crearZip } from "./app/zip.js";
 
 const SUELTOS = ["package.json", "package-lock.json", "tsconfig.json", "abrir-guardian.cmd", "abrir-guardian.ps1", "abrir-guardian.command", "webs/demo.json"];
 
+/** Solo lo que está en git: así no se cuela nada que haya suelto en la carpeta (unas notas, una clave, una prueba). */
 const dentroDe = (carpeta: string): string[] =>
-  readdirSync(carpeta, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).replaceAll("\\", "/")).filter((f) => !/\/dist\/|\/node_modules\/|\.test\.ts$/.test(f));
+  execFileSync("git", ["ls-files", "-z", "--", carpeta], { encoding: "utf-8" }).split("\0").filter((f) => f && existsSync(f) && !f.endsWith(".test.ts"));
 
 /** Los archivos de código: la app, lo que importa y los programas que lanza aparte («src/guardian/main.ts»…). */
 function codigo(): Set<string> {
@@ -73,11 +75,13 @@ export function archivosDelPaquete(): Map<string, Buffer> {
 }
 
 const SUYO = /\bMarcos\b|MarcosMT2004|[Vv][ií]ctor ?[Cc]orts|\bV[ií]ctor\b|[Tt]ierra[ -]?[Ll]lana|\\marcu\\|[A-Z]:\\+Obsidian|@upv\.|\bTFM\b/;
+/** Claves de GitHub, de servicios de internet y certificados: no debería haber ninguna, pero si la hay, no se hace. */
+const CLAVE = /gh[pousr]_\w{20,}|github_pat_\w{20,}|\bsk-[\w-]{20,}|\bAKIA[A-Z0-9]{16}\b|\bAIza[\w-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY/;
 
-/** Lo que queda en el paquete que es de Marcos: archivo, línea y texto. Vacío si no queda nada. */
+/** Lo que queda en el paquete que es de Marcos, o una clave: archivo, línea y texto. Vacío si no queda nada. */
 export function loMio(archivos: Map<string, Buffer>): string[] {
   return [...archivos].filter(([r]) => !/\.(woff2|png|jpe?g|webp|ico|heic)$/.test(r)).flatMap(([ruta, datos]) =>
-    datos.toString("utf-8").split("\n").flatMap((l, i) => (SUYO.test(l) ? [`${ruta}:${i + 1}: ${l.trim().slice(0, 160)}`] : [])));
+    datos.toString("utf-8").split("\n").flatMap((l, i) => (SUYO.test(l) || CLAVE.test(l) ? [`${ruta}:${i + 1}: ${l.trim().slice(0, 160)}`] : [])));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

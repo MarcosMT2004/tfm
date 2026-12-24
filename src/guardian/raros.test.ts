@@ -44,3 +44,15 @@ test("signos que parecen restos de un programa", () => {
   assert.deepEqual(de("Escribe {{ page.title }}", '{"t":"Usa {{ site.url }}"}'), [], "la web ya habla de eso");
   assert.deepEqual(de("Pon `{{nombre}}` ahí"), [], "un ejemplo de código");
 });
+
+test("una palabra repetida: un nombre propio detrás no es un despiste («a A Coruña»)", () => {
+  const de = (t: string) => avisosDeCosasRaras([{ etiqueta: "Texto", antes: "", despues: t }], "").length;
+  for (const t of ["Vamos a A Coruña", "La finca de De la Vega", "Plan A a partir de hoy", "El tren de A a B", "Restaurante La La Selva"]) assert.equal(de(t), 0, t);
+  for (const t of ["Abierto de de lunes a viernes", "La la carta cambia", "Cerrado. El el martes, no"]) assert.equal(de(t), 1, t);
+});
+
+test("un texto enorme con corchetes no deja parado al Guardián", () => {
+  const t = Date.now();
+  avisosDeCosasRaras([{ etiqueta: "Texto", antes: "", despues: "[ ".repeat(30_000) }], "");
+  assert.ok(Date.now() - t < 1500, `${Date.now() - t} ms`);
+});
