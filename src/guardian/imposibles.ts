@@ -48,10 +48,11 @@ const HORA = /(?<!\p{L})(?:las|a|de|hasta|at|from|to|until|till)\s+(?:[01]?\d|2[
 const MAYUSCULAS = /(?:^|[\n.!?]\s*)(\p{Ll}\p{Lu}+(?:[ ,]+\p{Lu}+){2,})/u; // «vEN A VERNOS»
 const BUSCADOR = /(?:^\s*|\]\()https?:\/\/(?:www\.)?(?:google|bing)\.[a-z.]{2,6}\/search\?\S*/i;
 const DE_EJEMPLO = /(?:^\s*|\]\()(?:https?:\/\/|mailto:)?(?:[\w.+-]+@)?(?:www\.)?(?:example|ejemplo|tudominio|tuweb|yourdomain|yourwebsite)\.(?:com|es|org|net)(?:[/?#][^\s)]*)?(?:\s*$|\))/i;
-const COMENTARIO = /\S\[([a-z]{1,2})\](?=[\s\S]*\n\s*\[\1\]\s*(\S[^\n]*))/;
+const COMENTARIO = /\[(?!x\])([a-z]{1,2})\](?=[\s\S]*\n\s*\[\1\]\s*(\S[^\n]*))/;
 const ARCHIVO = /^[\p{L}\d _().-]+\.(?:jpe?g|png|webp|gif|heic|pdf|docx?|mp4|mov)$/iu;
 const ES_TITULO = /(?:^|[\s_-])(?:title|t[ií]tulo|titular|headline|heading|encabezado|name|nombre)$/i;
 const SIN_ESPACIOS = /(?<![\p{L}\p{N}#@_/.-])\p{Script=Latin}\p{Ll}{24,}(?![\p{L}\p{N}_/-])/u;
+const PALABRA_LARGA = /(?<![\p{L}\p{N}#@_/.-])\p{Script=Latin}\p{Ll}{19,}(?![\p{L}\p{N}_/-])/u; // alemán, neerlandés… las tienen de verdad
 const PARTIDA = /\p{L}{2,}- (?!(?:y|e|o|u|ni|de|la|el|los|que|en|con|and|or|to|the|of|og|och|und|oder|et|ou)(?!\p{L}))\p{Ll}{2,}/gu; // «pre- y posparto» está bien
 
 /** El trozo desde un paréntesis que se abre y no se cierra. Fuera, los enlaces, las caritas y el chino, que los deja abiertos a modo de broma. */
@@ -79,9 +80,10 @@ function mirar(texto: string, titulo: boolean, x: Contexto): Fallo | undefined {
   if ((m = hay(DE_EJEMPLO))) return { que: `lleva una dirección de ejemplo: «${m[0].replace("](", "").trim().slice(0, 40)}»`, hacer: "pon la dirección de verdad, o borra el enlace" };
   if ((m = texto.match(COMENTARIO) ?? undefined) && x.nuevo(m[2])) return { que: `lleva un comentario de Google Docs: «${m[2].slice(0, 40)}»`, hacer: `borra el comentario y las marcas «[${m[1]}]»` };
   if ((m = hay(MAYUSCULAS)) && m[1].replace(/[^\p{Lu}]/gu, "").length >= 10) return { que: `parece escrito con el bloqueo de mayúsculas puesto: «${m[1].slice(0, 30)}»`, hacer: "quita el bloqueo y vuelve a escribirlo" };
-  if ((m = hay(SIN_ESPACIOS)) && !/\p{Script=Latin}{20,}/u.test(x.web)) return { que: `hay palabras juntas, sin espacios: «${m[0].slice(0, 30)}»`, hacer: "separa las palabras" };
+  if ((m = hay(SIN_ESPACIOS)) && !PALABRA_LARGA.test(x.web)) return { que: `hay palabras juntas, sin espacios: «${m[0].slice(0, 30)}»`, hacer: "separa las palabras" };
   // «la obra- contempla -dice él-»: un guion usado como raya
-  const partidas = / -\p{L}/u.test(texto) ? [] : [...new Set(texto.match(PARTIDA) ?? [])].filter(x.nuevo);
+  const sinRayas = texto.split(/\n\s*\n/).filter((p) => !/ -\p{L}/u.test(p)).join("\n\n");
+  const partidas = [...new Set(sinRayas.match(PARTIDA) ?? [])].filter(x.nuevo);
   if (partidas.length > 1) return { que: `hay palabras partidas, como al copiar de un PDF: «${partidas[0]}»`, hacer: "junta esas palabras y quita el guion" };
   const p = abierto(texto);
   if (p && x.nuevo(p)) return { que: `se abre un paréntesis que no se cierra: «${p}»`, hacer: "cierra el paréntesis, y mira si se ha borrado algo más" };

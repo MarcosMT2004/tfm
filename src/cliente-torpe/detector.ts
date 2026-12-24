@@ -130,6 +130,9 @@ export function subcarpetaDe(carpeta: string): string {
 /** Una dirección del HTML con sus signos de verdad: «Pan_&amp;_vino.pdf» es «Pan_&_vino.pdf». */
 const sinCodigos = (u: string) => u.replace(/&quot;|&#34;/g, '"').replace(/&#39;|&#x27;|&apos;/gi, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#38;|&amp;/g, "&");
 
+/** Direcciones que atiende el alojamiento (fotos a medida de Netlify, Vercel o Cloudflare): solo existen al publicar. */
+const LO_PONE_EL_ALOJAMIENTO = /^\/?(?:\.netlify|_vercel|cdn-cgi)\//;
+
 export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
   const problemas: Problema[] = [];
   const sub = subcarpetaDe(carpeta);
@@ -148,6 +151,7 @@ export function recursosRotos(carpeta: string, paginas: string[]): Problema[] {
       // «/img/x.jpg» va desde la raíz de la web; «img/x.jpg» o «../x.jpg», desde la carpeta de la página
       const desdeLaRaiz = sub && sinQuery.startsWith(`/${sub}/`) ? sinQuery.slice(sub.length + 2) : sub ? sinQuery : sinQuery.slice(1); // con subcarpeta, «/foto.jpg» se sale de la web
       const limpia = sinQuery.startsWith("/") ? desdeLaRaiz : posix.normalize(posix.join(posix.dirname(pagina), sinQuery));
+      if (LO_PONE_EL_ALOJAMIENTO.test(limpia)) continue;
       if (!limpia || !/\.(jpe?g|png|webp|avif|gif|svg|css|js|woff2?|pdf|mp4)$/i.test(limpia)) continue;
       if (limpia.startsWith("/") || !existsSync(join(carpeta, limpia)))
         problemas.push({ tipo: "recurso-roto", firma: `recurso-roto: ${tipoDePagina(pagina)} enlaza un archivo que no existe`, detalle: `${pagina} → ${limpia}` });
@@ -268,7 +272,7 @@ export async function mirarEnNavegador(browser: Browser, url: string, paginas: s
         const tipo = res.request().resourceType();
         if (res.status() === 404 && res.url().startsWith(url) && ["image", "media", "script", "stylesheet", "font", "fetch", "xhr"].includes(tipo)) {
           const ruta = legible(res.url().slice(url.length + 1).split("?")[0]);
-          problemas.push({ tipo: "recurso-roto", firma: `recurso-roto: ${tipoDePagina(pagina)} enlaza un archivo que no existe`, detalle: `${pagina} → ${ruta}` });
+          if (!LO_PONE_EL_ALOJAMIENTO.test(ruta)) problemas.push({ tipo: "recurso-roto", firma: `recurso-roto: ${tipoDePagina(pagina)} enlaza un archivo que no existe`, detalle: `${pagina} → ${ruta}` });
         }
       });
       page.on("dialog", async (d) => {

@@ -66,3 +66,14 @@ test("lo que ya estaba no se dice", () => {
   assert.deepEqual(de("El 31 de noviembre, a las 10", { antes: "El 31 de noviembre" }), []);
   assert.deepEqual(de("El 31 de noviembre", { web: "Hasta el 31 de noviembre" }), []);
 });
+
+test("lo que se escapó en la tercera tanda de webs nuevas (24-12)", () => {
+  // el comentario pegado detrás de una línea en blanco, o de un trozo de código
+  ve(/Google Docs/, "Abrimos hoy.\n[a]\n\n[a]¿Esto lo ha visto ya Marta?");
+  calla("[x] Pan\n[x] Vino", "Hoy[a]\n\n[b] Otra cosa");
+  // las claves y los nombres de programas que ya hay en la web no son palabras largas suyas
+  assert.match(de("Hola. Abrimostodoslosdíasdelasemana.", { web: "StrictHostKeyChecking https://x.es/IEDzyXZIInSZxhcAzNQGXZQWLab" })[0] ?? "", /sin espacios/);
+  assert.deepEqual(de("Donaudampfschifffahrtsgesellschaft", { web: "die Rechtsschutzversicherungen" }), []);
+  // «nginx -v» en otro párrafo no tiene que ver con las palabras partidas
+  ve(/partidas/, "Mira la salida de nginx -v.\n\nLa asocia- ción organi- za una excur- sión.");
+});

@@ -175,6 +175,18 @@ test("mirarEnNavegador: si no carga un programa de fuera (la red falla), lo que 
   } finally { await browser.close(); s.server.close(); }
 });
 
+test("las fotos que prepara el alojamiento al vuelo (Netlify, Vercel, Cloudflare) no están en la carpeta y no son un archivo roto (webs nuevas, 24-12)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "vuelo-"));
+  writeFileSync(join(dir, "index.html"), `<img src="/.netlify/images?url=/a.jpg"><img src="/_vercel/image?url=a.jpg"><img src="/cdn-cgi/image/width=80/a.jpg"><img src="/falta.jpg">`);
+  assert.deepEqual(recursosRotos(dir, ["index.html"]).map((p) => p.detalle), ["index.html → falta.jpg"]);
+  const { server, url } = await servir(dir);
+  const browser = await chromium.launch();
+  try {
+    const ps = await mirarEnNavegador(browser, url, ["index.html"]);
+    assert.deepEqual([...new Set(ps.filter((p) => p.tipo === "recurso-roto").map((p) => p.detalle))], ["index.html → falta.jpg"]);
+  } finally { await browser.close(); server.close(); }
+});
+
 test("mirarEnNavegador: un adorno que ya se sale no tapa al texto que se sale (Tierra Llana, 23-12)", async () => {
   const dir = mkdtempSync(join(tmpdir(), "torpe-adorno-"));
   const punto = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
