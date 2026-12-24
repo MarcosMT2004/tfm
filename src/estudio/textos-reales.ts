@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { leerDatos } from "../cliente-torpe/datos.js";
 import { archivosDelPanel } from "../guardian/cambios.js";
 import { avisosDeDespistes } from "../guardian/despistes.js";
+import { avisosDeImposibles } from "../guardian/imposibles.js";
 import { avisosDeInvisibles } from "../guardian/invisibles.js";
 import { avisosDeCosasRaras } from "../guardian/raros.js";
 import type { CampoPanel } from "../cliente-torpe/panel.js";
@@ -27,7 +28,7 @@ for (const web of process.argv.slice(2).filter((w) => !w.startsWith("--"))) {
         else if (typeof v === "string" && v.trim()) {
           textos++;
           const cambio = [{ etiqueta, antes: undefined, despues: v, def }];
-          for (const a of [...avisosDeDespistes(cambio, ""), ...avisosDeInvisibles(cambio), ...avisosDeCosasRaras(cambio, resto)]) dichos.push({ grave: a.grave, web, donde: etiqueta, que: a.que });
+          for (const a of [...avisosDeDespistes(cambio, ""), ...avisosDeInvisibles(cambio), ...avisosDeCosasRaras(cambio, resto), ...avisosDeImposibles(cambio, resto)]) dichos.push({ grave: a.grave, web, donde: etiqueta, que: a.que });
         }
       }
     }

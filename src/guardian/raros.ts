@@ -7,7 +7,7 @@ import type { Aviso } from "./comprobaciones.js";
 import { conoce, palabrasDe, sinCodigo, soloTexto } from "./ortografia.js";
 
 /** Fuera los ejemplos de programación: ahí todo es raro a propósito. */
-const sinEjemplos = (t: string) => t.replace(/```[\s\S]*?(?:```|$)|`[^`\n]*`|<(pre|code|script|style)\b[\s\S]*?<\/\1>|\$\$[\s\S]*?\$\$|\{%[\s\S]*?%\}/gi, " ");
+export const sinEjemplos = (t: string) => t.replace(/```[\s\S]*?(?:```|$)|`[^`\n]*`|<(pre|code|script|style)\b[\s\S]*?<\/\1>|\$\$[\s\S]*?\$\$|\{%[\s\S]*?%\}/gi, " ");
 
 // «(la carta)[https://…]», «[la carta]((https://…», «[la carta](://…», «[la carta](https://… y ya», «[la carta]()»
 const ENLACES_A_MEDIAS = [

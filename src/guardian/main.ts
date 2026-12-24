@@ -28,6 +28,7 @@ import { textoPintado } from "./texto-pintado.js";
 import { avisosDelAvisoWeb } from "./aviso-web.js";
 import { avisosDeDatosRepetidos } from "./datos-repetidos.js";
 import { avisosDeOrtografia } from "./ortografia.js";
+import { avisosDeImposibles } from "./imposibles.js";
 import { avisosDeCosasRaras } from "./raros.js";
 import { conNombre } from "./quien.js";
 import { avisosDeInvisibles } from "./invisibles.js";
@@ -119,6 +120,8 @@ async function main() {
   const faltas = avisosDeOrtografia(sinDespistes, publicado);
   // … y lo que no se parece al resto de la web: palabras casi iguales, signos de programa, enlaces a medio escribir
   avisos.push(...faltas, ...avisosDeCosasRaras(sinDespistes.filter((c) => !faltas.some((f) => f.donde === c.etiqueta)), publicado));
+  // … y lo que no puede ser: un 31 de noviembre, un día que no cuadra, un paréntesis sin cerrar
+  avisos.push(...avisosDeImposibles(sinDespistes, publicado));
   // el aviso con fechas (ronda 8): días al revés, ya pasados o sin fin
   avisos.push(...avisosDelAvisoWeb([...new Set(dif.cambios.map((c) => c.archivo))].filter((a) => a.endsWith("aviso.json")).map((archivo) => ({ archivo, datos: leerDatos(join(despues, archivo), "json") })), new Date()));
   // caracteres invisibles pegados de Word o WhatsApp (el texto no se parte, o el campo sale vacío)

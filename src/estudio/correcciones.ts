@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { avisosDeDespistes } from "../guardian/despistes.js";
+import { avisosDeImposibles } from "../guardian/imposibles.js";
 import { avisosDeInvisibles } from "../guardian/invisibles.js";
 import { avisosDeOrtografia } from "../guardian/ortografia.js";
 import { avisosDeCosasRaras } from "../guardian/raros.js";
@@ -80,7 +81,7 @@ export function correccionesDe(dir: string, repo: string): Correccion[] {
 /** Lo que dice el Guardián de un texto recién escrito, sabiendo lo que ya pone la web. */
 function dice(texto: string, web: string): string[] {
   const c = [{ etiqueta: "x", antes: undefined, despues: texto }];
-  return [...avisosDeDespistes(c, web), ...avisosDeInvisibles(c), ...avisosDeOrtografia(c, web), ...avisosDeCosasRaras(c, web)].map((a) => a.que);
+  return [...avisosDeDespistes(c, web), ...avisosDeInvisibles(c), ...avisosDeOrtografia(c, web), ...avisosDeCosasRaras(c, web), ...avisosDeImposibles(c, web)].map((a) => a.que);
 }
 
 function main() {

@@ -29,6 +29,11 @@ test("sin código pegado no se mira: una portada que enseña solo lo último pue
   assert.deepEqual(await avisosDeComido({ cambios: cambio("Otra cosa"), textos: TEXTOS, antes: pagina("Hola a todos"), despues: pagina("Otra cosa", "") }), []);
 });
 
+test("un artículo con un ejemplo de código no se come nada, aunque la portada deje de enseñar algo", async () => {
+  const bueno = "Hola a todos\n\n```mermaid\nA[\"PLC<br/>uno\"] --- B\n```";
+  assert.deepEqual(await avisosDeComido({ cambios: cambio(bueno), textos: TEXTOS, antes: pagina("Hola a todos"), despues: pagina(bueno, "") }), []);
+});
+
 test("si la web no ejecuta el código sino que lo enseña, no se publica: nadie lo quiere así", () => {
   const c = cambio("Hola <!--[if gte mso 9]> Normal 0 21");
   assert.match(avisosDeCodigoALaVista(c, "Casa Olmo Hola <!--[if gte mso 9]> Normal 0 21 Gazpacho")[0].que, /«<!--/);

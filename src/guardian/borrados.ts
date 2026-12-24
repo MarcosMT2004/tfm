@@ -49,7 +49,7 @@ export function avisosDeBorrados(cambios: { etiqueta: string; antes: any; despue
       a.fotos > d.fotos ? plural(a.fotos - d.fotos, "foto", "fotos") : "",
       a.enlaces > d.enlaces ? plural(a.enlaces - d.enlaces, "enlace", "enlaces") : "",
     ].filter(Boolean);
-    if (perdidas.length) motivos.push(`han desaparecido ${perdidas.join(", ")} que tenía el texto`);
+    if (perdidas.length) motivos.push(`falta algo que tenía el texto: ${perdidas.join(", ")}`);
     if (!motivos.length) continue;
     avisos.push({
       grave: false,

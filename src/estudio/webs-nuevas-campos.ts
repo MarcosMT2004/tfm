@@ -87,7 +87,7 @@ function colecciones(carpeta: string, archivoPanel: string, seVe: (v: unknown) =
     if (!titulo) continue;
     const datos = leerDatos(join(carpeta, entradas[0]), formatoDe(entradas[0], e.format));
     if (!seVe(datos?.[titulo])) continue;
-    return { carpeta: dir, campos, entradas, titulo, texto: campos.find((c) => ["rich-text", "text", "code"].includes(c.type) && String(datos?.[c.name] ?? "").length > 60)?.name, fecha: campos.find((c) => c.type === "date")?.name };
+    return { carpeta: dir, campos, entradas, titulo, texto: [...campos].sort((a, b) => Number(b.name === "body") - Number(a.name === "body")).find((c) => ["rich-text", "text", "code"].includes(c.type) && String(datos?.[c.name] ?? "").length > 60)?.name, fecha: campos.find((c) => c.type === "date")?.name };
   }
   return undefined;
 }

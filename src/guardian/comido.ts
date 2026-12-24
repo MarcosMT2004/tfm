@@ -11,6 +11,8 @@ import type { Aviso } from "./comprobaciones.js";
 import { fragmento } from "./visible.js";
 
 const LLEVA_CODIGO = /<[a-z!/]/i;
+/** Un ejemplo de programación (```…``` o `…`) no esconde nada: publicar un artículo de informática frenaba (24-12). */
+const fueraEjemplos = (t: string) => t.replace(/```[\s\S]*?```|`[^`\n]*`/g, " ");
 const limpio = (t: string) => t.replace(/\s+/g, " ").toLowerCase();
 
 /** Lo que quedaría en la página según el navegador, que es quien decide qué se come una etiqueta abierta. */
@@ -25,7 +27,7 @@ export async function avisosDeComido(e: {
   antes: Map<string, string>; // página → HTML publicado
   despues: Map<string, string>; // página → HTML con el cambio
 }): Promise<Aviso[]> {
-  const conCodigo = e.cambios.filter((c) => typeof c.despues === "string" && LLEVA_CODIGO.test(c.despues));
+  const conCodigo = e.cambios.filter((c) => typeof c.despues === "string" && LLEVA_CODIGO.test(fueraEjemplos(c.despues)));
   const buscados = [...new Set(e.textos.map((t) => limpio(fragmento(t.valor))).filter((t) => t.length >= 6))];
   const distintas = [...e.despues].filter(([ruta, html]) => e.antes.has(ruta) && e.antes.get(ruta) !== html).slice(0, 20);
   if (!conCodigo.length || !buscados.length || !distintas.length) return [];
@@ -67,7 +69,7 @@ export function avisosDeCodigoALaVista(cambios: { etiqueta: string; antes: any; 
   const web = guiones(textoDeLaWeb);
   return cambios.flatMap((c) => {
     if (typeof c.despues !== "string") return [];
-    const trozo = [...c.despues.replace(/```[\s\S]*?```|`[^`\n]*`/g, " ").matchAll(/<(?:!--|\/?[a-z][a-z0-9]*\b)/gi)].map((m) => m[0]).find((t) => !String(c.antes ?? "").includes(t) && web.includes(guiones(t)));
+    const trozo = [...fueraEjemplos(c.despues).matchAll(/<(?:!--|\/?[a-z][a-z0-9]*\b)/gi)].map((m) => m[0]).find((t) => !String(c.antes ?? "").includes(t) && web.includes(guiones(t)));
     return trozo ? [{ grave: true, donde: c.etiqueta, que: `lleva código pegado que se va a leer tal cual en la web («${c.despues.slice(c.despues.indexOf(trozo)).slice(0, 25)}…»)`, hacer: "borra los trozos que empiezan por «<», o pega el texto sin formato (Ctrl + Mayús + V)" }] : [];
   });
 }
