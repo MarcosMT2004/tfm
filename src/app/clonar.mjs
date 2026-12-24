@@ -15,8 +15,10 @@ const r = await fetch(`${process.env.GITHUB_API ?? "https://api.github.com"}/rep
 if (!r) seAcaba("No se ha podido hablar con GitHub.", "mira si tienes internet y vuelve a probar.");
 if (r.status === 404) seAcaba(`GitHub no encuentra «${repo}» o tu clave no puede verlo.`, clave ? "comprueba el nombre y que tu clave de GitHub tenga permiso en ese repositorio." : "comprueba el nombre. Si es privado, conecta antes la app con GitHub.");
 if (!r.ok) seAcaba(`GitHub no ha dejado copiar «${repo}» (código ${r.status}).`, "revisa tu clave en «Conexión con GitHub» o espera unos minutos.");
+const datos = await r.arrayBuffer().catch(() => undefined);
+if (!datos) seAcaba("La descarga se ha cortado.", "mira si tienes internet y vuelve a probar.");
 mkdirSync(destino, { recursive: true });
 // lo de dentro viene en una carpeta con el nombre del repositorio: --strip-components la quita
-const tar = spawnSync("tar", ["-xzf", "-", "--strip-components=1"], { cwd: destino, input: Buffer.from(await r.arrayBuffer()), stdio: ["pipe", "inherit", "inherit"] });
+const tar = spawnSync("tar", ["-xzf", "-", "--strip-components=1"], { cwd: destino, input: Buffer.from(datos), stdio: ["pipe", "inherit", "inherit"] });
 if (tar.status !== 0) seAcaba("No se ha podido abrir lo que ha mandado GitHub.", "mira si queda sitio en el disco y vuelve a probar.");
 console.log(`Copiada la última versión de ${repo}.`);

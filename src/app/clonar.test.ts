@@ -16,6 +16,7 @@ test("clonar.mjs: baja la última versión con la clave, y si no puede dice qué
   let clave: string | undefined;
   const s = createServer((q, r) => {
     clave = q.headers.authorization;
+    if (q.url === "/repos/ana/corte/tarball") return void (r.writeHead(200, { "Content-Length": 9999 }).write("a medias"), setTimeout(() => r.destroy(), 50));
     q.url === "/repos/ana/web/tarball" ? r.end(readFileSync(join(d, "x.tar.gz"))) : r.writeHead(404).end();
   }).listen(0, "127.0.0.1");
   await new Promise((r) => s.once("listening", r));
@@ -34,6 +35,10 @@ test("clonar.mjs: baja la última versión con la clave, y si no puede dice qué
     assert.equal(mal.fin, 1);
     assert.match(mal.dice, /no encuentra «ana\/otra»[^]*Qué hacer: /);
     assert.doesNotMatch(mal.dice, /clave-de-prueba/);
+    // se corta a mitad: antes salía el error de JavaScript, sin decir qué hacer
+    const corte = await correr("ana/corte");
+    assert.equal(corte.fin, 1);
+    assert.match(corte.dice, /^La descarga se ha cortado\.\nQué hacer: [^\n]+\n$/);
   } finally {
     s.close();
   }

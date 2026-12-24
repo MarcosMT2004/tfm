@@ -1,7 +1,7 @@
 // 24-12: ver y aceptar las propuestas desde la app, sin entrar en GitHub.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -137,4 +137,29 @@ test("recargar después de aceptar no lleva a «Esta página no existe» (la pan
   assert.deepEqual(ir("/propuestas/aceptar"), { redirigir: "/propuestas" });
   assert.deepEqual(ir("/web/a/propuesta/7/aceptar"), { redirigir: "/web/a/propuesta/7" });
   assert.deepEqual(ir("/web/a/propuesta/7/descartar"), { redirigir: "/web/a/propuesta/7" });
+});
+
+test("reglas y Guardián, en una sola propuesta: lleva las dos cosas y no pisa lo demás del panel", async () => {
+  const { prepararPropuesta } = await import("./paginas/guardian.js");
+  const resultados = mkdtempSync(join(tmpdir(), "resultados-"));
+  mkdirSync(join(resultados, "instalar/.github/workflows"), { recursive: true });
+  writeFileSync(join(resultados, "instalar/.guardian.json"), "{}");
+  writeFileSync(join(resultados, "instalar/.pages.yml"), "content: [] # el de la copia, que no toca\n");
+  writeFileSync(join(resultados, "instalar/.github/workflows/guardian.yml"), 'env:\n  FLUJO_PUBLICAR: "publicar.yml"\n');
+  mandado = [];
+  dice = {
+    "GET /repos/yo/k/contents/.pages.yml": { content: Buffer.from("content: []\n").toString("base64") }, "GET /repos/yo/k/contents/?ref=main": [{ type: "file", name: "package.json" }],
+    "GET /repos/yo/k/git/ref/heads/main": { object: { sha: "base" } }, "GET /repos/yo/k/git/commits/base": { tree: { sha: "t0" } }, "GET /repos/yo/k/git/trees/t0": { tree: [] },
+    "POST /repos/yo/k/git/blobs": { sha: "b" }, "POST /repos/yo/k/git/trees": { sha: "t1" }, "POST /repos/yo/k/git/commits": { sha: "c1" }, "POST /repos/yo/k/git/refs": {}, "POST /repos/yo/k/pulls": { html_url: "https://github.com/yo/k/pull/1" },
+  };
+  const w = { id: "k", nombre: "K", tipo: "cliente" as const, repo: "yo/k", resultados };
+  await prepararPropuesta(w, { web: w, instalar: true, repo: { guardianInstalado: false } } as any, { panel: "content: [] # con reglas\n", lista: ["- Una regla"] });
+  const de = (que: string) => mandado.find((m) => m.que === `POST /repos/yo/k/${que}`)!.cuerpo;
+  const archivos = new Map<string, string>(de("git/trees").tree.map((x: any) => [x.path, x.content]));
+  assert.match(archivos.get(".pages.yml")!, /# con reglas/);
+  for (const f of [".guardian.json", ".guardian/version.json", ".guardian/herramienta/src/guardian/main.ts", ".github/workflows/deshacer.yml", ".github/workflows/informe-mes.yml"]) assert.ok(archivos.has(f), f);
+  assert.match(archivos.get(".github/workflows/mi-cambio.yml")!, /FLUJO_PUBLICAR: "publicar\.yml"/);
+  assert.ok(![...archivos.keys()].some((f) => /token|^datos|\.env/.test(f)));
+  assert.equal(de("pulls").head, "guardian-instalar");
+  assert.match(de("pulls").title, /1 regla$/);
 });
