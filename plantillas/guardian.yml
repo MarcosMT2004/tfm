@@ -321,6 +321,19 @@ jobs:
         with:
           name: guardian
 
+      # Dos publicaciones a la vez chocan (24 de los 25 choques vistos en webs reales, con menos de 3 minutos entre
+      # guardados). Si la anterior sigue en marcha, se espera a que acabe, 5 minutos como mucho.
+      - name: Esperar a que acabe la publicación anterior
+        if: env.FLUJO_PUBLICAR != ''
+        run: |
+          for i in $(seq 30); do
+            en_marcha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$FLUJO_PUBLICAR/runs?per_page=5" --jq '[.workflow_runs[] | select(.status != "completed")] | length') || break
+            if [ "$en_marcha" = 0 ]; then break; fi
+            sleep 10
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Publicar (pasar el cambio a main)
         if: github.ref_name == 'contenido' && env.RESULTADO == 'success' && env.VEREDICTO != 'esperando'
         run: |

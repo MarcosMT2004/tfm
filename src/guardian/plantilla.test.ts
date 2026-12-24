@@ -57,6 +57,27 @@ test("plantilla, esperar: acaba en cuanto hay algo más nuevo; si no, a los minu
   }
 });
 
+test("publicar: no se lanza una publicación mientras la anterior sigue en marcha", () => {
+  const pasos = flujo.jobs.publicar.steps;
+  const n = pasos.findIndex((s: any) => s.name === "Esperar a que acabe la publicación anterior");
+  assert.ok(n > 0 && n < pasos.findIndex((s: any) => /^Publicar/.test(s.name ?? "")) && n < pasos.findIndex((s: any) => /^Quitar de main/.test(s.name ?? "")));
+  const dir = mkdtempSync(join(tmpdir(), "publicacion-"));
+  const veces = (gh: string) => {
+    writeFileSync(join(dir, "veces"), "");
+    const r = spawnSync("bash", ["-e", "-c", `sleep() { echo x >> veces; }\ngh() { ${gh}; }\n${pasos[n].run}`], { cwd: dir, env: { ...process.env, GITHUB_REPOSITORY: "a/b", FLUJO_PUBLICAR: "publicar.yml" } });
+    assert.equal(r.status, 0);
+    return readFileSync(join(dir, "veces"), "utf-8").split("\n").length - 1;
+  };
+  try {
+    assert.equal(veces("echo 0"), 0);
+    assert.equal(veces("[ $(wc -l < veces) -ge 3 ] && echo 0 || echo 1"), 3);
+    assert.equal(veces("echo 1"), 30); // no se queda para siempre
+    assert.equal(veces("return 1"), 0); // si GitHub no contesta, se publica
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("plantilla: las piezas de la web se bajan una vez si las dos versiones usan las mismas", () => {
   for (const f of ["guardian.yml", "mi-cambio.yml"]) {
     const orden = (Object.values((YAML.parse(readFileSync(`plantillas/${f}`, "utf-8")) as any).jobs) as any[]).flatMap((j) => j.steps).find((p) => p.name === "Instalar").run as string;
