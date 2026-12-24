@@ -2,7 +2,7 @@
 // esperar a que el cliente lo haga. Se prepara una propuesta para «contenido»; al aceptarla, el Guardián lo revisa otra vez.
 import { aplicarCorrecciones, camposPorCorregir, type CampoACorregir } from "../corregir.js";
 import { bajarContenido } from "../contenido-web.js";
-import { cambiosDelCliente, estadoWeb } from "../estado.js";
+import { loUltimo, estadoWeb } from "../estado.js";
 import { abrirPullRequest, type Paso } from "../github.js";
 import { panelDe } from "../puesta-en-marcha.js";
 import type { Web } from "../registro.js";
@@ -12,7 +12,7 @@ import { ficha } from "./ficha.js";
 
 /** Se corrige lo último que ha guardado el cliente: un cambio anterior ya lo ha tapado el siguiente. */
 export const sePuedeCorregir = (w: Web, p: Paso, pasos: Paso[]) =>
-  !!w.repo && !!p.resultado?.avisos.length && (p.estado === "frenado" || p.estado === "publicado-con-avisos") && cambiosDelCliente(pasos)[0]?.id === p.id;
+  !!w.repo && !!p.resultado?.avisos.length && (p.estado === "frenado" || p.estado === "publicado-con-avisos") && loUltimo(pasos)?.id === p.id;
 
 function casilla(c: CampoACorregir, escrito: string | undefined, error: string | undefined): Html {
   const id = `v|${c.clave}`, valor = escrito ?? c.valor;

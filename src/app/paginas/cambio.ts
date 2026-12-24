@@ -2,7 +2,7 @@
 // bueno, proponer el arreglo o deshacerlo.
 import { firmaAviso, separarAceptados } from "../aceptados.js";
 import { agruparAvisos } from "../aviso.js";
-import { cambiosDelCliente, enClaro, estadoWeb, revisandoOtro } from "../estado.js";
+import { cambiosDelCliente, loUltimo, enClaro, estadoWeb, revisandoOtro } from "../estado.js";
 import { abrirPullRequest, arregloDeEjecucion, ErrorGitHub, lanzarFlujo, type Paso } from "../github.js";
 import { bloqueAviso, puerta } from "../puerta.js";
 import { Web } from "../registro.js";
@@ -61,7 +61,7 @@ export function filaCambio(w: Web, p: Paso, nombre?: string): Html {
 
 /** El detalle de un cambio: qué pasó, qué hay que hacer y la puerta. */
 export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
-  const hayOtroDespues = cambiosDelCliente(pasos)[0]?.id !== p.id || revisandoOtro(pasos); // el visto bueno solo vale para lo último
+  const hayOtroDespues = loUltimo(pasos)?.id !== p.id || revisandoOtro(pasos); // el visto bueno solo vale para lo último
   const r = p.resultado;
   const corregible = sePuedeCorregir(w, p, pasos);
   const avisos = agruparAvisos(r?.avisos ?? []).sort((a, b) => Number(b.grave) - Number(a.grave));
@@ -142,7 +142,7 @@ function noSePudoLanzar(err: any, w: Web, que: string, noEsta: number[]): Html |
 export async function aprobarCambio(w: Web, id: number): Promise<string> {
   const e = await estadoWeb(w);
   const p = e.pasos.find((x) => x.id === id);
-  const ultimo = cambiosDelCliente(e.pasos)[0];
+  const ultimo = loUltimo(e.pasos);
   let cuerpo: Html;
   try {
     if (e.errorGitHub && !p) throw new Error(e.errorGitHub);

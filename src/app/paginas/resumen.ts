@@ -1,5 +1,6 @@
 // La pestaña «Resumen» de una web: lo que hay que hacer, el último cambio del cliente y cómo está la web.
 import { existsSync } from "node:fs";
+import { textoFragilidad } from "../../cliente-torpe/fragilidad.js";
 import { fraseComparacion } from "../../cliente-torpe/regresion.js";
 import type { Vigilancia } from "../../vigilar/vigilar.js";
 import { pendientes } from "../bandeja.js";
@@ -141,6 +142,7 @@ export async function resumenWeb(w: Web): Promise<string> {
         }
       </div>
       <div class="caja"><dl class="lista-datos">
+        ${r ? html`<dt>Campos que se pueden romper</dt><dd>${textoFragilidad(r, e.conReglas)}</dd>` : ""}
         <dt>Configuración</dt><dd>${w.config ? html`<code>${w.config}</code>` : "—"}</dd>
         <dt>Resultados</dt><dd>${w.resultados ? html`<code>${w.resultados}</code>` : "—"}</dd>
         <dt>Copia de prueba</dt><dd>${w.copia ? html`<code>${w.copia}</code> ${existsSync(w.copia) ? "" : chip("no está en este ordenador", "neutro")}` : "—"}</dd>

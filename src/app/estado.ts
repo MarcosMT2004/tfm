@@ -8,9 +8,8 @@ import { estadoPublicacion, mirarWebPublicada, ultimaFallida, type TipoPublicaci
 import { avisoDirectos } from "./directos.js";
 import { leerResumen } from "./explicar.js";
 import { configDe, type Web } from "./registro.js";
-import { apuntarTono, haceCuanto, sinAyudas, type Tono } from "./vista.js";
+import { apuntarTono, cuantos, haceCuanto, sinAyudas, type Tono } from "./vista.js";
 import type { Resumen } from "../cliente-torpe/informe.js";
-import { textoFragilidad } from "../cliente-torpe/fragilidad.js";
 import { ARCHIVO_VERSION, huellaHerramienta, versionAlDia } from "./instalar.js";
 import { leerRegresion } from "./repasar.js";
 import { reglaPuesta, reglasMedidas } from "./reglas-elegidas.js";
@@ -60,6 +59,13 @@ export interface EstadoWeb {
 /** Los cambios del cliente (rama contenido) que el Guardián ya terminó de revisar. */
 export const cambiosDelCliente = (pasos: Paso[]) => pasos.filter((p) => p.rama === "contenido" && !["en-curso", "sin-cambios", "agrupado"].includes(p.estado));
 
+/**
+ * El último cambio del cliente, si todavía cuenta: cuando deja la web como estaba (a mano o con «Deshacer»), el
+ * Guardián no encuentra nada que publicar («sin-cambios») y lo que hubiera frenado o esperando ya no espera nada.
+ */
+export const loUltimo = (pasos: Paso[]): Paso | undefined =>
+  pasos.find((p) => p.rama === "contenido" && !["en-curso", "agrupado"].includes(p.estado))?.estado === "sin-cambios" ? undefined : cambiosDelCliente(pasos)[0];
+
 /** GitHub deja leer la web, pero no sus cambios (al token le falta «Actions» o hay un corte): no se sabe cómo está, que no es lo mismo que estar bien. */
 export const sinHistorial = (e: Pick<EstadoWeb, "repo" | "errorGitHub" | "pasos">) => !!e.repo?.guardianInstalado && !!e.errorGitHub && !e.pasos.length;
 
@@ -74,7 +80,7 @@ export const guardadosEnElPanel = (pasos: Paso[]) => cambiosDelCliente(pasos).fi
  * con el último paso de cada web. Si la firma cambia, ha llegado algo nuevo y la pantalla avisa.
  */
 export function novedades(estados: Pick<EstadoWeb, "web" | "pasos">[]): { frenados: number; firma: string } {
-  const frenados = estados.filter((e) => cambiosDelCliente(e.pasos)[0]?.estado === "frenado").length;
+  const frenados = estados.filter((e) => loUltimo(e.pasos)?.estado === "frenado").length;
   const firma = estados.map((e) => `${e.web.id}:${e.pasos[0]?.id ?? 0}:${e.pasos[0]?.estado ?? ""}`).join(",");
   return { frenados, firma };
 }
@@ -82,7 +88,7 @@ export function novedades(estados: Pick<EstadoWeb, "web" | "pasos">[]): { frenad
 /** Las webs cuyo último cambio está frenado: es lo primero que hay que mirar. */
 export const frenadosAhora = (estados: EstadoWeb[]) =>
   estados.flatMap((e) => {
-    const p = cambiosDelCliente(e.pasos)[0];
+    const p = loUltimo(e.pasos);
     return p?.estado === "frenado" ? [{ e, p }] : [];
   });
 
@@ -209,15 +215,15 @@ export function fraseDeLaWeb(e: EstadoWeb, conHistorial: boolean): Frase {
 }
 
 function frase(e: EstadoWeb): Frase {
-  const torpe = e.resumen ? `El cliente podría romperla de ${e.resumen.rompenRealistas} formas desde el panel · ${textoFragilidad(e.resumen, e.conReglas)}` : "Todavía no se ha probado";
+  const torpe = e.resumen ? `El cliente podría romperla de ${cuantos(e.resumen.rompenRealistas, "forma", "formas")} desde el panel` : "Todavía no se ha probado";
   if (!e.repo && e.web.tipo === "ajena") return { frase: "Solo para pruebas", detalle: torpe, tono: "neutro" };
   if (e.sinPermiso) return { frase: "Sin conectar", detalle: "Falta darle permiso a la app en GitHub para ver aquí los cambios. A la web no le pasa nada por esto", tono: "neutro" };
   if (!e.repo) return { frase: e.errorGitHub ? "No se pudo leer GitHub" : "Sin repositorio", detalle: e.errorGitHub ? `${torpe}. ${e.errorGitHub}` : torpe, tono: "neutro" };
   if (!e.repo.guardianInstalado) return { frase: "Sin Guardián", detalle: e.resumen && e.reglas && e.reglasSinPoner === 0 ? `Su panel ya tiene las reglas. Sin ellas, el cliente podía romperla de ${e.resumen.rompenRealistas} formas` : torpe, tono: "neutro" };
-  if (!e.repo.ramaContenido) return { frase: "Guardián a medias", detalle: "Falta la rama «contenido», donde guarda el cliente", tono: "aviso" };
+  if (!e.repo.ramaContenido) return { frase: "Guardián a medias", detalle: "Falta un paso: lo que guarda el cliente se publica todavía sin revisar", tono: "aviso" };
   if (sinHistorial(e)) return { frase: "No se pudo leer el historial", detalle: e.errorGitHub!, tono: "neutro" };
   const cambios = cambiosDelCliente(e.pasos);
-  const ultimo = cambios[0];
+  const ultimo = loUltimo(e.pasos);
   const enCurso = e.pasos.find((p) => p.rama === "contenido" && p.estado === "en-curso");
   const panelEnMain = e.repo.ramaPrincipal !== "contenido";
   if (enCurso) return { frase: "Revisando un cambio ahora", detalle: "Suele tardar un minuto o dos; hasta 4 si hay algo que avisar", tono: "acento" };
@@ -231,7 +237,8 @@ function frase(e: EstadoWeb): Frase {
   if (e.sinRevisar && e.web.tipo !== "prueba") return { frase: "Se publicaron cambios sin revisar", detalle: `${e.sinRevisar}. Actualiza el Guardián para que también los mire`, tono: "mal" };
   // en una web de pruebas no hay cliente que proteger
   if (panelEnMain && e.web.tipo === "prueba") return { frase: "Web de pruebas", detalle: "Su panel guarda sin pasar por el Guardián. No hay ningún cliente detrás", tono: "neutro" };
-  if (panelEnMain) return { frase: "Guardián instalado", detalle: "Pero la rama principal es «main»: el panel guarda sin pasar por el Guardián", tono: "aviso" };
+  if (panelEnMain) return { frase: "Guardián instalado", detalle: "Falta un paso: lo que guarda el cliente se publica todavía sin revisar", tono: "aviso" };
+  if (!ultimo && cambios[0] && !cambios[0].estado.startsWith("publicado")) return { frase: "Guardián activo", detalle: "El cliente dejó la web como estaba: no queda nada por arreglar", tono: "bien" };
   const publicado = cambios.find((p) => p.estado.startsWith("publicado"));
   return { frase: "Guardián activo", detalle: publicado ? `Último cambio publicado ${haceCuanto(publicado.fecha)}` : "Todavía no ha revisado ningún cambio del cliente", tono: "bien" };
 }

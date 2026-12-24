@@ -153,7 +153,7 @@ test("reglas y Guardián, en una sola propuesta: lleva las dos cosas y no pisa l
     "POST /repos/yo/k/git/blobs": { sha: "b" }, "POST /repos/yo/k/git/trees": { sha: "t1" }, "POST /repos/yo/k/git/commits": { sha: "c1" }, "POST /repos/yo/k/git/refs": {}, "POST /repos/yo/k/pulls": { html_url: "https://github.com/yo/k/pull/1" },
   };
   const w = { id: "k", nombre: "K", tipo: "cliente" as const, repo: "yo/k", resultados };
-  await prepararPropuesta(w, { web: w, instalar: true, repo: { guardianInstalado: false } } as any, { panel: "content: [] # con reglas\n", lista: ["- Una regla"] });
+  await prepararPropuesta(w, { web: w, instalar: true, repo: { guardianInstalado: false } } as any, { panel: "content: [] # con reglas\n", cuantas: 1, lista: ["- Una regla", "", "<details><summary>Campo a campo</summary>"] });
   const de = (que: string) => mandado.find((m) => m.que === `POST /repos/yo/k/${que}`)!.cuerpo;
   const archivos = new Map<string, string>(de("git/trees").tree.map((x: any) => [x.path, x.content]));
   assert.match(archivos.get(".pages.yml")!, /# con reglas/);

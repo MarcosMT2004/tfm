@@ -8,7 +8,7 @@ import { enClaro, estadoWeb, EstadoWeb, guardadosEnElPanel } from "../estado.js"
 import { abrirPullRequest, archivosDeLaRaiz, ErrorGitHub, leerArchivo, propuestaAbierta, releer } from "../github.js";
 import { ICONO_ORDEN } from "../iconos.js";
 import { archivosParaActualizar, archivosParaInstalar, assetsIgnoreConGuardian, CARPETA_HERRAMIENTA, versionLocal } from "../instalar.js";
-import { DATOS_CORREO, type PasoPuesta, pasosPuesta } from "../puesta-en-marcha.js";
+import { DATOS_CORREO, DATOS_CORREO_OTROS, type PasoPuesta, pasosPuesta } from "../puesta-en-marcha.js";
 import { leerWebs, Web } from "../registro.js";
 import { aVerla, bloque, crudo, enlacePropuesta, fallo, fecha, html, Html, markdown, pagina, punto } from "../vista.js";
 import { formularioAjustes } from "./ajustes.js";
@@ -71,7 +71,7 @@ export async function instalarWeb(w: Web): Promise<string> {
     html`
       ${falta ? listaPuesta(pasos, puesto) : ""}
       ${puesto && (!falta || e.alDia === false) ? guardianPuesto(w, e) : ""}
-      ${puesto ? await formularioAjustes(w) : ""}
+      ${puesto ? await formularioAjustes(w, falta) : ""}
       <details class="plegado"${falta || puesto ? "" : crudo(" open")}><summary>${puesto ? "Cómo se genera la web y archivos preparados" : falta ? "Ponerlo a mano, sin los botones" : "Archivos preparados"}</summary>${piezas}</details>`,
     `${puesto ? "Guardián" : "Instalar"} · ${w.nombre}`,
   );
@@ -109,9 +109,12 @@ export function listaPuesta(pasos: PasoPuesta[], soloLoQueFalta = false): Html {
     if (!p.boton) return "";
     return p.boton.enviar ? html`<form method="post" action="${p.boton.url}"><button class="${clase}" type="submit">${p.boton.texto}</button></form>` : html`<p><a class="${clase}" href="${p.boton.url}">${p.boton.texto}</a></p>`;
   };
-  const datosCorreo = html`<dl class="datos-correo">${DATOS_CORREO.map(([n, q]) => html`<div><dt><code>${n}</code></dt><dd>${q}</dd></div>`)}</dl>
+  const datos = (lista: typeof DATOS_CORREO) => html`<dl class="datos-correo">${lista.map(([n, q]) => html`<div><dt><button class="copiar" type="button" data-copiar="${n}" title="Copiar el nombre"><code>${n}</code><span>Copiar</span></button></dt><dd>${q}</dd></div>`)}</dl>`;
+  const datosCorreo = html`${datos(DATOS_CORREO)}
+    <details><summary>No uso Gmail, o quiero la copia en otra dirección</summary>${datos(DATOS_CORREO_OTROS)}</details>
     <p class="nota">La contraseña de aplicación se crea en <a href="https://myaccount.google.com/apppasswords">tu cuenta de Google</a>. Hace falta tener puesta la verificación en dos pasos.</p>`;
   return html`<h2 class="titulo-puesta">Paso a paso <span>${hechos} de ${pasos.length} hechos</span></h2>
+    <div class="puesta-avance" aria-hidden="true">${pasos.map((p) => html`<i class="${p.estado}"></i>`)}</div>
     <ol class="puesta">${pasos.map(
       (p, i) => soloLoQueFalta && p.estado === "hecho" ? "" : html`<li class="puesta-${p.estado}"><details id="${p.id}"${p.estado === "ahora" ? crudo(" open") : ""}>
         <summary><span class="puesta-numero" aria-hidden="true">${p.estado === "hecho" ? crudo(MARCA_HECHO) : i + 1}</span><strong>${p.titulo}</strong><span class="puesta-estado">${{ hecho: "Hecho", ahora: "Ahora", luego: "", opcional: "Cuando quieras" }[p.estado]}</span></summary>
@@ -123,7 +126,7 @@ export function listaPuesta(pasos: PasoPuesta[], soloLoQueFalta = false): Html {
 const MARCA_HECHO = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>`;
 
 /** Prepara en GitHub la propuesta de instalar o poner al día el Guardián y devuelve su dirección. Con `reglas`, las lleva también: así se acepta todo de una vez. */
-export async function prepararPropuesta(w: Web, e: EstadoWeb, reglas?: { panel: string; lista: string[] }): Promise<string> {
+export async function prepararPropuesta(w: Web, e: EstadoWeb, reglas?: { panel: string; cuantas: number; lista: string[] }): Promise<string> {
   if (!w.repo) throw new Error("Esta web no tiene repositorio de GitHub apuntado.");
   const instalado = e.repo?.guardianInstalado;
   if (!instalado && !e.instalar) throw new Error("Primero hay que preparar la web (Añadir web) para tener sus archivos de instalación.");
@@ -142,15 +145,21 @@ export async function prepararPropuesta(w: Web, e: EstadoWeb, reglas?: { panel: 
   const v = versionLocal();
   return abrirPullRequest(w.repo, {
     rama: instalado ? "guardian-actualizar" : "guardian-instalar",
-    titulo: instalado ? `Guardián: poner al día (versión del ${v.fecha})` : `Guardián: revisar los cambios del panel antes de publicarlos${reglas ? `, y ${reglas.lista.length} ${reglas.lista.length === 1 ? "regla" : "reglas"}` : ""}`,
+    titulo: instalado ? `Guardián: poner al día (versión del ${v.fecha})` : `Guardián: revisar los cambios del panel antes de publicarlos${reglas ? `, y ${reglas.cuantas} ${reglas.cuantas === 1 ? "regla" : "reglas"}` : ""}`,
     cuerpo: [
-      instalado ? "Pone al día la copia del Guardián que lleva la web. Se conservan su flujo de publicar y sus paquetes." : "Instala el Guardián: revisa cada cambio del panel (rama `contenido`) antes de pasarlo a `main`.",
+      instalado ? "Pone al día el Guardián que lleva la web. Se ve igual y conserva sus ajustes." : "La web se ve igual. A partir de ahora:",
       "",
-      `- Versión de la herramienta: \`${v.huella}\` (${v.fecha})`,
+      instalado ? "" : "- **El Guardián mira cada cambio del cliente** antes de publicarlo. Si rompe la web, no sale.",
+      panelNuevo ? "- **En el panel del cliente salen dos botones**: «Deshacer mi último cambio» y «Volver a revisar mi web»." : "",
+      ...(reglas ? ["- **El panel no deja guardar los errores típicos**. Son las reglas que has elegido:", "", ...reglas.lista] : []),
+      "",
+      "<details><summary>Datos técnicos</summary>",
+      "",
+      `- Versión del Guardián: \`${v.huella}\` (${v.fecha})`,
       `- Archivos: ${archivos.size}`,
-      panelNuevo ? "- En el panel del cliente salen dos botones: «Deshacer mi último cambio» y «Volver a revisar mi web»" : "",
-      instalado ? "" : "\nDespués de aceptarla, vuelve a la app: en «Instalar el Guardián» te dice el paso que sigue. La rama `contenido` se crea sola.",
-      ...(reglas ? ["", "Reglas elegidas para el panel:", "", ...reglas.lista] : []),
+      instalado ? "- Se conservan su flujo de publicar y sus paquetes" : "- El cliente guarda en la rama `contenido`, que se crea sola; el Guardián pasa a `main` lo que está bien",
+      "",
+      "</details>",
       "",
       "Propuesta hecha desde la app del Guardián.",
     ].join("\n"),

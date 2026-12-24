@@ -225,6 +225,9 @@ export function leerReglas(carpeta: string): Reglas | undefined {
   return r;
 }
 
+/** El porqué de una regla sin el nombre interno del fallo: «…, texto-tecnico: «undefined» en index.html» → «…, en la página aparece…». */
+export const razonClara = (porque: string): string => porque.replace(/(^|, )([a-z-]+): .*$/, (todo, coma, tipo) => (QUE_PASA[tipo] ? coma + QUE_PASA[tipo] : todo));
+
 /** «required: true» → «Obligatorio»; «max: 90» → «Como mucho 90»… */
 export function reglaLegible(r: Pick<Regla, "clave" | "valor"> & Partial<Regla>): string {
   switch (r.clave) {

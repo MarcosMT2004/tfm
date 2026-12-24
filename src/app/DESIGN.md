@@ -285,3 +285,14 @@ Quien abre la app sin webs no sabe qué hace. La primera pantalla lo enseña ant
 - **Nada de ceros:** si todavía no hay datos, no se enseña la cifra.
 - **«Clave de GitHub»**, no «token». «Token» solo sale donde lo pone GitHub en su página.
 - La pantalla dice también para qué webs sirve (GitHub y Pages CMS) y qué no hace.
+
+### Leída por primera vez (24-12-2026, ronda 30)
+
+La app usada desde cero por alguien que la acaba de comprar y no sabe de webs:
+
+- **Una propuesta dice qué va a pasar, no qué archivos toca.** Primero lo que cambia para el cliente, con las reglas juntas por lo que evitan; «Campo a campo», «Datos técnicos» y la lista de archivos van plegados. Nunca sale el nombre interno de un fallo (`texto-tecnico`).
+- **Los bloques de color son una franja** (dibujo de 32 px y título de 18). No repiten las cuentas que ya llevan los grupos de debajo.
+- **Mientras falte un paso, solo se ve el paso.** Los ajustes van plegados hasta terminar. Encima, un tramo por paso (`.puesta-avance`): verde lo hecho, lima lo que toca.
+- **Lo que hay que llevar a otra página se copia al pulsarlo** (`.copiar`).
+- **«Rama», «main» y «contenido» solo salen donde hay que pulsarlos en GitHub** y en «Datos técnicos».
+- **Si el cliente deja la web como estaba, se acaba el rojo:** no queda nada por arreglar.

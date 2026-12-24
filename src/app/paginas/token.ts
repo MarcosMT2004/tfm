@@ -42,7 +42,7 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }, trae?: 
           </ol>
         </div>
         <div>
-          <h2 style="margin-top:0">2. Pégalo aquí</h2>
+          <h2 style="margin-top:0">2. Pégala aquí</h2>
           <form class="formulario" method="post" action="/token">
             <div class="campo">
               <label for="token">La clave</label>

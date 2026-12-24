@@ -18,7 +18,8 @@ const LUZ: Record<Luz, string> = { rojo: "🔴", amarillo: "🟡", verde: "🟢"
 
 /** El estado de la web según el último cambio del cliente que revisó el Guardián (como en la app). */
 export function estadoDelUltimoCambio(pasos: { rama: string; estado: string; fecha: string }[]): { tono: Tono; frase: string } {
-  const ultimo = pasos.find((p) => p.rama === "contenido" && !["en-curso", "sin-cambios", "agrupado"].includes(p.estado));
+  const ultimo = pasos.find((p) => p.rama === "contenido" && !["en-curso", "agrupado"].includes(p.estado));
+  if (ultimo?.estado === "sin-cambios") return { tono: "bien", frase: "Guardián activo, nada por publicar" }; // el cliente lo dejó como estaba
   if (!ultimo) return { tono: "bien", frase: "Guardián activo, sin cambios del cliente todavía" };
   const dia = ultimo.fecha.slice(0, 10).split("-").reverse().join("/");
   if (ultimo.estado === "frenado") return { tono: "mal", frase: `Último cambio frenado (${dia})` };

@@ -163,11 +163,11 @@ test("Pendiente: la versión nueva del Guardián en varias webs es una fila con 
   assert.equal(filasDeMejoras(pendientes([web({ alDia: false })])).length, 1);
 });
 
-test("Pendiente: los contadores a cero no salen", async () => {
+test("Pendiente: la franja de arriba no repite las cuentas de cada grupo", async () => {
   const { resumenPendiente } = await import("./paginas/bandeja.js");
-  const h = String(resumenPendiente(0, 2, 0));
-  assert.match(h, /por proteger/);
-  assert.doesNotMatch(h, /para ahora|por mejorar|con clientes/);
+  const h = String(resumenPendiente(0, 2));
+  assert.match(h, /hay 2 cosas por hacer/);
+  assert.doesNotMatch(h, /resumen-cifras/);
 });
 
 test("Guardián instalado: su pestaña dice si está al día y, si no, trae el botón", async () => {

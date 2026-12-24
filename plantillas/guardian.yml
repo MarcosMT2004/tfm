@@ -27,9 +27,10 @@
 #     "borrar-paginas"]), un cambio que toca eso y no rompe nada no se publica: espera el visto bueno de
 #     Marcos, que lo da con el botón de la app (lanza este flujo con «aprobado» = la huella del cambio). Si
 #     el cliente ha guardado algo más desde entonces, la huella no coincide y vuelve a esperar.
-#   - Para avisar por correo (decidido: al cliente, con copia oculta a Marcos): secretos CORREO_SERVIDOR,
-#     CORREO_USUARIO, CORREO_CLAVE (servidor SMTP que envía), CORREO_CLIENTE y CORREO_COPIA (Marcos).
-#     Sin CORREO_SERVIDOR no se manda nada y el aviso solo queda en GitHub.
+#   - Para avisar por correo (decidido: al cliente, con copia oculta a Marcos): secretos CORREO_USUARIO y
+#     CORREO_CLAVE (la cuenta que envía) y CORREO_CLIENTE. Solo si hacen falta: CORREO_SERVIDOR (sin él, el
+#     de Gmail) y CORREO_COPIA (sin él, la copia va a CORREO_USUARIO).
+#     Sin CORREO_USUARIO no se manda nada y el aviso solo queda en GitHub.
 name: Guardián
 
 on:
@@ -143,7 +144,7 @@ jobs:
       resultado: ${{ steps.guardian.outcome }} # success: se puede publicar; failure: frenado
       veredicto: ${{ steps.veredicto.outputs.veredicto }}
       seguro: ${{ steps.veredicto.outputs.seguro }} # «si»: se publica sin esperar por si guarda algo más
-      correo: ${{ secrets.CORREO_SERVIDOR != '' && 'si' || 'no' }}
+      correo: ${{ secrets.CORREO_USUARIO != '' && 'si' || 'no' }}
     env:
       BASE: ${{ needs.directos.outputs.base }} # con qué se compara lo guardado en «main»: lo publicado antes del cambio
     steps:
@@ -448,18 +449,18 @@ jobs:
         if: needs.revisar.outputs.correo == 'si' && hashFiles('correo.html') != '' && ((github.ref_name == 'contenido' && env.RESULTADO == 'failure') || (env.AVISOS_AL_CLIENTE == 'si' && env.VEREDICTO == 'publicado-con-avisos') || (env.AVISOS_AL_CLIENTE == 'si' && env.VEREDICTO == 'esperando' && github.ref_name == 'contenido'))
         uses: dawidd6/action-send-mail@27bf7a883db6de205849f760badd38a1a3ce0dd0 # v24 (fijada: la etiqueta la puede mover su autor)
         with:
-          server_address: ${{ secrets.CORREO_SERVIDOR }}
+          server_address: ${{ secrets.CORREO_SERVIDOR || 'smtp.gmail.com' }}
           server_port: 465
           secure: true
           username: ${{ secrets.CORREO_USUARIO }}
           password: ${{ secrets.CORREO_CLAVE }}
           to: ${{ secrets.CORREO_CLIENTE }}
-          bcc: ${{ secrets.CORREO_COPIA }}
+          bcc: ${{ secrets.CORREO_COPIA || secrets.CORREO_USUARIO }}
           from: Tu web <${{ secrets.CORREO_USUARIO }}>
           subject: ${{ env.RESULTADO == 'failure' && 'Tu último cambio en la web no se ha publicado' || env.VEREDICTO == 'esperando' && 'Tu cambio está guardado y espera el visto bueno' || 'Tu cambio ya está en la web, pero mira esto' }}
           body: file://correo.txt # lo mismo, solo texto
           html_body: file://correo.html
-          reply_to: ${{ secrets.CORREO_COPIA }} # si el cliente contesta, le llega a Marcos
+          reply_to: ${{ secrets.CORREO_COPIA || secrets.CORREO_USUARIO }} # si el cliente contesta, le llega a Marcos
           attachments: capturas/comparacion.png, capturas/panel.png # se ven dentro del correo
 
       - name: Avisar si el correo no ha salido

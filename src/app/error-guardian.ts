@@ -13,7 +13,7 @@ const PASOS: [RegExp, Omit<ErrorExplicado, "frenado">][] = [
   [/^Instalar/, { que: "No se pudieron instalar las herramientas para revisar (suele ser un fallo pasajero de internet en GitHub)", hacer: "Vuelve a lanzarlo desde GitHub; si se repite, mira el registro" }],
   [/^Guardián$/, { que: "El Guardián se paró a mitad de la revisión (no llegó a decir si el cambio rompe algo)", hacer: "Mira el registro en GitHub; el cambio no se ha publicado" }],
   [/^Publicar/, { que: "El cambio pasó la revisión, pero no se pudo publicar (pasarlo a main)", hacer: "Mira el registro en GitHub; puede que main haya cambiado mientras tanto" }],
-  [/^Correo/, { que: "El cambio se revisó, pero no se pudo mandar el correo al cliente", hacer: "Revisa la configuración del correo (secreto CORREO_SERVIDOR)" }],
+  [/^Correo/, { que: "El cambio se revisó, pero no se pudo mandar el correo al cliente", hacer: "Revisa en GitHub los datos del correo: casi siempre es la contraseña de aplicación (CORREO_CLAVE)" }],
 ];
 
 export function explicarError(pasosFallidos: string[], conclusion: string): ErrorExplicado {

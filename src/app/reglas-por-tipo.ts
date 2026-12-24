@@ -2,7 +2,7 @@
 // una tabla nadie las lee: aquí salen en cinco o seis filas («Que no se pueda pegar código · 24 campos»), se
 // aceptan de golpe y, quien quiera, abre la fila y elige campo a campo.
 import YAML from "yaml";
-import { campoLegible, reglaLegible, type Regla } from "./explicar.js";
+import { campoLegible, razonClara, reglaLegible, type Regla } from "./explicar.js";
 
 export interface CampoDeRegla {
   nombre: string; // como sale en el panel del cliente
@@ -57,7 +57,22 @@ export function agruparPorTipo(reglas: Regla[], cuales: number[], textoPanel?: s
     const limite = TIPOS[k].limite(r);
     const igual = salida[k].campos.find((c) => c.nombre === nombre && c.limite === limite);
     if (igual) igual.indices.push(i);
-    else salida[k].campos.push({ nombre, limite, indices: [i], porque: r.porque });
+    else salida[k].campos.push({ nombre, limite, indices: [i], porque: razonClara(r.porque) });
   }
   return salida.filter((t) => t.campos.length);
+}
+
+/** Las reglas elegidas, para el texto de la propuesta: primero lo que evitan, juntas; el campo a campo, plegado. */
+export function explicarElegidas(reglas: Regla[], elegidas: number[], textoPanel?: string): string[] {
+  return [
+    ...agruparPorTipo(reglas, elegidas, textoPanel).map((t) => `- **${t.titulo}** (${t.campos.length} ${t.campos.length === 1 ? "campo" : "campos"}). ${t.explica}`),
+    "",
+    "<details><summary>Campo a campo</summary>",
+    "",
+    "Lo que pone «medida» sale de un fallo que se vio al probar una copia de la web; «de tu contenido», de lo que ya tiene escrito.",
+    "",
+    ...elegidas.map((i) => `- **${nombreEnElPanel(textoPanel, reglas[i])}**: ${reglaLegible(reglas[i])} (${reglas[i].origen === "datos de la web" ? "de tu contenido" : "medida"}: ${razonClara(reglas[i].porque)})`),
+    "",
+    "</details>",
+  ];
 }

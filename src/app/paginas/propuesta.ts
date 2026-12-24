@@ -106,7 +106,7 @@ export function cabezaPropuesta(w: Web, p: Propuesta): Html {
 
 const pintarCambios = (c: Cambios): Html => html`
   ${c.textos.length ? html`<h2>Qué cambia</h2><dl class="que-vuelve">${c.textos.slice(0, 30).map((t) => html`<div><dt>${ruta(t.campo)}</dt><dd><span class="antes">${t.antes}</span><span class="nota">pasa a</span><strong>${t.despues}</strong></dd></div>`)}</dl>${c.textos.length > 30 ? html`<p class="nota">Y ${c.textos.length - 30} más.</p>` : ""}` : ""}
-  ${c.grupos.length ? html`<h2>${c.textos.length ? "También toca" : "Qué toca"}</h2><ul class="grupos-propuesta">${c.grupos.map((g) => html`<li><details><summary>${g.que} <span class="nota">${cuantos(g.archivos.length, "archivo", "archivos")}</span></summary><ul>${g.archivos.map((a) => html`<li><code>${a}</code></li>`)}</ul></details></li>`)}</ul>` : ""}`;
+  ${c.grupos.length ? html`<details class="plegado"><summary>${c.textos.length ? "Otros archivos que toca" : "Archivos que toca"} <span class="nota">${c.grupos.reduce((n, g) => n + g.archivos.length, 0)}</span></summary><ul class="grupos-propuesta">${c.grupos.map((g) => html`<li><details><summary>${g.que} <span class="nota">${cuantos(g.archivos.length, "archivo", "archivos")}</span></summary><ul>${g.archivos.map((a) => html`<li><code>${a}</code></li>`)}</ul></details></li>`)}</ul></details>` : ""}`;
 
 export async function paginaPropuesta(w: Web, numero: number, hecho?: () => Promise<Propuesta>): Promise<{ html: string; estado?: number } | undefined> {
   if (!w.repo) return undefined;

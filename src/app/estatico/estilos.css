@@ -1722,3 +1722,27 @@ input[type=checkbox]:disabled { opacity: .45; cursor: default; }
   /* Lo que llega después que la pantalla no aparece de golpe */
   .repositorios li { animation: aparecer .2s backwards; }
 }
+
+/* Leída por primera vez (24-12, ronda 30): lo que sobra se pliega y los bloques de color pasan a ser una franja */
+.resumen-estado:not(.webs-nuevas), .alerta { margin-top: 16px; padding: 10px 16px; gap: 8px 14px; }
+.resumen-icono { width: 32px; height: 32px; } .resumen-icono svg { width: 17px; height: 17px; }
+.resumen-estado h2, .alerta h2 { font-size: 18px; }
+.resumen-cifras b { font-size: 26px; } .webs-nuevas .resultado-cifra b { color: var(--texto); font-size: 40px; }
+.como-cifra b { font-size: 28px; color: var(--texto); } .como li { padding: 16px 20px 18px; } .como strong { margin-bottom: 4px; font-size: 17px; } .como-cifra { padding-top: 12px; }
+@media (min-width: 641px) { .herramienta h3, .herramientas.de-7 li:first-child h3 { margin: 14px 16px 2px; } .herramienta > p, .herramientas.de-7 li:first-child .herramienta > p { margin: 0 16px 14px; } }
+.texto-propuesta details { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--linea-fuerte); } .texto-propuesta details summary { color: var(--suave); cursor: pointer; } .texto-propuesta details ul { font-size: 14px; color: var(--suave); }
+/* El nombre de un dato: se copia al pulsarlo */
+.copiar { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px 0 4px; border: 1px solid var(--linea-fuerte); border-radius: 8px; background: none; color: var(--suave); font: inherit; font-size: 13px; cursor: pointer; transition: border-color .15s, color .15s; }
+.copiar:hover { border-color: var(--control); color: var(--texto); } .copiar code { color: var(--texto); } .copiar.copiado { border-color: var(--bien); color: var(--bien); }
+.datos-correo div { grid-template-columns: 236px minmax(0, 1fr); align-items: center; }
+.puesta details details { margin: 0 0 14px; } .puesta details details > summary::before { content: ""; } .puesta details details > summary { display: flex; gap: 10px; padding: 0; min-height: 32px; font-size: 14px; color: var(--suave); } .puesta details details > .datos-correo { margin-top: 8px; }
+/* Cuánto llevas: un tramo por paso */
+.puesta-avance { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 0 0 14px; } .puesta-avance i { height: 4px; border-radius: 2px; background: var(--linea-fuerte); }
+.puesta-avance .hecho { background: var(--bien); } .puesta-avance .ahora { background: var(--neon); }
+@media (prefers-reduced-motion: no-preference) {
+  .puesta-avance :is(.hecho, .ahora) { transform-origin: left; animation: crecer .4s cubic-bezier(.2, .8, .3, 1) both; } .puesta-avance i:nth-child(2) { animation-delay: .06s; } .puesta-avance i:nth-child(3) { animation-delay: .12s; } .puesta-avance i:nth-child(4) { animation-delay: .18s; } .puesta-avance i:nth-child(5) { animation-delay: .24s; } .puesta-avance i:nth-child(6) { animation-delay: .3s; }
+  .copiado code { animation: brotar .25s ease-out; }
+}
+@media (max-width: 860px) { .resumen-estado:not(.webs-nuevas), .alerta { padding: 12px 14px; } .resumen-estado:not(.webs-nuevas) { grid-template-columns: 32px minmax(0, 1fr); } .resumen-estado h2, .alerta h2 { font-size: 17px; } }
+@media (max-width: 600px) { .datos-correo div { grid-template-columns: minmax(0, 1fr); } }
+@media (hover: none) { .copiar { min-height: 44px; } }

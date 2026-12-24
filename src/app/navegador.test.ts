@@ -179,3 +179,23 @@ test("navegador: si un botón tarda, sale la pantalla de espera diciendo qué se
     assert.equal(await page.locator(".espera").count(), 0, "en la pantalla nueva ya no está");
   });
 });
+
+test("navegador: lo primero que se ve es lo guardado; si GitHub trae algo nuevo, la pantalla se pone al día sola una vez, salvo que ya la estés usando", async () => {
+  await conApp(async (base, b) => {
+    for (const usando of [false, true]) {
+      const page = await b.newPage({ viewport: PANTALLAS.ordenador });
+      let veces = 0;
+      await page.route(base + "/pendiente", async (r) => {
+        const x = await r.fetch();
+        const texto = await x.text();
+        await r.fulfill({ response: x, body: ++veces === 1 ? texto : texto.replace(/<h1>Pendiente/, "<h1>Pendiente, al día") });
+      });
+      await page.goto(base + "/pendiente");
+      assert.equal(await page.locator("h1").innerText(), "Pendiente");
+      if (usando) await page.locator("main").click({ position: { x: 5, y: 5 } });
+      await page.waitForTimeout(3200);
+      assert.equal(await page.locator("h1").innerText(), usando ? "Pendiente" : "Pendiente, al día");
+      await page.close();
+    }
+  });
+});

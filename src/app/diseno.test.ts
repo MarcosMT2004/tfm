@@ -241,9 +241,9 @@ test("los avisos que se van solos esperan si el ratón está encima o la pestañ
 
 test("Pendiente: el bloque de arriba va del color de lo más urgente", async () => {
   const { resumenPendiente } = await import("./paginas/bandeja.js");
-  assert.match(String(resumenPendiente(1, 2, 3)), /resumen-mal[^]*1 cosa para ahora/);
-  assert.match(String(resumenPendiente(0, 2, 3)), /resumen-aviso[^]*Nada urgente/);
-  assert.match(String(resumenPendiente(0, 0, 3)), /resumen-bien[^]*Nada urgente/);
+  assert.match(String(resumenPendiente(1, 2)), /resumen-mal[^]*1 cosa para ahora/);
+  assert.match(String(resumenPendiente(0, 2)), /resumen-aviso[^]*Nada urgente/);
+  assert.match(String(resumenPendiente(0, 0)), /resumen-bien[^]*Nada urgente/);
 });
 
 test("Mis webs: una web a la que solo falta dar permiso no parece un fallo, pero tampoco se da por buena", async () => {
@@ -264,12 +264,12 @@ test("Pendiente: poner al día, reglas y vistos buenos no son avisos de fallo", 
   const salud = comprobaciones(e);
   assert.deepEqual(salud.map((c) => c.tono), ["acento", "bien", "acento"]);
   assert.match(String(bloqueFicha(salud)), /resumen-bien[^]*Todo en orden[^]*2 mejoras/);
-  assert.match(String(resumenPendiente(1, 0, 0, [], false)), /resumen-marca[^]*espera/, "un visto bueno: te toca a ti, pero no hay nada roto");
+  assert.match(String(resumenPendiente(1, 0, [], false)), /resumen-marca[^]*espera/, "un visto bueno: te toca a ti, pero no hay nada roto");
 });
 
 test("Pendiente: si una web no se puede leer, lo dice y no sale en verde", async () => {
   const { resumenPendiente } = await import("./paginas/bandeja.js");
-  assert.match(String(resumenPendiente(0, 0, 3, ["Tierra Llana"])), /resumen-aviso[^]*No se ha podido mirar Tierra Llana/);
+  assert.match(String(resumenPendiente(0, 0, ["Tierra Llana"])), /resumen-aviso[^]*No se ha podido mirar Tierra Llana/);
 });
 
 test("ficha sin cambios del cliente: el bloque dice lo peor que hay, no solo que está activo", async () => {

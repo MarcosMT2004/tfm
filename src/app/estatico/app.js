@@ -272,6 +272,7 @@ function aviso(texto) {
     d.querySelector("button").addEventListener("click", () => location.reload());
     document.body.append(d);
   }
+  addEventListener("puesta-al-dia", () => (firma = undefined, mirar())); // lo nuevo ya se ve: no hace falta avisar
   mirar();
   setInterval(mirar, 60 * 1000);
 })();
@@ -362,21 +363,32 @@ setInterval(() => {
 // Lo que cambia solo mientras se mira (una propuesta que GitHub está probando): se vuelve a leer cada pocos segundos y
 // solo se toca la pantalla si algo es distinto. Lo que la persona haya desmarcado se respeta.
 {
+  /** Vuelve a leer esta pantalla y, si algo es distinto, lo cambia. Dice si ha cambiado. */
+  const releer = async (sigueValiendo = () => true) => {
+    const r = await fetch(location.pathname + location.search).then((x) => (x.ok ? x.text() : "")).catch(() => "");
+    const pagina = new DOMParser().parseFromString(r, "text/html");
+    const main = document.querySelector("main"), nuevo = pagina.querySelector("main");
+    const sinHora = (m) => m.textContent.replace(/hace \d+ \w+|ahora mismo/g, "").replace(/\s+/g, " ");
+    if (!nuevo || !sigueValiendo() || sinHora(nuevo) === sinHora(main)) return false;
+    const quitadas = [...main.querySelectorAll("input[type=checkbox]:not(:checked, :disabled)")].map((c) => c.name);
+    main.replaceChildren(...nuevo.childNodes);
+    for (const c of main.querySelectorAll("input[type=checkbox]")) if (quitadas.includes(c.name)) c.checked = false;
+    // el menú también dice cómo está cada web
+    for (const q of [".menu", ".lateral-webs"]) document.querySelector(q)?.replaceChildren(...(pagina.querySelector(q)?.childNodes ?? []));
+    return true;
+  };
   const alDia = async () => {
     const viejo = document.querySelector("[data-al-dia]");
     if (!viejo) return;
-    if (!document.hidden && !document.querySelector("[aria-busy=true]")) {
-      const r = await fetch(location.pathname + location.search).then((x) => (x.ok ? x.text() : "")).catch(() => "");
-      const main = document.querySelector("main"), nuevo = new DOMParser().parseFromString(r, "text/html").querySelector("main");
-      const sinHora = (m) => m.textContent.replace(/hace \d+ \w+|ahora mismo/g, "").replace(/\s+/g, " ");
-      if (nuevo && sinHora(nuevo) !== sinHora(main)) {
-        const quitadas = [...main.querySelectorAll("input[type=checkbox]:not(:checked, :disabled)")].map((c) => c.name);
-        main.replaceChildren(...nuevo.childNodes);
-        for (const c of main.querySelectorAll("input[type=checkbox]")) if (quitadas.includes(c.name)) c.checked = false;
-      }
-    }
+    if (!document.hidden && !document.querySelector("[aria-busy=true]")) await releer();
     setTimeout(alDia, viejo.dataset.alDia * 1000);
   };
+  // Las pantallas que dicen cómo están las webs salen al momento con lo guardado, y GitHub contesta después. Se miran
+  // otra vez a los 2 segundos: si no, se podía ver «Todo en orden» con un cambio recién frenado. Si ya se está usando, no se toca.
+  let usando = false;
+  for (const que of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(que, () => (usando = true), { passive: true, once: true });
+  if (/^\/(pendiente|web\/[\w-]+)?$/.test(location.pathname))
+    setTimeout(async () => !usando && !document.hidden && (await releer(() => !usando)) && dispatchEvent(new Event("puesta-al-dia")), 2000);
   addEventListener("DOMContentLoaded", () => setTimeout(alDia, (document.querySelector("[data-al-dia]")?.dataset.alDia ?? 0) * 1000));
 }
 
@@ -409,6 +421,18 @@ addEventListener("click", (e) => {
     c.value = v;
   }
   f.presentacion?.dispatchEvent(new Event("input", { bubbles: true })); // rehace la vista previa
+});
+
+// Un nombre que hay que llevar a otra página (los datos del correo): se copia al pulsarlo
+addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-copiar]");
+  if (!b) return;
+  const dice = b.querySelector("span");
+  const bien = await navigator.clipboard.writeText(b.dataset.copiar).then(() => true, () => false);
+  if (!bien) getSelection().selectAllChildren(b.querySelector("code")); // sin permiso para copiar: queda marcado
+  b.classList.toggle("copiado", bien);
+  dice.textContent = bien ? "Copiado" : "Cópialo con Ctrl+C";
+  setTimeout(() => (b.classList.remove("copiado"), (dice.textContent = "Copiar")), 1800);
 });
 
 // «Lo que falta del cliente»: copia el mensaje y luego apunta que se ha pedido hoy

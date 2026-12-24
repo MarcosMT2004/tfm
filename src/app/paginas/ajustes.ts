@@ -15,14 +15,13 @@ async function leer(repo: string, fresco: boolean) {
 const casilla = (nombre: string, puesta: boolean, titulo: string, nota: string) =>
   html`<label class="casilla"><input type="checkbox" name="${nombre}" value="si"${crudo(puesta ? " checked" : "")}><span>${titulo}<small>${nota}</small></span></label>`;
 
-/** El formulario, o nada si no se han podido leer los archivos de la web. */
-export async function formularioAjustes(w: Web): Promise<Html> {
+/** El formulario, o nada si no se han podido leer los archivos de la web. `plegado`: mientras falten pasos, no se pone en medio. */
+export async function formularioAjustes(w: Web, plegado = false): Promise<Html> {
   const hoy = w.repo && (await leer(w.repo, false).catch(() => undefined));
   if (!hoy) return html``;
   const a = leerAjustes(hoy.config, hoy.flujo, hoy.informe);
   const campos = (palabras: string[]) => (hoy.panel ? camposDe(hoy.panel, palabras) : 0);
-  return html`<h2 id="ajustes">Cómo quieres que trabaje</h2>
-    <form class="ajustes" method="post" action="/web/${w.id}/ajustes">
+  const formulario = html`<form class="ajustes" method="post" action="/web/${w.id}/ajustes">
       <fieldset><legend>Enséñamelo antes de publicarlo</legend>
         <p class="nota">Estos cambios no rompen nada, pero esperan a que les des el visto bueno.</p>
         ${GRUPOS_DELICADOS.map((g) => {
@@ -43,6 +42,9 @@ export async function formularioAjustes(w: Web): Promise<Html> {
       </fieldset>
       <div class="acciones"><button class="boton boton-principal" type="submit">Guardar los ajustes</button></div>
     </form>`;
+  return plegado
+    ? html`<details class="plegado" id="ajustes"><summary>Cómo quieres que trabaje <span class="nota">Opcional: ya viene listo para funcionar</span></summary>${formulario}</details>`
+    : html`<h2 id="ajustes">Cómo quieres que trabaje</h2>${formulario}`;
 }
 
 export async function guardarAjustes(w: Web, v: Record<string, string>): Promise<string | { redirigir: string }> {
