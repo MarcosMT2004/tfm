@@ -7,7 +7,7 @@ PARA EMPEZAR
      Windows   abrir-guardian.cmd
      Mac       abrir-guardian.command
      Linux     ./abrir-guardian.command  en una terminal
-   La primera vez se instala sola: baja unos 300 MB y tarda unos minutos.
+   La primera vez se instala sola: tarda unos minutos y ocupa unos 400 MB.
 3. Se abre en tu navegador. La propia app te dice qué hacer: primero puedes probarla con una web de
    ejemplo, y luego conectas tu GitHub y añades tu primera web.
 
