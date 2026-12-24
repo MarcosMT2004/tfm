@@ -34,7 +34,7 @@ test("problemasDelVigilante: la vigilancia lleva días sin pasar (y nunca ha pas
 
 test("problemasDelVigilante: el token caduca pronto o ya ha caducado", () => {
   const pronto = problemasDelVigilante({ ahora: AHORA, vigilancia: { fecha: "2027-01-20T06:00:00Z" }, caducaToken: new Date("2027-01-29T10:00:00Z") });
-  assert.match(pronto[0].que, /Tu token de GitHub caduca en 9 días/);
+  assert.match(pronto[0].que, /Tu clave de GitHub caduca en 9 días/);
   assert.equal(pronto[0].urgencia, 2);
   assert.equal(problemasDelVigilante({ ahora: AHORA, vigilancia: { fecha: "2027-01-20T06:00:00Z" }, caducaToken: new Date("2027-01-21T10:00:00Z") })[0].urgencia, 1, "mañana: urgente");
   assert.equal(problemasDelVigilante({ ahora: AHORA, vigilancia: { fecha: "2027-01-20T06:00:00Z" }, caducaToken: new Date("2027-03-01") }).length, 0);

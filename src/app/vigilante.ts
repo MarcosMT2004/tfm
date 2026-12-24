@@ -46,8 +46,8 @@ export function problemasDelVigilante(o: { ahora: Date; vigilancia?: { fecha: st
     if (quedan <= 14)
       ps.push({
         urgencia: quedan <= 3 ? 1 : 2,
-        que: quedan <= 0 ? "Tu token de GitHub ha caducado: la app ya no puede leer tus webs" : `Tu token de GitHub caduca en ${quedan} ${quedan === 1 ? "día" : "días"}: luego la app no podrá leer tus webs ni deshacer`,
-        hacer: "Hazte uno nuevo en GitHub (Settings → Developer settings) y ponlo en «Conexión con GitHub»",
+        que: quedan <= 0 ? "Tu clave de GitHub ha caducado: la app ya no puede leer tus webs" : `Tu clave de GitHub caduca en ${quedan} ${quedan === 1 ? "día" : "días"}: luego la app no podrá leer tus webs ni deshacer`,
+        hacer: "Hazte una nueva en GitHub (Settings → Developer settings) y ponla en «Conexión con GitHub»",
         enlace: "/token",
       });
   }

@@ -60,6 +60,6 @@ export const dadoPorBueno = (w: Web) => (que: string) => estaAceptado(w.id, { gr
 /** Lo que se enseña si una propuesta no sale. Casi siempre es que al token le falta permiso (GitHub contesta 401, 403 o 404). */
 export function noSePudoProponer(err: any, titulo: string, volver: [string, string]): Html {
   return err instanceof ErrorGitHub && [403, 404].includes(err.estado) && !err.hasta
-    ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio.", ["/token", "Cambiar el token"], err.message)
+    ? fallo("GitHub no deja proponer el cambio", "La clave necesita permiso de escritura en «Contents», «Pull requests» y «Workflows» de este repositorio.", ["/token", "Cambiar la clave"], err.message)
     : fallo(titulo, enClaro(err), volver, err.message === enClaro(err) ? undefined : err.message);
 }

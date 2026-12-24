@@ -145,7 +145,7 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
         if (panel) e.reglasSinPoner = reglas.filter((r) => !reglaPuesta(panel, r)).length;
       }
     } catch (err: any) {
-      e.errorGitHub = token() ? explicarErrorGitHub(err, web.repo) : "Sin token de GitHub: solo se ven los datos locales";
+      e.errorGitHub = token() ? explicarErrorGitHub(err, web.repo) : "Sin conectar GitHub: solo se ven los datos locales";
       e.errorGitHubTecnico = String(err?.message ?? err);
       e.sinPermiso = err?.estado === 404;
     }
@@ -169,8 +169,8 @@ export async function estadoWeb(web: Web, conHistorial = true): Promise<EstadoWe
 export function explicarErrorGitHub(err: unknown, repo: string): string {
   const estado = err instanceof ErrorGitHub ? err.estado : undefined;
   if (estado === 0) return "Modo sin internet: se enseña lo último que se guardó";
-  if (estado === 404) return `GitHub no encuentra «${repo}»: o el nombre está mal o el token no tiene permiso para ver ese repositorio`;
-  if (estado === 401) return "El token de GitHub no vale (caducado o borrado): pon uno nuevo";
+  if (estado === 404) return `GitHub no encuentra «${repo}»: o el nombre está mal o la clave no tiene permiso para ver ese repositorio`;
+  if (estado === 401) return "La clave de GitHub no vale (caducada o borrada): pon una nueva";
   const hasta = err instanceof ErrorGitHub ? err.hasta : undefined;
   if (hasta) return `GitHub no deja preguntar más por ahora: vuelve a las ${hasta.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
   if (estado === 403 || estado === 429) return "GitHub no deja leer ahora (demasiadas peticiones seguidas o falta un permiso): prueba en unos minutos";
@@ -190,7 +190,7 @@ export function avisoGitHub(estados: EstadoWeb[]): { tipo: "nada" | "sin-token" 
   const conRepo = estados.filter((e) => e.web.tipo !== "ajena");
   const webs = conRepo.filter((e) => e.errorGitHub);
   if (!webs.length) return { tipo: "nada", webs };
-  if (webs.some((e) => e.errorGitHub!.startsWith("Sin token"))) return { tipo: "sin-token", webs };
+  if (webs.some((e) => e.errorGitHub!.startsWith("Sin conectar"))) return { tipo: "sin-token", webs };
   return { tipo: webs.length === conRepo.length ? "todas" : "algunas", webs };
 }
 

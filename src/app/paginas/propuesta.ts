@@ -118,7 +118,7 @@ export async function paginaPropuesta(w: Web, numero: number, hecho?: () => Prom
     return { html: ficha(await estadoWeb(w, false), undefined, html`${cabezaPropuesta(w, p)}${cambios ? html`${texto && !cambios.textos.length ? html`<section class="texto-propuesta">${markdown(texto)}</section>` : ""}${pintarCambios(cambios)}` : ""}`, titulo) };
   } catch (e: any) {
     const volver = `/web/${w.id}/propuesta/${numero}`;
-    const cuerpo = e instanceof ErrorGitHub && e.estado === 404 && !e.alEscribir ? fallo("No se encuentra esa propuesta", "Puede que se haya borrado, o que el token no vea este repositorio.", ["/propuestas", "Ver las que hay"]) : noSePudo("No se ha podido", e, hecho ? volver : "/propuestas");
+    const cuerpo = e instanceof ErrorGitHub && e.estado === 404 && !e.alEscribir ? fallo("No se encuentra esa propuesta", "Puede que se haya borrado, o que la clave no vea este repositorio.", ["/propuestas", "Ver las que hay"]) : noSePudo("No se ha podido", e, hecho ? volver : "/propuestas");
     return { estado: 400, html: ficha(await estadoWeb(w, false), undefined, cuerpo, titulo) };
   }
 }

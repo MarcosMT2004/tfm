@@ -5,7 +5,7 @@ import { ponerDatos, queTrae } from "../llevar-datos.js";
 import { html, pagina, punto, type Html } from "../vista.js";
 
 const ENLACE =
-  "https://github.com/settings/personal-access-tokens/new?name=App%20del%20Guardi%C3%A1n&description=App%20del%20TFM%3A%20lee%20y%20propone%20cambios%20con%20pull%20requests&actions=write&contents=write&pull_requests=write&workflows=write&metadata=read&expires_in=365";
+  "https://github.com/settings/personal-access-tokens/new?name=App%20del%20Guardi%C3%A1n&description=App%20del%20Guardi%C3%A1n%3A%20lee%20y%20propone%20cambios%20con%20pull%20requests&actions=write&contents=write&pull_requests=write&workflows=write&metadata=read&expires_in=365";
 
 /** Traer los datos de otro ordenador: primero se enseña qué viene; con «si», se pone. */
 export function traerDatos(v: Record<string, string>): string {
@@ -23,7 +23,7 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }, trae?: 
   const t = token();
   const deDonde = t ? (process.env.GITHUB_TOKEN || process.env.GH_TOKEN ? "de la variable GITHUB_TOKEN" : "guardado en este ordenador") : "";
   return pagina({
-    titulo: "Token de GitHub",
+    titulo: "Conexión con GitHub",
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
         <h1>Conexión con GitHub</h1>
@@ -33,10 +33,10 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }, trae?: 
       ${mensaje?.error ? html`<p class="error">${mensaje.error}</p>` : ""}
       <div class="rejilla-2">
         <div>
-          <h2 style="margin-top:0">1. Crea el token en GitHub</h2>
+          <h2 style="margin-top:0">1. Crea una clave en GitHub</h2>
           <ol class="lista-pasos">
             <li>Abre <a href="${ENLACE}" target="_blank" rel="noopener">esta página de GitHub</a> (ya viene rellena).</li>
-            <li>En «Repository access» elige <strong>All repositories</strong>.</li>
+            <li>En «Repository access» elige <strong>Only select repositories</strong> y marca las webs de tus clientes. Con <strong>All repositories</strong> no tendrás que volver cuando hagas otra, pero la clave llega a todo.</li>
             <li>Comprueba que en «Permissions» salen <strong>Actions</strong>, <strong>Contents</strong>, <strong>Pull requests</strong> y <strong>Workflows</strong> como <strong>Read and write</strong>. Con solo lectura, la app enseña todo pero no puede proponer instalaciones, actualizaciones ni reglas.</li>
             <li>Pulsa <strong>Generate token</strong> y copia el texto que empieza por <code>github_pat_</code>.</li>
           </ol>
@@ -45,20 +45,20 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }, trae?: 
           <h2 style="margin-top:0">2. Pégalo aquí</h2>
           <form class="formulario" method="post" action="/token">
             <div class="campo">
-              <label for="token">Token</label>
+              <label for="token">La clave</label>
               <input type="password" id="token" name="token" required autocomplete="off" spellcheck="false" placeholder="github_pat_…">
               <div class="ayuda">Se guarda solo en este ordenador, en <code>${ARCHIVO_TOKEN}</code>, y no se sube a GitHub.</div>
             </div>
             <div class="acciones"><button class="boton boton-principal" type="submit">Guardar y comprobar</button></div>
           </form>
-          <p class="nota" style="margin-top:16px">${t ? html`Ahora mismo la app usa un token ${deDonde}.` : "Ahora mismo la app no tiene token."}</p>
+          <p class="nota" style="margin-top:16px">${t ? html`Ahora mismo la app usa la clave ${deDonde.replace("guardado","guardada")}.` : "Todavía no hay ninguna."}</p>
         </div>
       </div>
       <h2 id="otro-ordenador">Llevar tus datos a otro ordenador</h2>
-      <p class="nota">Clientes, precios, firma, maquetas y lo demás que apuntas en las herramientas solo está en este ordenador. Descárgalo aquí y suéltalo en esta misma pantalla del otro. El token no va dentro: cada ordenador lleva el suyo.</p>
+      <p class="nota">Clientes, precios, firma, maquetas y lo demás que apuntas en las herramientas solo está en este ordenador. Descárgalo aquí y suéltalo en esta misma pantalla del otro. La clave de GitHub no va dentro: cada ordenador lleva la suya.</p>
       ${trae ?? html`<form class="llevar-datos" method="post" action="/datos/traer" data-hoja data-maximo="60"><input type="hidden" name="archivo"><a class="boton boton-principal" href="/datos/mis-datos.zip" download>Descargar mis datos</a><label class="soltar"><input type="file" accept=".zip"><span><strong>Suelta aquí el .zip</strong> del otro ordenador</span></label></form>`}
       <h2 id="sin-internet">Modo sin internet</h2>
-      <p class="nota">Para enseñar la app sin depender de la wifi ni de GitHub (por ejemplo, en la defensa del TFM): se ve lo último que se guardó en este ordenador. Ábrela antes con internet y recorre las pantallas que vayas a enseñar.</p>
+      <p class="nota">Para enseñar la app sin depender de la wifi ni de GitHub (por ejemplo, en una reunión): se ve lo último que se guardó en este ordenador. Ábrela antes con internet y recorre las pantallas que vayas a enseñar.</p>
       <form method="post" action="/sin-internet">
         ${modoSinInternet()
           ? html`<p>${punto("aviso")}<strong>Activado.</strong> La app no llama a GitHub.</p><input type="hidden" name="activar" value="no"><button class="boton" type="submit">Volver a conectar</button>`

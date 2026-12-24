@@ -43,7 +43,7 @@ export function pendientes(estados: EstadoWeb[]): Pendiente[] {
     // lo que añaden otras comprobaciones (publicación fallida, más frágil…) llega ya calculado en pendientesExtra
     for (const x of e.pendientesExtra ?? []) ps.push({ web: w, ...x, ...(x.arreglo === "guardian" ? actualizarGuardian(e, x.hacer) : {}) });
     const yaSale = e.pendientesExtra?.some((x) => x.arreglo === "guardian"); // el mismo arreglo no se pide dos veces
-    if (e.sinPermiso) ps.push({ web: w, urgencia: 3, que: "Conéctala para ver aquí sus cambios", hacer: `En GitHub, marca «${w.repo?.split("/")[1]}» en el token de la app`, enlace: "https://github.com/settings/personal-access-tokens" });
+    if (e.sinPermiso) ps.push({ web: w, urgencia: 3, que: "Conéctala para ver aquí sus cambios", hacer: `En GitHub, marca «${w.repo?.split("/")[1]}» en la clave de la app`, enlace: "https://github.com/settings/personal-access-tokens" });
     const proteger = w.tipo === "prueba" ? 3 : 2; // en una web de pruebas no hay cliente que proteger
     if (e.repo && !e.repo.guardianInstalado && e.instalar) ps.push({ web: w, urgencia: proteger, puesta: true, que: "Falta poner el Guardián", hacer: "La app te lleva paso a paso", enlace: `${base}/instalar` });
     // lo que preparó la app y nadie ha aceptado: antes solo se veía en GitHub y se quedaba olvidado

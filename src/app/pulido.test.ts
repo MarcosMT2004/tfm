@@ -59,7 +59,7 @@ test("servidor: «¿Acertó el Guardián?» no deja marcar un cambio que no est�
 
 test("explicarErrorGitHub: dice en palabras normales qué pasa y qué hacer", () => {
   assert.match(explicarErrorGitHub(new ErrorGitHub(404, "GitHub respondió 404 a /repos/a/b"), "a/b"), /no encuentra «a\/b».*permiso/);
-  assert.match(explicarErrorGitHub(new ErrorGitHub(401, "x"), "a/b"), /token.*no vale/);
+  assert.match(explicarErrorGitHub(new ErrorGitHub(401, "x"), "a/b"), /clave.*no vale/);
   assert.match(explicarErrorGitHub(new ErrorGitHub(403, "x"), "a/b"), /no deja/);
   assert.match(explicarErrorGitHub(new TypeError("fetch failed"), "a/b"), /internet/);
   assert.match(explicarErrorGitHub(new ErrorGitHub(0, "Modo sin internet: solo se enseña lo que ya estaba guardado"), "a/b"), /sin internet/i);
@@ -72,7 +72,7 @@ test("avisoGitHub: si solo falla una web, se dice cuál y no se tapa el resto", 
   assert.equal(una.tipo, "algunas");
   assert.deepEqual(una.webs.map((w) => w.web.nombre), ["Tierra Llana"]);
   assert.equal(avisoGitHub([e("Víctor", "no hay internet"), e("Ana", "no hay internet")]).tipo, "todas");
-  assert.equal(avisoGitHub([e("Víctor", "Sin token de GitHub: solo se ven los datos locales")]).tipo, "sin-token");
+  assert.equal(avisoGitHub([e("Víctor", "Sin conectar GitHub: solo se ven los datos locales")]).tipo, "sin-token");
 });
 
 test("colores: el texto gris se lee bien (contraste de 4,5:1 o más, WCAG AA) y --control no se usa para texto", async () => {

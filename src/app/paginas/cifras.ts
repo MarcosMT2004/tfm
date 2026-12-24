@@ -83,13 +83,14 @@ export async function cifras(): Promise<string> {
       }
 
       <section class="bloque"><h2>El Guardián en marcha</h2>
+      ${pasos.length ? "" : html`<p class="nota">${conGuardian.length ? "Aún no ha revisado ningún cambio de tus clientes." : "Cuando esté puesto en una web, aquí saldrá lo que hace con los cambios de verdad."}</p>`}
       <div class="cifras">
-        <div class="cifra"><b>${pasos.length}</b><span>${pasos.length === 1 ? "cambio revisado" : "cambios revisados"}, en ${cuantos(conGuardian.length, "web", "webs")}</span></div>
+        ${pasos.length ? html`<div class="cifra"><b>${pasos.length}</b><span>${pasos.length === 1 ? "cambio revisado" : "cambios revisados"}, en ${cuantos(conGuardian.length, "web", "webs")}</span></div>
         <div class="cifra"><b>${frenados}</b><span>${frenados === 1 ? "frenado" : "frenados"}. Publicados: ${conAviso} con aviso y ${publicados - conAviso} sin nada que decir</span></div>
-        <div class="cifra"><b>${mediana ? `${num(mediana / 60)} min` : "—"}</b><span>por cambio, normalmente (mediana)</span></div>
+        <div class="cifra"><b>${mediana ? `${num(mediana / 60)} min` : "—"}</b><span>por cambio, normalmente (mediana)</span></div>` : ""}
         ${filas.length ? html`<div class="cifra"><b>${aciertos} de ${filas.length}</b><span>casos de prueba acertados</span></div>` : ""}
       </div>
-      ${conGuardian.length ? "" : html`<p class="nota">Sin conexión con GitHub no se pueden contar. <a href="/token">Conectar</a>.</p>`}
+      ${conGuardian.length || !estados.some((e) => e.web.tipo !== "ajena") ? "" : html`<p class="nota">Sin conexión con GitHub no se pueden contar. <a href="/token">Conectar</a>.</p>`}
       ${(() => {
         const u = usoReal(pasos.map(({ e, p }) => ({ web: e.web.id, paso: p })), leerMarcas());
         if (!u.frenados && !u.conAvisos) return "";

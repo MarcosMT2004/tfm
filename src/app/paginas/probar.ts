@@ -69,7 +69,7 @@ export function formularioProbar(webId?: string, error?: string, valores: Record
       <div class="probar-columnas"><div>
       ${
         !webs.length
-          ? vacio("No hay ninguna copia donde probar", "Las pruebas se hacen en una copia de la web, y en este ordenador no hay ninguna. Al añadir una web se hace sola.", ["/anadir", "Añadir web"], "sin-copia")
+          ? vacio("Pruébalo con un bar inventado", "Aquí harás cambios en una copia de tus webs, y todavía no hay ninguna. Mientras tanto, rompe la de este bar.", ["/herramientas/demo?prueba=foto", "Probar con el bar"], "sin-copia")
           : html`
         <nav class="elegir-web" aria-label="Elige una web">${webs.map((x) => html`<a href="/probar?web=${x.id}"${crudo(x.id === w?.id ? ' aria-current="true"' : "")}>${inicial(x.nombre)}${x.nombre}</a>`)}</nav>
         ${w ? "" : html`<p class="nota">Elige en qué web quieres probar.</p>`}

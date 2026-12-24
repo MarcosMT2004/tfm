@@ -37,9 +37,9 @@ export const sinWebs = () => vacio("Aún no hay ninguna web", "Añade una web co
 
 /** Lo que falla al hablar con GitHub, dicho siempre igual. */
 export function noSePudo(titulo: string, e: any, volver: string): Html {
-  if (e instanceof ErrorGitHub && e.estado === 401) return fallo(titulo, `${enClaro(e)}.`, ["/token", "Cambiar el token"], e.message);
+  if (e instanceof ErrorGitHub && e.estado === 401) return fallo(titulo, `${enClaro(e)}.`, ["/token", "Cambiar la clave"], e.message);
   return e instanceof ErrorGitHub && e.estado === 403 && e.alEscribir && !e.hasta
-    ? fallo("GitHub no deja proponer el cambio", "El token necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar el token"], e.message)
+    ? fallo("GitHub no deja proponer el cambio", "La clave necesita permiso de escritura en «Contents» y «Pull requests» de este repositorio.", ["/token", "Cambiar la clave"], e.message)
     : e instanceof ErrorGitHub && e.estado !== 200 ? fallo(titulo, `${enClaro(e).replace(/\.$/, "")}.`, [volver, "Volver"], e.message)
     : fallo(titulo, enClaro(e), [volver, "Volver"]);
 }

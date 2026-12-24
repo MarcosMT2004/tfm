@@ -37,5 +37,5 @@ test("problemasDeLaVigilancia: flujo apagado por GitHub y token que caduca (leí
   const ps = await problemasDeLaVigilancia();
   assert.match(ps[0].que, /GitHub ha apagado la vigilancia diaria porque el repositorio lleva 60 días sin cambios/);
   assert.equal(ps[0].enlace, "https://github.com/prueba-ronda6/tfm/actions/workflows/vigilar.yml");
-  assert.match(ps[1].que, /Tu token de GitHub caduca en 5 días/);
+  assert.match(ps[1].que, /Tu clave de GitHub caduca en 5 días/);
 });

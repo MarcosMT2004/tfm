@@ -41,6 +41,7 @@ export const fotoDemo = (nombre: string): Buffer | undefined => {
 const FOTOS: [string, string][] = [["/img/subidas/bodegon.jpg", "El bodegón de siempre"], ["/img/subidas/IMG_2041.jpg", "IMG_2041.jpg (ya borrada)"]];
 
 // Cosas que hacen los clientes de verdad (salen del estudio de cambios reales y del Cliente Torpe)
+const PRUEBAS: Record<string, Record<string, string>> = { foto: { foto: FOTOS[1][0] } }; // con lo que puede llegar ya puesto desde la bienvenida
 const TRASTADAS: [string, Record<string, string>][] = [
   ["Un nombre muy largo", { titulo: "Restaurante Casa Olmo de Madridejos" }],
   ["Una foto que ya no está", { foto: FOTOS[1][0] }],
@@ -50,9 +51,9 @@ const TRASTADAS: [string, Record<string, string>][] = [
   ["Un cambio normal", { lema: "Cocina manchega y vinos de aquí" }],
 ];
 
-export function paginaDemo(error?: string, escrito?: Record<string, string>): string {
+export function paginaDemo(error?: string, escrito?: Record<string, string>, prueba = ""): string {
   const hoy = deLaWeb(publicada());
-  const v = escrito ?? hoy;
+  const v = escrito ?? { ...hoy, ...(Object.hasOwn(PRUEBAS, prueba) ? PRUEBAS[prueba] : {}) };
   const campo = (k: string, t: string) => html`<div class="campo"><label for="${k}">${t}</label><input type="text" id="${k}" name="${k}" value="${v[k] ?? ""}" maxlength="2000" autocomplete="off"></div>`;
   return pantalla(
     "Enséñalo",
@@ -67,18 +68,22 @@ export function paginaDemo(error?: string, escrito?: Record<string, string>): st
           ${[0, 1, 2].map((i) => html`<div class="campo-doble">${campo(`plato${i}`, `Plato ${i + 1}`)}${campo(`precio${i}`, "Precio")}</div>`)}
           ${campo("correo", "Correo")}
         </div>
-        <div><button class="boton boton-principal boton-grande" type="submit">Guardar como el cliente</button></div>
+        <p class="barra-envio"><button class="boton boton-principal boton-grande" type="submit">Guardar como el cliente</button><span class="nota">El Guardián lo revisa en unos segundos.</span></p>
       </form>
       <div class="lado-demo"><div class="hoja-previa movil-demo"><iframe title="La web del bar en un móvil" src="/herramientas/demo/vista?${new URLSearchParams(v).toString()}" sandbox></iframe></div><p class="nota">Así quedaría la web si nadie lo revisara.</p></div>
     </div>`,
   );
 }
 
+const movil = (titulo: string, d: Record<string, string>): Html => html`<figure><div class="hoja-previa movil-demo"><iframe title="${titulo}" src="/herramientas/demo/vista?${new URLSearchParams(Object.entries(d).filter(([, v]) => v !== undefined)).toString()}" sandbox tabindex="-1"></iframe></div><figcaption>${titulo}</figcaption></figure>`;
+
+/** El bar, bien o con la foto que falta: el ejemplo de la bienvenida. */
+export const movilDeEjemplo = (titulo: string, roto: boolean): Html => movil(titulo, { ...deLaWeb(publicada()), ...(roto ? PRUEBAS.foto : {}) });
+
 /** Tras la revisión, los dos móviles: lo que quería el dueño y lo que ven sus clientes. */
 export function movilesDemo(frenado: boolean): Html {
   const f = join("resultados", "tmp", "probar", "demo", "despues", "datos", "inicio.json");
   const nuevo = existsSync(f) ? deLaWeb(JSON.parse(readFileSync(f, "utf-8"))) : deLaWeb(publicada());
-  const movil = (titulo: string, d: Record<string, string>) => html`<figure><div class="hoja-previa movil-demo"><iframe title="${titulo}" src="/herramientas/demo/vista?${new URLSearchParams(Object.entries(d).filter(([, v]) => v !== undefined)).toString()}" sandbox></iframe></div><figcaption>${titulo}</figcaption></figure>`;
   return html`<div class="dos-moviles${frenado ? " con-freno" : ""}">${frenado ? html`${movil("Lo que ha guardado el dueño", nuevo)}${movil("Lo que ven sus clientes: la web sigue bien", deLaWeb(publicada()))}` : html`${movil("Antes", deLaWeb(publicada()))}${movil("Lo que ven ahora sus clientes", nuevo)}`}</div>`;
 }
 

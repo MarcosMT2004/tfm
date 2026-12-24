@@ -28,7 +28,7 @@ export function textoBoton(enlace: string): string {
   if (enlace.endsWith("#correo")) return "Ver los datos";
   if (enlace.endsWith("#tus-cambios")) return "Ver qué se rompe";
   if (enlace.startsWith("/herramientas/clientes")) return "Abrir el cliente";
-  if (enlace === "/token") return "Cambiar el token";
+  if (enlace === "/token") return "Cambiar la clave";
   if (enlace.startsWith("/cifras")) return "Ver el gasto";
   return "Abrir la ficha";
 }
@@ -96,7 +96,7 @@ export async function bandeja(): Promise<string> {
   const minutos = await minutosDelMes(estados.flatMap((e) => (e.web.repo ? [e.web.repo] : []))).catch(() => undefined);
   const aviso = minutos && avisoMinutos(minutos.total);
   // ronda 6, mejora 1: vigilar al vigilante (la vigilancia diaria y el token, para todas las webs)
-  const vigilante = await problemasDeLaVigilancia().catch(() => []);
+  const vigilante = leerWebs().length ? await problemasDeLaVigilancia().catch(() => []) : [];
   const sinLeer = estados.filter((e) => e.errorGitHub && !e.sinPermiso);
   const clientes = pendientesDeClientes(); // ronda 14: a quién toca escribir o cobrar hoy
   apuntarPendientes(...contarPendientes(ps, [...vigilante, ...clientes]));

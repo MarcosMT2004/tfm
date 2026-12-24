@@ -257,10 +257,10 @@ export function olvidarTodo() {
 /** Guarda el token en este ordenador y comprueba que GitHub lo acepta. Devuelve el usuario o un error. */
 export async function guardarToken(t: string): Promise<{ usuario?: string; error?: string }> {
   t = t.trim();
-  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) return { error: "Eso no parece un token de GitHub: empieza por «github_pat_» o «ghp_»." };
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) return { error: "Eso no parece una clave de GitHub: empieza por «github_pat_» o «ghp_»." };
   const r = await fetch(`${API}/user`, { headers: { Authorization: `Bearer ${t}`, "User-Agent": "guardian-app", Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(ESPERA) }).catch(() => undefined);
   if (!r) return { error: "No se ha podido llegar a GitHub. Mira la conexión a internet." };
-  if (r.status === 401) return { error: "GitHub dice que ese token no vale (puede que haya caducado o esté mal copiado)." };
+  if (r.status === 401) return { error: "GitHub dice que esa clave no vale (puede que haya caducado o esté mal copiada)." };
   const usuario = r.ok ? ((await r.json()) as any).login : undefined;
   mkdirSync("datos", { recursive: true });
   writeFileSync(ARCHIVO_TOKEN, t + "\n", { mode: 0o600 });
@@ -274,7 +274,7 @@ export async function guardarToken(t: string): Promise<{ usuario?: string; error
 export async function enviar(ruta: string, metodo: "POST" | "PATCH" | "PUT" | "DELETE", cuerpo?: unknown): Promise<any> {
   if (sinInternet) throw new ErrorGitHub(0, "Modo sin internet: no se puede proponer nada a GitHub");
   const t = token();
-  if (!t) throw new ErrorGitHub(401, "Hace falta un token de GitHub para proponer cambios");
+  if (!t) throw new ErrorGitHub(401, "Hace falta conectar GitHub para proponer cambios");
   const r = await llamar(ruta, {
     method: metodo,
     headers: { Accept: "application/vnd.github+json", "User-Agent": "guardian-app", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${t}`, "Content-Type": "application/json" },

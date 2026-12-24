@@ -2,7 +2,7 @@
 import type { Vigilancia } from "../../vigilar/vigilar.js";
 import { contarPendientes, pendientes } from "../bandeja.js";
 import { avisoGitHub, cambiosDelCliente, cambiosRecientes, estadoWeb, EstadoWeb, frenadosAhora } from "../estado.js";
-import { problemasDeLaVigilancia, ultimaVigilancia } from "../github.js";
+import { problemasDeLaVigilancia, token, ultimaVigilancia } from "../github.js";
 import { ARCO_GRANDE, ICONO_ORDEN } from "../iconos.js";
 import { pedirMiniatura } from "../miniatura.js";
 import { tira } from "../puerta.js";
@@ -12,6 +12,7 @@ import { apuntarPendientes, bloque, crudo, cuando, cuantos, fallo, html, Html, m
 import { filaDePendiente, filaPendiente, filasDeMejoras } from "./bandeja.js";
 import { dondeCambio, filaCambio, motivo } from "./cambio.js";
 import { pendientesDeClientes } from "./clientes.js";
+import { bienvenida } from "./bienvenida.js";
 import { botonAceptar, dadoPorBueno, DONDE_VIGILANCIA, estado } from "./ficha.js";
 
 /**
@@ -41,6 +42,10 @@ function bloqueHaHecho(webs: EstadoWeb[]): Html {
 
 export async function misWebs(): Promise<string> {
   const webs = leerWebs();
+  if (!webs.length) {
+    apuntarPendientes(...contarPendientes([], pendientesDeClientes())); // sin webs no hay nada que vigilar
+    return pagina({ titulo: "Guardián", seccion: "webs", cuerpo: bienvenida(!!token()) });
+  }
   const estados = await Promise.all(webs.map((w) => estadoWeb(w)));
   // las webs del experimento (ajenas) van en Resultados: Mis webs es para trabajar. Los clientes, delante
   const ajenas = estados.filter((e) => e.web.tipo === "ajena").length;
@@ -71,8 +76,7 @@ export async function misWebs(): Promise<string> {
       <p class="nota tras-lista">${vigilancia ? html`Las webs publicadas se vigilan cada mañana; la última vez, ${cuando(vigilancia.fecha)}. <a href="${vigilancia.url}">Ver en GitHub</a>` : "La vigilancia diaria de las webs publicadas todavía no ha dejado ningún resultado."}</p>` : ""}
       ${bloqueHaHecho(mias)}
       ${recientes.length ? html`<h2>Últimos cambios</h2><ul class="lista-cambios">${recientes.map(({ e, p }) => filaCambio(e.web, p, e.web.nombre))}</ul>` : ""}
-      ${webs.length ? "" : vacio("Todavía no hay ninguna web", "Añade la primera y el Guardián te dirá qué puede romper el cliente.", ["/anadir", "Añadir web"], "sin-webs")}
-      ${ajenas ? html`<p class="nota tras-lista">Las ${ajenas} webs del experimento del TFM están en <a href="/cifras#experimento">Resultados</a>. ¿Primera vez? <a href="/como-funciona">Cómo funciona</a>.</p>` : html`<p class="nota tras-lista"><a href="/como-funciona">Cómo funciona</a></p>`}`,
+      ${ajenas ? html`<p class="nota tras-lista">Las ${ajenas} webs del experimento están en <a href="/cifras#experimento">Resultados</a>. ¿Primera vez? <a href="/como-funciona">Cómo funciona</a>.</p>` : html`<p class="nota tras-lista"><a href="/como-funciona">Cómo funciona</a></p>`}`,
   });
 }
 

@@ -64,14 +64,14 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
         <p class="subtitulo">Se prueba en una copia, en este ordenador. La web publicada no se toca.</p>
       </div></div></div>
       ${enFila.length ? html`<p class="aviso-caja">Después: ${enFila.map((x) => x.nombre || x.origen).join(", ")}.</p>` : ""}
-      ${token() ? html`<h2>Tus webs en GitHub</h2><div data-cargar="/anadir/repositorios"><p class="nota">Buscando las que tienen panel…</p></div>` : ""}
+      ${token() ? html`<h2>Tus webs en GitHub</h2><div data-cargar="/anadir/repositorios"><p class="nota">Buscando las que tienen panel…</p></div>` : html`<p class="alerta-suave alerta-linea">${punto("acento")}<span><strong>Con GitHub conectado las eliges de una lista.</strong> Se tarda dos minutos.</span> <a class="boton" href="/token">Conectar</a></p>`}
       <details class="plegado escribir-cual"${crudo(token() && !error && !valores.origen ? "" : " open")}><summary>${token() ? "O escribe cuál" : "Escribe cuál"}</summary>
       <form class="formulario" method="post" action="/anadir" data-espera="Empezando…">
         ${error ? html`<p class="error">${error}</p>` : ""}
         <div class="campo">
           <label for="origen">Repositorio de GitHub o carpeta del ordenador</label>
           <input type="text" id="origen" name="origen" required placeholder="usuario/mi-web" value="${valores.origen ?? ""}" autocomplete="off" spellcheck="false">
-          <div class="ayuda">La web tiene que usar el panel Pages CMS.${token() ? "" : " Sin token de GitHub solo se pueden copiar repositorios públicos."}</div>
+          <div class="ayuda">La web tiene que usar el panel Pages CMS.${token() ? "" : " Sin conectar GitHub solo se pueden copiar repositorios públicos."}</div>
         </div>
         <div class="campo">
           <label for="nombre">Nombre</label>
@@ -90,7 +90,7 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
           <select id="tipo" name="tipo">
             <option value="cliente" ${valores.tipo === "cliente" || !valores.tipo ? "selected" : ""}>Web de un cliente</option>
             <option value="prueba" ${valores.tipo === "prueba" ? "selected" : ""}>Prueba</option>
-            <option value="ajena" ${valores.tipo === "ajena" ? "selected" : ""}>Web ajena (experimento del TFM)</option>
+            <option value="ajena" ${valores.tipo === "ajena" ? "selected" : ""}>Web de otra persona, solo para medir</option>
           </select>
         </div>
         <details class="plegado" ${valores.volver || valores.orden ? "open" : ""}><summary>Si la web es especial</summary>
@@ -241,11 +241,12 @@ export function paginaTarea(id: string): string | undefined {
         <h1>${t.titulo}</h1>
         <p class="subtitulo" data-estado-tarea>${t.estado === "en-curso" ? `En curso desde ${fecha(t.inicio)}. Puedes cerrar esta página: sigue en segundo plano.` : ""}</p>
       </div>
-      ${t.aviso ? html`<div class="acciones">${frenado(t) && t.webId !== "probar-demo" ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="${t.webId === "probar-demo" ? "/herramientas/demo" : `/probar?web=${t.webId.replace(/^probar-/, "")}`}">Probar otro cambio</a></div>` : ""}
+      ${t.aviso ? html`<div class="acciones">${frenado(t) && t.webId !== "probar-demo" ? html`<form method="post" action="/aprender"><input type="hidden" name="tarea" value="${t.id}"><button class="boton" type="submit" title="El Cliente Torpe probará este valor en todos los campos del mismo tipo de todas las webs">Aprender este caso</button></form>` : ""}<a class="boton" href="${t.webId === "probar-demo" ? "/herramientas/demo" : `/probar?web=${t.webId.replace(/^probar-/, "")}`}">Probar otro cambio</a>${t.webId === "probar-demo" && !leerWebs().length ? html`<a class="boton boton-principal" href="/#tus-webs">Ponlo en tus webs</a>` : ""}</div>` : ""}
       </div></div>
       ${bloqueFinal(t)}
-      ${t.estado !== "en-curso" && leerAviso(t.aviso) ? (resultadoDe(t) ? resultadoPrueba(resultadoDe(t)!) : html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>`) : ""}
-      ${t.webId === "probar-demo" && t.estado !== "en-curso" && resultadoDe(t) ? movilesDemo(resultadoDe(t)!.veredicto === "frenado") : ""}
+      ${t.webId === "probar-demo" && t.estado !== "en-curso" && resultadoDe(t)
+        ? html`<div class="fin-demo"><div>${resultadoPrueba(resultadoDe(t)!)}</div>${movilesDemo(resultadoDe(t)!.veredicto === "frenado")}</div>`
+        : t.estado !== "en-curso" && leerAviso(t.aviso) ? (resultadoDe(t) ? resultadoPrueba(resultadoDe(t)!) : html`<div class="correo" style="margin-bottom:24px"><div class="correo-cuerpo">${markdown(leerAviso(t.aviso)!)}</div></div><p class="nota">Esto es lo que recibiría el cliente. Debajo, el registro completo.</p>`) : ""}
       ${esPrueba && t.estado === "en-curso" ? html`<p class="revisando">${punto("acento")}El Guardián está revisando el cambio en una copia de la web. Suele tardar menos de un minuto.</p>` : ""}
       <ol class="pasos" ${t.pasos.length === 1 ? html`hidden` : ""}>${t.pasos.map((p, i) => html`<li data-titulo="${p.titulo}" data-estado="${estadoPaso(i)}">${punto(tono(i))}${p.titulo}</li>`)}</ol>
       ${t.estado === "en-curso" ? html`<p class="ultima-linea nota" data-ultima aria-live="off">${ultimaLinea(t)}</p>` : ""}

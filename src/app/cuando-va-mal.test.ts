@@ -77,14 +77,14 @@ test("el informe del mes no se ofrece si no se sabe qué ha cambiado el cliente"
 test("la clave caducada se dice como tal: no se piden permisos que no arreglarían nada", async () => {
   con((r) => json(r, { message: "Bad credentials" }, 401));
   const p = await paginaTiempo("ana");
-  assert.match(p, /token de GitHub no vale/);
+  assert.match(p, /clave de GitHub no vale/);
   assert.doesNotMatch(p, /permiso de escritura/);
 });
 
 test("con datos viejos en pantalla se dice por qué no llegan los nuevos, y se olvida al volver GitHub", async () => {
   con((r) => json(r, {}, 401));
   await pedirConCache("/x").catch(() => {});
-  assert.match(lineaEdad(7200, explicarErrorGitHub(falloDeGitHub(), "")), /hace 2 h.*token de GitHub no vale/s);
+  assert.match(lineaEdad(7200, explicarErrorGitHub(falloDeGitHub(), "")), /hace 2 h.*clave de GitHub no vale/s);
   con((r) => json(r, {}));
   await pedirConCache("/x");
   assert.equal(falloDeGitHub(), undefined);

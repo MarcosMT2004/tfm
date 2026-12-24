@@ -129,7 +129,7 @@ export async function proponerArreglo(w: Web, id: number): Promise<string | { re
 /** Si GitHub no lanza un flujo por algo que se arregla en otra pantalla, cuál. `noEsta`: lo que contesta si la web no lo tiene. */
 function noSePudoLanzar(err: any, w: Web, que: string, noEsta: number[]): Html | undefined {
   if (!(err instanceof ErrorGitHub)) return undefined;
-  if (err.estado === 403 && !err.hasta) return fallo(`GitHub no deja lanzar ${que}`, "El token necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar el token"], err.message);
+  if (err.estado === 403 && !err.hasta) return fallo(`GitHub no deja lanzar ${que}`, "La clave necesita permiso de escritura en «Actions» de este repositorio.", ["/token", "Cambiar la clave"], err.message);
   if (noEsta.includes(err.estado)) return fallo(`Esta web no tiene el ${que.replace("el ", "")} nuevo`, "Pon al día el Guardián de esta web (pestaña «Guardián») y vuelve a intentarlo.", [`/web/${w.id}/instalar`, "Poner al día"], err.message);
   return undefined;
 }

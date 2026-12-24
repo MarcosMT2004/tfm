@@ -275,3 +275,13 @@ Marcos: «los cuadrados que son súper grandes y súper llamativos, hacerlos un 
 - Al pasar por la tarjeta de una web, sube 2 px, la portada se acerca y su tira de cambios hace una ola.
 - Al aceptar una propuesta, la bola cruza el arco y el dibujo late una vez.
 - Mientras el Guardián revisa un cambio, la bola va hacia la puerta (`.camino`) y la pantalla se pone al día sola. Es de lo poco que se mueve en bucle: está pasando en ese momento.
+
+### La primera vez (24-12-2026, ronda 27)
+
+Quien abre la app sin webs no sabe qué hace. La primera pantalla lo enseña antes de pedirle nada:
+
+- **Bienvenida** (`paginas/bienvenida.ts`): una frase, el bar inventado roto y bien al lado, y un solo botón lima, «Pruébalo con este bar». Conectar GitHub y añadir una web van debajo.
+- **La prueba del bar** llega con el fallo puesto. «Guardar como el cliente» se queda abajo a la vista (`.barra-envio`), y el resultado cabe en una pantalla: veredicto a la izquierda y los dos móviles a la derecha.
+- **Nada de ceros:** si todavía no hay datos, no se enseña la cifra.
+- **«Clave de GitHub»**, no «token». «Token» solo sale donde lo pone GitHub en su página.
+- La pantalla dice también para qué webs sirve (GitHub y Pages CMS) y qué no hace.

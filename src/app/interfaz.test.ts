@@ -106,7 +106,7 @@ test("Pendiente: el botón dice lo que hace, según a dónde lleva", async () =>
   assert.equal(textoBoton("/web/ana#tus-cambios"), "Ver qué se rompe");
   assert.equal(textoBoton("/web/ana"), "Abrir la ficha");
   assert.equal(textoBoton("https://github.com/yo/ana/pull/9"), "Abrir la propuesta");
-  assert.equal(textoBoton("/token"), "Cambiar el token");
+  assert.equal(textoBoton("/token"), "Cambiar la clave");
   assert.equal(textoBoton("https://github.com/yo/ana/settings"), "Abrir en GitHub");
   assert.equal(textoBoton("https://ana.example/"), "Abrir la web");
 });

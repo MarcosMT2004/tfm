@@ -33,8 +33,8 @@ export async function comoFunciona(): Promise<string> {
         <p class="subtitulo">Para que una web no se rompa cuando el cliente la edita desde su panel. Sin inteligencia artificial: pruebas y reglas que se pueden explicar.</p>
       </div></div></div>
       <ol class="como como-grande">
-        <li><strong>1. Probar</strong>Antes de entregar la web, el Cliente Torpe prueba en una copia los cambios raros que podría hacer el cliente: textos larguísimos, decimales, fotos de móvil…<span class="como-cifra"><b>${probados.toLocaleString("es-ES")}</b> cambios probados en ${medidas.length} webs</span></li>
-        <li><strong>2. Poner reglas</strong>Con lo que rompe la web se preparan reglas para su panel, y el cliente ya no puede guardar eso.<span class="como-cifra"><b>${evita} %</b> menos de fallos posibles en esas ${medidas.length} webs (${hoy} → ${luego})</span></li>
+        <li><strong>1. Probar</strong>Antes de entregar la web, el Cliente Torpe prueba en una copia los cambios raros que podría hacer el cliente: textos larguísimos, decimales, fotos de móvil…${medidas.length ? html`<span class="como-cifra"><b>${probados.toLocaleString("es-ES")}</b> cambios probados en ${cuantos(medidas.length, "web", "webs")}</span>` : ""}</li>
+        <li><strong>2. Poner reglas</strong>Con lo que rompe la web se preparan reglas para su panel, y el cliente ya no puede guardar eso.${medidas.length ? html`<span class="como-cifra"><b>${evita} %</b> menos de fallos posibles en ${medidas.length === 1 ? "esa web" : `esas ${medidas.length} webs`} (${hoy} → ${luego})</span>` : ""}</li>
         <li><strong>3. Vigilar</strong>Lo que las reglas no pueden impedir lo mira el Guardián antes de publicar. Si rompe la web, no se publica. Si solo se ve raro, se publica y se avisa.<span class="como-cifra">${malos ? html`<b>${malos.total - malos.callados} de ${malos.total}</b> errores vistos en ${nuevas!.webs.length} webs que no conocía` : html`<b>${aciertos} de ${total}</b> casos de prueba acertados`}${reales.length ? html`, ${cuantos(reales.length, "cambio real revisado", "cambios reales revisados")}` : ""}</span></li>
       </ol>
       <h2>La puerta</h2>
@@ -42,6 +42,6 @@ export async function comoFunciona(): Promise<string> {
       ${puerta(FRENADO)}
       <p class="nota">Si no rompe nada, pasa y se publica solo.</p>
       ${puerta(PUBLICADO)}
-      <p class="tras-lista"><a href="/cifras">Ver todos los resultados</a></p>`,
+      <p class="tras-lista"><a class="boton boton-principal" href="/herramientas/demo?prueba=foto">Pruébalo con un bar inventado</a> <a class="boton" href="/cifras">Ver todos los resultados</a></p>`,
   });
 }

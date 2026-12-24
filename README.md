@@ -70,6 +70,7 @@ navegador. Tras actualizar el código, `abrir-guardian.cmd -Reiniciar`.
 | `vista.ts`, `estatico/` | Plantilla de las páginas, escapar texto, Markdown mínimo, estilos |
 | `registro.ts` | Las webs de `datos/webs.json` |
 | `github.ts` | Lee las webs de GitHub; `github-conexion.ts`, la clave y las preguntas; `github-historial.ts`, lo que revisó el Guardián; `github-propuestas.ts`, las propuestas de cambio (hacerlas, leerlas, aceptarlas y descartarlas) |
+| `paginas/bienvenida.ts` | Lo primero que ve quien todavía no tiene ninguna web |
 | `corregir.ts` | Arreglar desde la app un cambio que el Guardián ha frenado |
 | `ajustes.ts` | Los ajustes del Guardián de cada web (`.guardian.json`), con casillas |
 | `repositorios.ts` | Las webs con panel que hay en tu GitHub, para añadirlas de una vez |

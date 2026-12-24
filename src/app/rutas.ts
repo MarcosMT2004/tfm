@@ -153,7 +153,7 @@ export const RUTAS: Ruta[] = [
       // se vuelve a la pantalla desde la que se pulsó
       return { redirigir: req.headers.referer?.endsWith("/pendiente") ? "/pendiente" : `/web/${w.id}` };
     } catch (e: any) {
-      return noSePuede("No se pudieron borrar", "GitHub no deja borrar las ramas", "El token necesita permiso de escritura en «Contents».", ["/token", "Revisar el token"], e.message);
+      return noSePuede("No se pudieron borrar", "GitHub no deja borrar las ramas", "La clave necesita permiso de escritura en «Contents».", ["/token", "Revisar el token"], e.message);
     }
   }),
 
@@ -258,7 +258,7 @@ export const RUTAS: Ruta[] = [
   post("/herramientas/maqueta/imagen", async ({ v }) => descargar(await imagenMaqueta(v))),
   post("/herramientas/maqueta/convertir", ({ v }) => convertirMaqueta(v)),
   post("/herramientas/maqueta/:id/borrar", ({ p }) => ({ redirigir: borrarMaqueta(p.id) })),
-  get("/herramientas/demo", () => paginaDemo()),
+  get("/herramientas/demo", ({ v }) => paginaDemo(undefined, undefined, v.prueba)),
   post("/herramientas/demo", ({ v }) => aLaTarea(guardarDemo(v), (error) => paginaDemo(error, v))),
   get("/herramientas/demo/vista", ({ v }) => vistaDemo(v)),
   get("/herramientas/demo/img/:imagen.jpg", ({ p }) => foto(fotoDemo(`${p.imagen}.jpg`))),
