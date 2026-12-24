@@ -213,7 +213,7 @@ export function datosOcultosBorrados(antes: string, despues: string, dif: Difere
         grave: false,
         donde: f.etiqueta,
         que: `al guardar se ha borrado «${clave}»${valor !== undefined ? ` (valía ${corto(valor)})` : ""}, un dato que el panel no muestra; la página puede verse distinta`,
-        hacer: "no tienes que hacer nada: avisa a Marcos para que el panel lo conserve",
+        hacer: "no tienes que hacer nada: avisa a quien te lleva la web para que el panel lo conserve",
       });
     }
   }

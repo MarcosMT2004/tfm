@@ -90,7 +90,7 @@ export function seccionSalud(o: { hoy: Date; certificado?: Date; dominio?: Date;
   const caduca = (que: string, d: Date | undefined, siNo: string) => {
     if (!d) return;
     const dias = Math.round((d.getTime() - o.hoy.getTime()) / DIA);
-    if (dias < 30) l.push(`- ⚠️ El ${que} ${cuandoCaduca(dias)} (${fechaLarga(d)}). Marcos lo renueva; si no, ${siNo}.`);
+    if (dias < 30) l.push(`- ⚠️ El ${que} ${cuandoCaduca(dias)} (${fechaLarga(d)}). Quien te lleva la web lo renueva; si no, ${siNo}.`);
     else l.push(`- El ${que} está al día (caduca el ${fechaLarga(d)}).`);
   };
   caduca("candado (certificado de seguridad)", o.certificado, "el navegador dirá que la web no es segura");

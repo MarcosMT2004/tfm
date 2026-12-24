@@ -29,6 +29,7 @@ import { avisosDelAvisoWeb } from "./aviso-web.js";
 import { avisosDeDatosRepetidos } from "./datos-repetidos.js";
 import { avisosDeOrtografia } from "./ortografia.js";
 import { avisosDeCosasRaras } from "./raros.js";
+import { conNombre } from "./quien.js";
 import { avisosDeInvisibles } from "./invisibles.js";
 import { avisosDeBorrados } from "./borrados.js";
 import { avisosDeCodigoALaVista, avisosDeComido } from "./comido.js";
@@ -336,14 +337,17 @@ async function main() {
     for (const a of [...arreglo.textos, ...arreglo.fotos]) arreglo.huellas[a.archivo] = huellaGit(readFileSync(join(despues, a.archivo)));
     if (arreglo.textos.length || arreglo.fotos.length) {
       writeFileSync(join(dirArreglo, "arreglo.json"), JSON.stringify(arreglo, null, 2));
-      m.texto += `\n🛠️ Hay un arreglo preparado (para Marcos): ${frasesDelArreglo(arreglo).join("; ")}.\n`;
+      m.texto += `\n🛠️ Hay un arreglo preparado (para quien te lleva la web): ${frasesDelArreglo(arreglo).join("; ")}.\n`;
     }
   }
   // Ronda 6, mejora 5: si no rompe nada pero toca algo delicado (precio, teléfono, borrar una página…), no se
   // publica: espera el visto bueno de Marcos. «--aprobado» = Marcos ya lo ha visto (botón de la app).
   const delicados = !m.bloquea && !process.argv.includes("--aprobado") ? cambiosDelicados(dif, cfg.delicados) : [];
   if (delicados.length)
-    m.texto = [`# ⏸️ ${cfg.nombre}: el cambio está bien, pero espera el visto bueno de Marcos`, "", "Toca algo que Marcos quiere ver antes de publicarlo:", "", ...delicados.map((d) => `- ${d}`), "", "La web sigue como estaba hasta que lo apruebe desde la app del Guardián.", "", m.texto.replace(/^# .*\n+/, "")].join("\n");
+    m.texto = [`# ⏸️ ${cfg.nombre}: el cambio está bien, pero espera el visto bueno de quien te lleva la web`, "", "Toca algo que quien te lleva la web quiere ver antes de publicarlo:", "", ...delicados.map((d) => `- ${d}`), "", "La web sigue como estaba hasta que lo apruebe desde la app del Guardián.", "", m.texto.replace(/^# .*\n+/, "")].join("\n");
+  // el nombre de quien lleva la web, en todo lo que se va a leer: el informe, el correo y la app
+  m.texto = conNombre(m.texto, cfg.marca?.nombre);
+  for (const a of m.avisos) Object.assign(a, { que: conNombre(a.que, cfg.marca?.nombre), hacer: conNombre(a.hacer, cfg.marca?.nombre) });
   if (informe) writeFileSync(informe, m.texto);
   // el correo para el cliente (ronda 18): lo mismo, pero solo lo que él tiene que hacer
   const correo = arg("correo");

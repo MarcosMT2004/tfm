@@ -109,10 +109,10 @@ export function avisosDeRedirecciones(pares: Par[], puestas: boolean, seBorroAlg
           grave: false,
           donde: `Página «${p.de}»`,
           que: `ahora está en «${p.a}»: los enlaces a la dirección vieja que ya se compartieron (redes, WhatsApp, Google) darían error`,
-          hacer: puestas ? "nada: ya se ha añadido una redirección de la dirección vieja a la nueva" : `pide a Marcos que redirija «${p.de}» a «${p.a}» (en «_redirects»: «${p.de} ${p.a} 301»), o vuelve a dejar el nombre como estaba`,
+          hacer: puestas ? "nada: ya se ha añadido una redirección de la dirección vieja a la nueva" : `pide a quien te lleva la web que redirija «${p.de}» a «${p.a}» (en «_redirects»: «${p.de} ${p.a} 301»), o vuelve a dejar el nombre como estaba`,
         }
       : seBorroAlgo
         ? { grave: false, donde: `Página «${p.de}»`, que: "ya no existe: los enlaces que se compartieron a ella darán error", hacer: "si se borró sin querer, recupérala; si no, no hace falta nada" }
-        : { grave: false, donde: `Página «${p.de}»`, que: "ha desaparecido de la web aunque no has borrado nada", hacer: "mira si el cambio la ha ocultado sin querer (por ejemplo, marcada como borrador o con una fecha futura); si no lo ves, avisa a Marcos" },
+        : { grave: false, donde: `Página «${p.de}»`, que: "ha desaparecido de la web aunque no has borrado nada", hacer: "mira si el cambio la ha ocultado sin querer (por ejemplo, marcada como borrador o con una fecha futura); si no lo ves, avisa a quien te lleva la web" },
   );
 }

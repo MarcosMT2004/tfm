@@ -123,13 +123,13 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
           const donde = union ? entrada?.etiqueta ?? c.campo : campoCambiado(cambios, c.campo) ?? (entrada ? `${entrada.etiqueta} › ${etiquetaDe(entrada, c.campo.split(".")[0])}` : c.campo);
           avisos.push({ grave: true, donde, que, hacer: "corrígelo en el panel y guarda otra vez" });
         }
-        if (!campos.length) avisos.push({ grave: true, donde: general, general: true, que: "la web ha comprobado los datos y no los acepta", hacer: "revisa lo que has cambiado; si no ves el problema, avisa a Marcos" });
+        if (!campos.length) avisos.push({ grave: true, donde: general, general: true, que: "la web ha comprobado los datos y no los acepta", hacer: "revisa lo que has cambiado; si no ves el problema, avisa a quien te lleva la web" });
         break;
       }
       case "no-publica": {
         // si el error es de los conocidos (estudio de cambios reales), se dice qué pasa en palabras normales
         const e = explicarError(log);
-        avisos.push({ grave: true, donde: general, general: true, que: e?.que ?? "con este cambio la web no se puede generar", hacer: e?.hacer ?? "deshaz el último cambio o avisa a Marcos; la web sigue como estaba" });
+        avisos.push({ grave: true, donde: general, general: true, que: e?.que ?? "con este cambio la web no se puede generar", hacer: e?.hacer ?? "deshaz el último cambio o avisa a quien te lleva la web; la web sigue como estaba" });
         break;
       }
       case "despliegue":
@@ -142,7 +142,7 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
         avisos.push({ grave: true, donde: general, general: true, que: `una página enlaza una foto o archivo que no existe (${p.detalle})`, hacer: "vuelve a elegir la foto o el archivo" });
         break;
       case "no-carga":
-        avisos.push({ grave: true, donde: general, general: true, que: "una página no llega a abrirse", hacer: "avisa a Marcos" });
+        avisos.push({ grave: true, donde: general, general: true, que: "una página no llega a abrirse", hacer: "avisa a quien te lleva la web" });
         break;
       case "se-sale": {
         const pantalla = /en movil/.test(p.firma) ? "el móvil" : "el ordenador";
@@ -169,7 +169,7 @@ export function avisosDelDetector(problemas: Problema[], log: string, cambios: C
         avisos.push({ grave: false, donde: general, general: true, que: `en la página aparece la palabra «${p.detalle}», que suele salir cuando un campo se queda vacío`, hacer: "rellena los campos que hayas dejado vacíos" });
         break;
       case "error-js":
-        avisos.push({ grave: false, donde: general, general: true, que: "una página da un error interno (puede que algo no funcione, como un menú o una galería)", hacer: "comprueba la página; si algo no va, avisa a Marcos" });
+        avisos.push({ grave: false, donde: general, general: true, que: "una página da un error interno (puede que algo no funcione, como un menú o una galería)", hacer: "comprueba la página; si algo no va, avisa a quien te lleva la web" });
         break;
     }
   }
@@ -230,7 +230,7 @@ export function escribirMensaje(o: { nombreWeb: string; cambios: Cambio[]; entra
   for (const f of o.fotosNuevas) l.push(`- Foto o archivo subido: ${f.split("/").pop()}`);
   for (const f of o.fotosBorradas) l.push(`- Foto o archivo borrado: ${f.split("/").pop()}`);
   if (o.problemas.length) {
-    l.push("", "<details><summary>Detalles técnicos (para Marcos)</summary>", "");
+    l.push("", "<details><summary>Detalles técnicos (para quien te lleva la web)</summary>", "");
     for (const p of o.problemas) l.push(`- ${p.firma} · ${p.detalle}`);
     if (graves.length && o.log) l.push("", "```", o.log.replace(/\x1b\[[0-9;]*m/g, "").trim().split("\n").slice(-25).join("\n"), "```");
     l.push("", "</details>");

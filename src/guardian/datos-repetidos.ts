@@ -108,7 +108,7 @@ export function avisosDeDatosRepetidos(e: { cambios: CambioDeTexto[]; campos: Ca
       });
       if (!paginas.length) continue;
       const sitios = [...new Set(paginas.flatMap((p) => p.sitios))];
-      avisos.push({ grave: false, donde: c.etiqueta, que: `has cambiado el ${d.tipo}, pero el viejo (${viejo}) sigue en ${lista(sitios)} de ${lista(paginas.slice(0, 3).map((p) => p.pagina))}${paginas.length > 3 ? ` y ${paginas.length - 3} páginas más` : ""}`, hacer: "no está en tu panel: díselo a Marcos para que lo cambie en el código" });
+      avisos.push({ grave: false, donde: c.etiqueta, que: `has cambiado el ${d.tipo}, pero el viejo (${viejo}) sigue en ${lista(sitios)} de ${lista(paginas.slice(0, 3).map((p) => p.pagina))}${paginas.length > 3 ? ` y ${paginas.length - 3} páginas más` : ""}`, hacer: "no está en tu panel: díselo a quien te lleva la web para que lo cambie en el código" });
     }
     // el horario se escribe de mil formas; solo se compara con el que la web le dice a Google
     if (typeof c.antes === "string" && typeof c.despues === "string") {
@@ -118,7 +118,7 @@ export function avisosDeDatosRepetidos(e: { cambios: CambioDeTexto[]; campos: Ca
       const google = horarioDeGoogle(e.paginas);
       const viejas = quitadas.filter((h) => google.has(h));
       if (viejas.length && nuevas.some((h) => !google.has(h)))
-        avisos.push({ grave: false, donde: c.etiqueta, que: `has cambiado el horario, pero la web le sigue diciendo a Google el de antes (${lista(viejas)})`, hacer: "no está en tu panel: díselo a Marcos para que cambie el horario de los datos de Google" });
+        avisos.push({ grave: false, donde: c.etiqueta, que: `has cambiado el horario, pero la web le sigue diciendo a Google el de antes (${lista(viejas)})`, hacer: "no está en tu panel: díselo a quien te lleva la web para que cambie el horario de los datos de Google" });
     }
   }
   return { avisos, arreglos };

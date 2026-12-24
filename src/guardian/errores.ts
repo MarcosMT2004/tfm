@@ -18,7 +18,7 @@ const REGLAS: { re: RegExp; explicar: (m: RegExpMatchArray) => Explicacion }[] =
     re: /comparison of \w+ with \w+ failed/i,
     explicar: () => ({
       que: "la web no consigue ordenar sus entradas, porque el panel guarda las fechas de otra forma que las que ya había",
-      hacer: "no es culpa tuya: avisa a Marcos, que tiene que poner todas las fechas igual (sin comillas) antes de usar el panel",
+      hacer: "no es culpa tuya: avisa a quien te lleva la web, que tiene que poner todas las fechas igual (sin comillas) antes de usar el panel",
     }),
   },
   {
@@ -26,7 +26,7 @@ const REGLAS: { re: RegExp; explicar: (m: RegExpMatchArray) => Explicacion }[] =
     re: /(?:Liquid syntax error:|Liquid Exception:(?=[^\n]*(?:syntax|unknown tag|include|closed|terminated)))[^\n]*?(?:invalid characters or sequences: (\S+))?(?: Valid syntax|\n|$)/i,
     explicar: (m) => ({
       que: `el texto lleva un trozo de código de la web ({% … %}) y se ha estropeado al editarlo${m[1] ? ` (ahora pone ${m[1]})` : ""}`,
-      hacer: "deja ese trozo exactamente como estaba; si el editor lo convierte en enlace, avisa a Marcos",
+      hacer: "deja ese trozo exactamente como estaba; si el editor lo convierte en enlace, avisa a quien te lleva la web",
     }),
   },
   {
@@ -37,7 +37,7 @@ const REGLAS: { re: RegExp; explicar: (m: RegExpMatchArray) => Explicacion }[] =
   {
     // Un nombre escrito a mano que tiene que coincidir con otra entrada (un autor, una categoría)
     re: /(?:Entry \w+ → (.+?) was not found|not found for slug: "([^"]+)")/i,
-    explicar: (m) => ({ que: `«${m[1] ?? m[2]}» no existe en la web: tiene que ser uno de los que ya hay`, hacer: "escríbelo igual que uno de los que ya hay (mayúsculas y guiones incluidos) o pide a Marcos que lo añada" }),
+    explicar: (m) => ({ que: `«${m[1] ?? m[2]}» no existe en la web: tiene que ser uno de los que ya hay`, hacer: "escríbelo igual que uno de los que ya hay (mayúsculas y guiones incluidos) o pide a quien te lleva la web que lo añada" }),
   },
   {
     // La página usa un dato que no está (la entrada nueva no lo tiene): JavaScript lo dice así
@@ -48,7 +48,7 @@ const REGLAS: { re: RegExp; explicar: (m: RegExpMatchArray) => Explicacion }[] =
     // La web tiene su propia revisión de datos y avisa con sus palabras: «rizada.json: missing photo»
     // (a veces con lo que pone delante el lenguaje: «ValueError: primer-articulo.json: …» en Python)
     re: /^(?:\w*Error: )?([\w.\/-]+\.(?:json|md|ya?ml|toml): [^\n]+)(?:\n(?:\w*Error: )?([\w.\/-]+\.(?:json|md|ya?ml|toml): [^\n]+))?/m,
-    explicar: (m) => ({ que: `la web revisa sus datos y dice: «${[m[1], m[2]].filter(Boolean).join("; ")}»`, hacer: "revisa ese dato en el panel; si no se entiende, avisa a Marcos" }),
+    explicar: (m) => ({ que: `la web revisa sus datos y dice: «${[m[1], m[2]].filter(Boolean).join("; ")}»`, hacer: "revisa ese dato en el panel; si no se entiende, avisa a quien te lleva la web" }),
   },
 ];
 

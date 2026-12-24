@@ -19,7 +19,7 @@ export type Accesibilidad = Record<string, { nodos: number; ejemplo: string }>;
 // (fotos sin texto alternativo, idioma y título de la página) no se repite aquí.
 const REGLAS: Record<string, [uno: string, varios: string, hacer: string]> = {
   "color-contrast": ["1 texto nuevo se lee mal: tiene poco contraste con el fondo", "{n} textos nuevos se leen mal: tienen poco contraste con el fondo", "elige otra foto de fondo o un color más oscuro (o más claro) para el texto"],
-  "frame-title": ["hay un vídeo o mapa pegado sin título: un lector de pantalla no dice qué es", "hay {n} vídeos o mapas pegados sin título: un lector de pantalla no dice qué son", "Marcos puede ponerle un título en la plantilla; avísale"],
+  "frame-title": ["hay un vídeo o mapa pegado sin título: un lector de pantalla no dice qué es", "hay {n} vídeos o mapas pegados sin título: un lector de pantalla no dice qué son", "Quien te lleva la web puede ponerle un título en la plantilla; avísale"],
   "empty-heading": ["hay un título vacío: un lector de pantalla lo anuncia sin decir nada", "hay {n} títulos vacíos", "rellena el título o bórralo en el panel"],
   "heading-order": ["los títulos saltan de tamaño (de uno grande a uno muy pequeño): cuesta seguir la página", "los títulos saltan de tamaño en {n} sitios", "usa el tamaño de título que va justo debajo del anterior"],
   "link-name": ["hay un enlace sin texto: un lector de pantalla no sabe a dónde lleva", "hay {n} enlaces sin texto", "pon un texto al enlace (o a la foto que hace de enlace)"],
@@ -37,7 +37,7 @@ export function avisosDeAccesibilidad(antes: Accesibilidad, despues: Accesibilid
     if (YA_MIRADO.has(id)) continue;
     const n = d.nodos - (antes[id]?.nodos ?? 0);
     if (n <= 0) continue;
-    const [uno, varios, hacer] = REGLAS[id] ?? [`hay algo nuevo que cuesta usar con un lector de pantalla (${id})`, `hay {n} cosas nuevas que cuestan usar con un lector de pantalla (${id})`, "Marcos lo revisa en la plantilla"];
+    const [uno, varios, hacer] = REGLAS[id] ?? [`hay algo nuevo que cuesta usar con un lector de pantalla (${id})`, `hay {n} cosas nuevas que cuestan usar con un lector de pantalla (${id})`, "Quien te lleva la web lo revisa en la plantilla"];
     avisos.push({ grave: false, donde: `Página ${pagina}`, que: (n === 1 ? uno : varios).replace("{n}", String(n)), hacer });
   }
   return avisos;

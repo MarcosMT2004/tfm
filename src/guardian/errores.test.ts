@@ -72,6 +72,6 @@ test("errores: el panel guarda una fecha sin comillas y las demás las llevan (J
   // en YAML, 2022-09-18 es una fecha y "2022-09-18" un texto: al ordenar mezclados, Jekyll se para
   const e = explicarError("Liquid Exception: Liquid error (line 14): comparison of Array with Array failed in pages/artigos/index.html")!;
   assert.match(e.que, /ordenar/);
-  assert.match(e.hacer, /Marcos/);
+  assert.match(e.hacer, /quien te lleva la web/);
   assert.doesNotMatch(e.que, /código de la web/);
 });

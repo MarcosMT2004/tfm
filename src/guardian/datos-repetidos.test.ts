@@ -40,7 +40,7 @@ test("aviso: si está escrito en el código (el botón de llamar o los datos par
   });
   assert.equal(avisos.length, 1);
   assert.match(avisos[0].que, /botón de llamar.*datos que lee Google.*index\.html|index\.html.*botón de llamar.*datos que lee Google/);
-  assert.match(avisos[0].hacer, /Marcos/);
+  assert.match(avisos[0].hacer, /quien te lleva la web/);
 });
 
 test("aviso: ninguno si el dato viejo ya no está en ningún sitio, ni por números parecidos", () => {

@@ -9,6 +9,7 @@ import { historial } from "./github.js";
 import { cifrasDelMes, informeMensual, nombreDelMes } from "./mensual.js";
 import { correoDelInforme, textoDelCorreo } from "../guardian/correo.js";
 import { saludDeLaWeb } from "./salud.js";
+import { conNombre } from "../guardian/quien.js";
 import { htmlDelInforme, mesAnterior, pdfDelInforme } from "./informe-pdf.js";
 
 const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
@@ -21,7 +22,7 @@ async function main() {
   const mes = arg("mes") && /^\d{4}-\d{2}$/.test(arg("mes")!) ? arg("mes")! : mesAnterior(new Date());
   // 100 ejecuciones: un mes con mucho movimiento (el Guardián corre en cada guardado del panel)
   const pasos = await historial(repo, 100);
-  const md = informeMensual(cfg.nombre, mes, pasos) + (await saludDeLaWeb(arg("url")));
+  const md = informeMensual(cfg.nombre, mes, pasos) + conNombre(await saludDeLaWeb(arg("url")), cfg.marca?.nombre);
   if (arg("md")) writeFileSync(arg("md")!, md);
   if (arg("correo")) {
     const html = correoDelInforme({ web: cfg.nombre, mes: nombreDelMes(mes), cifras: cifrasDelMes(mes, pasos), marca: cfg.marca });

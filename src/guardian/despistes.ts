@@ -246,7 +246,7 @@ export function avisosDeEnlacesPerdidos(cambios: CambioTexto[], paginas: Map<str
     suyos.set(href, (suyos.get(href) ?? false) || esta);
   }
   for (const [ruta, pagina] of huerfanas)
-    avisos.push({ grave: false, donde: `Página «/${ruta}»`, general: true, que: `ya no existe, pero «/${pagina.replace(/index\.html$/, "")}» todavía la enlaza: quien pulse verá un error`, hacer: "quita también ese enlace, o avisa a Marcos si está en el menú" });
+    avisos.push({ grave: false, donde: `Página «/${ruta}»`, general: true, que: `ya no existe, pero «/${pagina.replace(/index\.html$/, "")}» todavía la enlaza: quien pulse verá un error`, hacer: "quita también ese enlace, o avisa a quien te lleva la web si está en el menú" });
   for (const [href, esta] of suyos) {
     if (esta) continue;
     const c = cambios.find((x) => typeof x.despues === "string" && x.despues.includes(href) && !String(x.antes ?? "").includes(href));

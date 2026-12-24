@@ -38,7 +38,7 @@ on:
   workflow_dispatch: # lo lanzan el flujo «Deshacer», el visto bueno de la app y el botón «Volver a revisar mi web» del panel
     inputs:
       aprobado:
-        description: "Visto bueno de Marcos a un cambio delicado: la huella (sha) del cambio de «contenido» que ha visto"
+        description: "Visto bueno a un cambio delicado: la huella (sha) del cambio de «contenido» que ha visto"
         required: false
         default: ""
       payload: # lo manda Pages CMS cuando el cliente pulsa su botón. No se usa (lo escribe quien pulsa)
@@ -219,7 +219,7 @@ jobs:
           # el visto bueno vale solo para el cambio que Marcos vio (la misma huella)
           APROBADO: ${{ github.event_name == 'workflow_dispatch' && inputs.aprobado == github.sha && '--aprobado' || '' }}
 
-      - name: ¿Espera el visto bueno de Marcos?
+      - name: ¿Espera el visto bueno?
         id: veredicto
         if: always()
         run: echo "veredicto=$(jq -r '.veredicto // ""' resultado.json 2>/dev/null)" >> "$GITHUB_OUTPUT"
