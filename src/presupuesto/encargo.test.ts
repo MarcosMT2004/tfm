@@ -36,3 +36,8 @@ test("dice por cuánto tiempo y dónde es suya (si no, la ley lo deja en cinco a
 test("no promete un diseño a medida: sale de un diseño ya hecho, con lo suyo", () => {
   assert.doesNotMatch(htmlDelEncargo(d) + htmlDeWebNueva(d), /no una plantilla/);
 });
+
+test("la cuota promete lo mismo en el presupuesto y en la hoja de encargo: un cambio pequeño al mes", () => {
+  for (const hoja of [htmlDelEncargo({ ...d, cuota: 30 }), htmlDeWebNueva({ ...d, cuota: 30 })]) assert.match(hoja, /un cambio pequeño al mes/i);
+  for (const hoja of [htmlDelEncargo(d), htmlDeWebNueva(d)]) assert.doesNotMatch(hoja, /un cambio pequeño al mes/i);
+});

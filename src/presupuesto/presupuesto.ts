@@ -46,8 +46,8 @@ export function cuentas(partidas: { que: string; horas: number }[], precio: numb
   return { lineas, base, iva: impuesto, total: base + impuesto, horas: Math.round(partidas.reduce((n, p) => n + p.horas, 0) * 100) / 100 };
 }
 
-/** Lo que de verdad hace el Guardián cada mes: es lo que se cobra en la cuota. */
-const CADA_MES = ["Un panel para que cambies tú los textos y las fotos", "Cada cambio se revisa antes de publicarse: si algo se rompe, no sale", "Vigilancia diaria de que la web se abre y una revisión a fondo cada semana", "Copia de todo lo anterior, para volver atrás cualquier día", "Un informe al mes con lo que se ha cambiado"];
+/** Lo que se cobra en la cuota: lo que hace el Guardián y un cambio pequeño a mano, igual que en el contrato. */
+const CADA_MES = ["Un panel para que cambies tú los textos y las fotos", "Cada cambio se revisa antes de publicarse: si algo se rompe, no sale", "Vigilancia diaria de que la web se abre y una revisión a fondo cada semana", "Copia de todo lo anterior, para volver atrás cualquier día", "Un informe al mes con lo que se ha cambiado", "Un cambio pequeño al mes que no puedas hacer tú desde el panel"];
 
 export const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export const dia = (d: Date) => d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
