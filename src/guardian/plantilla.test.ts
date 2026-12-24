@@ -42,15 +42,16 @@ test("plantilla, esperar: acaba en cuanto hay algo más nuevo; si no, a los minu
     writeFileSync(join(dir, "veces"), "");
     const guardado = new Date(Date.now() - hace * 1000).toISOString();
     // «sleep» de mentira: solo se cuenta, y a la segunda el cliente ya ha guardado otra cosa
-    const r = spawnSync("bash", ["-e", "-c", `sleep() { echo x >> veces; }\ngh() { ${gh}; }\n${run}`], { cwd: dir, encoding: "utf-8", timeout: 20000, env: { ...process.env, ESPERA_MINUTOS: minutos, GUARDADO: guardado, GITHUB_SHA: "aaa", GITHUB_REPOSITORY: "a/b", GITHUB_REF_NAME: "contenido", GITHUB_OUTPUT: join(dir, "out"), GITHUB_STEP_SUMMARY: join(dir, "resumen") } });
+    const r = spawnSync("bash", ["-e", "-c", `sleep() { echo x >> veces; }\ngh() { ${gh}; }\n${run}`], { cwd: dir, encoding: "utf-8", timeout: 20000, env: { ...process.env, ESPERA_MINUTOS: minutos, GUARDADO: guardado, GITHUB_RUN_NUMBER: "7", GITHUB_REPOSITORY: "a/b", GITHUB_REF_NAME: "contenido", GITHUB_OUTPUT: join(dir, "out"), GITHUB_STEP_SUMMARY: join(dir, "resumen") } });
     assert.equal(r.status, 0, r.stderr);
     return { ultimo: readFileSync(join(dir, "out"), "utf-8").trim(), veces: readFileSync(join(dir, "veces"), "utf-8").split("\n").length - 1 };
   };
   try {
-    assert.deepEqual(esperar("echo bbb", 5), { ultimo: "ultimo=no", veces: 0 });
-    assert.deepEqual(esperar("[ $(wc -l < veces) -ge 2 ] && echo bbb || echo aaa", 5), { ultimo: "ultimo=no", veces: 2 });
-    assert.deepEqual(esperar("echo aaa", 200), { ultimo: "ultimo=si", veces: 0 }); // la revisión ya ha tardado más
-    assert.deepEqual(esperar("echo aaa", 5, "0"), { ultimo: "ultimo=si", veces: 0 });
+    assert.deepEqual(esperar("echo 8", 5), { ultimo: "ultimo=no", veces: 0 });
+    assert.deepEqual(esperar("[ $(wc -l < veces) -ge 2 ] && echo 8 || echo 7", 5), { ultimo: "ultimo=no", veces: 2 });
+    assert.deepEqual(esperar("echo 7", 200), { ultimo: "ultimo=si", veces: 0 }); // la revisión ya ha tardado más
+    assert.deepEqual(esperar("echo 7", 5, "0"), { ultimo: "ultimo=si", veces: 0 });
+    assert.deepEqual(esperar("echo null", 200), { ultimo: "ultimo=si", veces: 0 });
     assert.deepEqual(esperar("echo mal; return 1", 200), { ultimo: "ultimo=si", veces: 0 });
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -60,7 +61,7 @@ test("plantilla, esperar: acaba en cuanto hay algo más nuevo; si no, a los minu
 test("publicar: no se lanza una publicación mientras la anterior sigue en marcha", () => {
   const pasos = flujo.jobs.publicar.steps;
   const n = pasos.findIndex((s: any) => s.name === "Esperar a que acabe la publicación anterior");
-  assert.ok(n > 0 && n < pasos.findIndex((s: any) => /^Publicar/.test(s.name ?? "")) && n < pasos.findIndex((s: any) => /^Quitar de main/.test(s.name ?? "")));
+  assert.ok(n >= 0 && n < pasos.findIndex((s: any) => s.name === "Versión revisada") && n < pasos.findIndex((s: any) => /^Publicar/.test(s.name ?? "")) && n < pasos.findIndex((s: any) => /^Quitar de main/.test(s.name ?? "")));
   const dir = mkdtempSync(join(tmpdir(), "publicacion-"));
   const veces = (gh: string) => {
     writeFileSync(join(dir, "veces"), "");
@@ -133,10 +134,10 @@ function repositorio() {
   const paso = (trabajo: string, cual: (s: any) => boolean, extra: Record<string, string> = {}, cwd = dir) => {
     const run = flujo.jobs[trabajo].steps.find(cual).run as string;
     writeFileSync(join(dir, "salida"), "");
-    execFileSync("bash", ["-e", "-c", `gh() { echo "$@" >> "${dir}/gh"; }\n${run}`], { cwd, env: { ...env, GITHUB_OUTPUT: join(dir, "salida"), GITHUB_STEP_SUMMARY: join(dir, "resumen"), GITHUB_SHA: git("rev-parse", "origin/main"), FLUJO_PUBLICAR: "publicar.yml", ...extra }, stdio: ["ignore", "ignore", "pipe"] });
+    execFileSync("bash", ["-e", "-c", `gh() { if [ "$1" = api ]; then echo "\${ULTIMA:-7}"; else echo "$@" >> "${dir}/gh"; fi; }\n${run}`], { cwd, env: { ...env, GITHUB_OUTPUT: join(dir, "salida"), GITHUB_STEP_SUMMARY: join(dir, "resumen"), GITHUB_SHA: git("rev-parse", "origin/main"), GITHUB_REPOSITORY: "a/b", GITHUB_REF_NAME: "main", GITHUB_RUN_NUMBER: "7", FLUJO_PUBLICAR: "publicar.yml", ...extra }, stdio: ["ignore", "ignore", "pipe"] });
     return Object.fromEntries(readFileSync(join(dir, "salida"), "utf-8").trim().split("\n").map((l) => l.split("=")));
   };
-  const mirar = () => paso("directos", (s) => s.id === "mirar", {}, join(dir, "despues"));
+  const mirar = (extra = {}) => paso("directos", (s) => s.id === "mirar", extra, join(dir, "despues"));
   const ver = (rama: string, archivo: string) => git("show", `origin/${rama}:${archivo}`);
   return { dir, git, guardar, subir, paso, mirar, ver, fin: () => rmSync(dir, { recursive: true, force: true }) };
 }
@@ -418,6 +419,146 @@ test("publicar: funciona sin bajar los archivos de la web", () => {
     assert.equal(r.ver("main", "a.json"), "dos");
     assert.equal(r.ver("contenido", "a.json"), "roto");
     assert.equal(r.ver("main", "foto.jpg"), "foto");
+  } finally {
+    r.fin();
+  }
+});
+
+// Cuarta noche (24-12): ningún cambio se queda sin revisar porque se junte con otro.
+test("colas: cada rama tiene la suya, y lo que escribe en las ramas va por turnos sin que se pierda ninguno", () => {
+  const leer = (f: string) => YAML.parse(readFileSync(`plantillas/${f}`, "utf-8"));
+  assert.equal(flujo.concurrency.group, "guardian-${{ github.ref_name }}");
+  for (const f of ["mi-cambio.yml", "actualizaciones.yml", "deshacer.yml"]) assert.doesNotMatch(leer(f).concurrency?.group ?? "", /guardian/, f);
+  for (const f of ["guardian.yml", "mi-cambio.yml", "actualizaciones.yml", "deshacer.yml"])
+    for (const [nombre, j] of Object.entries<any>(leer(f).jobs))
+      if (/git push|pulls\/\$PR\/merge/.test(JSON.stringify(j))) assert.deepEqual(j.concurrency, { group: "guardian-publicar", queue: "max" }, `${f} › ${nombre}`);
+});
+
+test("directos: si el Guardián publica algo mientras espera, lo guardado en main se revisa igual; solo se deja para la siguiente si la hay", () => {
+  const r = repositorio();
+  try {
+    r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
+    r.subir("main");
+    const suyo = r.git("rev-parse", "HEAD");
+    // entre medias se publica un cambio bueno de «contenido»
+    r.git("checkout", "-q", "contenido");
+    r.guardar("b.json", "b\n", "Create b.json (via Pages CMS)");
+    r.subir("contenido");
+    r.paso("publicar", (s) => /^Publicar/.test(s.name ?? ""), { GITHUB_SHA: r.git("rev-parse", "HEAD") });
+    r.git("fetch", "-q");
+    assert.notEqual(r.git("rev-parse", "origin/main"), suyo);
+    assert.equal(r.mirar({ GITHUB_SHA: suyo }).cuantos, "1");
+    assert.equal(r.mirar({ GITHUB_SHA: suyo, ULTIMA: "8" }).cuantos, "despues");
+  } finally {
+    r.fin();
+  }
+});
+
+test("sincronizar: no pasa a contenido lo que el cliente ha guardado después en main, que está sin revisar", () => {
+  const r = repositorio();
+  try {
+    r.guardar("codigo.js", "x\n", "Cambio de Marcos");
+    r.subir("main");
+    const suyo = r.git("rev-parse", "HEAD");
+    r.guardar("a.json", "roto\n", "Update a.json (via Pages CMS)");
+    r.subir("main");
+    r.paso("sincronizar", (s) => /Pasar main a contenido/.test(s.name ?? ""), { GITHUB_SHA: suyo }, join(r.dir, "despues"));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("contenido", "codigo.js"), "x");
+    assert.equal(r.ver("contenido", "a.json"), "uno");
+    assert.equal(r.mirar().cuantos, "1"); // y su revisión lo sigue viendo
+  } finally {
+    r.fin();
+  }
+});
+
+test("versión publicada: un cambio de Marcos que aún no está en contenido no parece quitado por el cliente", () => {
+  const r = repositorio();
+  const antes = (archivo: string) => {
+    rmSync(join(r.dir, "antes"), { recursive: true, force: true });
+    r.git("worktree", "prune");
+    r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+    r.paso("revisar", (s) => /^Versión publicada/.test(s.name ?? ""), { BASE: "" });
+    return readFileSync(join(r.dir, "antes", archivo), "utf-8");
+  };
+  const publicar = () => r.paso("publicar", (s) => /^Publicar/.test(s.name ?? ""));
+  try {
+    r.guardar("marcos.json", "1\n", "Marcos");
+    r.subir("main", "main:contenido");
+    r.guardar("marcos.json", "2\n", "Marcos cambia el contenido");
+    r.subir("main");
+    const deMarcos = r.git("rev-parse", "HEAD");
+    r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+    r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
+    r.subir("contenido");
+    assert.equal(antes("marcos.json"), "1\n"); // igual que en «contenido»: solo se ve lo del cliente
+    // se publica y, a la vez, lo de Marcos pasa a «contenido»: las dos ramas tienen ya todo
+    publicar();
+    r.paso("sincronizar", (s) => /Pasar main a contenido/.test(s.name ?? ""), { GITHUB_SHA: deMarcos }, join(r.dir, "despues"));
+    r.git("fetch", "-q");
+    assert.equal(antes("marcos.json"), "2\n");
+    assert.equal(antes("a.json"), "dos\n"); // lo ya publicado no vuelve a salir como cambio
+  } finally {
+    r.fin();
+  }
+});
+
+test("publicar: si contenido ha avanzado mientras se revisaba, la redirección se añade encima y solo se publica lo revisado", () => {
+  const r = repositorio();
+  try {
+    r.guardar(".guardian.json", '{"redirecciones":"_redirects"}', "Guardián");
+    r.subir("main", "main:contenido");
+    r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+    r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
+    const revisado = r.git("rev-parse", "HEAD");
+    r.guardar("b.json", "sin revisar\n", "Create b.json (via Pages CMS)");
+    r.subir("contenido");
+    r.git("checkout", "-q", "-B", "contenido", revisado);
+    writeFileSync(join(r.dir, "redirecciones.patch"), "diff --git a/_redirects b/_redirects\nnew file mode 100644\n--- /dev/null\n+++ b/_redirects\n@@ -0,0 +1 @@\n+/a /b 301\n");
+    r.paso("publicar", (s) => /^Publicar/.test(s.name ?? ""));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("main", "a.json"), "dos");
+    assert.equal(r.ver("main", "_redirects"), "/a /b 301");
+    assert.throws(() => r.ver("main", "b.json"));
+    assert.equal(r.ver("contenido", "b.json"), "sin revisar");
+    assert.equal(r.ver("contenido", "_redirects"), "/a /b 301");
+  } finally {
+    r.fin();
+  }
+});
+
+test("publicar: si Marcos cambió la misma línea en main, no se queda sin publicar: vale lo del cliente", () => {
+  const r = repositorio();
+  try {
+    r.guardar("a.json", "de Marcos\n", "Cambio de Marcos");
+    r.subir("main");
+    r.git("checkout", "-q", "contenido");
+    r.guardar("a.json", "del cliente\n", "Update a.json (via Pages CMS)");
+    r.subir("contenido");
+    r.paso("publicar", (s) => /^Publicar/.test(s.name ?? ""));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("main", "a.json"), "del cliente");
+  } finally {
+    r.fin();
+  }
+});
+
+test("deshacer mientras se publica: la web acaba sin el cambio, y un guardado frenado antes no se cuela", () => {
+  const r = repositorio();
+  try {
+    r.git("checkout", "-q", "contenido");
+    r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
+    r.subir("contenido");
+    const revisado = r.git("rev-parse", "HEAD");
+    pulsarDeshacer(r);
+    r.git("checkout", "-q", "-B", "contenido", revisado);
+    r.paso("publicar", (s) => /^Publicar/.test(s.name ?? ""));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("main", "a.json"), "dos"); // la revisión que ya iba en marcha acaba
+    r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+    r.paso("publicar", (s) => /^Publicar/.test(s.name ?? "")); // la que lanza «Deshacer»
+    r.git("fetch", "-q");
+    assert.equal(r.ver("main", "a.json"), "uno");
   } finally {
     r.fin();
   }

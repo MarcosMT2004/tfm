@@ -36,7 +36,7 @@ env:
   PIP_PAQUETES: "" # paquetes de Python que necesita la web para generarse, p. ej. pillow
 
 concurrency:
-  group: guardian # el mismo que el Guardián: tu cambio y el del cliente no se publican a la vez
+  group: mi-cambio-${{ github.ref }} # cola propia: revisar tu cambio no tira la revisión pendiente del cliente
   cancel-in-progress: false
 
 jobs:
@@ -133,6 +133,9 @@ jobs:
   publicar:
     needs: revisar
     if: github.event_name == 'push'
+    concurrency: # el mismo turno que el Guardián: tu cambio y el del cliente no se publican a la vez
+      group: guardian-publicar
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

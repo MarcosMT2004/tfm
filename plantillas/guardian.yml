@@ -63,8 +63,10 @@ env:
   # visto bueno, ¿se le escribe al cliente? «no»: solo recibe correo cuando el cambio se frena.
   AVISOS_AL_CLIENTE: "si"
 
+# Una revisión cada vez por rama. En la cola solo queda la más nueva, que revisa también lo de las anteriores. Cada
+# rama tiene su cola: si compartieran una, un cambio de Marcos en «main» tiraría la revisión pendiente del cliente.
 concurrency:
-  group: guardian
+  group: guardian-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -74,6 +76,9 @@ jobs:
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # para ver si hay otra ejecución detrás
     outputs:
       cuantos: ${{ steps.mirar.outputs.cuantos }}
       base: ${{ steps.mirar.outputs.base }}
@@ -84,10 +89,16 @@ jobs:
           fetch-depth: 0
       - name: Buscar cambios del panel guardados en main
         id: mirar
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          base=$(git merge-base origin/contenido origin/main 2>/dev/null || git rev-parse origin/main)
-          cuantos=$(git log --first-parent --no-merges --format=%s "$base..origin/main" | grep -c '(via Pages CMS)$' || true)
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then cuantos=despues; fi # hay algo más nuevo: lo mira la siguiente ejecución
+          # se mira hasta el cambio de esta ejecución: «main» puede haber avanzado ya con lo que publica el Guardián
+          base=$(git merge-base origin/contenido "$GITHUB_SHA" 2>/dev/null || echo "$GITHUB_SHA")
+          cuantos=$(git log --first-parent --no-merges --format=%s "$base..$GITHUB_SHA" | grep -c '(via Pages CMS)$' || true)
+          # si hay otra ejecución detrás, lo mira ella todo junto. Se pregunta por la ejecución y no por la rama: lo que
+          # sube el propio Guardián no lanza ninguna, y nadie lo miraría
+          ultima=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/guardian.yml/runs?branch=$GITHUB_REF_NAME&per_page=1" --jq '.workflow_runs[0].run_number') || ultima=0
+          if [ "$cuantos" != 0 ] && [ "${ultima:-0}" -gt "$GITHUB_RUN_NUMBER" ]; then cuantos=despues; fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "cuantos=$cuantos" >> "$GITHUB_OUTPUT"
 
@@ -98,6 +109,9 @@ jobs:
     if: needs.directos.outputs.cuantos == '0'
     permissions:
       contents: write
+    concurrency: # lo que escribe en las ramas, por turnos y sin perder ninguno («queue: max»: hacen cola hasta 100)
+      group: guardian-publicar
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 5 # límite: si algo se cuelga, no gasta los minutos del mes
     steps:
@@ -110,9 +124,10 @@ jobs:
           git config user.email "guardian@users.noreply.github.com"
           if git ls-remote --exit-code origin contenido >/dev/null; then
             git checkout -B contenido origin/contenido
-            git merge --no-edit -X ours origin/main # si los dos tocaron la misma línea, no se pierde lo del cliente
+            # solo hasta el cambio de esta ejecución: si después el cliente ha guardado en «main», eso está sin revisar
+            git merge --no-edit -X ours "$GITHUB_SHA" # si los dos tocaron la misma línea, no se pierde lo del cliente
           else
-            git checkout -B contenido origin/main
+            git checkout -B contenido "$GITHUB_SHA"
           fi
           git push origin contenido
 
@@ -130,7 +145,7 @@ jobs:
       seguro: ${{ steps.veredicto.outputs.seguro }} # «si»: se publica sin esperar por si guarda algo más
       correo: ${{ secrets.CORREO_SERVIDOR != '' && 'si' || 'no' }}
     env:
-      BASE: ${{ needs.directos.outputs.base || 'origin/main' }} # con qué se compara: lo publicado antes del cambio
+      BASE: ${{ needs.directos.outputs.base }} # con qué se compara lo guardado en «main»: lo publicado antes del cambio
     steps:
       - name: Versión nueva (rama contenido)
         uses: actions/checkout@v4
@@ -140,7 +155,14 @@ jobs:
           persist-credentials: false # si no, el token se queda escrito en .git/config
 
       - name: Versión publicada (rama main)
-        run: git -C despues worktree add --detach ../antes "$BASE"
+        run: |
+          # lo último publicado que «contenido» ya tiene. Con «main» a secas, un cambio de Marcos que aún no ha pasado a
+          # «contenido» parecería que lo ha quitado el cliente. Si hay más de uno, es que ya tiene todo: vale «main»
+          if [ -z "$BASE" ]; then
+            BASE=$(git -C despues merge-base --all origin/main HEAD || true)
+            if [ "$(echo "$BASE" | wc -w)" != 1 ]; then BASE=origin/main; fi
+          fi
+          git -C despues worktree add --detach ../antes "$BASE"
 
       - name: ¿Herramienta dentro de la web?
         id: copia
@@ -248,13 +270,15 @@ jobs:
         run: exit 1
 
   # Algo se frena, lleva avisos o borra: antes de decirle nada al cliente, se espera a que pasen ESPERA_MINUTOS desde que
-  # guardó. Si guarda otra cosa, se acaba aquí: lo revisa la siguiente ejecución, que compara con «main» y ve todo junto.
-  # (Con «concurrency», GitHub deja en cola solo la ejecución más nueva.)
+  # guardó. Si guarda otra cosa (o pulsa «Deshacer»), se acaba aquí: lo revisa la siguiente ejecución, que compara con lo
+  # publicado y ve todo junto.
   esperar:
     needs: revisar
     if: "!cancelled() && github.event_name == 'push' && needs.revisar.result == 'success' && needs.revisar.outputs.seguro != 'si'"
     runs-on: ubuntu-latest
     timeout-minutes: 15 # límite: si algo se cuelga, no gasta los minutos del mes
+    permissions:
+      actions: read # para ver si hay otra ejecución detrás
     outputs:
       ultimo: ${{ steps.mirar.outputs.ultimo }}
     steps:
@@ -268,9 +292,10 @@ jobs:
           tope=$(( $(date +%s) + ${ESPERA_MINUTOS:-0} * 60 )) # por si la hora del cambio está mal
           if [ $hasta -gt $tope ]; then hasta=$tope; fi
           while true; do
+            # ¿hay otra ejecución detrás? (que la rama haya cambiado no basta: lo que sube el Guardián no lanza ninguna)
             # si GitHub no contesta, se sigue como si no hubiera nada más nuevo
-            if ! ahora=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha); then ahora=$GITHUB_SHA; fi
-            if [ "$ahora" != "$GITHUB_SHA" ]; then
+            ultima=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/guardian.yml/runs?branch=$GITHUB_REF_NAME&per_page=1" --jq '.workflow_runs[0].run_number') || ultima=0
+            if [ "${ultima:-0}" -gt "$GITHUB_RUN_NUMBER" ]; then
               echo "ultimo=no" >> "$GITHUB_OUTPUT"
               echo "El cliente ha guardado algo más nuevo: lo revisa la siguiente ejecución, con todos los cambios juntos." >> "$GITHUB_STEP_SUMMARY"
               break
@@ -297,16 +322,33 @@ jobs:
       (github.ref_name == 'main' && (needs.revisar.outputs.veredicto == 'frenado' || needs.revisar.outputs.veredicto == 'esperando')) ||
       (github.ref_name == 'contenido' && needs.revisar.outputs.resultado == 'failure' && needs.revisar.outputs.correo == 'si') ||
       (github.ref_name == 'contenido' && needs.revisar.outputs.veredicto == 'esperando' && needs.revisar.outputs.correo == 'si'))
+    concurrency: # lo que escribe en las ramas, por turnos y sin perder ninguno («queue: max»: hacen cola hasta 100)
+      group: guardian-publicar
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
       actions: write # para lanzar el flujo que publica la web
     env:
-      BASE: ${{ needs.directos.outputs.base || 'origin/main' }}
+      BASE: ${{ needs.directos.outputs.base }}
       RESULTADO: ${{ needs.revisar.outputs.resultado }}
       VEREDICTO: ${{ needs.revisar.outputs.veredicto }}
     steps:
+      # Dos publicaciones a la vez chocan (24 de los 25 choques vistos en webs reales, con menos de 3 minutos entre
+      # guardados). Si la anterior sigue en marcha, se espera a que acabe, 5 minutos como mucho.
+      # Va antes de bajar las ramas: así no se quedan viejas durante la espera.
+      - name: Esperar a que acabe la publicación anterior
+        if: env.FLUJO_PUBLICAR != ''
+        run: |
+          for i in $(seq 30); do
+            en_marcha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$FLUJO_PUBLICAR/runs?per_page=5" --jq '[.workflow_runs[] | select(.status != "completed")] | length') || break
+            if [ "$en_marcha" = 0 ]; then break; fi
+            sleep 10
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Versión revisada
         uses: actions/checkout@v4
         with:
@@ -320,19 +362,6 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: guardian
-
-      # Dos publicaciones a la vez chocan (24 de los 25 choques vistos en webs reales, con menos de 3 minutos entre
-      # guardados). Si la anterior sigue en marcha, se espera a que acabe, 5 minutos como mucho.
-      - name: Esperar a que acabe la publicación anterior
-        if: env.FLUJO_PUBLICAR != ''
-        run: |
-          for i in $(seq 30); do
-            en_marcha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$FLUJO_PUBLICAR/runs?per_page=5" --jq '[.workflow_runs[] | select(.status != "completed")] | length') || break
-            if [ "$en_marcha" = 0 ]; then break; fi
-            sleep 10
-          done
-        env:
-          GH_TOKEN: ${{ github.token }}
 
       - name: Publicar (pasar el cambio a main)
         if: github.ref_name == 'contenido' && env.RESULTADO == 'success' && env.VEREDICTO != 'esperando'
@@ -350,11 +379,19 @@ jobs:
           fi
           if ! git diff --cached --quiet; then
             git commit -m "Guardián: redirección de las páginas que han cambiado de dirección"
-            git push origin HEAD:contenido
+            # si «contenido» ha avanzado mientras se revisaba, se le añade encima
+            git push origin HEAD:contenido || {
+              NUEVO=$(git rev-parse HEAD)
+              git fetch origin contenido
+              git checkout --detach FETCH_HEAD
+              git merge --no-edit "$NUEVO"
+              git push origin HEAD:contenido
+              git checkout --detach "$NUEVO"
+            }
           fi
-          NUEVO=$(git rev-parse HEAD)
+          NUEVO=$(git rev-parse HEAD) # solo se publica lo que se ha revisado
           git checkout -B main origin/main
-          git merge --no-edit "$NUEVO"
+          git merge --no-edit -X theirs "$NUEVO" # si Marcos tocó la misma línea, vale lo del cliente, igual que en «sincronizar»
           git push origin main
           if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi
         env:

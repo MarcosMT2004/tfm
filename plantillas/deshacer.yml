@@ -25,6 +25,9 @@ permissions:
 
 jobs:
   deshacer:
+    concurrency: # el mismo turno que el Guardián: no se tocan las ramas a la vez
+      group: guardian-publicar
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 5 # límite: si algo se cuelga, no gasta los minutos del mes
     steps:

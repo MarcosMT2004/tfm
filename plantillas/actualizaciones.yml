@@ -26,12 +26,11 @@ permissions:
 env:
   FLUJO_PUBLICAR: "" # p. ej. publicar.yml (como en guardian.yml)
 
-concurrency:
-  group: guardian # el mismo que el Guardián: no se publican dos cosas a la vez
-  cancel-in-progress: false
-
 jobs:
   unir:
+    concurrency: # el mismo turno que el Guardián: no se publican dos cosas a la vez
+      group: guardian-publicar
+      queue: max
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'pull_request' &&

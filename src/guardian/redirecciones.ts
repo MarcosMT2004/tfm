@@ -5,7 +5,7 @@
 //   - una página que desaparece sin otra parecida → borrada: se avisa
 // La redirección se escribe en «_redirects» (Netlify y Cloudflare) o, en GitHub Pages, como una página
 // mínima en la dirección vieja que lleva a la nueva.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import type { Aviso } from "./comprobaciones.js";
 
@@ -29,6 +29,7 @@ function parecido(a: string, b: string, fuera = new Set<string>()): number {
   return comunes / (x.size + y.size - comunes || 1);
 }
 
+const MOVIDA = "Esta página está ahora en";
 export const PARECIDO_MINIMO = 0.5;
 
 /**
@@ -37,6 +38,8 @@ export const PARECIDO_MINIMO = 0.5;
  * una página y renombrar otra, las dos «irían» a la misma, porque el menú y el pie se parecen siempre).
  */
 export function emparejar(antes: Map<string, string>, despues: Map<string, string>): Par[] {
+  // las que puso el Guardián para llevar a otra dirección no son páginas
+  [antes, despues] = [antes, despues].map((m) => new Map([...m].filter(([, texto]) => !texto.includes(MOVIDA))));
   const nuevas = [...despues.keys()].filter((p) => !antes.has(p));
   // lo que sale en todas las páginas (menú, pie) no dice nada: con 3 páginas o más, se quita
   const todas = [...new Map([...antes, ...despues]).values()].map(palabras);
@@ -65,20 +68,28 @@ export function emparejar(antes: Map<string, string>, despues: Map<string, strin
 export function anadirRedirecciones(carpeta: string, archivo: string, pares: Par[]): string[] {
   if (archivo.endsWith("/")) {
     const hechas: string[] = [];
+    const donde = (url: string) => archivo + (url.endsWith("/") ? url.slice(1) + "index.html" : url.slice(1));
     for (const p of pares.filter((x) => x.a)) {
-      const rel = archivo + (p.de.endsWith("/") ? p.de.slice(1) + "index.html" : p.de.slice(1));
+      const vuelta = join(carpeta, donde(p.a!)); // la página vuelve a su dirección de antes: sobra lo que llevaba a la otra
+      if (existsSync(vuelta) && readFileSync(vuelta, "utf-8").includes(MOVIDA)) rmSync(vuelta);
+      const rel = donde(p.de);
       if (existsSync(join(carpeta, rel))) continue;
       mkdirSync(dirname(join(carpeta, rel)), { recursive: true });
       // enlace relativo a la página nueva: así funciona aunque la web viva en una subcarpeta
       const desde = p.de.endsWith("/") ? p.de.slice(0, -1) || "/" : posix.dirname(p.de);
       const url = encodeURI((posix.relative(desde, p.a!) || ".") + (p.a!.endsWith("/") ? "/" : ""));
-      writeFileSync(join(carpeta, rel), `<!doctype html>\n<meta charset="utf-8">\n<title>Esta página ha cambiado de dirección</title>\n<meta http-equiv="refresh" content="0; url=${url}">\n<link rel="canonical" href="${url}">\n<p>Esta página está ahora en <a href="${url}">${p.a}</a>.</p>\n`);
+      writeFileSync(join(carpeta, rel), `<!doctype html>\n<meta charset="utf-8">\n<title>Esta página ha cambiado de dirección</title>\n<meta http-equiv="refresh" content="0; url=${url}">\n<link rel="canonical" href="${url}">\n<p>${MOVIDA} <a href="${url}">${p.a}</a>.</p>\n`);
       hechas.push(rel);
     }
     return hechas;
   }
   const ruta = join(carpeta, archivo);
-  const hay = existsSync(ruta) ? readFileSync(ruta, "utf-8") : "";
+  let hay = existsSync(ruta) ? readFileSync(ruta, "utf-8") : "";
+  // si una página vuelve a su dirección de antes (se deshace el cambio de nombre), la redirección que salía de ella
+  // sobra: con las dos, el navegador iría de una a otra sin parar
+  const vuelven = new Set(pares.filter((p) => p.a).map((p) => encodeURI(p.a!)));
+  const quedan = hay.split("\n").filter((l) => !vuelven.has(l.trim().split(/\s+/)[0])).join("\n");
+  if (quedan !== hay) writeFileSync(ruta, (hay = quedan));
   const yaEstan = new Set(hay.split("\n").map((l) => l.trim().split(/\s+/)[0]));
   // en «_redirects» el espacio separa las dos direcciones: las de un nombre con espacios van como «mi%20página»
   const nuevas = pares.filter((p) => p.a && !yaEstan.has(encodeURI(p.de))).map((p) => `${encodeURI(p.de)} ${encodeURI(p.a!)} 301`);

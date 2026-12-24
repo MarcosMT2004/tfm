@@ -1,10 +1,11 @@
 // Pruebas de la idea 3 (npm test): si una página cambia de dirección, los enlaces ya compartidos no se rompen.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { anadirRedirecciones, avisosDeRedirecciones, emparejar, urlDePagina, sinLasQueBorro } from "./redirecciones.js";
+import { paginasHtml } from "../cliente-torpe/metamorficas.js";
 
 test("urlDePagina: la dirección que se comparte de cada archivo generado", () => {
   assert.equal(urlDePagina("decouvrir/environs/index.html"), "/decouvrir/environs/");
@@ -104,4 +105,20 @@ test("anadirRedirecciones: un nombre con espacios o tildes va escrito como en la
   assert.deepEqual(anadirRedirecciones(dir, "_redirects", pares), [], "no se repite");
   anadirRedirecciones(dir, "public/", pares);
   assert.match(readFileSync(join(dir, "public/mi página/index.html"), "utf-8"), /url=\.\.\/otra%20cosa\/"/);
+});
+
+test("si se deshace un cambio de nombre, la redirección de antes se quita: con las dos, la web iría de una a otra sin parar", () => {
+  const dir = mkdtempSync(join(tmpdir(), "redir-vuelta-"));
+  writeFileSync(join(dir, "_redirects"), "/otra /x 301\n/vieja/ /nueva/ 301\n");
+  anadirRedirecciones(dir, "_redirects", [{ de: "/nueva/", a: "/vieja/" }]);
+  assert.equal(readFileSync(join(dir, "_redirects"), "utf-8"), "/otra /x 301\n/nueva/ /vieja/ 301\n");
+  // en GitHub Pages: la página que llevaba a la otra no cuenta como página, y se quita al volver
+  const texto = "Obra azul óleo sobre lienzo de 2024 en la sala grande";
+  anadirRedirecciones(dir, "public/", [{ de: "/vieja/", a: "/nueva/" }]);
+  const puesta = paginasHtml(join(dir, "public")).get("vieja/index.html")!;
+  const pares = emparejar(web({ "index.html": "Inicio", "vieja/index.html": puesta, "nueva/index.html": texto }), web({ "index.html": "Inicio", "vieja/index.html": texto }));
+  assert.deepEqual(pares, [{ de: "/nueva/", a: "/vieja/" }]);
+  anadirRedirecciones(dir, "public/", pares);
+  assert.ok(!existsSync(join(dir, "public/vieja/index.html")));
+  assert.ok(existsSync(join(dir, "public/nueva/index.html")));
 });
