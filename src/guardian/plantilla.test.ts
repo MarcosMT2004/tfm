@@ -10,16 +10,77 @@ import YAML from "yaml";
 const flujo = YAML.parse(readFileSync("plantillas/guardian.yml", "utf-8"));
 const deshacer: string = YAML.parse(readFileSync("plantillas/deshacer.yml", "utf-8")).jobs.deshacer.steps.find((s: any) => s.name === "Deshacer").run;
 
-test("plantilla (ronda 3, idea 4): espera a que el cliente acabe y solo revisa el último cambio de la sesión", () => {
-  const esperar = flujo.jobs.esperar;
-  assert.ok(esperar, "falta el trabajo «esperar»");
-  assert.equal(esperar.outputs.ultimo, "${{ steps.mirar.outputs.ultimo }}");
-  const paso = esperar.steps.find((s: any) => s.id === "mirar");
-  assert.match(paso.run, /sleep/);
-  assert.match(paso.run, /contenido/);
-  assert.ok([flujo.jobs.revisar.needs].flat().includes("esperar"));
-  assert.match(flujo.jobs.revisar.if, /needs\.esperar\.outputs\.ultimo == 'si'/);
-  assert.ok(flujo.env.ESPERA_MINUTOS !== undefined);
+test("plantilla: lo que está bien se publica sin esperar; si algo se frena, lleva avisos o borra, se espera por si guarda algo más", () => {
+  const { directos, revisar, esperar, publicar } = flujo.jobs;
+  assert.doesNotMatch(JSON.stringify([directos, revisar]), /sleep/); // se revisa al momento
+  const veredicto = revisar.steps.find((s: any) => s.id === "veredicto").run;
+  const dir = mkdtempSync(join(tmpdir(), "seguro-"));
+  const seguro = (r: object) => {
+    writeFileSync(join(dir, "resultado.json"), JSON.stringify({ borradas: [], fotosBorradas: [], ...r }));
+    writeFileSync(join(dir, "out"), "");
+    execFileSync("bash", ["-e", "-c", veredicto], { cwd: dir, env: { ...process.env, GITHUB_OUTPUT: join(dir, "out") } });
+    return /^seguro=si$/m.test(readFileSync(join(dir, "out"), "utf-8"));
+  };
+  try {
+    assert.equal(seguro({ veredicto: "publicado" }), true);
+    assert.equal(seguro({ veredicto: "sin-cambios" }), true);
+    for (const r of [{ veredicto: "publicado", borradas: ["a.md"] }, { veredicto: "publicado", fotosBorradas: ["a.jpg"] }, { veredicto: "publicado-con-avisos" }, { veredicto: "frenado" }, { veredicto: "esperando" }]) assert.equal(seguro(r), false, JSON.stringify(r));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.match(esperar.if, /needs\.revisar\.outputs\.seguro != 'si'/);
+  assert.match(publicar.if, /^!cancelled\(\) && needs\.esperar\.outputs\.ultimo != 'no' && \(\(/);
+  // un frenado pone la ejecución en rojo solo si es lo último que guardó
+  assert.match(esperar.steps.find((s: any) => /^Marcar como fallido/.test(s.name)).if, /ultimo == 'si' && needs\.revisar\.outputs\.resultado == 'failure'/);
+});
+
+test("plantilla, esperar: acaba en cuanto hay algo más nuevo; si no, a los minutos de haber guardado; y si GitHub no contesta, sigue", () => {
+  const run = flujo.jobs.esperar.steps.find((s: any) => s.id === "mirar").run;
+  const dir = mkdtempSync(join(tmpdir(), "esperar-"));
+  const esperar = (gh: string, hace: number, minutos = "3") => {
+    writeFileSync(join(dir, "out"), "");
+    writeFileSync(join(dir, "veces"), "");
+    const guardado = new Date(Date.now() - hace * 1000).toISOString();
+    // «sleep» de mentira: solo se cuenta, y a la segunda el cliente ya ha guardado otra cosa
+    const r = spawnSync("bash", ["-e", "-c", `sleep() { echo x >> veces; }\ngh() { ${gh}; }\n${run}`], { cwd: dir, encoding: "utf-8", timeout: 20000, env: { ...process.env, ESPERA_MINUTOS: minutos, GUARDADO: guardado, GITHUB_SHA: "aaa", GITHUB_REPOSITORY: "a/b", GITHUB_REF_NAME: "contenido", GITHUB_OUTPUT: join(dir, "out"), GITHUB_STEP_SUMMARY: join(dir, "resumen") } });
+    assert.equal(r.status, 0, r.stderr);
+    return { ultimo: readFileSync(join(dir, "out"), "utf-8").trim(), veces: readFileSync(join(dir, "veces"), "utf-8").split("\n").length - 1 };
+  };
+  try {
+    assert.deepEqual(esperar("echo bbb", 5), { ultimo: "ultimo=no", veces: 0 });
+    assert.deepEqual(esperar("[ $(wc -l < veces) -ge 2 ] && echo bbb || echo aaa", 5), { ultimo: "ultimo=no", veces: 2 });
+    assert.deepEqual(esperar("echo aaa", 200), { ultimo: "ultimo=si", veces: 0 }); // la revisión ya ha tardado más
+    assert.deepEqual(esperar("echo aaa", 5, "0"), { ultimo: "ultimo=si", veces: 0 });
+    assert.deepEqual(esperar("echo mal; return 1", 200), { ultimo: "ultimo=si", veces: 0 });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("plantilla: las piezas de la web se bajan una vez si las dos versiones usan las mismas", () => {
+  for (const f of ["guardian.yml", "mi-cambio.yml"]) {
+    const orden = (Object.values((YAML.parse(readFileSync(`plantillas/${f}`, "utf-8")) as any).jobs) as any[]).flatMap((j) => j.steps).find((p) => p.name === "Instalar").run as string;
+    const probar = (paquete: string, lockNuevo = "{}") => {
+      const d = mkdtempSync(join(tmpdir(), "piezas-"));
+      for (const c of ["bin", "tfm", "antes", "despues"]) mkdirSync(join(d, c));
+      for (const c of ["antes", "despues"]) writeFileSync(join(d, c, "package.json"), paquete);
+      writeFileSync(join(d, "antes", "package-lock.json"), "{}");
+      writeFileSync(join(d, "despues", "package-lock.json"), lockNuevo);
+      const falso = (n: string, s: string) => writeFileSync(join(d, "bin", n), `#!/bin/bash\n${s}\n`, { mode: 0o755 });
+      falso("npm", `basename "$PWD" >> ${d}/npm; mkdir -p node_modules; echo x > node_modules/pieza`);
+      falso("npx", "exit 0");
+      falso("sudo", "exit 0");
+      const r = spawnSync("bash", ["-e", "-c", orden], { cwd: d, env: { PATH: `${join(d, "bin")}:${process.env.PATH}` }, timeout: 20000 });
+      assert.equal(r.status, 0);
+      assert.equal(readFileSync(join(d, "despues/node_modules/pieza"), "utf-8"), "x\n");
+      const donde = readFileSync(join(d, "npm"), "utf-8").trim().split("\n");
+      rmSync(d, { recursive: true, force: true });
+      return donde;
+    };
+    assert.deepEqual(probar("{}"), ["tfm", "antes"]);
+    assert.deepEqual(probar("{}", '{"otra":1}'), ["tfm", "antes", "despues"]);
+    assert.deepEqual(probar('{"scripts":{"postinstall":"node x"}}'), ["tfm", "antes", "despues"]); // puede dejar algo fuera de node_modules
+  }
 });
 
 test("plantilla (ronda 3, idea 9): el Guardián hace capturas y el correo las adjunta", () => {
@@ -33,7 +94,7 @@ test("plantilla (ronda 3, idea 9): el Guardián hace capturas y el correo las ad
 // textos «run» de la plantilla) en repositorios de Git de verdad, con un «gh» de mentira.
 function repositorio() {
   const dir = mkdtempSync(join(tmpdir(), "directos-"));
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_AUTHOR_NAME: "x", GIT_AUTHOR_EMAIL: "x@x", GIT_COMMITTER_NAME: "x", GIT_COMMITTER_EMAIL: "x@x" };
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_ALLOW_PROTOCOL: "file", GIT_AUTHOR_NAME: "x", GIT_AUTHOR_EMAIL: "x@x", GIT_COMMITTER_NAME: "x", GIT_COMMITTER_EMAIL: "x@x" };
   const git = (...a: string[]) => execFileSync("git", a, { cwd: join(dir, "despues"), encoding: "utf-8", env, stdio: ["ignore", "pipe", "pipe"] }).trim();
   execFileSync("git", ["init", "-q", "--bare", "-b", "main", join(dir, "origen.git")], { env });
   execFileSync("git", ["clone", "-q", join(dir, "origen.git"), join(dir, "despues")], { env, stdio: "ignore" });
@@ -290,6 +351,52 @@ test("deshacer: la foto que se subió para ese cambio se va con él; otra que no
     assert.equal(r.ver("contenido", "a.json"), "uno");
     assert.throws(() => r.ver("contenido", "nueva.heic"));
     assert.equal(r.ver("contenido", "otra.jpg"), "otra");
+  } finally {
+    r.fin();
+  }
+});
+
+// «publicar» solo baja .guardian.json: juntar ramas, quitar un cambio y añadir una redirección tienen que ir igual.
+test("publicar: funciona sin bajar los archivos de la web", () => {
+  const paso = flujo.jobs.publicar.steps.find((s: any) => s.name === "Versión revisada");
+  assert.equal(paso.with["sparse-checkout"], ".guardian.json");
+  const r = repositorio();
+  const aligerar = () => {
+    rmSync(join(r.dir, "despues"), { recursive: true, force: true });
+    execFileSync("git", ["-C", join(r.dir, "origen.git"), "config", "uploadpack.allowFilter", "true"]);
+    execFileSync("git", ["clone", "-q", "--filter=blob:none", "--no-checkout", `file://${join(r.dir, "origen.git")}`, join(r.dir, "despues")], { stdio: "ignore" });
+    r.git("sparse-checkout", "set", "--no-cone", ".guardian.json");
+  };
+  try {
+    r.guardar(".guardian.json", '{"redirecciones":"_redirects"}', "Guardián");
+    r.guardar("foto.jpg", "foto", "Foto");
+    r.subir("main", "main:contenido");
+    r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+    r.guardar("a.json", "dos\n", "Update a.json (via Pages CMS)");
+    r.subir("contenido");
+    aligerar();
+    r.git("checkout", "-q", "-B", "contenido", "origin/contenido");
+    assert.throws(() => readFileSync(join(r.dir, "despues/foto.jpg")), "no se ha bajado");
+    writeFileSync(join(r.dir, "redirecciones.patch"), "diff --git a/_redirects b/_redirects\nnew file mode 100644\n--- /dev/null\n+++ b/_redirects\n@@ -0,0 +1 @@\n+/a /b 301\n");
+    r.paso("publicar", (s) => /^Publicar/.test(s.name ?? ""));
+    r.git("fetch", "-q");
+    assert.equal(r.ver("main", "a.json"), "dos");
+    assert.equal(r.ver("main", "_redirects"), "/a /b 301");
+    assert.equal(r.ver("contenido", "_redirects"), "/a /b 301");
+    assert.equal(r.ver("main", "foto.jpg"), "foto"); // y no se pierde lo que no se bajó
+
+    // guardado en «main» y roto
+    r.git("checkout", "-q", "-B", "main", "origin/main");
+    r.guardar("a.json", "roto\n", "Update a.json (via Pages CMS)");
+    r.subir("main");
+    const { base } = r.mirar();
+    aligerar();
+    r.git("checkout", "-q", "-B", "main", "origin/main");
+    r.paso("publicar", (s) => /Quitar de main/.test(s.name ?? ""), { BASE: base });
+    r.git("fetch", "-q");
+    assert.equal(r.ver("main", "a.json"), "dos");
+    assert.equal(r.ver("contenido", "a.json"), "roto");
+    assert.equal(r.ver("main", "foto.jpg"), "foto");
   } finally {
     r.fin();
   }

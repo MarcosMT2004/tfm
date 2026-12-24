@@ -82,7 +82,7 @@ const COMO: Record<Propuesta["como"], [Tono, string]> = {
 
 /** Qué pasa después de aceptarla, según a dónde va. */
 const despues = (p: Pick<Propuesta, "destino">) =>
-  p.destino === "contenido" ? "El Guardián revisa la web y, si está bien, la publica en unos 4 minutos." : "La web se pone al día sola en unos minutos.";
+  p.destino === "contenido" ? "El Guardián revisa la web y, si está bien, la publica en unos minutos." : "La web se pone al día sola en unos minutos.";
 
 /** El bloque de arriba y los botones, según cómo esté. */
 export function cabezaPropuesta(w: Web, p: Propuesta): Html {

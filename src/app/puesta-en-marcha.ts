@@ -87,7 +87,7 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       id: "prueba",
       titulo: "Probarlo tú en el panel",
       hecho: d.cambios > 0 && ramaBien,
-      texto: "Entra en el panel, cambia una frase, pulsa «Save» (guardar) y mira en «Historial» que se publica (unos 4 minutos). Para ver uno frenado, borra en «Medios» una foto que se use: no se publica. Luego pulsa «Deshacer mi último cambio» en el mismo panel.",
+      texto: "Entra en el panel, cambia una frase, pulsa «Save» (guardar) y mira en «Historial» que se publica (un minuto o dos). Para ver uno frenado, borra en «Medios» una foto que se use: no se publica. Luego pulsa «Deshacer mi último cambio» en el mismo panel.",
       boton: { texto: "Abrir el panel", url: panelDe(d.repo) },
     },
     {

@@ -26,7 +26,7 @@ export const ESTADO_PASO: Record<Paso["estado"], [string, Tono]> = {
 
 /** Por qué un cambio no tiene detalle, en palabras normales (o nada si lo tiene). */
 export function textoSinAviso(p: Paso): string | undefined {
-  if (p.estado === "agrupado") return "El cliente guardó otra cosa antes de que el Guardián empezara, así que lo revisó todo junto en el cambio siguiente. Mira ese para ver el resultado.";
+  if (p.estado === "agrupado") return "El cliente guardó otra cosa enseguida, así que el Guardián lo revisó todo junto en el cambio siguiente. Mira ese para ver el resultado.";
   if (p.estado === "sin-revisar") return "El panel guardó este cambio en la web publicada, así que se publicó al momento y el Guardián no lo miró. Abre la web y comprueba que se ve bien. Con el Guardián actualizado, los próximos también se revisan.";
   if (p.resultado || p.estado === "en-curso" || p.estado === "sincronizado") return undefined;
   if (p.sinAviso === "error") return "GitHub no respondió al pedir el detalle de este cambio. Pulsa «Actualizar» para volver a intentarlo.";
@@ -74,7 +74,7 @@ export function detalleCambio(w: Web, p: Paso, pasos: Paso[]): Html {
       <header class="detalle-cabeza detalle-${ESTADO_PASO[p.estado][1]}">${etiqueta(p)}
       <h2>${p.estado === "sincronizado" && !p.directo ? "La rama del cliente se puso al día" : ruta(dondeCambio(p))}</h2>
       <p class="nota">${p.directo ? "El cliente guardó en la web publicada. " : p.estado === "sincronizado" ? html`Cambio tuyo en la web (${tituloLegible(p.titulo)}). ` : ""}${p.autor}, ${fecha(p.fecha)}${p.segundos && p.estado !== "sin-revisar" && p.estado !== "en-curso" ? html`. Revisado en ${duracion(p.segundos)}` : ""}</p></header>
-      ${p.estado === "en-curso" ? html`<div class="en-camino" data-al-dia="20"><span class="camino" aria-hidden="true"><i></i></span><p>El Guardián lo está revisando. Suele tardar unos 4 minutos, porque espera 3 por si el cliente guarda algo más. Esta pantalla se pone al día sola.</p></div>` : ""}
+      ${p.estado === "en-curso" ? html`<div class="en-camino" data-al-dia="20"><span class="camino" aria-hidden="true"><i></i></span><p>El Guardián lo está revisando. Suele tardar un minuto o dos. Si hay algo que avisar, hasta 4: espera por si el cliente lo está arreglando. Esta pantalla se pone al día sola.</p></div>` : ""}
       ${puerta(p)}
       ${r?.vistaPrevia && w.repo ? html`<figure class="vista-previa"><img src="/web/${w.id}/imagen/${p.id}/comparacion.png" alt="Cómo se veía la página en el móvil y cómo queda con el cambio, con lo que cambia recuadrado en rojo" loading="lazy"><figcaption class="nota">Vista previa en el móvil, como la recibe el cliente en el correo.</figcaption></figure>` : ""}
       ${siguen.map((a) => bloqueAviso(a, a.grave ? "" : botonAceptar(w, a, volver)))}

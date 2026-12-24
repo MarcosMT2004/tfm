@@ -2,12 +2,14 @@
 // misma web: 40 sesiones encadenadas, buenas y malas, con lo que se acumula entre unas y otras. Es una SIMULACIÓN: el
 // mesón y sus clientes son inventados, no usuarios de verdad.
 //
-//   npx tsx src/estudio/mes.ts [--cliente atento|boton|despistado] [--hasta 10] [--salida resultados/mes]
+//   npx tsx src/estudio/mes.ts [--cliente atento|boton|despistado] [--hasta 10] [--salida resultados/mes] [--uno-a-uno]
 //
 // El mismo guion (mes-guion.ts) se pasa con tres clientes, que solo se distinguen en lo que hacen cuando algo se frena:
 //   atento     · lee el correo y lo arregla a la media hora
 //   boton      · pulsa «Deshacer mi último cambio» hasta que el correo deja de llegar (tres veces como mucho)
 //   despistado · no hace caso y sigue con lo suyo; al tercer cambio frenado seguido pulsa el botón y, si no basta, llama a Marcos
+// --uno-a-uno: el caso peor de publicar sin esperar (24-12). El Guardián revisa cada guardado antes de que llegue el siguiente:
+// lo que está bien se publica ya; lo demás no se dice, porque el cliente todavía está guardando.
 // Marcos da el visto bueno a lo delicado a las 9 de la mañana siguiente.
 //
 // No se imita lo que hacen los flujos: se ejecutan los mismos pasos («run») de plantillas/guardian.yml y deshacer.yml
@@ -26,6 +28,7 @@ import { crearMeson } from "./mes-web.js";
 const CLIENTES = ["atento", "boton", "despistado"] as const;
 type Cliente = (typeof CLIENTES)[number];
 const arg = (n: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : undefined);
+const UNO_A_UNO = process.argv.includes("--uno-a-uno");
 const TSX = resolve("node_modules/tsx/dist/cli.mjs");
 const GUARDIAN = resolve("src/guardian/main.ts");
 const flujo = (f: string) => YAML.parse(readFileSync(`plantillas/${f}.yml`, "utf-8"));
@@ -100,7 +103,7 @@ async function pasarMes(cliente: Cliente, sesiones: Sesion[], foto: (cual: strin
   };
 
   /** Una revisión entera, como en GitHub: el Guardián y, según lo que diga, el paso de publicar. */
-  async function revisar(accion: Revision["accion"], s: { id: string; que: string; tipo: Tipo }, o: { aprobado?: boolean; pierde?: string[]; directo?: boolean } = {}) {
+  async function revisar(accion: Revision["accion"], s: { id: string; que: string; tipo: Tipo }, o: { aprobado?: boolean; pierde?: string[]; directo?: boolean; aMedias?: boolean } = {}) {
     let base = "origin/main";
     const rama = o.directo ? "main" : "contenido";
     if (o.directo) base = paso("guardian", "directos", (x) => x.id === "mirar", clonar("main", "origin/main") + "/despues", { GITHUB_SHA: git(origen, "rev-parse", "main") }).base;
@@ -114,12 +117,14 @@ async function pasarMes(cliente: Cliente, sesiones: Sesion[], foto: (cual: strin
       p.stderr.on("data", (d) => (t += d));
       p.on("close", () => ok(t));
     });
+    if (existsSync(join(r, "resultado.json")) && o.aMedias && paso("guardian", "revisar", (x) => x.id === "veredicto", r).seguro !== "si") return;
     if (!existsSync(join(r, "resultado.json"))) throw new Error(`${cliente} · ${s.id}: el Guardián no ha terminado\n${registro.slice(-1500)}`);
     const res = JSON.parse(readFileSync(join(r, "resultado.json"), "utf-8"));
     const sha = git(join(r, "despues"), "rev-parse", "HEAD");
     const bien = ["publicado", "publicado-con-avisos", "sin-cambios"].includes(res.veredicto);
     if (bien) paso("guardian", "publicar", (x) => (o.directo ? /^Pasar a contenido lo/ : /^Publicar/).test(x.name ?? ""), r, { BASE: base, GITHUB_SHA: sha });
     else if (o.directo) paso("guardian", "publicar", (x) => /^Quitar de main/.test(x.name ?? ""), r, { BASE: base, GITHUB_SHA: sha });
+    if (o.aMedias) return;
     ultimo = res.veredicto;
     // es culpa de este cambio si trae un aviso grave que no estaba en la revisión anterior (si no, solo arrastra el de otro)
     const graves = (as: { grave: boolean; que: string }[] = []) => as.filter((a) => a.grave).map((a) => a.que);
@@ -148,7 +153,7 @@ async function pasarMes(cliente: Cliente, sesiones: Sesion[], foto: (cual: strin
   };
 
   /** El cliente guarda en su panel: Pages CMS hace un cambio por archivo. */
-  function guardar(s: Sesion, pasos: Guardado[]) {
+  async function guardar(s: Sesion, pasos: Guardado[]) {
     const rama = s.directo || s.marcos ? "main" : "contenido";
     git(panel, "fetch", "-q", "origin");
     git(panel, "checkout", "-q", "-B", rama, `origin/${rama}`);
@@ -160,6 +165,12 @@ async function pasarMes(cliente: Cliente, sesiones: Sesion[], foto: (cual: strin
       const [letra, archivo] = que.split("\n")[0].split("\t");
       git(panel, "commit", "-qm", s.marcos ? "Color de las rayas" : `${{ A: "Create", D: "Delete" }[letra] ?? "Update"} ${archivo} (via Pages CMS)`);
       guardados.set(s.id, [...(guardados.get(s.id) ?? []), git(panel, "rev-parse", "HEAD")]);
+      if (UNO_A_UNO && !s.marcos && p !== pasos.at(-1)) {
+        git(panel, "push", "-q", "origin", rama);
+        await revisar("guardar", s, { directo: s.directo, aMedias: true });
+        git(panel, "fetch", "-q", "origin");
+        git(panel, "merge", "-q", "--ff-only", `origin/${rama}`); // si el Guardián ha añadido una redirección, el panel la ve
+      }
       ahora += 40e3; // entre guardado y guardado pasan unos segundos: no da tiempo a que se revise lo de en medio
     }
     git(panel, "push", "-q", "origin", rama);
@@ -194,7 +205,7 @@ async function pasarMes(cliente: Cliente, sesiones: Sesion[], foto: (cual: strin
   async function arreglar() {
     ahora += 30 * 60e3;
     const pendientes = [...malas];
-    for (const id of pendientes) guardar({ ...sesiones.find((s) => s.id === id)!, directo: undefined }, sesiones.find((s) => s.id === id)!.arreglo!);
+    for (const id of pendientes) await guardar({ ...sesiones.find((s) => s.id === id)!, directo: undefined }, sesiones.find((s) => s.id === id)!.arreglo!);
     malas = [];
     await revisar("arreglo", { ...sesiones.find((s) => s.id === pendientes.at(-1))!, que: "arregla lo que dice el correo" });
   }
@@ -209,7 +220,7 @@ async function pasarMes(cliente: Cliente, sesiones: Sesion[], foto: (cual: strin
       await revisar("visto-bueno", { id: "", que: "Marcos da el visto bueno", tipo: "bueno" }, { aprobado: true });
     }
     ahora = Math.max(ahora + 60e3, cuando);
-    guardar(s, s.pasos);
+    await guardar(s, s.pasos);
     if (s.marcos) {
       paso("guardian", "sincronizar", (x) => x.name === "Pasar main a contenido", clonar("main", "origin/main") + "/despues");
       guardados.delete(s.id);

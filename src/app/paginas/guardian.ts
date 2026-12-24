@@ -30,7 +30,7 @@ export function guardianPuesto(w: Web, e: EstadoWeb): Html {
     <h2>Qué hace en esta web</h2>
     <ul class="lista-guardian">
       <li>${punto(e.repo?.ramaContenido ? "bien" : "aviso")}<span>Revisa lo que el cliente guarda en su panel y, si rompe la web, no lo publica y le explica cómo arreglarlo.</span></li>
-      <li>${punto("bien")}<span>Si está bien, lo publica solo. Tarda unos 4 minutos: espera 3 por si guarda algo más y revisa todo junto.</span></li>
+      <li>${punto("bien")}<span>Si está bien, lo publica solo, en un minuto o dos. Si hay algo que avisar, espera hasta 3 minutos por si el cliente guarda algo más, y lo revisa todo junto.</span></li>
       <li>${punto("bien")}<span>Guarda cada cambio, para poder <a href="/web/${w.id}/deshacer">deshacerlo</a>.</span></li>
     </ul>`;
 }

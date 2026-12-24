@@ -80,20 +80,28 @@ jobs:
 
       - name: Instalar
         run: |
-          cat > instalar.sh <<'FIN'
+          # 1) la herramienta; 2) el navegador y las piezas de la web, y a la vez las letras de más
+          cat > herramienta.sh <<'FIN'
+          cd tfm && npm ci
+          FIN
+          cat > web.sh <<'FIN'
           set -e
-          (cd tfm; npm ci; npx playwright install chromium)
+          (cd tfm; npx playwright install --only-shell chromium) # la revisión no abre ventanas: basta el Chrome pequeño
           if [ -n "$PIP_PAQUETES" ]; then pip install --quiet $PIP_PAQUETES; fi
           for d in antes despues; do
-            if [ -f $d/package-lock.json ]; then (cd $d; npm ci); fi
+            if [ $d = despues ] && [ -d antes/node_modules ] && cmp -s antes/package-lock.json despues/package-lock.json && cmp -s antes/package.json despues/package.json && ! grep -qE '"(workspaces|postinstall|prepare)"' despues/package.json; then
+              cp -a antes/node_modules despues/ # son las mismas piezas: se copian en vez de bajarlas otra vez
+            elif [ -f $d/package-lock.json ]; then (cd $d; npm ci); fi
             if [ -f $d/requirements.txt ]; then pip install -r $d/requirements.txt; fi
           done
           FIN
           # a veces una descarga se queda parada: a los 5 minutos se corta y se prueba una vez más
-          intento() { timeout -k 10 "${LIMITE_INSTALAR:-300}" bash instalar.sh; }
-          intento || intento
+          intento() { timeout -k 10 "${LIMITE_INSTALAR:-300}" bash "$1"; }
+          intento herramienta.sh || intento herramienta.sh
           # letras y librerías de más para Chrome: GitHub ya trae las que hacen falta. Si van lentas (el 23-12-2026, 12 minutos), se sigue sin ellas
-          cd tfm && sudo env "PATH=$PATH" timeout -k 10 "${LIMITE_LETRAS:-90}" npx playwright install-deps chromium || echo "Se sigue sin las letras de más"
+          (cd tfm && sudo env "PATH=$PATH" timeout -k 10 "${LIMITE_LETRAS:-60}" npx playwright install-deps chromium || echo "Se sigue sin las letras de más") &
+          intento web.sh || intento web.sh
+          wait
 
       - name: Guardián al revés
         id: revisar

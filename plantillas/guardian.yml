@@ -55,9 +55,9 @@ permissions:
 env:
   FLUJO_PUBLICAR: "" # p. ej. publicar.yml
   PIP_PAQUETES: "" # paquetes de Python que necesita la web para generarse, p. ej. pillow
-  # Pages CMS guarda cada archivo en un cambio aparte (sube la foto, luego la entrada que la usa…). Se
-  # esperan unos minutos y solo se revisa el último cambio de la «sesión»: así no se frena ni se avisa al
-  # cliente por un paso a medias que el siguiente ya arregla. 0 = revisar cada cambio al momento.
+  # Pages CMS guarda cada archivo en un cambio aparte (sube la foto, luego la entrada que la usa…). Lo que está
+  # bien se publica al momento. Si algo se frena o lleva avisos, se espera a que pasen estos minutos desde que
+  # guardó: si guarda otra cosa, se revisa todo junto y del paso a medias no se dice nada. 0 = no esperar.
   ESPERA_MINUTOS: "3"
   # Si el cambio se publica pero hay algo raro (una foto muy recortada, un texto de relleno…), o si espera el
   # visto bueno, ¿se le escribe al cliente? «no»: solo recibe correo cuando el cambio se frena.
@@ -78,9 +78,6 @@ jobs:
       cuantos: ${{ steps.mirar.outputs.cuantos }}
       base: ${{ steps.mirar.outputs.base }}
     steps:
-      - name: Esperar a que el cliente acabe de guardar
-        if: contains(github.event.head_commit.message, '(via Pages CMS)')
-        run: sleep $(( ${ESPERA_MINUTOS:-0} * 60 ))
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -119,41 +116,18 @@ jobs:
           fi
           git push origin contenido
 
-  # Espera a que el cliente acabe de guardar. Si mientras tanto ha guardado otra cosa, esta ejecución no
-  # revisa nada: lo hará la siguiente, que compara «contenido» con «main» y por tanto ve la sesión entera.
-  # (Con «concurrency», GitHub deja en cola solo la ejecución más nueva.)
-  esperar:
-    if: github.ref_name == 'contenido'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10 # límite: si algo se cuelga, no gasta los minutos del mes
-    outputs:
-      ultimo: ${{ steps.mirar.outputs.ultimo }}
-    steps:
-      - name: Esperar a que el cliente acabe de guardar
-        id: mirar
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then sleep $(( ${ESPERA_MINUTOS:-0} * 60 )); fi
-          ahora=$(gh api "repos/${{ github.repository }}/git/ref/heads/contenido" --jq .object.sha)
-          if [ "$ahora" = "$GITHUB_SHA" ]; then
-            echo "ultimo=si" >> "$GITHUB_OUTPUT"
-          else
-            echo "ultimo=no" >> "$GITHUB_OUTPUT"
-            echo "El cliente ha guardado algo más nuevo: lo revisa la siguiente ejecución, con todos los cambios juntos." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
   revisar:
-    needs: [esperar, directos]
+    needs: directos
     # un cambio de «contenido» (lo normal) o los que el panel ha guardado directamente en «main»
     if: >-
-      !cancelled() && (needs.esperar.outputs.ultimo == 'si' ||
+      !cancelled() && (github.ref_name == 'contenido' ||
       (needs.directos.result == 'success' && needs.directos.outputs.cuantos != '0' && needs.directos.outputs.cuantos != 'despues'))
     runs-on: ubuntu-latest
     timeout-minutes: 20 # límite: si algo se cuelga, no gasta los minutos del mes
     outputs:
       resultado: ${{ steps.guardian.outcome }} # success: se puede publicar; failure: frenado
       veredicto: ${{ steps.veredicto.outputs.veredicto }}
+      seguro: ${{ steps.veredicto.outputs.seguro }} # «si»: se publica sin esperar por si guarda algo más
       correo: ${{ secrets.CORREO_SERVIDOR != '' && 'si' || 'no' }}
     env:
       BASE: ${{ needs.directos.outputs.base || 'origin/main' }} # con qué se compara: lo publicado antes del cambio
@@ -194,20 +168,28 @@ jobs:
 
       - name: Instalar
         run: |
-          cat > instalar.sh <<'FIN'
+          # 1) la herramienta; 2) el navegador y las piezas de la web, y a la vez las letras de más
+          cat > herramienta.sh <<'FIN'
+          cd tfm && npm ci
+          FIN
+          cat > web.sh <<'FIN'
           set -e
-          (cd tfm; npm ci; npx playwright install chromium)
+          (cd tfm; npx playwright install --only-shell chromium) # la revisión no abre ventanas: basta el Chrome pequeño
           if [ -n "$PIP_PAQUETES" ]; then pip install --quiet $PIP_PAQUETES; fi
           for d in antes despues; do
-            if [ -f $d/package-lock.json ]; then (cd $d; npm ci); fi
+            if [ $d = despues ] && [ -d antes/node_modules ] && cmp -s antes/package-lock.json despues/package-lock.json && cmp -s antes/package.json despues/package.json && ! grep -qE '"(workspaces|postinstall|prepare)"' despues/package.json; then
+              cp -a antes/node_modules despues/ # son las mismas piezas: se copian en vez de bajarlas otra vez
+            elif [ -f $d/package-lock.json ]; then (cd $d; npm ci); fi
             if [ -f $d/requirements.txt ]; then pip install -r $d/requirements.txt; fi
           done
           FIN
           # a veces una descarga se queda parada: a los 5 minutos se corta y se prueba una vez más
-          intento() { timeout -k 10 "${LIMITE_INSTALAR:-300}" bash instalar.sh; }
-          intento || intento
+          intento() { timeout -k 10 "${LIMITE_INSTALAR:-300}" bash "$1"; }
+          intento herramienta.sh || intento herramienta.sh
           # letras y librerías de más para Chrome: GitHub ya trae las que hacen falta. Si van lentas (el 23-12-2026, 12 minutos), se sigue sin ellas
-          cd tfm && sudo env "PATH=$PATH" timeout -k 10 "${LIMITE_LETRAS:-90}" npx playwright install-deps chromium || echo "Se sigue sin las letras de más"
+          (cd tfm && sudo env "PATH=$PATH" timeout -k 10 "${LIMITE_LETRAS:-60}" npx playwright install-deps chromium || echo "Se sigue sin las letras de más") &
+          intento web.sh || intento web.sh
+          wait
 
       - name: Guardián
         id: guardian
@@ -222,7 +204,10 @@ jobs:
       - name: ¿Espera el visto bueno?
         id: veredicto
         if: always()
-        run: echo "veredicto=$(jq -r '.veredicto // ""' resultado.json 2>/dev/null)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "veredicto=$(jq -r '.veredicto // ""' resultado.json 2>/dev/null)" >> "$GITHUB_OUTPUT"
+          # borrar algo puede ser media faena (lo borra y lo vuelve a crear con otro nombre): no se publica al momento
+          echo "seguro=$(jq -r 'if .veredicto == "sin-cambios" or (.veredicto == "publicado" and (.borradas + .fotosBorradas | length) == 0) then "si" else "no" end' resultado.json 2>/dev/null)" >> "$GITHUB_OUTPUT"
 
       # Si una página cambió de nombre, el Guardián ha añadido su redirección. Se pasa a «publicar» solo eso,
       # no lo que hayan dejado los programas de la web.
@@ -257,17 +242,58 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
+      # si se frena un cambio del panel, el fallo lo pone «esperar»: puede ser un paso a medias
       - name: Marcar como fallido si no se publica
-        if: steps.guardian.outcome == 'failure' && (github.ref_name == 'contenido' || steps.veredicto.outputs.veredicto != 'frenado')
+        if: steps.guardian.outcome == 'failure' && (steps.veredicto.outputs.veredicto != 'frenado' || (github.ref_name == 'contenido' && github.event_name != 'push'))
+        run: exit 1
+
+  # Algo se frena, lleva avisos o borra: antes de decirle nada al cliente, se espera a que pasen ESPERA_MINUTOS desde que
+  # guardó. Si guarda otra cosa, se acaba aquí: lo revisa la siguiente ejecución, que compara con «main» y ve todo junto.
+  # (Con «concurrency», GitHub deja en cola solo la ejecución más nueva.)
+  esperar:
+    needs: revisar
+    if: "!cancelled() && github.event_name == 'push' && needs.revisar.result == 'success' && needs.revisar.outputs.seguro != 'si'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # límite: si algo se cuelga, no gasta los minutos del mes
+    outputs:
+      ultimo: ${{ steps.mirar.outputs.ultimo }}
+    steps:
+      - name: Esperar por si el cliente guarda algo más
+        id: mirar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GUARDADO: ${{ github.event.head_commit.timestamp }}
+        run: |
+          hasta=$(( $(date -d "$GUARDADO" +%s) + ${ESPERA_MINUTOS:-0} * 60 ))
+          tope=$(( $(date +%s) + ${ESPERA_MINUTOS:-0} * 60 )) # por si la hora del cambio está mal
+          if [ $hasta -gt $tope ]; then hasta=$tope; fi
+          while true; do
+            # si GitHub no contesta, se sigue como si no hubiera nada más nuevo
+            if ! ahora=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha); then ahora=$GITHUB_SHA; fi
+            if [ "$ahora" != "$GITHUB_SHA" ]; then
+              echo "ultimo=no" >> "$GITHUB_OUTPUT"
+              echo "El cliente ha guardado algo más nuevo: lo revisa la siguiente ejecución, con todos los cambios juntos." >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+            if [ $(date +%s) -ge $hasta ]; then echo "ultimo=si" >> "$GITHUB_OUTPUT"; break; fi
+            sleep 10
+          done
+
+      - name: Hay algo más nuevo # la app lo lee para no enseñar el paso a medias
+        if: steps.mirar.outputs.ultimo == 'no'
+        run: echo "No se publica ni se avisa de este paso."
+
+      - name: Marcar como fallido si no se publica
+        if: steps.mirar.outputs.ultimo == 'si' && needs.revisar.outputs.resultado == 'failure' && github.ref_name == 'contenido'
         run: exit 1
 
   # Lo que escribe en el repositorio. No ejecuta nada de la web: solo mueve cambios entre ramas y manda el correo.
   publicar:
-    needs: [revisar, directos]
+    needs: [revisar, esperar, directos]
     # solo si hay algo que hacer: publicar, quitar de «main» o escribir al cliente (un cambio frenado en
-    # «contenido» sin correo puesto acaba en «revisar» y no gasta otro minuto)
+    # «contenido» sin correo puesto acaba antes y no gasta otro minuto), y si no ha guardado nada más nuevo
     if: >-
-      !cancelled() && ((needs.revisar.result == 'success' && needs.revisar.outputs.resultado == 'success' && needs.revisar.outputs.veredicto != 'esperando') ||
+      !cancelled() && needs.esperar.outputs.ultimo != 'no' && ((needs.revisar.result == 'success' && needs.revisar.outputs.resultado == 'success' && needs.revisar.outputs.veredicto != 'esperando') ||
       (github.ref_name == 'main' && (needs.revisar.outputs.veredicto == 'frenado' || needs.revisar.outputs.veredicto == 'esperando')) ||
       (github.ref_name == 'contenido' && needs.revisar.outputs.resultado == 'failure' && needs.revisar.outputs.correo == 'si') ||
       (github.ref_name == 'contenido' && needs.revisar.outputs.veredicto == 'esperando' && needs.revisar.outputs.correo == 'si'))
@@ -286,6 +312,9 @@ jobs:
         with:
           path: despues
           fetch-depth: 0
+          # aquí solo se juntan ramas: no hace falta bajar las fotos y los archivos de la web
+          sparse-checkout: .guardian.json
+          sparse-checkout-cone-mode: false
 
       - name: Traer lo que dejó la revisión
         uses: actions/download-artifact@v4
@@ -303,6 +332,7 @@ jobs:
           archivo=$(jq -r '.redirecciones // ""' .guardian.json 2>/dev/null || true)
           if [ -n "$archivo" ] && [ -s ../redirecciones.patch ]; then
             case "$archivo" in */) archivo="$archivo*" ;; esac # «public/»: lo de dentro
+            git sparse-checkout disable 2>/dev/null || true # ahora sí hacen falta los archivos
             git apply --index --include="$archivo" ../redirecciones.patch
           fi
           if ! git diff --cached --quiet; then

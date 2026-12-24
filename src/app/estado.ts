@@ -220,7 +220,7 @@ function frase(e: EstadoWeb): Frase {
   const ultimo = cambios[0];
   const enCurso = e.pasos.find((p) => p.rama === "contenido" && p.estado === "en-curso");
   const panelEnMain = e.repo.ramaPrincipal !== "contenido";
-  if (enCurso) return { frase: "Revisando un cambio ahora", detalle: "Suele tardar unos 4 minutos", tono: "acento" };
+  if (enCurso) return { frase: "Revisando un cambio ahora", detalle: "Suele tardar un minuto o dos; hasta 4 si hay algo que avisar", tono: "acento" };
   if (ultimo?.estado === "frenado") {
     const motivo = ultimo.resultado?.avisos.find((a) => a.grave);
     return { frase: "Último cambio frenado", detalle: motivo ? `${sinAyudas(motivo.donde)}: ${motivo.que}` : ultimo.titulo, tono: "mal" };

@@ -289,7 +289,7 @@ Todo son **avisos**: el cambio se publica, pero el cliente sabe qué mirar.
 - **Fotos recortadas** (`src/cliente-torpe/recorte.ts` y `avisosDeForma` en `fotos.ts`): cuánto se pierde con `object-fit: cover`, o si la foto nueva tiene otra forma que la anterior. Para medir las webs: `npx tsx src/cliente-torpe/medir-recortes.ts webs/<web>.json:webs-de-prueba/<copia>`.
 - **Regla CSS culpable** (`src/cliente-torpe/localizar.ts`): cuando algo se sale, prueba arreglos de una línea y dice qué regla lo provoca. Solo lo propone.
 - **Capturas antes y después** (`src/guardian/capturas.ts`, `--capturas <carpeta>`): del móvil, en la parte de la página donde está el cambio; la plantilla las adjunta al correo.
-- **Una revisión por sesión** (`ESPERA_MINUTOS` en `plantillas/guardian.yml`): espera a que el cliente deje de guardar y revisa solo lo último.
+- **Una revisión por sesión** (`ESPERA_MINUTOS` en `plantillas/guardian.yml`): lo que está bien se publica al momento. Si algo se frena, lleva avisos o borra, espera a que pasen esos minutos desde que guardó: si el cliente guarda otra cosa, lo revisa todo junto y del paso a medias no se dice nada.
 - Con los cambios reales de un repositorio: `npx tsx src/guardian/evaluar-historial.ts --repo ../WebVictorCorts` (cuenta avisos falsos).
 
 Al cambiar la herramienta, hay que volver a copiarla en cada web (`.guardian/herramienta`, con `npm run preparar`).

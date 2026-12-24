@@ -96,6 +96,8 @@ async function paso(repo: string, run: any): Promise<Paso> {
   try {
     resultado = await resultadoDelArtefacto(repo, run.id);
     if (!resultado) ({ resultado, agrupado } = await resultadoDelRegistro(repo, run.id));
+    // se frenó o llevaba avisos, pero el cliente guardó otra cosa mientras se esperaba: el paso a medias no cuenta
+    else if (run.conclusion === "success" && pudoEsperar(resultado)) agrupado = await habiaAlgoMasNuevo(repo, run.id);
   } catch {
     fallo = true; // GitHub no respondió: no se guarda, y se vuelve a intentar dentro de 5 minutos
   }
@@ -108,7 +110,7 @@ async function paso(repo: string, run: any): Promise<Paso> {
     if (error?.frenado) estadoFinal = "frenado"; // se frenó, aunque no se pudo leer el aviso
   }
   const sinAviso: Paso["sinAviso"] = fallo ? "error" : !resultado && !agrupado ? "no-guardado" : undefined;
-  const extra = { estado: estadoFinal, resultado, ...(sinAviso ? { sinAviso } : {}), ...(error && !error.frenado ? { error } : {}) };
+  const extra = { estado: estadoFinal, resultado: agrupado ? undefined : resultado, ...(sinAviso ? { sinAviso } : {}), ...(error && !error.frenado ? { error } : {}) };
   if (fallo) fallosRecientes.set(run.id, { cuando: Date.now(), extra });
   else {
     mkdirSync(join(CACHE_DIR, repo.replace("/", "__")), { recursive: true });
@@ -117,11 +119,22 @@ async function paso(repo: string, run: any): Promise<Paso> {
   return { ...base, ...extra };
 }
 
+/** Solo se espera por si guarda algo más cuando se frena, hay avisos o se borra algo. */
+const pudoEsperar = (r: Resultado) => r.veredicto !== "sin-cambios" && (r.veredicto !== "publicado" || r.borradas.length + r.fotosBorradas.length > 0);
+
+async function habiaAlgoMasNuevo(repo: string, ejecucion: number): Promise<boolean> {
+  const j = await pedirConCache(`/repos/${repo}/actions/runs/${ejecucion}/jobs`, 86400); // ya ha terminado: no cambia
+  return masNuevo(j.jobs);
+}
+
+/** El Guardián deja un paso con este nombre cuando ve que el cliente ha guardado algo más (plantillas/guardian.yml). */
+const masNuevo = (trabajos: any[] = []) => trabajos.some((t) => t.steps?.some((p: any) => p.name === "Hay algo más nuevo" && p.conclusion === "success"));
+
 /** Una ejecución que acabó bien pero sin aviso que leer: qué hizo, según los trabajos que GitHub se saltó. */
 async function acabadoBien(repo: string, ejecucion: number): Promise<"publicado" | "esperando" | "agrupado"> {
   const j = await pedirConCache(`/repos/${repo}/actions/runs/${ejecucion}/jobs`, 86400).catch(() => undefined); // ya ha terminado: no cambia
   const saltado = (nombre: string) => ((j?.jobs ?? []) as any[]).some((t) => t.name === nombre && t.conclusion === "skipped");
-  if (saltado("revisar")) return "agrupado"; // había otro más nuevo y se revisó con él
+  if (saltado("revisar") || masNuevo(j?.jobs)) return "agrupado"; // había otro más nuevo y se revisó con él
   // revisado y sin publicar: espera el visto bueno (aunque el trabajo «publicar» se haya usado para escribir al cliente)
   const sinPasar = ((j?.jobs ?? []) as any[]).some((t) => t.steps?.some((p: any) => p.name.startsWith("Publicar (pasar") && p.conclusion === "skipped"));
   return saltado("publicar") || sinPasar ? "esperando" : "publicado";
@@ -195,7 +208,7 @@ async function resultadoDelRegistro(repo: string, id: number): Promise<{ resulta
   const j = await pedir(`/repos/${repo}/actions/runs/${id}/jobs`);
   const trabajo = (j.jobs as any[]).find((x) => x.name === "revisar");
   if (!trabajo) return { agrupado: false };
-  if (trabajo.conclusion === "skipped") return { agrupado: true };
+  if (trabajo.conclusion === "skipped" || masNuevo(j.jobs)) return { agrupado: true };
   const aviso = avisoDelRegistro(await pedir(`/repos/${repo}/actions/jobs/${trabajo.id}/logs`, "texto"));
   return { resultado: aviso ? avisoAResultado(aviso) : undefined, agrupado: false };
 }
