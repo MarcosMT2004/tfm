@@ -150,6 +150,8 @@ test("contarPendientes: las mejoras no cuentan en el número del menú", async (
   assert.deepEqual(contarPendientes([{ urgencia: 3 }, { urgencia: 2 }], [{ urgencia: 1 }]), [2, true]);
   assert.deepEqual(contarPendientes([{ urgencia: 3 }]), [0, false]);
   assert.deepEqual(contarPendientes([], [{ urgencia: 3, tono: "acento" }]), [1, false]); // lo de hoy con un cliente
+  // una propuesta por aceptar sale en «Se puede mejorar»: el menú decía 4 y la pantalla «2 cosas para ahora»
+  assert.deepEqual(contarPendientes([{ urgencia: 1 }, { urgencia: 3, tono: "acento" }]), [1, true]);
 });
 
 test("Pendiente: la versión nueva del Guardián en varias webs es una fila con un botón por web", async () => {

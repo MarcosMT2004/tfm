@@ -23,9 +23,9 @@ export interface Pendiente {
   tono?: "acento"; // te toca a ti, pero no hay nada roto: en lima, no en rojo
 }
 
-/** Para el número del menú: cuántas cosas hay que hacer y si alguna está mal ahora. Las mejoras (3) no cuentan, porque no corren prisa; lo de hoy con los clientes («acento»), sí. `vigilante`: los avisos de la vigilancia. */
-export function contarPendientes(ps: { urgencia: number; tono?: "acento" }[], vigilante: { urgencia: number; tono?: "acento" }[] = []): [cuantas: number, urgente: boolean] {
-  const todo = [...ps, ...vigilante].filter((p) => p.urgencia < 3 || p.tono === "acento");
+/** Para el número del menú: cuántas cosas hay que hacer y si alguna está mal ahora. Las mejoras (3) no cuentan, porque no corren prisa. `aparte`: los avisos de la vigilancia y lo de hoy con los clientes («acento»), que sí. */
+export function contarPendientes(ps: { urgencia: number; tono?: "acento" }[], aparte: { urgencia: number; tono?: "acento" }[] = []): [cuantas: number, urgente: boolean] {
+  const todo = [...ps.filter((p) => p.urgencia < 3), ...aparte.filter((p) => p.urgencia < 3 || p.tono === "acento")];
   return [todo.length, todo.some((p) => p.urgencia === 1 && p.tono !== "acento")];
 }
 

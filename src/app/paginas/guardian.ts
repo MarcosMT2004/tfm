@@ -17,6 +17,8 @@ import { ficha, noSePudoProponer, salioBien } from "./ficha.js";
 /** La pestaña «Guardián» de una web que ya lo tiene: qué versión lleva, qué hace por ella y el botón de actualizar. */
 export function guardianPuesto(w: Web, e: EstadoWeb): Html {
   const version = e.repo?.version?.fecha ? `Versión del ${fecha(e.repo.version.fecha, false)}.` : "";
+  // hasta esa versión esperaba siempre 3 minutos antes de revisar
+  const sinEspera = e.alDia !== false || (e.repo?.version?.fecha ?? "") >= "2026-12-24";
   const cabeza =
     e.alDia === false
       ? bloque("marca", ICONO_ORDEN, "Hay una versión nueva del Guardián", `La web sigue protegida con la que tiene. ${version}`)
@@ -30,7 +32,7 @@ export function guardianPuesto(w: Web, e: EstadoWeb): Html {
     <h2>Qué hace en esta web</h2>
     <ul class="lista-guardian">
       <li>${punto(e.repo?.ramaContenido ? "bien" : "aviso")}<span>Revisa lo que el cliente guarda en su panel y, si rompe la web, no lo publica y le explica cómo arreglarlo.</span></li>
-      <li>${punto("bien")}<span>Si está bien, lo publica solo, en un minuto o dos. Si hay algo que avisar, espera hasta 3 minutos por si el cliente guarda algo más, y lo revisa todo junto.</span></li>
+      <li>${punto("bien")}<span>${sinEspera ? "Si está bien, lo publica solo, en un minuto o dos. Si hay algo que avisar, espera hasta 3 minutos por si el cliente guarda algo más, y lo revisa todo junto." : "Si está bien, lo publica solo, en unos 4 minutos. Al actualizarlo, en un minuto o dos."}</span></li>
       <li>${punto("bien")}<span>Guarda cada cambio, para poder <a href="/web/${w.id}/deshacer">deshacerlo</a>.</span></li>
     </ul>`;
 }

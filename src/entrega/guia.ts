@@ -66,7 +66,7 @@ article img { display: block; width: 100%; border: 1px solid #dde1e6; border-rad
   <ol class="pasos">
     <li><b>1</b><strong>Entra</strong>Abre tu panel con el enlace de arriba y guárdalo en favoritos. Es siempre el mismo.</li>
     <li><b>2</b><strong>Cambia</strong>Elige el apartado, escribe y pulsa «Save» (guardar). Cuando el botón se queda gris, ya está guardado.</li>
-    <li><b>3</b><strong>Espera 5 minutos</strong>Tu cambio se revisa solo y, si todo está bien, sale en la web.</li>
+    <li><b>3</b><strong>Espera unos minutos</strong>Tu cambio se revisa solo y, si todo está bien, sale en la web.</li>
   </ol>
   <div class="apuro"><h2>Puedes probar sin miedo</h2>
   <p>Antes de publicar, un programa comprueba tu cambio. Si algo rompe la web, no se publica: sigue como estaba y te decimos qué corregir. Si solo se ve raro, se publica y te avisamos.</p>

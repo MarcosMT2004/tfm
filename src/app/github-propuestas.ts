@@ -149,14 +149,15 @@ export async function leerPropuesta(repo: string, numero: number): Promise<Propu
   return propuesta(p, porEmpezar || ultimas.some((r) => r.status !== "completed") ? "comprobando" : "lista");
 }
 
-/** Los archivos que toca. GitHub los da de 100 en 100, y la copia del Guardián lleva más. */
+/** Los archivos que toca. GitHub los da de 100 en 100 (la copia del Guardián lleva más) y no pasa de 3.000. */
 export async function archivosDePropuesta(repo: string, numero: number): Promise<string[]> {
   const salida: string[] = [];
-  for (let pagina = 1; ; pagina++) {
+  for (let pagina = 1; pagina <= 30; pagina++) {
     const trozo = (await pedir(`/repos/${repo}/pulls/${numero}/files?per_page=100&page=${pagina}`)) as any[];
     salida.push(...trozo.map((f) => f.filename as string));
-    if (trozo.length < 100) return salida;
+    if (trozo.length < 100) break;
   }
+  return salida;
 }
 
 const borrarRama = (repo: string, rama: string) => enviar(`/repos/${repo}/git/refs/heads/${rama}`, "DELETE").catch(() => undefined); // si no se deja, sale en «ramas viejas»
