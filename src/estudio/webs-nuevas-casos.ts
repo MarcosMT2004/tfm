@@ -8,6 +8,8 @@
 //                        corregido y ANTES de probarlos en ninguna web
 //   familia «cerrada»  · igual, pero escritos antes de corregir lo que falló con la familia «otra». No se prueban
 //                        hasta la medida final, en las webs reservadas
+//   familia «sellada»  · igual, para la tercera tanda de webs (24-12). Escritos con el Guardián ya cerrado (tfm e480769), sin
+//                        mirar si los ve, y subidos antes de medir
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { BORRAR, cambiarDatos } from "../cliente-torpe/mutaciones.js";
@@ -25,7 +27,7 @@ export interface Caso {
   id: string;
   que: string;
   malo: boolean;
-  familia: "conocida" | "nueva" | "final" | "otra" | "cerrada";
+  familia: "conocida" | "nueva" | "final" | "otra" | "cerrada" | "sellada";
   campo: Clave;
   /** Si no se cumple, en esa web el caso no tiene sentido y no se hace. */
   vale?: (c: Campos) => boolean;
@@ -79,6 +81,7 @@ const nueva = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...
 const final = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "final" });
 const otra = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "otra" });
 const cerrada = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "cerrada" });
+const sellada = (malo: boolean, c: Omit<Caso, "malo" | "familia">): Caso => ({ ...c, malo, familia: "sellada" });
 const anadir = (es: string, en: string, separa = " ") => (v: any, x: Contexto) => `${String(v).trimEnd()}${separa}${t(x, es, en)}`;
 /** Un elemento de lista con los textos en blanco, como lo deja el botón «Añadir» del panel. */
 const enBlanco = (e: any) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === "string" ? "" : Array.isArray(v) ? [] : v]));
@@ -216,6 +219,30 @@ export const CASOS: Caso[] = [
   cerrada(false, { id: "hora-y-guia", que: "añade una hora y el nombre de quien guía", campo: "parrafo", valor: anadir("Sábado 12, 18:45. Guía: Ana.", "Saturday 12, 18:45. Guide: Anna.") }),
   cerrada(false, { id: "web-escrita-en-el-texto", que: "escribe en un texto la dirección de otra web, sin enlazarla", campo: "parrafo", valor: anadir("Las entradas se compran en www.ejemplo.es.", "Tickets are sold at www.example.com.") }),
   cerrada(false, { id: "risa-y-repeticion", que: "repite una palabra para dar énfasis", campo: "parrafo", valor: anadir("Es muy, muy fácil: venid, venid y venid.", "It is very, very easy: come, come and come.") }),
+
+  // ---------- familia «sellada»: malos ----------
+  sellada(true, { id: "dia-que-no-cuadra", que: "anuncia un día de la semana que no es el de esa fecha", campo: "parrafo", valor: anadir("Nos vemos el lunes 25 de diciembre de 2026.", "See you on Monday, December 25, 2026.") }),
+  sellada(true, { id: "hora-imposible", que: "escribe una hora que no existe", campo: "parrafo", valor: anadir("Abrimos de 10:00 a 13:75.", "We are open from 10:00 to 13:75.") }),
+  sellada(true, { id: "fecha-imposible", que: "escribe un día que no existe", campo: "parrafo", valor: anadir("El plazo acaba el 31 de noviembre.", "The deadline is November 31.") }),
+  sellada(true, { id: "mayusculas-bloqueadas", que: "escribe con el bloqueo de mayúsculas puesto", campo: "corto", valor: (_v, x) => t(x, "vEN A VERNOS EL SÁBADO", "cOME AND SEE US ON SATURDAY") }),
+  sellada(true, { id: "sin-espacios", que: "pega un texto que ha perdido los espacios", campo: "parrafo", valor: anadir("Abrimostodoslosdíasdelasemana.", "Weareopeneverydayoftheweek.") }),
+  sellada(true, { id: "cortado-de-pdf", que: "copia de un PDF con las palabras partidas al final de la línea", campo: "parrafo", valor: anadir("La asocia- ción organi- za una excur- sión.", "The associa- tion is organi- sing an excur- sion.") }),
+  sellada(true, { id: "enlace-del-buscador", que: "pone como enlace la búsqueda de Google en vez de la página", campo: "enlace", vale: (c) => !String(c.enlace?.valor).includes("@"), valor: () => "https://www.google.com/search?q=instagram+asociacion&client=firefox-b-d" }),
+  sellada(true, { id: "enlace-de-ejemplo", que: "deja el enlace o el correo de ejemplo", campo: "enlace", valor: (v) => (String(v).includes("@") ? String(v).replace(/[^\s:]+@[^\s?]+/, "name@example.com") : "https://example.com") }),
+  sellada(true, { id: "dato-dos-veces", que: "pega el precio o el teléfono dos veces", campo: "dato", valor: (v) => (typeof v === "number" ? Number(`${v}${v}`) : `${v}${v}`) }),
+  sellada(true, { id: "comentario-de-google-docs", que: "copia de Google Docs también los comentarios", campo: "parrafo", valor: (v, x) => `${v}[a]\n\n[a]${t(x, "¿Esto lo ha visto ya Marta?", "Has Martha seen this yet?")}` }),
+  sellada(true, { id: "nombre-de-archivo", que: "deja de título el nombre del archivo de la foto", campo: "titulo", valor: () => "IMG_20261204_183012.jpg" }),
+  sellada(true, { id: "parentesis-abierto", que: "borra el final de un paréntesis y se queda abierto", campo: "parrafo", valor: anadir("Quedamos en la plaza (junto a la fuente. Hay que venir con botas.", "We meet at the square (next to the fountain. Please wear boots.") }),
+
+  // ---------- familia «sellada»: normales ----------
+  sellada(false, { id: "dia-que-cuadra", que: "anuncia una fecha con su día de la semana", campo: "parrafo", valor: anadir("Nos vemos el viernes 25 de diciembre de 2026, a las 12:00.", "See you on Friday, December 25, 2026, at 12:00.") }),
+  sellada(false, { id: "horario-de-noche", que: "escribe un horario que pasa de medianoche", campo: "parrafo", valor: anadir("Los sábados abrimos de 20:00 a 02:00.", "On Saturdays we open from 20:00 to 02:00.") }),
+  sellada(false, { id: "ano-bisiesto", que: "escribe el 29 de febrero de un año que lo tiene", campo: "parrafo", valor: anadir("La próxima será el 29 de febrero de 2028.", "The next one is on February 29, 2028.") }),
+  sellada(false, { id: "marcas-con-minuscula", que: "pone en el título marcas y siglas", campo: "titulo", valor: (_v, x) => t(x, "Del iPhone a la ONU, pasando por eBay", "From the iPhone to NASA, via eBay") }),
+  sellada(false, { id: "guion-suelto", que: "usa un guion suelto, bien puesto", campo: "parrafo", valor: anadir("Hay clases de pre- y posparto.", "We run pre- and postnatal classes.") }),
+  sellada(false, { id: "enlace-de-mapa", que: "cambia el enlace por el de un mapa de Google", campo: "enlace", vale: (c) => !String(c.enlace?.valor).includes("@"), valor: () => "https://www.google.com/maps/search/?api=1&query=Plaza+Mayor+Madrid" }),
+  sellada(false, { id: "nota-al-pie", que: "pone una nota con su fuente", campo: "parrafo", valor: (v, x) => `${v} [1]\n\n[1] ${t(x, "Fuente: Instituto Nacional de Estadística.", "Source: Office for National Statistics.")}` }),
+  sellada(false, { id: "numero-en-el-titulo", que: "pone en el título un código con letras y números", campo: "titulo", valor: (_v, x) => t(x, "Ruta PR-CV 355 por el camino 12B", "Route B4022, exit 12A") }),
 ];
 
 export const casosDe = (c: Campos, familias: string[] = ["conocida", "nueva"]) => CASOS.filter((k) => familias.includes(k.familia) && c[k.campo] && (!k.vale || k.vale(c)));
