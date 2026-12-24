@@ -12,7 +12,7 @@ const BOTONES = `  - name: deshacer
     cancelable: false
     confirm:
       title: ¿Deshacer tu último cambio?
-      message: Lo último que guardaste vuelve a estar como antes. Tarda unos 5 minutos en verse en la web. Si pulsas otra vez, se deshace también el anterior.
+      message: Lo último que guardaste vuelve a estar como antes. Tarda unos minutos en verse en la web. Si pulsas otra vez, se deshace también el anterior.
       button: Sí, deshacer
   - name: revisar
     label: Volver a revisar mi web
@@ -21,7 +21,7 @@ const BOTONES = `  - name: deshacer
     cancelable: false
     confirm:
       title: ¿Volver a revisar tu web?
-      message: Se comprueba otra vez lo último que has guardado. Si está bien, se publica solo en unos 5 minutos. Si algo falla, tu web se queda como está ahora.
+      message: Se comprueba otra vez lo último que has guardado. Si está bien, se publica solo en unos minutos. Si algo falla, tu web se queda como está ahora.
       button: Sí, revisar
 `;
 
