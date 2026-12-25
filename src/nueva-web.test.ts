@@ -22,6 +22,10 @@ test("crearWeb: deja la web con panel, Guardián (los tres flujos), herramienta 
   for (const f of [".pages.yml", ".guardian.json", "build.mjs", "datos/inicio.json", "LEEME.md", ".github/workflows/guardian.yml", ".github/workflows/mi-cambio.yml", ".github/workflows/deshacer.yml", ".guardian/herramienta/src/guardian/main.ts", ".guardian/herramienta/src/guardian/mi-cambio.ts", ".guardian/version.json"])
     assert.ok(existsSync(join(d, f)), `falta ${f}`);
   assert.ok(archivos.length > 20);
+  // solo se publica lo revisado: los flujos lanzan «publicado.yml» y las instrucciones dicen esa rama
+  for (const f of ["guardian", "mi-cambio", "actualizaciones"]) assert.match(readFileSync(join(d, `.github/workflows/${f}.yml`), "utf-8"), /FLUJO_PUBLICAR: "publicado\.yml"/, f);
+  assert.ok(existsSync(join(d, ".github/workflows/publicado.yml")));
+  assert.match(readFileSync(join(d, "LEEME.md"), "utf-8"), /producción `publicado`/);
   assert.equal(leerConfig(join(d, ".guardian.json")).nombre, "Panadería Luna");
   assert.match(readFileSync(join(d, "wrangler.jsonc"), "utf-8"), /"name": "panaderia-luna"/);
   assert.ok(!readFileSync(join(d, "datos/inicio.json"), "utf-8").includes("{{"));

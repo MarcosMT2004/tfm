@@ -160,7 +160,7 @@ jobs:
           # el panel del cliente trabaja en «contenido»: se pone al día con tu código
           if git ls-remote --exit-code origin contenido >/dev/null; then
             git checkout -B contenido origin/contenido
-            git merge --no-edit main
+            git merge --no-edit "$NUEVO" # tu cambio y no todo «main»: ahí puede haber algo del panel sin revisar
             git push origin contenido
           fi
           if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi

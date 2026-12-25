@@ -81,7 +81,7 @@ export function paginaPanelHecho(id: string): string | undefined {
       <section class="panel-hecho"><img src="/herramientas/panel/${id}/portada.jpg" alt="Portada de ${r.nombre}" width="1280" height="800">
       <div><h2>Cómo publicarla</h2><ol class="pasos-panel">
         <li><strong>Sube la carpeta a GitHub</strong><span>Está en <code>${dirname(r.salida)}</code> y se llama <code>${carpeta}</code>. Repositorio privado, en la rama <code>main</code>. Las órdenes están en su LEEME.md.</span></li>
-        <li><strong>Conéctala en Cloudflare</strong><span>Rama <code>main</code>, orden <code>node build.mjs</code> y carpeta <code>dist</code>.</span></li>
+        <li><strong>Conéctala en Cloudflare</strong><span>Rama <code>publicado</code> (sale sola al minuto de subirla), orden <code>node build.mjs</code> y carpeta <code>dist</code>.</span></li>
         <li><strong>Añádela a la app</strong><span>El panel y el Guardián van dentro. En <a href="/anadir">Añadir web</a> salen los pasos que quedan, uno a uno.</span></li>
       </ol></div></section>
       <h2>Lo que podrá cambiar el cliente</h2>

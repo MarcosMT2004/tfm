@@ -11,7 +11,7 @@ import { conAvisoEnElPanel, conEtiqueta, guionDelAviso } from "./guardian/aviso-
 import { conBotones } from "./guardian/botones.js";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { herramientaParaLaWeb } from "./app/instalar.js";
+import { conPublicado, FLUJO_PUBLICADO, herramientaParaLaWeb } from "./app/instalar.js";
 import { flujosExtra } from "./app/actualizaciones.js";
 import { arg } from "./argumentos.js";
 
@@ -48,8 +48,9 @@ Guardián al revés. Lo que queda, una vez:
    git push -u origin main
    \`\`\`
 
-   La rama \`contenido\`, donde guarda el cliente, se crea sola al minuto.
-2. **Publícala.** En Cloudflare, conecta el repositorio con la rama de producción \`main\` y la orden
+   Al minuto se crean solas dos ramas: \`contenido\`, donde guarda el cliente, y \`publicado\`, con lo que ya ha
+   pasado el Guardián.
+2. **Publícala.** En Cloudflare, conecta el repositorio con la rama de producción \`publicado\` y la orden
    \`node build.mjs\` (se publica \`dist/\`, ver \`wrangler.jsonc\`).
    Cuando sepas su dirección, escríbela en \`diseno.json\`, en \`"web"\` (con https://): hace falta para que salga
    la foto al mandar la web por WhatsApp y para el mapa que lee Google.
@@ -81,10 +82,9 @@ export function ponerGuardian(carpeta: string, raiz = "."): void {
   const panel = join(carpeta, ".pages.yml");
   writeFileSync(panel, conBotones(readFileSync(panel, "utf-8")) ?? readFileSync(panel, "utf-8"));
   // los tres flujos: Guardián (cliente), Revisar mi cambio (Marcos) y Deshacer
-  for (const f of ["guardian.yml", "mi-cambio.yml", "deshacer.yml"]) {
-    mkdirSync(join(carpeta, ".github/workflows"), { recursive: true });
-    cpSync(join(raiz, "plantillas", f), join(carpeta, ".github/workflows", f));
-  }
+  // y «Publicar lo revisado», que deja en la rama «publicado» lo que ya ha pasado el Guardián
+  mkdirSync(join(carpeta, ".github/workflows"), { recursive: true });
+  for (const f of ["guardian.yml", "mi-cambio.yml", "deshacer.yml", FLUJO_PUBLICADO]) writeFileSync(join(carpeta, ".github/workflows", f), conPublicado(readFileSync(join(raiz, "plantillas", f), "utf-8")));
   // ronda 6: informe del mes, actualizaciones probadas solas y dependabot.yml (la plantilla no usa npm ni Python)
   for (const [ruta, datos] of flujosExtra(readdirSync(carpeta), readFileSync(join(carpeta, ".github/workflows/guardian.yml"), "utf-8"), raiz)) {
     mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });

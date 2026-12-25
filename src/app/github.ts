@@ -33,6 +33,7 @@ export interface EstadoRepo {
   ramaPrincipal: string;
   guardianInstalado: boolean;
   ramaContenido: boolean;
+  ramaPublicado?: boolean; // la web publica solo lo revisado (plantillas/publicado.yml)
   /** Versión de la herramienta que lleva la web (.guardian/version.json); null si no la apunta. */
   version?: VersionGuardian | null;
   /** La dirección de la web publicada, si está puesta en GitHub («Website» del repositorio). */
@@ -41,13 +42,13 @@ export interface EstadoRepo {
 
 export async function estadoRepo(repo: string): Promise<EstadoRepo> {
   const r = await pedirConCache(`/repos/${repo}`, 300);
-  const [guardianInstalado, ramaContenido] = await Promise.all([existe(`/repos/${repo}/contents/.github/workflows/guardian.yml?ref=main`), existe(`/repos/${repo}/branches/contenido`)]);
+  const [guardianInstalado, ramaContenido, ramaPublicado] = await Promise.all([existe(`/repos/${repo}/contents/.github/workflows/guardian.yml?ref=main`), existe(`/repos/${repo}/branches/contenido`), existe(`/repos/${repo}/branches/publicado`)]);
   let version: VersionGuardian | null | undefined;
   if (guardianInstalado) {
     const v = await leerArchivo(repo, ARCHIVO_VERSION).catch(() => undefined);
     version = v ? JSON.parse(v) : null;
   }
-  return { repo, url: r.html_url, privado: r.private, ramaPrincipal: r.default_branch, guardianInstalado, ramaContenido, version, web: r.homepage || undefined };
+  return { repo, url: r.html_url, privado: r.private, ramaPrincipal: r.default_branch, guardianInstalado, ramaContenido, ramaPublicado, version, web: r.homepage || undefined };
 }
 
 /** Estado de un flujo en GitHub: «active», «disabled_inactivity», «disabled_manually»… (ronda 6, mejora 1). */

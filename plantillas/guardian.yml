@@ -23,6 +23,8 @@
 #   - Si la web se publica con otro flujo de GitHub Actions «on: push: main», ponlo en FLUJO_PUBLICAR: los
 #     cambios que sube este flujo con el token de GitHub no lanzan otros flujos, así que se lanza a mano.
 #     Ese flujo tiene que tener «workflow_dispatch».
+#   - Si la publica el alojamiento al cambiar una rama (Cloudflare…), pon «publicado.yml» en FLUJO_PUBLICAR, copia
+#     también ese archivo y dile al alojamiento que publique la rama «publicado»: así no sale nada sin revisar.
 #   - Cambios delicados (ronda 6): con «delicados» en .guardian.json (p. ej. ["precio", "teléfono",
 #     "borrar-paginas"]), un cambio que toca eso y no rompe nada no se publica: espera el visto bueno de
 #     Marcos, que lo da con el botón de la app (lanza este flujo con «aprobado» = la huella del cambio). Si
@@ -408,7 +410,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      # Lo guardado directamente en «main» está bien: ya está publicado, solo falta que «contenido» lo tenga.
+      # Lo guardado directamente en «main» está bien: falta que «contenido» lo tenga.
       - name: Pasar a contenido lo guardado en main
         if: github.ref_name == 'main' && env.RESULTADO == 'success' && env.VEREDICTO != 'esperando'
         run: |
@@ -419,6 +421,10 @@ jobs:
           # si en «contenido» había otro cambio pendiente en la misma línea, vale lo último que ha guardado
           git merge --no-edit -X theirs "$GITHUB_SHA"
           git push origin contenido
+          # si la web solo publica lo revisado, estaba esperando a esto
+          if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       # Rompe la web (o toca algo delicado): se quita de «main» y se queda en «contenido». Así el cliente no
       # pierde lo que escribió y lo puede arreglar en su panel. Después se lanza la revisión normal de

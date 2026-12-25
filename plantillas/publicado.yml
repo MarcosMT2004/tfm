@@ -1,0 +1,59 @@
+# Publicar solo lo revisado: copia este archivo en la web del cliente como .github/workflows/publicado.yml.
+#
+# Para webs que publica el propio alojamiento (Cloudflare, Netlify, GitHub Pages…) al cambiar una rama. Si esa rama
+# es «main», lo que alguien guarde allí directamente sale en internet antes de que el Guardián lo mire. Con esto:
+#   1. En el alojamiento, la rama de producción es «publicado», no «main».
+#   2. Este flujo copia «main» en «publicado», pero solo si no queda en «main» nada del panel sin revisar.
+#      Si queda, no hace nada: cuando el Guardián lo dé por bueno, o lo quite, lo vuelve a lanzar (FLUJO_PUBLICAR).
+#   3. En «publicado» no van ni el panel (.pages.yml) ni los flujos (.github): sin .pages.yml, Pages CMS no tiene
+#      nada que enseñar en esa rama. Y como se copia entera cada vez, lo que alguien cambiara allí se pierde.
+# No ejecuta nada de la web: solo mueve archivos de una rama a otra.
+name: Publicar lo revisado
+
+on:
+  push:
+    branches: [main] # los cambios de Marcos
+  workflow_dispatch: # lo lanzan el Guardián y «Revisar mi cambio»
+
+permissions:
+  contents: write
+
+# De uno en uno. Cada vez se copia lo último de «main», así que basta con que quede el más nuevo en la cola.
+concurrency:
+  group: publicado
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # límite: si algo se cuelga, no gasta los minutos del mes
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          # aquí solo se mueven ramas: no hace falta bajar las fotos y los archivos de la web
+          filter: blob:none
+          sparse-checkout: .guardian.json
+          sparse-checkout-cone-mode: false
+      - name: Copiar main en publicado
+        run: |
+          # lo del panel que está en «main» y no ha pasado por «contenido» es lo que falta por revisar (como en guardian.yml)
+          if git rev-parse -q --verify origin/contenido >/dev/null; then
+            sin_revisar=$(git log --first-parent --no-merges --format=%s origin/contenido..origin/main | grep -c '(via Pages CMS)$' || true)
+            if [ "$sin_revisar" != 0 ]; then
+              echo "En «main» hay algo del panel que el Guardián aún no ha revisado: la web se queda como está." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          git config user.name "Guardián"
+          git config user.email "guardian@users.noreply.github.com"
+          # se prepara en una lista de archivos aparte, sin tocar la carpeta
+          export GIT_INDEX_FILE="$RUNNER_TEMP/publicado"
+          git read-tree origin/main
+          git rm -r -q --cached --ignore-unmatch --sparse .pages.yml .github
+          contenido=$(git write-tree)
+          anterior=$(git rev-parse -q --verify origin/publicado || true)
+          if [ -n "$anterior" ] && [ "$(git rev-parse "$anterior^{tree}")" = "$contenido" ]; then echo "Ya estaba publicado."; exit 0; fi
+          nuevo=$(git commit-tree "$contenido" ${anterior:+-p "$anterior"} -m "$(git log -1 --format=%s origin/main)" -m "Copia de main $(git rev-parse origin/main)")
+          git push origin "$nuevo:refs/heads/publicado"

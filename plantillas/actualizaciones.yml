@@ -71,6 +71,9 @@ jobs:
           git config user.email "guardian@users.noreply.github.com"
           git fetch origin main contenido
           git checkout -B contenido origin/contenido
-          git merge --no-edit origin/main
-          git push origin contenido
+          # si en «main» hay algo del panel sin revisar, «contenido» se pone al día otro día: no se puede dar por revisado
+          if ! git log --first-parent --no-merges --format=%s origin/contenido..origin/main | grep -q '(via Pages CMS)$'; then
+            git merge --no-edit origin/main
+            git push origin contenido
+          fi
           if [ -n "$FLUJO_PUBLICAR" ]; then gh workflow run "$FLUJO_PUBLICAR" --ref main; fi

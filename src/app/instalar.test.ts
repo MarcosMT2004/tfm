@@ -87,6 +87,10 @@ test("archivosParaActualizar: lleva también el Guardián al revés (mi-cambio.y
   assert.match(flujo, /PIP_PAQUETES: "pillow"/);
   assert.ok(a.has(".guardian/herramienta/src/guardian/mi-cambio.ts"));
   assert.ok(a.has(".guardian/herramienta/src/guardian/codigo.ts")); // lo que importa mi-cambio.ts
+  // «Publicar lo revisado» solo se renueva donde ya está: a las demás no se les cambia la rama sin decirlo
+  assert.ok(!a.has(".github/workflows/publicado.yml"));
+  assert.ok(!archivosParaActualizar('env:\n  FLUJO_PUBLICAR: ""\n', ".").has(".github/workflows/publicado.yml"));
+  assert.ok(archivosParaActualizar('env:\n  FLUJO_PUBLICAR: "publicado.yml"\n', ".").has(".github/workflows/publicado.yml"));
 });
 
 test("archivosHerramienta (ronda 6): la copia de la web puede preparar el informe del mes (no le falta ningún archivo al cargarse)", { timeout: 60_000 }, async () => {

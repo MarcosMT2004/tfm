@@ -586,3 +586,55 @@ test("actualizaciones: solo se une lo que se probó, y solo si sale del propio r
   assert.equal(paso.env.PROBADO, "${{ github.event.workflow_run.head_sha }}");
   assert.match(paso.run, /-f sha="\$PROBADO"/);
 });
+
+// Seguridad (25-12): lo guardado directamente en «main» no sale en internet hasta que el Guardián lo mira.
+test("publicado.yml: copia main en «publicado» sin el panel ni los flujos, y espera si queda algo del panel sin revisar", () => {
+  const r = repositorio();
+  const run = YAML.parse(readFileSync("plantillas/publicado.yml", "utf-8")).jobs.copiar.steps.find((s: any) => /Copiar main/.test(s.name ?? "")).run as string;
+  const copiar = () => {
+    r.git("fetch", "-q", "--prune", "origin");
+    execFileSync("bash", ["-e", "-c", run], { cwd: join(r.dir, "despues"), env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", RUNNER_TEMP: r.dir, GITHUB_STEP_SUMMARY: join(r.dir, "resumen") }, stdio: ["ignore", "ignore", "pipe"] });
+    r.git("fetch", "-q", "origin");
+  };
+  try {
+    mkdirSync(join(r.dir, "despues/.github/workflows"), { recursive: true });
+    r.guardar(".github/workflows/x.yml", "x\n", "Flujo");
+    r.guardar(".pages.yml", "content: []\n", "Panel");
+    r.subir("main", "main:contenido");
+    copiar(); // la primera vez crea la rama
+    assert.equal(r.git("ls-tree", "-r", "--name-only", "origin/publicado"), "a.json");
+    const primera = r.git("rev-parse", "origin/publicado");
+    copiar(); // sin nada nuevo, no hace otra copia
+    assert.equal(r.git("rev-parse", "origin/publicado"), primera);
+    // el panel guarda en «main» sin pasar por «contenido», y Marcos sube algo detrás: no sale ninguno
+    r.guardar("a.json", "sin revisar\n", "Update a.json (via Pages CMS)");
+    r.guardar("codigo.js", "x\n", "Cambio de Marcos");
+    r.subir("main");
+    copiar();
+    assert.equal(r.ver("publicado", "a.json"), "uno");
+    // el Guardián lo da por bueno: pasa a «contenido», lanza este flujo, y sale
+    r.paso("publicar", (s) => /Pasar a contenido lo guardado/.test(s.name ?? ""));
+    assert.match(readFileSync(join(r.dir, "gh"), "utf-8"), /workflow run publicar\.yml --ref main/);
+    copiar();
+    assert.equal(r.ver("publicado", "a.json"), "sin revisar");
+    assert.equal(r.ver("publicado", "codigo.js"), "x");
+    // uno que rompe: el Guardián lo quita de «main», y no ha llegado a salir
+    r.git("checkout", "-q", "-B", "main", "origin/main");
+    r.guardar("a.json", "roto\n", "Update a.json (via Pages CMS)");
+    r.subir("main");
+    copiar();
+    const { base } = r.mirar();
+    r.paso("publicar", (s) => /Quitar de main/.test(s.name ?? ""), { BASE: base });
+    copiar();
+    assert.equal(r.ver("publicado", "a.json"), "sin revisar");
+    assert.ok(!r.git("log", "--format=%H", "-S", "roto", "origin/publicado"), "nunca ha estado en lo publicado");
+    // lo que alguien cambie en «publicado» lo pisa la copia siguiente
+    r.git("checkout", "-q", "-B", "publicado", "origin/publicado");
+    r.guardar("a.json", "colado\n", "Update a.json (via Pages CMS)");
+    r.subir("publicado");
+    copiar();
+    assert.equal(r.ver("publicado", "a.json"), "sin revisar");
+  } finally {
+    r.fin();
+  }
+});

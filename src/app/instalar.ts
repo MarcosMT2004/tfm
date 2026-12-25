@@ -137,6 +137,18 @@ export function herramientaParaLaWeb(raiz = "."): Map<string, Buffer> {
 }
 
 /**
+ * Que solo se publique lo revisado: si la web la publica su alojamiento al cambiar una rama (no tiene un flujo
+ * propio), lleva «publicado.yml», que copia en la rama «publicado» lo que ya ha pasado el Guardián.
+ */
+export const FLUJO_PUBLICADO = "publicado.yml";
+export function conPublicado(flujo: string): string {
+  return flujo.replace('FLUJO_PUBLICAR: ""', `FLUJO_PUBLICAR: "${FLUJO_PUBLICADO}"`);
+}
+function ponerPublicado(salida: Map<string, Buffer>, raiz: string): void {
+  if (salida.get(".github/workflows/guardian.yml")?.toString().includes(`FLUJO_PUBLICAR: "${FLUJO_PUBLICADO}"`)) salida.set(`.github/workflows/${FLUJO_PUBLICADO}`, readFileSync(join(raiz, "plantillas", FLUJO_PUBLICADO)));
+}
+
+/**
  * Archivos para instalar el Guardián por primera vez: lo que dejó «preparar» en resultados/<web>/instalar
  * (sin el panel propuesto: eso se decide aparte, regla a regla), la herramienta de ahora y «deshacer».
  */
@@ -145,6 +157,9 @@ export function archivosParaInstalar(carpetaInstalar: string, raiz = ".", conPan
   // si la web no tenía panel, va el que se creó con sus datos (idea 6), ya con las reglas
   if (conPanel && existsSync(join(carpetaInstalar, ".pages.yml"))) salida.set(".pages.yml", readFileSync(join(carpetaInstalar, ".pages.yml")));
   for (const f of [".guardian.json", ".github/workflows/guardian.yml", ".assetsignore"]) if (existsSync(join(carpetaInstalar, f))) salida.set(f, readFileSync(join(carpetaInstalar, f)));
+  const guardian = salida.get(".github/workflows/guardian.yml");
+  if (guardian) salida.set(".github/workflows/guardian.yml", Buffer.from(conPublicado(guardian.toString())));
+  ponerPublicado(salida, raiz);
   salida.set(".github/workflows/deshacer.yml", readFileSync(join(raiz, "plantillas/deshacer.yml")));
   salida.set(".github/workflows/mi-cambio.yml", Buffer.from(ajustarFlujo(readFileSync(join(raiz, "plantillas/mi-cambio.yml"), "utf-8"), salida.get(".github/workflows/guardian.yml")?.toString() ?? "")));
   for (const [r, d] of herramientaParaLaWeb(raiz)) salida.set(r, d);
@@ -155,6 +170,7 @@ export function archivosParaInstalar(carpetaInstalar: string, raiz = ".", conPan
 export function archivosParaActualizar(flujoActual: string, raiz = "."): Map<string, Buffer> {
   const salida = herramientaParaLaWeb(raiz);
   salida.set(".github/workflows/guardian.yml", Buffer.from(ajustarFlujo(readFileSync(join(raiz, "plantillas/guardian.yml"), "utf-8"), flujoActual)));
+  ponerPublicado(salida, raiz); // solo si ya lo usaba: cambiar de rama lo decide Marcos, web a web
   salida.set(".github/workflows/deshacer.yml", readFileSync(join(raiz, "plantillas/deshacer.yml")));
   // el Guardián al revés (revisa los cambios de código de Marcos), con los mismos ajustes que el Guardián
   salida.set(".github/workflows/mi-cambio.yml", Buffer.from(ajustarFlujo(readFileSync(join(raiz, "plantillas/mi-cambio.yml"), "utf-8"), flujoActual)));

@@ -34,6 +34,7 @@ export function guardianPuesto(w: Web, e: EstadoWeb): Html {
       <li>${punto(e.repo?.ramaContenido ? "bien" : "aviso")}<span>Revisa lo que el cliente guarda en su panel y, si rompe la web, no lo publica y le explica cómo arreglarlo.</span></li>
       <li>${punto("bien")}<span>${sinEspera ? "Si está bien, lo publica solo, en un minuto o dos. Si hay algo que avisar, espera hasta 3 minutos por si el cliente guarda algo más, y lo revisa todo junto." : "Si está bien, lo publica solo, en unos 4 minutos. Al actualizarlo, en un minuto o dos."}</span></li>
       <li>${punto("bien")}<span>Guarda cada cambio, para poder <a href="/web/${w.id}/deshacer">deshacerlo</a>.</span></li>
+      ${e.repo?.ramaPublicado ? html`<li>${punto("bien")}<span>Deja lo revisado en la rama «publicado». Tu alojamiento tiene que publicar esa rama, no «main»: así no sale nada sin revisar.</span></li>` : ""}
     </ul>`;
 }
 
@@ -88,6 +89,7 @@ export function datosPuesta(e: EstadoWeb, propuestas: { propuestaReglas?: string
     sinPoner: e.reglasSinPoner,
     instalado: !!e.repo?.guardianInstalado,
     ramaContenido: e.repo?.ramaContenido,
+    ramaPublicado: e.repo?.ramaPublicado,
     ramaPrincipal: e.repo?.ramaPrincipal ?? "main",
     correo: e.correo,
     alDia: e.alDia,

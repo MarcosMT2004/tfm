@@ -19,6 +19,7 @@ export interface DatosPuesta {
   instalado: boolean;
   propuestaGuardian?: string;
   ramaContenido?: boolean;
+  ramaPublicado?: boolean; // tiene «Publicar lo revisado»
   ramaPrincipal: string;
   correo?: "sale" | "falla" | "sin-poner"; // undefined: todavía no se ha frenado nada y no se sabe
   alDia?: boolean; // ¿lleva la versión de hoy del Guardián?
@@ -50,6 +51,9 @@ export const DATOS_CORREO_OTROS: typeof DATOS_CORREO = [
   ["CORREO_SERVIDOR", "Si no usas Gmail: el servidor que manda tu correo («SMTP»). Te lo dice quien te da el correo"],
   ["CORREO_COPIA", "Si quieres la copia y las respuestas del cliente en otra dirección"],
 ];
+
+/** Lo que hay que cambiar en el alojamiento para que no salga nada sin revisar (plantillas/publicado.yml). */
+export const RAMA_PUBLICADO = "Después, en tu alojamiento (Cloudflare, Netlify…), cambia la rama de producción a «publicado»: ahí solo llega lo que ya está revisado.";
 
 export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
   const github = `https://github.com/${d.repo}`;
@@ -84,7 +88,7 @@ export function pasosPuesta(d: DatosPuesta): PasoPuesta[] {
       texto:
         d.instalado && d.ramaContenido === false
           ? "El Guardián está creando la rama «contenido» en GitHub. Tarda un minuto; vuelve a abrir esta página. Si no sale, mira en «Actions» si se ha parado."
-          : `${cambiarRama(d.ramaPrincipal)}. Sin esto, lo que guarde el cliente se publica sin revisar.`,
+          : `${cambiarRama(d.ramaPrincipal)}. Sin esto, lo que guarde el cliente se publica sin revisar.${d.ramaPublicado ? ` ${RAMA_PUBLICADO}` : ""}`,
       boton: d.instalado && d.ramaContenido === false ? { texto: "Ver «Actions» en GitHub", url: `${github}/actions` } : { texto: "Abrir los ajustes de GitHub", url: `${github}/settings` },
     },
     {
