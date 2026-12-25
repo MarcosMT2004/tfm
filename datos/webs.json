@@ -60,6 +60,16 @@
       "resultados": "resultados/photography-portfolio-template",
       "nota": "Web ajena para el experimento del TFM. Astro, con comprobaciones propias.",
       "copia": "webs-de-prueba/photography-portfolio-template"
+    },
+    {
+      "id": "web-inventada-para-probar",
+      "nombre": "Web inventada para probar",
+      "tipo": "prueba",
+      "repo": "MarcosMT2004/guardian-prueba-web-nueva",
+      "copia": "webs-de-prueba/web-inventada-para-probar",
+      "config": "webs/web-inventada-para-probar.json",
+      "resultados": "resultados/web-inventada-para-probar",
+      "anadida": "2026-12-25T17:44:36.867Z"
     }
   ]
 }

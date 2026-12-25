@@ -1,0 +1,10 @@
+{
+  "nombre": "Web inventada para probar",
+  "construir": "node build.mjs",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": [
+    "index.html"
+  ],
+  "limiteArchivoMB": 25
+}
