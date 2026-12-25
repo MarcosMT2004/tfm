@@ -26,12 +26,27 @@ function mirar(campo: CampoPanel, valor: any, donde: string): string[] {
   return [];
 }
 
+/** Lo que da `leer`, o `si` cuando el archivo está mal escrito. */
+function leido<T>(leer: () => T, si: T): T {
+  try {
+    return leer();
+  } catch {
+    return si;
+  }
+}
+
 /** Todo lo que el cliente no podría guardar tal y como está hoy la web. Vacío: todo cabe. */
 export function fallosDelPanel(carpeta: string, archivoPanel: string): string[] {
-  return (archivoDelPanel(join(carpeta, archivoPanel)).content ?? []).flatMap((e: any) => {
+  const panel = leido(() => archivoDelPanel(join(carpeta, archivoPanel)), undefined);
+  if (!panel) return [`${archivoPanel}: está mal escrito y no se puede leer`];
+  return (panel.content ?? []).flatMap((e: any) => {
     const ruta = String(e.path ?? "").replace(/^\/+|\/+$/g, "");
     if (!ruta || !existsSync(join(carpeta, ruta))) return [];
     const archivos = e.type === "collection" ? readdirSync(join(carpeta, ruta)).filter((f) => /\.(md|mdx|json|ya?ml)$/.test(f)).map((f) => `${ruta}/${f}`) : [ruta];
-    return archivos.flatMap((a) => mirar({ name: e.name, type: "object", fields: e.fields ?? [], list: e.list }, leerDatos(join(carpeta, a), formatoDe(a, e.format)), e.label ?? e.name));
+    // en una colección se dice también qué entrada es: «Blog › feria-2026 › Título»
+    const donde = (a: string) => `${e.label ?? e.name}${e.type === "collection" ? ` › ${a.split("/").pop()!.replace(/\.\w+$/, "")}` : ""}`;
+    return archivos.flatMap((a) =>
+      leido(() => mirar({ name: e.name, type: "object", fields: e.fields ?? [], list: e.list }, leerDatos(join(carpeta, a), formatoDe(a, e.format)), donde(a)), [`${donde(a)}: el archivo ${a} está mal escrito y no se puede leer`]),
+    );
   });
 }

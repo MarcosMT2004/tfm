@@ -33,3 +33,12 @@ test("dice qué campo se pasa, con el nombre que ve el cliente en su panel", () 
   ]);
   assert.equal(con({ titulo: "Corto", web: "ftp" }).length, 1);
 });
+
+test("un archivo o un panel que no se puede leer se dice, en vez de tirar la pantalla «Entregar»", () => {
+  const d = mkdtempSync(join(tmpdir(), "limites-"));
+  writeFileSync(join(d, ".pages.yml"), "content:\n  - { name: a, label: Portada, type: file, path: a.json, fields: [{ name: t, type: string }] }\n");
+  writeFileSync(join(d, "a.json"), "{ roto");
+  assert.deepEqual(fallosDelPanel(d, ".pages.yml"), ["Portada: el archivo a.json está mal escrito y no se puede leer"]);
+  writeFileSync(join(d, ".pages.yml"), "content: [ {");
+  assert.deepEqual(fallosDelPanel(d, ".pages.yml"), [".pages.yml: está mal escrito y no se puede leer"]);
+});

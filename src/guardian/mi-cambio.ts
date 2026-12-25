@@ -88,8 +88,9 @@ export function ocultosNuevos(antes: DatoSinCampo[], despues: DatoSinCampo[], me
 export function limitesQueNoCaben(antes: string, despues: string, archivoPanel: string): Aviso[] {
   const sitio = (f: string) => f.split(": ")[0]; // «Carta › Platos: hay 3 y caben 2»
   const ya = new Set(existsSync(join(antes, archivoPanel)) ? fallosDelPanel(antes, archivoPanel).map(sitio) : []);
-  return fallosDelPanel(despues, archivoPanel).filter((f) => !ya.has(sitio(f)))
-    .map((f) => ({ grave: true, donde: "Panel", que: `${f}. El cliente no podrá guardar nada en esa pantalla`, hacer: "sube el límite del panel o acorta lo que ya hay escrito" }));
+  const nuevos = fallosDelPanel(despues, archivoPanel).filter((f) => !ya.has(sitio(f)));
+  return nuevos.slice(0, 5) // con cinco se entiende: si el blog tiene 50 entradas, no hace falta decirlo 50 veces
+    .map((f, i) => ({ grave: true, donde: "Panel", que: `${f}${i === 4 && nuevos.length > 5 ? ` (y ${nuevos.length - 5} más)` : ""}. El cliente no podrá guardar nada en esa pantalla`, hacer: "sube el límite del panel o acorta lo que ya hay escrito" }));
 }
 
 /** Campos del panel cuyo texto salía en la web con el código viejo y ya no sale con el nuevo. */

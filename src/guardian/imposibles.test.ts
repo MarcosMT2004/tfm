@@ -77,3 +77,19 @@ test("lo que se escapó en la tercera tanda de webs nuevas (24-12)", () => {
   // «nginx -v» en otro párrafo no tiene que ver con las palabras partidas
   ve(/partidas/, "Mira la salida de nginx -v.\n\nLa asocia- ción organi- za una excur- sión.");
 });
+
+test("un día que no existe, con la frase siguiendo detrás, y cifras detrás de un mes que no son una fecha (revisión, 25-12)", () => {
+  ve(/no existe/, "El 31 de noviembre cerramos por obras.", "The 31st of June we close.");
+  calla("En febrero 30 % de descuento.", "In February 30% off.", "En noviembre 31 € la noche.", "In June 31 people came.");
+});
+
+test("una escala, un correo y una web largos no son un despiste (revisión, 25-12)", () => {
+  calla("Maquetas de trenes a 1:87 y de 1:72.", "Escribe a restaurantelacasadelabuelapaca@bar.es", "Mira restaurantelacasadelabuelapaca.es y reserva");
+  ve(/sin espacios/, "Ven a restaurantelacasadelabuelapaca. Te esperamos.");
+});
+
+test("un fallo que ya estaba no tapa otro nuevo, ni se repite por ir partido en líneas o con un enlace (revisión, 25-12)", () => {
+  assert.match(de("Abrimos a las 13:75 y cerramos a las 22:80", { antes: "Abrimos a las 13:75" })[0] ?? "", /22:80/);
+  const viejo = "Quedamos (en [la plaza](https://bar.es/plaza)\njunto a la fuente\n\nOs esperamos";
+  assert.deepEqual(de(`${viejo} a todos`, { antes: viejo }), []);
+});

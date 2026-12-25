@@ -139,3 +139,12 @@ test("limitesQueNoCaben: el código baja un límite por debajo de lo que ya hay 
   assert.match(avisos[0].que, /Platos: hay 3 y caben 2.*no podrá guardar/);
   assert.deepEqual(limitesQueNoCaben(web(2), web(6), ".pages.yml"), []);
 });
+
+test("limitesQueNoCaben: en una colección dice qué entrada no cabe, y una que ya no cabía no tapa a las demás", () => {
+  const con = (max: number) => web(`content:\n  - name: blog\n    label: Blog\n    type: collection\n    path: blog\n    format: json\n    fields:\n      - { name: titulo, label: Título, type: string, options: { maxlength: ${max} } }\n`,
+    Object.fromEntries([["vieja", 30], ...Array.from({ length: 8 }, (_, i) => [`n${i}`, 10] as const)].map(([n, l]) => [`blog/${n}.json`, JSON.stringify({ titulo: "a".repeat(Number(l)) })])));
+  const avisos = limitesQueNoCaben(con(20), con(5), ".pages.yml");
+  assert.match(avisos[0].que, /^Blog › n0 › Título: tiene 10 letras y caben 5/);
+  assert.equal(avisos.length, 5, "cinco bastan para entenderlo");
+  assert.match(avisos[4].que, /y 3 más/);
+});
