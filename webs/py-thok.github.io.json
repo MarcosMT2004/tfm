@@ -1,0 +1,11 @@
+{
+  "nombre": "py-thok.github.io",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": [
+    "index.html",
+    "baidu_verify_codeva-4YoRFbL77K.html"
+  ],
+  "limiteArchivoMB": 100
+}

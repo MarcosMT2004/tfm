@@ -1,0 +1,10 @@
+{
+  "nombre": "animated-giggle",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "public",
+  "paginas": [
+    "index.html"
+  ],
+  "limiteArchivoMB": 100
+}

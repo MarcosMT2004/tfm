@@ -56,7 +56,7 @@ corrigió con ellas. Las otras quince, reservadas, se midieron con la versión y
 | Carpeta | Qué es |
 |---|---|
 | `segunda-antes/` | Las 30 con la versión de antes de corregir (tfm 1681088) |
-| `segunda-final/` | Las 30 con la versión cerrada (158adca). **La medida limpia son sus 15 reservadas** |
+| `segunda-final/` | Las 30 con la versión cerrada (158adca). La medida limpia del 23-12 son sus 15 reservadas |
 | `segunda-cerrados-antes/` y `segunda-cerrados/` | 18 cambios más (10 malos y 8 normales) escritos antes de corregir y guardados sin usar, en las 15 reservadas, con las dos versiones |
 | `segunda-ultima/` | Lo que se ha subido, con lo corregido después de ver las reservadas. Ya no cuenta como webs nuevas |
 | `azar-con-tipos/` | El Cliente Torpe contra un azar que sí conoce el tipo de cada campo, en 7 webs de trabajo |
@@ -104,3 +104,58 @@ cambia un párrafo entero y con él se van sus enlaces, que es justo lo que dice
 Se repite igual que la primera, con `--familias conocida,nueva,final,otra` (y `cerrada` para los 18 guardados). El azar:
 `npx tsx src/cliente-torpe/azar.ts --web webs/<carpeta>.json --copia webs-de-prueba/<carpeta> --con-tipos --semilla 1`
 (y 2 y 3), después de `src/cliente-torpe/main.ts` con la misma web y copia.
+
+# Tercera tanda: 24 webs más y 20 cambios sin estrenar (24 y 25-12-2026)
+
+Para saber cómo va la versión del 24-12 con webs y con despistes que no conocía. De la misma lista de webs públicas con Pages
+CMS y licencia libre se tomaron las 80 siguientes, en el orden del hash. Quedaron las 25 que se podían generar aquí y daban para
+19 cambios o más: 15 para la primera medida y 10 guardadas. Una de las 15 (`assay`) se quitó porque no se genera sin internet.
+
+Antes de mirar ninguna se escribieron 20 cambios nuevos, la familia `sellada`: 12 malos (un 31 de noviembre, una hora
+imposible, un comentario de Google Docs, un nombre de archivo en vez de un texto…) y 8 normales.
+
+| Carpeta | Qué es |
+|---|---|
+| `tercera-primera/` | 14 webs con la versión del 24-12 por la mañana (tfm a908dc1). Ni las webs ni los 20 cambios se habían visto |
+| `tercera-final/` | Las 10 guardadas, con lo corregido después de la primera (tfm 9da2b71). **Es la medida limpia que se cita**: webs sin ver, aunque los 20 cambios ya se conocían |
+| `tercera-repetida/` | Las 10 guardadas y 4 de las otras con lo último corregido (tfm b1c706c). Ya no cuenta como webs nuevas |
+
+A tener en cuenta:
+- En `tercera-primera/`, los avisos que salen siempre en `my_blog` y en `py-thok.github.io` (dos fallos del Guardián, ya
+  corregidos) inflan los errores vistos y los avisos de más. De los `sellada` que se ven en esas dos webs, casi ninguno es mérito suyo.
+- En `tercera-primera/`, en seis webs (MoBlog, trifler, rioschala, testing, roicort y thechromebooks) las entradas nuevas y
+  cortas «normales» llevaban el texto de otra entrada, por un fallo de esta herramienta. Se corrigió antes de `tercera-final/`.
+- `phaylali-blog` falla sola al generarse de vez en cuando, sin tocar nada (1 de 25 intentos seguidos). En `tercera-final/` y `tercera-repetida/`, algún
+  cambio suyo sale por eso como frenado o como que rompe la web. Desde tfm 7a5939c, el Guardián lo intenta dos veces.
+- `twilight-blog` y `highiq666.github.io` necesitan `GITHUB_ACTIONS=true` para generarse siempre igual.
+- `dasein` es del mismo autor que `roicort.github.io`, de la primera medida.
+- Se midió sin internet dentro de las webs y con varias a la vez.
+
+| Web | Carpeta | Con qué está hecha | Commit | Licencia | Grupo |
+|---|---|---|---|---|---|
+| [Eatgrapes/my_blog](https://github.com/Eatgrapes/my_blog) | my_blog | Astro | e74f1e2 | MIT | primera medida |
+| [TianqiTang1117/trifler](https://github.com/TianqiTang1117/trifler) | trifler | Jekyll | 523f522 | MIT | primera medida |
+| [prasad-kmd/blogfolio_v2](https://github.com/prasad-kmd/blogfolio_v2) | blogfolio_v2 | Jekyll | 89350b2 | AGPL-3.0 | primera medida |
+| [HighIQ666/highiq666.github.io](https://github.com/HighIQ666/highiq666.github.io) | highiq666.github.io | Astro | 6df53f3 | MIT | primera medida |
+| [XUNDEI/xundei-blog](https://github.com/XUNDEI/xundei-blog) | xundei-blog | Astro | c44f726 | GPL-3.0 | primera medida |
+| [CoodingPenguin/devlog-astro](https://github.com/CoodingPenguin/devlog-astro) | devlog-astro | Astro | d0895a7 | MIT | primera medida |
+| [mohen-ink/MoBlog](https://github.com/mohen-ink/MoBlog) | MoBlog | Astro | 262eb51 | MIT | primera medida |
+| [hassham/personalsite](https://github.com/hassham/personalsite) | personalsite | Eleventy | 9a20b19 | MIT | primera medida |
+| [Sereindian/twilight-blog](https://github.com/Sereindian/twilight-blog) | twilight-blog | Astro | 0acab79 | MIT | primera medida |
+| [rioschala/rioschala.github.io](https://github.com/rioschala/rioschala.github.io) | rioschala.github.io | Astro | 2ff4fb9 | MIT | primera medida |
+| [py-thok/py-thok.github.io](https://github.com/py-thok/py-thok.github.io) | py-thok.github.io | Astro | 7773343 | Apache-2.0 | primera medida |
+| [marjan-ahmed/testing](https://github.com/marjan-ahmed/testing) | testing | Astro | b1782ea | MIT | primera medida |
+| [roicort/roicort.github.io](https://github.com/roicort/roicort.github.io) | roicort.github.io | Astro | 67f4694 | AGPL-3.0 | primera medida |
+| [rishumehra/thechromebooks.github.io](https://github.com/rishumehra/thechromebooks.github.io) | thechromebooks.github.io | Jekyll | 9c7f9f4 | MIT | primera medida |
+| [indexasuna/yuikii-blog](https://github.com/indexasuna/yuikii-blog) | yuikii-blog | Astro | 3c77e1c | MIT | guardada |
+| [MayankVikash/mayankvikash.github.io](https://github.com/MayankVikash/mayankvikash.github.io) | mayankvikash.github.io | Jekyll | 15d3e10 | MIT | guardada |
+| [roicort/dasein](https://github.com/roicort/dasein) | dasein | Astro | 228bee4 | AGPL-3.0 | guardada |
+| [kamalx/animated-giggle](https://github.com/kamalx/animated-giggle) | animated-giggle | Eleventy | 30d9aa8 | MIT | guardada |
+| [ananbeni/Pustaka-Tiga-Zaman](https://github.com/ananbeni/Pustaka-Tiga-Zaman) | Pustaka-Tiga-Zaman | HTML | caa2a53 | CC0-1.0 | guardada |
+| [FutureWC/futurewc.github.io](https://github.com/FutureWC/futurewc.github.io) | futurewc.github.io | Astro | 919449c | MIT | guardada |
+| [b3t0247/astro-site](https://github.com/b3t0247/astro-site) | astro-site | Astro | 2e282f5 | MIT | guardada |
+| [draftlab-org/scaffold](https://github.com/draftlab-org/scaffold) | scaffold | Astro | 52bfdd0 | MIT | guardada |
+| [every-breaking-wave/every-breaking-wave.github.io](https://github.com/every-breaking-wave/every-breaking-wave.github.io) | every-breaking-wave.github.io | Astro | abd0fbf | MIT | guardada |
+| [phaylali/blog](https://github.com/phaylali/blog) | phaylali-blog | Astro | 37f283a | MIT | guardada |
+
+Se repite como las otras, con `--familias conocida,nueva,final,otra,sellada`.

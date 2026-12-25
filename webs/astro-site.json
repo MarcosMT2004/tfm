@@ -1,0 +1,10 @@
+{
+  "nombre": "astro-site",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist/client",
+  "paginas": [
+    "index.html"
+  ],
+  "limiteArchivoMB": 25
+}

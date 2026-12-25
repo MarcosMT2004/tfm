@@ -1,0 +1,11 @@
+{
+  "nombre": "mayankvikash.github.io",
+  "construir": "bundle exec jekyll build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html",
+    "googledd831a89bf0fa9bf.html"
+  ],
+  "limiteArchivoMB": 100
+}

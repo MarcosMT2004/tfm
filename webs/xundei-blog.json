@@ -1,0 +1,12 @@
+{
+  "nombre": "xundei-blog",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "dist",
+  "paginas": [
+    "index.html",
+    "friends.html",
+    "googlef0e95b2d4c6c4c90.html"
+  ],
+  "limiteArchivoMB": 25
+}

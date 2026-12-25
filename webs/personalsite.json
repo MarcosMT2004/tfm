@@ -1,0 +1,15 @@
+{
+  "nombre": "personalsite",
+  "construir": "npm run build",
+  "panel": ".pages.yml",
+  "salida": "_site",
+  "paginas": [
+    "index.html",
+    "about.html",
+    "blog.html",
+    "contact.html",
+    "gallery.html",
+    "work.html"
+  ],
+  "limiteArchivoMB": 100
+}

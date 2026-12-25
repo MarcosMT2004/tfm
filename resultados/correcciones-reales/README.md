@@ -9,16 +9,17 @@ dice con el texto arreglado.
 |---|---|---|---|---|---|
 | `miradas.json` | Con las que se escribió `src/guardian/raros.ts` | 152 | 38 | 1 | 6 |
 | `guardadas.json` | Sin abrir hasta tener `raros.ts` terminado (tfm 7651e33) | 654 | 196 | 5 | **15 (2 %)** |
+| `repetidas.json` | Las guardadas, otra vez, con la versión del 24-12 (tfm 9da2b71). Ya se habían visto; faltan 16 porque tres repositorios no se pudieron descargar enteros | 638 | 195 | | 17 (3 %) |
 
 No se guardan los textos, solo la web, el commit, de qué iba el arreglo y qué dijo el Guardián.
 
 Cómo leerlo:
 - **Es solo la parte de texto.** No se genera ninguna web, así que no cuentan los enlaces rotos, las fotos que faltan ni lo que
-  se sale de la pantalla, que es lo que mejor ve. No se puede comparar con el 97 % de `resultados/webs-nuevas/`.
+  se sale de la pantalla, que es lo que mejor ve. No se puede comparar con las cifras de `resultados/webs-nuevas/`.
 - Casi todo son datos que solo sabe el dueño (otra fecha, otro enlace, otro nombre) y faltas en inglés y otros idiomas. El
   diccionario del Guardián es el español.
 - Bastantes no eran errores, sino retoques: el autor escribió «fix» al cambiar una cosa por otra.
 - Casi ninguna está en español (unas 5), así que no dice cómo va con las faltas en español.
 
 Repetirlo: `npx tsx src/estudio/correcciones.ts <lista de webs> <carpeta> --salida f.json`. La lista son las webs que salen en
-los dos archivos. El reparto por grupos es automático y aproximado.
+los archivos. El reparto por grupos es automático y aproximado.

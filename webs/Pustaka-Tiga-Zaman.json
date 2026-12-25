@@ -1,0 +1,11 @@
+{
+  "nombre": "Pustaka-Tiga-Zaman",
+  "construir": "",
+  "panel": ".pages.yml",
+  "salida": ".",
+  "paginas": [
+    "index.html",
+    "artikel.html"
+  ],
+  "limiteArchivoMB": 100
+}
