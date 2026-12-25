@@ -38,12 +38,21 @@ function legible(direccion: string): string {
 }
 
 // ---------- 1. Generar la web ----------
-export function construir(carpeta: string, orden: string): Promise<{ ok: boolean; salida: string; ms: number }> {
-  const t = Date.now();
+/** Genera la web. Si falla, lo intenta una segunda vez: hay webs que fallan solas de vez en cuando, y eso no es culpa del cambio. */
+export async function construir(carpeta: string, orden: string): Promise<{ ok: boolean; salida: string; ms: number }> {
   // web de HTML ya hecho (lee lo del panel al abrirse): no hay nada que generar
-  if (!orden.trim()) return Promise.resolve({ ok: true, salida: "", ms: 0 });
+  if (!orden.trim()) return { ok: true, salida: "", ms: 0 };
+  const primera = await generar(carpeta, orden);
+  if (primera.ok || primera.ms >= TOPE_MS) return primera; // si se ha pasado de tiempo, repetir solo haría esperar más
+  return generar(carpeta, orden);
+}
+
+const TOPE_MS = 300_000;
+
+function generar(carpeta: string, orden: string): Promise<{ ok: boolean; salida: string; ms: number }> {
+  const t = Date.now();
   return new Promise((resolve) => {
-    exec(orden, { cwd: carpeta, timeout: 300_000, maxBuffer: 50 * 1024 * 1024 }, (err, stdout, stderr) =>
+    exec(orden, { cwd: carpeta, timeout: TOPE_MS, maxBuffer: 50 * 1024 * 1024 }, (err, stdout, stderr) =>
       // sin los colores de la consola (\x1b[31m…): si no, ensucian el informe y los avisos
       resolve({ ok: !err, salida: (stdout + stderr).replace(/\x1b\[[0-9;]*m/g, ""), ms: Date.now() - t }),
     );

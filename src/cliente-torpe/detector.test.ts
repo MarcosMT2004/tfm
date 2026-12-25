@@ -1,7 +1,7 @@
 // Pruebas del detector (generar la web).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -10,6 +10,16 @@ import { construir, mirarEnNavegador, paginasQueMirar, recursosRotos, servir, su
 test("construir: una web que no se genera (orden vacía) está lista al momento, sin ejecutar nada", async () => {
   const r = await construir("/carpeta-que-no-existe", "");
   assert.equal(r.ok, true);
+});
+
+test("construir: si falla a la primera, lo intenta otra vez (una web real fallaba sola 1 de cada 25 veces y se culpaba al cliente)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "a-veces-"));
+  // apunta cada intento en un archivo; «falla» dice en cuántos intentos seguidos se rompe
+  const orden = (falla: number) => `node -e "const f=require('fs');f.appendFileSync('intentos','x');process.exit(f.readFileSync('intentos').length<=${falla}?1:0)"`;
+  assert.equal((await construir(dir, orden(1))).ok, true);
+  rmSync(join(dir, "intentos"));
+  assert.equal((await construir(dir, orden(9))).ok, false);
+  assert.equal(readFileSync(join(dir, "intentos"), "utf-8"), "xx", "dos intentos y no más");
 });
 
 test("construir: quita los colores de la consola del texto del error (salían como «[31m» en el informe)", async () => {
