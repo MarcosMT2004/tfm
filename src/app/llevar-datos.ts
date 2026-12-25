@@ -1,8 +1,9 @@
 // Llevar lo que Marcos ha escrito en la app a otro ordenador (ronda 15). Los clientes, los precios o las maquetas
 // no se suben a GitHub, porque el código es público: hasta ahora había que copiar los archivos a mano. Va todo en
-// un solo .zip. El token de GitHub no va nunca: cada ordenador lleva el suyo.
+// un solo .zip. El token de GitHub no va nunca: cada ordenador lleva el suyo. El .zip va sin cifrar (cifrar.ts).
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { cifrar, descifrar, esPrivado } from "./cifrar.js";
 import { crearZip, leerZip } from "./zip.js";
 
 /** Lo que se lleva. La carpeta de maquetas va entera, con sus fotos. */
@@ -20,9 +21,12 @@ const MAQUETA = /^maquetas\/([\w-]+\.json|fotos\/[0-9a-f]{16}\.jpg)$/;
 
 const deMaquetas = (carpeta: string) => (existsSync(join(carpeta, "maquetas")) ? (readdirSync(join(carpeta, "maquetas"), { recursive: true }) as string[]).map((f) => `maquetas/${f.replaceAll("\\", "/")}`).filter((f) => MAQUETA.test(f)) : []);
 
+/** Sin cifrar: la llave es de este ordenador, y en el otro no se podría abrir. */
+const leer = (archivo: string) => (archivo.endsWith(".json") ? Buffer.from(descifrar(readFileSync(archivo, "utf-8"))) : readFileSync(archivo));
+
 export function empaquetarDatos(carpeta = "datos"): Buffer {
   const rutas = [...Object.keys(LLEVA).filter((f) => existsSync(join(carpeta, f))), ...deMaquetas(carpeta)];
-  return crearZip(new Map(rutas.map((r) => [r, readFileSync(join(carpeta, r))])));
+  return crearZip(new Map(rutas.map((r) => [r, leer(join(carpeta, r))])));
 }
 
 /** Los archivos del .zip que son de la app. Lo demás (otras rutas, un token) ni se mira. */
@@ -60,7 +64,7 @@ function cuantosHay(texto: string | undefined): string {
 export function queTrae(zip: Buffer, carpeta = "datos"): { nombre: string; viene: string; aqui: string }[] {
   const archivos = suyos(zip);
   const maquetas = [...archivos.keys()].filter((r) => MAQUETA.test(r) && r.endsWith(".json")).length;
-  const de = (r: string) => (existsSync(join(carpeta, r)) ? readFileSync(join(carpeta, r), "utf-8") : undefined);
+  const de = (r: string) => (existsSync(join(carpeta, r)) ? leer(join(carpeta, r)).toString("utf-8") : undefined);
   return [
     ...Object.entries(LLEVA).flatMap(([r, nombre]) => (archivos.has(r) ? [{ nombre, viene: cuantosHay(archivos.get(r)!.toString("utf-8")), aqui: cuantosHay(de(r)) }] : [])),
     ...(maquetas ? [{ nombre: "Maquetas", viene: String(maquetas), aqui: String(deMaquetas(carpeta).filter((r) => r.endsWith(".json")).length) }] : []),
@@ -76,7 +80,7 @@ export function ponerDatos(zip: Buffer, carpeta = "datos"): string {
     const sitio = join(carpeta, r);
     if (existsSync(sitio)) cpSync(sitio, join(copia, r), { recursive: true });
     mkdirSync(dirname(sitio), { recursive: true });
-    writeFileSync(sitio, datos);
+    writeFileSync(sitio, esPrivado(sitio) ? cifrar(datos.toString("utf-8")) : datos);
   }
   return copia;
 }

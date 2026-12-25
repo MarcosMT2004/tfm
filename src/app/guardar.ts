@@ -1,6 +1,7 @@
 // Guardar y leer los datos de Marcos (webs, clientes, precios…). Son archivos JSON en la carpeta «datos».
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { cifrar, descifrar, esPrivado } from "./cifrar.js";
 
 /**
  * Se escribe aparte y se cambia por el bueno de una vez: si la app se cierra a mitad, o el disco se llena, queda lo de
@@ -10,7 +11,8 @@ export function guardarJson(archivo: string, datos: unknown) {
   mkdirSync(dirname(archivo), { recursive: true });
   const provisional = `${archivo}.nuevo`;
   try {
-    writeFileSync(provisional, JSON.stringify(datos, null, 2) + "\n");
+    const texto = JSON.stringify(datos, null, 2) + "\n";
+    writeFileSync(provisional, esPrivado(archivo) ? cifrar(texto) : texto);
     renameSync(provisional, archivo);
   } finally {
     rmSync(provisional, { force: true });
@@ -21,7 +23,7 @@ export function guardarJson(archivo: string, datos: unknown) {
 export function leerJson(archivo: string, siNoEsta: any): any {
   if (!existsSync(archivo)) return siNoEsta;
   try {
-    return JSON.parse(readFileSync(archivo, "utf-8"));
+    return JSON.parse(descifrar(readFileSync(archivo, "utf-8")));
   } catch (e: any) {
     throw new Error(`El archivo «${archivo}» está dañado y no se puede leer (${e.message})`);
   }

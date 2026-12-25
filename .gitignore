@@ -17,6 +17,7 @@ resultados/**/resultados.json
 datos/tareas/
 datos/cache/
 datos/token-github.txt
+datos/llave*.txt
 datos/sin-internet
 resultados/*/instalar/.guardian/
 

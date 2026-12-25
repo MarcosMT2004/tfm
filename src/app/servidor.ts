@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cifrarLoDeAntes } from "./cifrar.js";
 import { estadoWeb, explicarErrorGitHub } from "./estado.js";
 import { edadDeLoServido, falloDeGitHub, modoSinInternet, problemasDeLaVigilancia } from "./github.js";
 import { encenderFotos } from "./miniatura.js";
@@ -148,6 +149,7 @@ export function crearServidor() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  cifrarLoDeAntes();
   // Si ya hay otra copia de la app abierta, se usa el puerto siguiente en vez de fallar.
   const primero = Number(process.env.PUERTO ?? 4321);
   let puerto = primero;

@@ -25,6 +25,7 @@ export async function listaDeRepositorios(): Promise<string> {
     if (!conPanel.length) return html`<p class="nota">No hay más webs con panel en tu GitHub.${resto}</p>`.toString();
     return html`<form method="post" action="/anadir/varias" class="repositorios">
       <ul>${conPanel.map((r) => html`<li><label><input type="checkbox" name="r|${r.repo}" value="si"${crudo(conPanel.length === 1 ? " checked" : "")}><span class="solo-lector">Añadir ${r.repo}</span></label><input type="text" name="n|${r.repo}" value="${r.nombre}" aria-label="Nombre para ${r.repo}" maxlength="60" autocomplete="off"><small>${r.repo}</small></li>`)}</ul>
+      <div class="campo">${meFio(false, true)}</div>
       <p class="acciones"><button class="boton boton-principal" type="submit">Añadir las marcadas</button><span class="nota">Se revisan de una en una; puedes seguir usando la app.${resto}</span></p>
     </form>`.toString();
   } catch (e) {
@@ -32,12 +33,15 @@ export async function listaDeRepositorios(): Promise<string> {
   }
 }
 
+/** La casilla que deja ejecutar los programas de la web sin límites (limites.ts). */
+const meFio = (marcada: boolean, varias = false) => html`<label class="opcion"><input type="checkbox" name="confianza" value="si"${crudo(marcada ? " checked" : "")}><div><strong>${varias ? "Me fío de quien las hizo" : "Me fío de quien la hizo"}</strong><span>Muchas webs ejecutan programas para generarse, y podrían leer los archivos de tu ordenador. Si no lo marcas, solo se añaden las que no los necesitan.</span></div></label>`;
+
 const fila = crearFila((v: Record<string, string> & { origen: string }) => anadir(v).tarea, (t, seguir) => void avisos.once(`fin:${t.id}`, seguir));
 
 export function anadirVarias(v: Record<string, string>): { tarea?: Tarea; error?: string } {
   const repos = Object.keys(v).filter((k) => k.startsWith("r|")).map((k) => k.slice(2));
   if (!repos.length) return { error: "Marca al menos una web de la lista." };
-  const t = fila.poner(repos.map((origen) => ({ origen, nombre: v[`n|${origen}`] ?? "", tipo: "cliente", modo: "completo" })));
+  const t = fila.poner(repos.map((origen) => ({ origen, nombre: v[`n|${origen}`] ?? "", tipo: "cliente", modo: "completo", confianza: v.confianza ?? "" })));
   return t ? { tarea: t } : { error: "Esas webs ya se están revisando." };
 }
 
@@ -49,7 +53,7 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
         <h1>Añadir web</h1>
-        <p class="subtitulo">Se prueba en una copia, en este ordenador. La web publicada no se toca. Para generarla se ejecutan sus programas: añade solo webs tuyas o de quien te fíes.</p>
+        <p class="subtitulo">Se prueba en una copia, en este ordenador. La web publicada no se toca.</p>
       </div></div></div>
       ${fila.esperan.length ? html`<p class="aviso-caja">Después: ${fila.esperan.map((x) => x.nombre || x.origen).join(", ")}.</p>` : ""}
       ${token() ? html`<h2>Tus webs en GitHub</h2><div data-cargar="/anadir/repositorios"><p class="nota">Buscando las que tienen panel…</p></div>` : html`<p class="alerta-suave alerta-linea">${punto("acento")}<span><strong>Con GitHub conectado las eliges de una lista.</strong> Se tarda dos minutos.</span> <a class="boton" href="/token">Conectar</a></p>`}
@@ -81,6 +85,7 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
             <option value="ajena" ${valores.tipo === "ajena" ? "selected" : ""}>Web de otra persona, solo para medir</option>
           </select>
         </div>
+        <div class="campo">${meFio(valores.confianza === "si")}</div>
         <details class="plegado" ${valores.volver || valores.orden ? "open" : ""}><summary>Si la web es especial</summary>
           <div class="campo">
             <label for="orden">Orden que genera la web</label>
@@ -158,6 +163,7 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
   const tipo = (["cliente", "prueba", "ajena"].includes(v.tipo) ? v.tipo : "cliente") as TipoWeb;
   const rapido = v.modo === "rapido";
   const orden = (v.orden ?? "").trim();
+  const confianza = v.confianza === "si";
 
   // Lo de abajo borra la copia de antes: si lo elegido es esa misma carpeta (o la contiene), se perdería
   if (local === resolve(copia)) return { error: "Esa carpeta ya es la copia de la app. Elige la carpeta original de la web o su repositorio." };
@@ -170,14 +176,16 @@ export function anadir(v: Record<string, string>): { tarea?: Tarea; error?: stri
   } else {
     cpSync(local!, copia, { recursive: true, filter: (f) => !/[\\/](node_modules|\.git)([\\/]|$)/.test(f) });
   }
+  const tsx = resolve("node_modules/tsx/dist/cli.mjs");
+  if (!confianza) pasos.push({ titulo: "Mirar qué programas ejecuta", orden: process.execPath, args: [tsx, "src/app/mirar-programas.ts", copia, orden] });
   pasos.push({ titulo: "Instalar lo que necesita la web", orden: process.execPath, args: [resolve("src/app/instalar-dependencias.mjs"), copia] });
-  pasos.push({ titulo: rapido ? "Preparar el Guardián" : "Cliente Torpe, reglas y Guardián", orden: process.execPath, args: [resolve("node_modules/tsx/dist/cli.mjs"), "src/preparar.ts", "--copia", copia, "--nombre", nombre, ...(orden ? ["--orden", orden] : []), ...(rapido ? ["--rapido"] : [])] });
+  pasos.push({ titulo: rapido ? "Preparar el Guardián" : "Cliente Torpe, reglas y Guardián", orden: process.execPath, args: [tsx, "src/preparar.ts", "--copia", copia, "--nombre", nombre, ...(orden ? ["--orden", orden] : []), ...(rapido ? ["--rapido"] : []), ...(confianza ? ["--confianza"] : [])] });
 
   const tarea = lanzar({
     titulo: `${rapido ? "Preparar" : "Revisar"} ${nombre}`,
     webId: id,
     pasos,
-    volver: `/anadir?${new URLSearchParams({ origen, nombre, tipo, modo: rapido ? "rapido" : "completo", orden, volver: "si" })}`,
+    volver: `/anadir?${new URLSearchParams({ origen, nombre, tipo, modo: rapido ? "rapido" : "completo", orden, confianza: confianza ? "si" : "", volver: "si" })}`,
     // una web nueva sigue sola por lo que toca; si hay más en fila, se queda aquí para verlas pasar
     ...(yaEsta || fila.esperan.length ? {} : { resultado: { url: `/web/${id}/instalar`, texto: "Ponerle el Guardián" } }),
     alAcabar: () => {

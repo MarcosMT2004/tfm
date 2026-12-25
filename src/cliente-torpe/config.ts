@@ -2,6 +2,8 @@
 // sin tocar el código del Cliente Torpe.
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { basename } from "node:path";
+import { darConfianza } from "../limites.js";
 
 export interface ConfigWeb {
   nombre: string;
@@ -31,6 +33,8 @@ export interface ConfigWeb {
    * «public/_redirects» en Astro). Si está, el Guardián añade ahí las de las páginas que cambian de nombre.
    */
   redirecciones?: string;
+  /** Marcos ha dicho que se fía de quien la hizo: se genera sin límites (limites.ts). Solo vale en webs/, no si lo dice la propia web. */
+  confianza?: boolean;
   /** Ronda 6, mejora 7: frases que no deberían desaparecer de la web («Reservar», el nombre…). Aviso leve. */
   frases?: string[];
   /** Ronda 6, mejora 5: campos delicados que Marcos quiere ver antes de publicar (ver guardian/delicados.ts). */
@@ -54,5 +58,6 @@ function pythonDisponible(): string {
 export function leerConfig(ruta: string): ConfigWeb {
   const cfg = JSON.parse(readFileSync(ruta, "utf-8")) as ConfigWeb;
   if (cfg.construir.includes("{python}")) cfg.construir = cfg.construir.replaceAll("{python}", pythonDisponible());
+  if (cfg.confianza && basename(ruta) !== ".guardian.json") darConfianza();
   return cfg;
 }

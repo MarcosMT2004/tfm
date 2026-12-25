@@ -11,6 +11,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { ConfigWeb } from "./cliente-torpe/config.js";
 import { leerPanel } from "./cliente-torpe/panel.js";
 import { comoSeGenera, errorAlGenerar } from "./como-se-genera.js";
+import { conLimites, darConfianza, PIDE_CONFIANZA, quiereMasPermisos } from "./limites.js";
 import { DATOS_CORREO } from "./app/puesta-en-marcha.js";
 import { inferirPanel } from "./cliente-torpe/inferir-panel.js";
 import { ARCHIVO_VERSION, archivosHerramienta, assetsIgnoreConGuardian, versionLocal } from "./app/instalar.js";
@@ -65,9 +66,11 @@ function averiguar(copia: string, nombre: string): { cfg: ConfigWeb; notas: stri
   const t = Date.now();
   const orden = construir.replaceAll("{python}", spawnSync("python3", ["--version"]).status === 0 ? "python3" : "python");
   try {
-    if (orden) execSync(orden, { cwd: prueba, stdio: "pipe", timeout: 600_000 });
+    if (orden) execSync(conLimites(orden), { cwd: prueba, stdio: "pipe", timeout: 600_000 });
   } catch (e: any) {
-    throw new Error(errorAlGenerar(orden, `${e.stdout ?? ""}${e.stderr ?? ""}`));
+    const dicho = `${e.stdout ?? ""}${e.stderr ?? ""}`;
+    if (quiereMasPermisos(dicho)) throw new Error(`El programa que genera la web quiere salir de su carpeta o lanzar otros programas, y no se le ha dejado.\nQué hacer: ${PIDE_CONFIANZA}`);
+    throw new Error(errorAlGenerar(orden, dicho));
   }
   const salida = SALIDAS.find((s) => existsSync(join(prueba, s, "index.html")) && (s === "." || statSync(join(prueba, s, "index.html")).mtimeMs >= t)) ?? ".";
   if (construir) notas.push(`Se genera con «${construir}» en ${((Date.now() - t) / 1000).toFixed(0)} s y deja la web en «${salida}».`);
@@ -97,13 +100,15 @@ function main() {
   const carpeta = basename(copia);
   const nombre = arg("nombre", carpeta)!;
   const rapido = process.argv.includes("--rapido");
+  const confianza = process.argv.includes("--confianza"); // «Me fío de quien la hizo»: se genera sin límites
+  if (confianza) darConfianza();
   console.log(`Preparar · ${nombre}`);
   const { cfg, notas } = averiguar(copia, nombre);
   for (const n of notas) console.log(`- ${n}`);
   mkdirSync("webs", { recursive: true });
   // no se pisa una configuración escrita a mano
   const archivoCfg = existsSync(`webs/${carpeta}.json`) ? `webs/${carpeta}.preparado.json` : `webs/${carpeta}.json`;
-  writeFileSync(archivoCfg, JSON.stringify(cfg, null, 2) + "\n");
+  writeFileSync(archivoCfg, JSON.stringify(confianza ? { ...cfg, confianza } : cfg, null, 2) + "\n");
 
   let conReglas = false;
   if (!rapido) {

@@ -8,6 +8,7 @@
 //   6. ejecuta-codigo  → un texto del panel ejecuta código en la página (salta un aviso del navegador).
 //   7. error-js        → la página lanza un error de JavaScript.
 //   (8. frenado        → la web comprueba sus datos al generarse y se niega a publicar: lo decide main.ts.)
+import { conLimites } from "../limites.js";
 import { exec } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer, Server } from "node:http";
@@ -52,7 +53,7 @@ const TOPE_MS = 300_000;
 function generar(carpeta: string, orden: string): Promise<{ ok: boolean; salida: string; ms: number }> {
   const t = Date.now();
   return new Promise((resolve) => {
-    exec(orden, { cwd: carpeta, timeout: TOPE_MS, maxBuffer: 50 * 1024 * 1024 }, (err, stdout, stderr) =>
+    exec(conLimites(orden), { cwd: carpeta, timeout: TOPE_MS, maxBuffer: 50 * 1024 * 1024 }, (err, stdout, stderr) =>
       // sin los colores de la consola (\x1b[31m…): si no, ensucian el informe y los avisos
       resolve({ ok: !err, salida: (stdout + stderr).replace(/\x1b\[[0-9;]*m/g, ""), ms: Date.now() - t }),
     );

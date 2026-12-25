@@ -8,6 +8,7 @@
 // confirma después rompiéndola a propósito una vez (ver confirmar en reglas.ts): si el comprobador no
 // la frena, se descarta.
 import { execSync } from "node:child_process";
+import { conLimites } from "../limites.js";
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Campo, rutaTexto } from "./panel.js";
@@ -116,7 +117,7 @@ export function leerComprobador(codigo: string): Pista[] {
 /** Ejecuta la orden del comprobador en la carpeta: true si para la publicación (termina con error). */
 function frena(carpeta: string, orden: string): boolean {
   try {
-    execSync(orden, { cwd: carpeta, stdio: "pipe", timeout: 120_000 });
+    execSync(conLimites(orden), { cwd: carpeta, stdio: "pipe", timeout: 120_000 });
     return false;
   } catch {
     return true;

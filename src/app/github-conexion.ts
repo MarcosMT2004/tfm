@@ -4,6 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { cifrar, descifrar } from "./cifrar.js";
 import { fechaCaducidadToken } from "./vigilante.js";
 
 // GITHUB_API solo se cambia en las pruebas, para hablar con un GitHub de mentira
@@ -15,9 +16,17 @@ let tokenGuardado: string | null | undefined;
 /** Donde la pantalla «Token de GitHub» guarda el token. No se sube a GitHub (.gitignore). */
 export const ARCHIVO_TOKEN = join("datos", "token-github.txt");
 
+function tokenDelDisco(): string {
+  try {
+    return existsSync(ARCHIVO_TOKEN) ? descifrar(readFileSync(ARCHIVO_TOKEN, "utf-8")).trim() : "";
+  } catch {
+    return ""; // la cifró otro usuario de Windows: se pide conectar otra vez
+  }
+}
+
 export function token(): string | null {
   if (tokenGuardado !== undefined) return tokenGuardado;
-  tokenGuardado = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || (existsSync(ARCHIVO_TOKEN) ? readFileSync(ARCHIVO_TOKEN, "utf-8").trim() : "") || null;
+  tokenGuardado = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || tokenDelDisco() || null;
   if (!tokenGuardado) {
     try {
       tokenGuardado = execFileSync("gh", ["auth", "token"], { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
@@ -263,7 +272,7 @@ export async function guardarToken(t: string): Promise<{ usuario?: string; error
   if (r.status === 401) return { error: "GitHub dice que esa clave no vale (puede que haya caducado o esté mal copiada)." };
   const usuario = r.ok ? ((await r.json()) as any).login : undefined;
   mkdirSync("datos", { recursive: true });
-  writeFileSync(ARCHIVO_TOKEN, t + "\n", { mode: 0o600 });
+  writeFileSync(ARCHIVO_TOKEN, cifrar(t + "\n"), { mode: 0o600 });
   tokenGuardado = t;
   marcas.clear(); // con otra clave se puede ver otra cosa
   ultimoFallo = undefined;

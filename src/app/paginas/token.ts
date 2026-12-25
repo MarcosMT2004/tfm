@@ -47,7 +47,7 @@ export function paginaToken(mensaje?: { bien?: string; error?: string }, trae?: 
             <div class="campo">
               <label for="token">La clave</label>
               <input type="password" id="token" name="token" required autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-              <div class="ayuda">Se guarda solo en este ordenador, en <code>${ARCHIVO_TOKEN}</code>, y no se sube a GitHub.</div>
+              <div class="ayuda">Se guarda solo en este ordenador, en <code>${ARCHIVO_TOKEN}</code>${process.platform === "win32" ? ", cifrada con tu usuario de Windows" : ""}, y no se sube a GitHub.</div>
             </div>
             <div class="acciones"><button class="boton boton-principal" type="submit">Guardar y comprobar</button></div>
           </form>

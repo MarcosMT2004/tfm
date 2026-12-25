@@ -10,6 +10,7 @@
 // 3. Si el script tiene varios límites del mismo tipo (avisa con 2 MB, frena con 5 MB), el que frena es
 //    el más permisivo: los otros son consejos.
 import { execSync } from "node:child_process";
+import { conLimites } from "../limites.js";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { leerDatos } from "../cliente-torpe/datos.js";
@@ -27,7 +28,7 @@ interface Valor {
 
 function frena(carpeta: string, orden: string): boolean {
   try {
-    execSync(orden, { cwd: carpeta, stdio: "pipe", timeout: 120_000 });
+    execSync(conLimites(orden), { cwd: carpeta, stdio: "pipe", timeout: 120_000 });
     return false;
   } catch {
     return true;

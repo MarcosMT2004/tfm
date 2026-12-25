@@ -1,0 +1,25 @@
+# Lo que solo se puede probar en Windows, que es donde se usa la app: el cifrado de los datos con el usuario de
+# Windows (cifrar.ts) y los límites de los programas de las webs (limites.ts). tfm es público: no gasta minutos.
+name: Comprobar en Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/app/cifrar*.ts", "src/limites*.ts", ".github/workflows/comprobar-windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx --test src/app/cifrar.test.ts src/limites.test.ts
