@@ -36,6 +36,18 @@ function programasDelFlujo(copia: string): string[] {
   return [...new Set(ordenes)];
 }
 
+/** El flujo de la web que se lanza al subir a «main» (el que la publica). Los que pone el Guardián no cuentan, salvo «publicado.yml». */
+export function flujoQuePublica(dir: string): string | undefined {
+  if (!existsSync(dir)) return undefined;
+  const nuestros = ["guardian.yml", "mi-cambio.yml", "deshacer.yml", "actualizaciones.yml", "informe-mes.yml"];
+  return readdirSync(dir)
+    .filter((f) => /\.ya?ml$/.test(f) && !nuestros.includes(f))
+    .find((f) => {
+      const ramas = YAML.parse(readFileSync(join(dir, f), "utf-8"))?.on?.push?.branches;
+      return [ramas].flat().includes("main");
+    });
+}
+
 export function comoSeGenera(copia: string, orden = ""): ComoSeGenera {
   if (orden) return { construir: orden, nota: `Se genera con la orden que has escrito: «${orden}».` };
   if (existsSync(join(copia, ".guardian.json"))) {

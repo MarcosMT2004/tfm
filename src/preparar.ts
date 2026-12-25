@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { basename, dirname, join, resolve } from "node:path";
 import { ConfigWeb } from "./cliente-torpe/config.js";
 import { leerPanel } from "./cliente-torpe/panel.js";
-import { comoSeGenera, errorAlGenerar } from "./como-se-genera.js";
+import { comoSeGenera, errorAlGenerar, flujoQuePublica } from "./como-se-genera.js";
 import { conLimites, darConfianza, PIDE_CONFIANZA, quiereMasPermisos } from "./limites.js";
 import { DATOS_CORREO } from "./app/puesta-en-marcha.js";
 import { inferirPanel } from "./cliente-torpe/inferir-panel.js";
@@ -123,9 +123,7 @@ function main() {
   // Plantilla del Guardián, ajustada a esta web
   let flujo = readFileSync("plantillas/guardian.yml", "utf-8");
   const dirFlujos = join(copia, ".github/workflows");
-  const publicar = existsSync(dirFlujos)
-    ? readdirSync(dirFlujos).find((f) => /\.ya?ml$/.test(f) && /push:[\s\S]*?branches:\s*\[?\s*["']?main/.test(readFileSync(join(dirFlujos, f), "utf-8")))
-    : undefined;
+  const publicar = flujoQuePublica(dirFlujos);
   if (publicar) {
     flujo = flujo.replace('FLUJO_PUBLICAR: ""', `FLUJO_PUBLICAR: "${publicar}"`);
     const tieneBoton = /workflow_dispatch/.test(readFileSync(join(dirFlujos, publicar), "utf-8"));

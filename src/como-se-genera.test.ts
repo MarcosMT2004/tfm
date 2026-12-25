@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { comoSeGenera, errorAlGenerar } from "./como-se-genera.js";
+import { comoSeGenera, errorAlGenerar, flujoQuePublica } from "./como-se-genera.js";
 
 function web(archivos: Record<string, string>): string {
   const d = mkdtempSync(join(tmpdir(), "web-"));
@@ -85,4 +85,14 @@ test("errorAlGenerar: se queda con el final de lo que dijo la web, que es donde 
   const t = errorAlGenerar("npm run build", "línea de siempre\n".repeat(500) + "Error: falta la foto");
   assert.ok(t.length < 2500);
   assert.match(t, /Error: falta la foto\nLa web no se genera ni sin tocar nada \(«npm run build»\)\.\nQué hacer: [^\n]+$/);
+});
+
+test("flujoQuePublica: el de la web, no los que pone el Guardián aunque nombren «main» (25-12)", () => {
+  const subirA = (rama: string) => `on:\n  push:\n    branches: [${rama}]\n`;
+  const d = web;
+  const miCambio = subirA("codigo") + "  pull_request:\n    branches: [main]\n";
+  assert.equal(flujoQuePublica(d({ "guardian.yml": subirA("contenido, main"), "mi-cambio.yml": miCambio })), undefined);
+  assert.equal(flujoQuePublica(d({ "mi-cambio.yml": miCambio, "publicar.yml": subirA("main") })), "publicar.yml");
+  assert.equal(flujoQuePublica(d({ "otro.yml": miCambio, "publicado.yml": subirA("main") })), "publicado.yml");
+  assert.equal(flujoQuePublica("no-existe"), undefined);
 });
