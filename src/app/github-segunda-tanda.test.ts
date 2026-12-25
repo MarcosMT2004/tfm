@@ -104,6 +104,25 @@ test("arregloDeEjecucion: los archivos arreglados del artefacto, y si el cliente
   }
 });
 
+test("arregloDeEjecucion: solo vale para textos y fotos del cliente; si trae otra cosa, no se propone nada", async () => {
+  await listo;
+  const { arregloDeEjecucion } = await import("./github.js");
+  try {
+    for (const [n, ruta] of [".github/workflows/x.yml", ".guardian.json", "package.json", "build.mjs", "datos/../.pages.yml", "datos/otro.json"].entries()) {
+      const id = 900 + n;
+      const huellas = ruta === "datos/otro.json" ? {} : { [ruta]: "x" }; // el último es de contenido, pero no dice de qué versión sale
+      responder = (req, res) => {
+        if (req.url!.endsWith(`/runs/${id}/artifacts`)) return res.end(JSON.stringify({ artifacts: [{ id, name: "guardian", expired: false }] }));
+        if (req.url!.endsWith(`/artifacts/${id}/zip`)) return res.end(zip([["arreglo/arreglo.json", Buffer.from(JSON.stringify({ textos: [], fotos: [], huellas }))], [`arreglo/${ruta}`, Buffer.from("x")]]));
+        res.writeHead(404).end("{}");
+      };
+      await assert.rejects(arregloDeEjecucion(REPO, id), /no es un texto ni una foto/, ruta);
+    }
+  } finally {
+    responder = (_q, r) => r.writeHead(404).end("{}");
+  }
+});
+
 test("lanzarFlujo: «Deshacer» se lanza en la rama del cliente con lo que se ha elegido", async () => {
   await listo;
   let pedido: { url: string; metodo: string; cuerpo: any } | undefined;

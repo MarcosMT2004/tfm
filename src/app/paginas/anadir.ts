@@ -49,7 +49,7 @@ export function formularioAnadir(error?: string, valores: Record<string, string>
     cuerpo: html`
       <div class="banda"><div class="encabezado"><div>
         <h1>Añadir web</h1>
-        <p class="subtitulo">Se prueba en una copia, en este ordenador. La web publicada no se toca.</p>
+        <p class="subtitulo">Se prueba en una copia, en este ordenador. La web publicada no se toca. Para generarla se ejecutan sus programas: añade solo webs tuyas o de quien te fíes.</p>
       </div></div></div>
       ${fila.esperan.length ? html`<p class="aviso-caja">Después: ${fila.esperan.map((x) => x.nombre || x.origen).join(", ")}.</p>` : ""}
       ${token() ? html`<h2>Tus webs en GitHub</h2><div data-cargar="/anadir/repositorios"><p class="nota">Buscando las que tienen panel…</p></div>` : html`<p class="alerta-suave alerta-linea">${punto("acento")}<span><strong>Con GitHub conectado las eliges de una lista.</strong> Se tarda dos minutos.</span> <a class="boton" href="/token">Conectar</a></p>`}

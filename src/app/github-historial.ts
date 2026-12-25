@@ -172,6 +172,9 @@ export async function imagenDelArtefacto(repo: string, id: number, nombre: strin
   return png;
 }
 
+/** Un texto o una foto del panel. Ni flujos de GitHub, ni la configuración (carpetas y archivos con punto), ni programas. */
+const esDeContenido = (ruta: string) => /\.(json|ya?ml|toml|mdx?|jpe?g|png)$/i.test(ruta) && !/(^|\/)\.|(^|\/)(package(-lock)?|tsconfig|wrangler|vercel|netlify)\.\w+$/i.test(ruta);
+
 /**
  * El arreglo con un clic que dejó el Guardián en una ejecución (segunda tanda, mejora 2): los archivos ya
  * arreglados (dentro de `arreglo/` en el artefacto) y si siguen valiendo. Si el cliente ha vuelto a guardar
@@ -184,6 +187,9 @@ export async function arregloDeEjecucion(repo: string, id: number, rama = "conte
   const a = JSON.parse(json.toString("utf-8")) as Arreglo;
   const archivos = new Map<string, Buffer>();
   for (const [ruta, datos] of zip) if (ruta.startsWith("arreglo/") && ruta !== "arreglo/arreglo.json") archivos.set(ruta.slice("arreglo/".length), datos);
+  // el artefacto lo escribe el trabajo que ejecuta los programas de la web: solo valen textos y fotos que ya están en ella
+  const raro = [...archivos.keys()].find((r) => !esDeContenido(r) || !Object.hasOwn(a.huellas, r));
+  if (raro) throw new Error(`El arreglo quiere cambiar «${raro}», que no es un texto ni una foto del cliente. No se ha tocado nada.`);
   const cambiados: string[] = [];
   for (const [ruta, huella] of Object.entries(a.huellas)) {
     const ahora = await pedir(`/repos/${repo}/contents/${enDireccion(ruta)}?ref=${rama}`).catch((e) => {

@@ -92,3 +92,14 @@ test("servidor: buscar en muchas webs, recuperar o mudar muchas direcciones mand
       assert.notEqual((await pedir(p, r, undefined, "POST", cuerpo)).estado, 413, r);
   });
 });
+
+test("servidor: otra página abierta en el navegador no puede pedirle fotos ni datos; un enlace a la app sí se abre", async () => {
+  await conServidor(async (p) => {
+    const con = (sitio: string, modo: string) => new Promise<number>((ok, mal) => request({ port: p, host: "127.0.0.1", path: "/herramientas", headers: { "Sec-Fetch-Site": sitio, "Sec-Fetch-Mode": modo } }, (r) => (r.resume(), ok(r.statusCode!))).on("error", mal).end());
+    assert.equal(await con("cross-site", "no-cors"), 403);
+    assert.equal(await con("same-site", "cors"), 403, "otro programa en otro puerto de este ordenador");
+    assert.equal(await con("cross-site", "navigate"), 200);
+    assert.equal(await con("same-origin", "cors"), 200);
+    assert.equal(await con("none", "navigate"), 200);
+  });
+});

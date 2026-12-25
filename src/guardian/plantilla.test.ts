@@ -563,3 +563,26 @@ test("deshacer mientras se publica: la web acaba sin el cambio, y un guardado fr
     r.fin();
   }
 });
+
+test("publicar: lo que dejó la revisión se abre aparte y solo se cogen los archivos conocidos", () => {
+  const pasos = flujo.jobs.publicar.steps;
+  assert.equal(pasos.find((s: any) => /download-artifact/.test(s.uses ?? "")).with.path, "${{ runner.temp }}/revision");
+  const dir = mkdtempSync(join(tmpdir(), "coger-"));
+  try {
+    for (const c of ["temp/revision/capturas", "temp/revision/despues", "web"]) mkdirSync(join(dir, c), { recursive: true });
+    for (const f of ["correo.html", "capturas/panel.png", "despues/otra.txt", "otra.txt"]) writeFileSync(join(dir, "temp/revision", f), "x");
+    execFileSync("bash", ["-e", "-c", pasos.find((s: any) => s.name === "Coger solo lo que hace falta").run], { cwd: join(dir, "web"), env: { ...process.env, RUNNER_TEMP: join(dir, "temp") } });
+    const hay = (f: string) => { try { return !!readFileSync(join(dir, "web", f)); } catch { return false; } };
+    assert.deepEqual(["correo.html", "capturas/panel.png", "despues/otra.txt", "otra.txt"].map(hay), [true, true, false, false]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("actualizaciones: solo se une lo que se probó, y solo si sale del propio repositorio", () => {
+  const unir = YAML.parse(readFileSync("plantillas/actualizaciones.yml", "utf-8")).jobs.unir;
+  assert.match(unir.if, /head_repository\.full_name == github\.repository/);
+  const paso = unir.steps.find((s: any) => s.id === "unir");
+  assert.equal(paso.env.PROBADO, "${{ github.event.workflow_run.head_sha }}");
+  assert.match(paso.run, /-f sha="\$PROBADO"/);
+});

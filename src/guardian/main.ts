@@ -24,6 +24,7 @@ import { paginasHtml } from "../cliente-torpe/metamorficas.js";
 import { avisosDelContenido, sinRarosRepetidos } from "../cliente-torpe/contenido.js";
 import { avisosDelComprobador } from "./comprobador.js";
 import { avisosDeVisibilidad } from "./visible.js";
+import { avisosDePeligro, avisosDeSubidas } from "./codigo-peligroso.js";
 import { textoPintado } from "./texto-pintado.js";
 import { avisosDelAvisoWeb } from "./aviso-web.js";
 import { avisosDeDatosRepetidos } from "./datos-repetidos.js";
@@ -93,7 +94,9 @@ async function main() {
 
   const dif = diferencias(antes, despues, cfg.panel);
   console.log(`Guardián · ${cfg.nombre} · ${dif.cambios.length} campos cambiados, ${dif.fotosNuevas.length} fotos nuevas, ${dif.fotosBorradas.length} borradas`);
-  if (!dif.cambios.length && !dif.fotosNuevas.length && !dif.fotosBorradas.length && !dif.entradasNuevas.length && !dif.entradasBorradas.length) {
+  // una página o un programa subidos a la biblioteca de fotos (también si sustituyen a un archivo que ya estaba)
+  const subidas = avisosDeSubidas(antes, despues, dif.medios.map((m) => m.input));
+  if (!subidas.length && !dif.cambios.length && !dif.fotosNuevas.length && !dif.fotosBorradas.length && !dif.entradasNuevas.length && !dif.entradasBorradas.length) {
     const texto = `# ✅ No hay cambios de contenido en ${cfg.nombre}\n`;
     if (informe) writeFileSync(informe, texto);
     guardarJson({ version: 1, web: cfg.nombre, fecha: new Date().toISOString(), veredicto: "sin-cambios", cambios: [], nuevas: [], borradas: [], fotosNuevas: [], fotosBorradas: [], avisos: [], segundos: 0 });
@@ -124,6 +127,7 @@ async function main() {
   avisos.push(...avisosDeImposibles(sinDespistes, publicado));
   // el aviso con fechas (ronda 8): días al revés, ya pasados o sin fin
   avisos.push(...avisosDelAvisoWeb([...new Set(dif.cambios.map((c) => c.archivo))].filter((a) => a.endsWith("aviso.json")).map((archivo) => ({ archivo, datos: leerDatos(join(despues, archivo), "json") })), new Date()));
+  avisos.push(...subidas);
   // caracteres invisibles pegados de Word o WhatsApp (el texto no se parte, o el campo sale vacío)
   avisos.push(...avisosDeInvisibles(dif.cambios));
   // textos que pierden más de la mitad, o vídeos, fotos y enlaces que desaparecen (¿borrado sin querer?)
@@ -225,14 +229,17 @@ async function main() {
   // salía como «ya no existe» (hasta 120 avisos falsos en un caso real del estudio, Evidencias 23).
   if (problemas.some((p) => ["no-publica", "frenado"].includes(p.tipo))) pares = [];
   // «¿se ve el cambio?»: solo si la web se ha generado bien (si no, ya hay un aviso más grave)
+  let peligro: { antes: Map<string, string>; despues: Map<string, string> } = { antes: htmlDeLaWeb(join(banco.base, cfg.salida)), despues: htmlDespues };
   if (textoDespues && !problemas.some((p) => ["no-publica", "frenado", "no-carga"].includes(p.tipo))) {
     // En una web sin paso de generar, el texto lo pone el JavaScript al abrirse: hay que mirarlo en el navegador
     // (lo mismo si se genera algo, pero el HTML sale idéntico: los datos van en un JSON aparte que lee la página)
     const base = huellas(join(banco.base, cfg.salida));
     const sinGenerar = !cfg.construir.trim() || [...htmlDespues.keys()].every((p) => base.get(p) === huellasDespues.get(p));
     const paginas = cfg.paginas ?? ["index.html"];
-    const textoAntes = sinGenerar ? await textoPintado(join(antes, cfg.salida), paginas) : [...paginasHtml(join(banco.base, cfg.salida)).values()].join(" ");
-    if (sinGenerar) textoDespues = await textoPintado(join(despues, cfg.salida), paginas);
+    const [pintadaAntes, pintadaDespues] = [new Map<string, string>(), new Map<string, string>()]; // las páginas, ya con el JavaScript hecho
+    const textoAntes = sinGenerar ? await textoPintado(join(antes, cfg.salida), paginas, pintadaAntes) : [...paginasHtml(join(banco.base, cfg.salida)).values()].join(" ");
+    if (sinGenerar) textoDespues = await textoPintado(join(despues, cfg.salida), paginas, pintadaDespues);
+    if (sinGenerar) peligro = { antes: pintadaAntes, despues: pintadaDespues };
     const datos: Record<string, any> = {};
     const hermanas: Record<string, string[]> = {};
     const datosAntes: Record<string, any> = {};
@@ -262,6 +269,10 @@ async function main() {
     for (const f of frasesPerdidas(textoAntes, textoDespues, cfg.frases ?? []))
       avisos.push({ grave: false, donde: "La web", que: `con este cambio ya no sale «${f}» en ninguna página`, hacer: "Si lo has quitado a propósito, no pasa nada; si no, vuelve a ponerlo en el panel", general: true });
   }
+  // código que se ejecuta, metido desde el panel (alguien que ha entrado con el correo del cliente)
+  const peligros = await avisosDePeligro({ cambios: dif.cambios, ...peligro });
+  for (const a of peligros) for (let i = avisos.length - 1; i >= 0; i--) if (avisos[i].donde === a.donde && !avisos[i].grave) avisos.splice(i, 1); // ya está dicho lo importante
+  avisos.push(...peligros);
   // si la web tiene archivo de redirecciones, se añaden en la versión nueva (el flujo de GitHub lo sube)
   if (cfg.redirecciones) anadirRedirecciones(despues, cfg.redirecciones, pares);
   const seVan = pares.filter((p) => !p.a).map((p) => p.de);

@@ -5,8 +5,8 @@
 import { chromium } from "playwright";
 import { servir } from "../cliente-torpe/detector.js";
 
-/** Abre cada página de `carpeta` en un navegador y junta su texto visible (document.body.innerText). */
-export async function textoPintado(carpeta: string, paginas: string[]): Promise<string> {
+/** Abre cada página de `carpeta` en un navegador y junta su texto visible (document.body.innerText). En `html` deja cómo queda cada una. */
+export async function textoPintado(carpeta: string, paginas: string[], html?: Map<string, string>): Promise<string> {
   const s = await servir(carpeta);
   const navegador = await chromium.launch();
   const textos: string[] = [];
@@ -19,6 +19,7 @@ export async function textoPintado(carpeta: string, paginas: string[]): Promise<
         // los datos llegan con fetch después de «load»: se espera a que la red se calme, como mucho 5 s
         await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
         textos.push(await page.evaluate("document.body ? document.body.innerText : ''"));
+        html?.set(pagina, await page.content());
       } finally {
         await page.close();
       }

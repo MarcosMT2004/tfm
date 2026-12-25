@@ -359,10 +359,20 @@ jobs:
           sparse-checkout: .guardian.json
           sparse-checkout-cone-mode: false
 
+      # Lo ha escrito el trabajo que ejecuta los programas de la web, y aquí están la clave del correo y el permiso de
+      # escribir: se abre en una carpeta aparte y solo se cogen, por su nombre, los archivos que hacen falta.
       - name: Traer lo que dejó la revisión
         uses: actions/download-artifact@v4
         with:
           name: guardian
+          path: ${{ runner.temp }}/revision
+
+      - name: Coger solo lo que hace falta
+        run: |
+          mkdir -p capturas
+          for f in correo.html correo.txt redirecciones.patch capturas/comparacion.png capturas/panel.png; do
+            if [ -f "$RUNNER_TEMP/revision/$f" ] && [ ! -L "$RUNNER_TEMP/revision/$f" ]; then cp "$RUNNER_TEMP/revision/$f" "$f"; fi
+          done
 
       - name: Publicar (pasar el cambio a main)
         if: github.ref_name == 'contenido' && env.RESULTADO == 'success' && env.VEREDICTO != 'esperando'

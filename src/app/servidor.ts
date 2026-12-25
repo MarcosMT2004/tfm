@@ -114,6 +114,10 @@ export function crearServidor() {
       if (req.method === "POST" && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return void res.writeHead(403).end();
       // Mientras alguien hace la prueba con usuarios, sus clics no proponen ni apuntan nada de verdad
       if (req.method === "POST" && usuarios?.pruebaEnMarcha() && !usuarios.valeEnPrueba(url.pathname)) return void res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(usuarios.paginaBloqueada(deDonde(req.headers.referer)));
+      // … ni pedirle fotos o datos para saber qué webs lleva: desde fuera solo se puede abrir una pantalla con un enlace.
+      // (Las fotos de una vista previa sí se dan: va en un marco cerrado, que para el navegador es «otra página».)
+      const deVistaPrevia = req.headers["sec-fetch-dest"] === "image" && url.pathname.startsWith("/herramientas/");
+      if (!deVistaPrevia && /^(cross-site|same-site)$/.test(String(req.headers["sec-fetch-site"])) && req.headers["sec-fetch-mode"] !== "navigate") return void res.writeHead(403).end();
       const est = url.pathname.match(/^\/estatico\/((?:fuentes\/)?[\w-]+\.(css|js|woff2|svg))$/);
       if (est) {
         // pulido 12-12: antes, un archivo que no existe tiraba la app entera (fallaba tras escribir la cabecera)
